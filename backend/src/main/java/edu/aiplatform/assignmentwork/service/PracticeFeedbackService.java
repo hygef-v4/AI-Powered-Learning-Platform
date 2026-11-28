@@ -52,6 +52,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
+ * Quản lý góp ý riêng cho bài Practice từ AI hoặc MCP.
+ *
  * Phản hồi bài Practice (F9, F10; BR-U08-40…45): chỉ lượt đã nộp của chính mình, bài Practice, còn ghi danh; mỗi lượt
  * một yêu cầu chờ; 20 yêu cầu mỗi ngày (web và MCP cộng chung); kết quả gắn {@code submissionHash}, lệch thì bỏ.
  */

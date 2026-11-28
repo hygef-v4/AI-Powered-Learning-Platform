@@ -2,6 +2,7 @@ package edu.aiplatform.academics.repository;
 
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+/** Kiểm tra điều kiện giao dịch ghi và tham số phân trang tại tầng lưu trữ. */
 final class PersistenceChecks {
     /** Prevents instantiation of this persistence validation utility. */
     private PersistenceChecks() {

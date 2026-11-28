@@ -17,6 +17,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+/** Đọc và lưu dữ liệu lớp học trong cơ sở dữ liệu. */
 @Repository
 public class CourseClassRepository implements ICourseClassRepository {
     private static final String CLASS_EXISTS_MESSAGE = "Mã lớp đã tồn tại trong môn ở học kỳ này";

@@ -15,6 +15,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
+/** Thực thi thao tác chấm hàng loạt và trả kết quả theo từng bản đánh giá. */
 @Service
 public class GradingBatchService {
     private final GradingService gradingService;

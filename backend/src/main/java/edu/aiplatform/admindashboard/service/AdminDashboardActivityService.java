@@ -21,6 +21,8 @@ import java.util.function.Function;
 import org.springframework.stereotype.Service;
 
 /**
+ * Tổng hợp số liệu hoạt động tài khoản, bài được giao và sự kiện đáng ngờ.
+ *
  * Phần hoạt động của Tổng quan (U15), tách khỏi số liệu đếm để màn tự tải lại định kỳ: số tài khoản hoạt động tăng hay
  * giảm trong hôm nay, số bài được giao 7 ngày gần nhất theo loại, các sự việc đáng ngờ 30 ngày gần nhất. Ngày tính theo
  * giờ Việt Nam. Nguồn nào lỗi hay quá hạn thì phần đó không khả dụng, các phần khác vẫn trả.

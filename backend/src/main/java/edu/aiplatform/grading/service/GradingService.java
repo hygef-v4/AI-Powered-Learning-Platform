@@ -45,6 +45,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Điều phối lưu, chốt và công bố điểm cho bài cá nhân hoặc bài nhóm. */
 @Service
 public class GradingService {
     static final String ASSIGNMENT_OPEN_MESSAGE =

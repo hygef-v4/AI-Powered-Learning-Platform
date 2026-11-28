@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
+/** Cung cấp tool MCP lưu một đề xuất chấm theo rubric để giảng viên duyệt. */
 @Component
 public class GradingMcpTools implements IMcpToolProvider {
     private static final Set<String> ARGUMENT_FIELDS = Set.of("submissionRef", "submissionHash",

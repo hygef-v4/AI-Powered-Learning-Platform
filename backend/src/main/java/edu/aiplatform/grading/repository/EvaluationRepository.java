@@ -21,6 +21,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Đọc, khóa và lưu bản đánh giá, đồng thời truy vấn dữ liệu sổ điểm. */
 @Repository
 public class EvaluationRepository implements IEvaluationRepository {
     private static final Logger log = LoggerFactory.getLogger(EvaluationRepository.class);

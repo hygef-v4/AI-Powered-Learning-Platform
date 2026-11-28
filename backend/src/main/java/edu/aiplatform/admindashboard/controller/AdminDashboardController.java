@@ -14,6 +14,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
 
+/** Cung cấp API tổng quan, hoạt động và lịch sử sao lưu cho quản trị viên. */
 @RestController
 @RequestMapping("/api/v1/admin/dashboard")
 public class AdminDashboardController {

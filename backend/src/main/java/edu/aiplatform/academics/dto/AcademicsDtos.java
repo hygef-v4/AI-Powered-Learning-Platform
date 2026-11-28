@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
 
+/** Định nghĩa dữ liệu phản hồi HTTP cho lớp, sinh viên và kết quả ghi danh. */
 public final class AcademicsDtos {
     /** Prevents instantiation of this DTO container. */
     private AcademicsDtos() {

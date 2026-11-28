@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Điều phối yêu cầu AI chấm bài, tra đề xuất và ước tính token. */
 @Service
 public class GradingProposalService {
     private final GradingProposalTransactions gradingProposalTransactions;

@@ -9,6 +9,7 @@ import edu.aiplatform.quizzes.model.Quiz;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
+/** Cung cấp tool MCP tạo quiz nháp mới kèm câu hỏi đề xuất. */
 @Component
 public class QuizMcpAuthoringService implements IMcpToolProvider {
     private static final String SETTINGS_SCHEMA = "{\"type\":\"object\","

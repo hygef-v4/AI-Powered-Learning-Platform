@@ -22,6 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+/** Xác thực đề xuất chấm theo rubric và đánh dấu bằng chứng cần rà soát. */
 @Component
 public class GradingProposalValidator {
     private static final Logger log = LoggerFactory.getLogger(GradingProposalValidator.class);

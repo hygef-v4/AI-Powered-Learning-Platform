@@ -13,6 +13,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+/** Lưu ghi danh và kiểm tra xung đột ghi danh giữa các lớp. */
 @Repository
 public class EnrollmentRepository implements IEnrollmentRepository {
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;

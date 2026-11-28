@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.aiplatform.grading.model.GradingProposal;
 import java.util.UUID;
 
+/** Biểu diễn dữ liệu đề xuất chấm khi đọc từ cơ sở dữ liệu. */
 class GradingProposalRow {
     private static final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);

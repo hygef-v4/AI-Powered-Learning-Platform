@@ -4,6 +4,7 @@ import java.math.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Tính phân bố điểm theo các khoảng điểm. */
 public class GradeDistributionCalculator {
     public record Bucket(String label, int count) {
     }

@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
+/** Kiểm tra cấu trúc góp ý theo rubric và tham chiếu tới nội dung bài nộp. */
 @Component
 public class GradingFeedbackValidator {
     public static final int MAX_TOTAL_JSON_CHARS = 60_000;

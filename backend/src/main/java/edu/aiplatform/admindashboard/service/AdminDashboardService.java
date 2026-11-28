@@ -41,6 +41,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+/** Tổng hợp số liệu hệ thống và trạng thái sao lưu cho trang quản trị. */
 @Service
 public class AdminDashboardService {
     private static final ZoneId BACKUP_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");

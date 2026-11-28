@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/** Định nghĩa các thao tác lưu và tra cứu đề xuất chấm. */
 public interface IGradingProposalRepository {
     /** Finds a grading proposal by its identifier. */
     Optional<GradingProposal> findById(UUID id);

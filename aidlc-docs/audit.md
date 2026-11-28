@@ -16451,3 +16451,15 @@ check xem còn case nào chưa được thực hiện hay còn failed không?" t
 **Context**: Construction - defect fix, commit và pull request theo yêu cầu người dùng
 
 ---
+
+## Javadoc mục đích U05, U09, U15 và MCP
+**Timestamp**: 2026-11-28T16:45:39Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi comment tất cả class u05 u09 u15 và các class liên quan mcp comment ở đầu sau phần import là mục đích của class này là làm gì, comment ngắn gọn"
+**AI Response**: "Đối chiếu phạm vi với thiết kế hiện hành. Bổ sung một câu Javadoc mô tả mục đích ở đầu mỗi kiểu còn thiếu và giữ nội dung hướng dẫn hiện có."
+**Context**: AI-DLC, cập nhật tài liệu ngay trong mã nguồn Java.
+
+- [x] Xác định kiểu Java thuộc ba unit và các thành phần trực tiếp của MCP.
+- [x] Bổ sung và kiểm tra Javadoc theo phạm vi.
+
+---

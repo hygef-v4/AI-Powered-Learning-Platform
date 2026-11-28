@@ -4,6 +4,7 @@ import edu.aiplatform.shared.error.ApiException;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 
+/** Biểu diễn lỗi nghiệp vụ lớp và ghi danh dưới dạng lỗi API. */
 public class AcademicsProblem extends ApiException {
     private final Map<String, Object> properties;
 

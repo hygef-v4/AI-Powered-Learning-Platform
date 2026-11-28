@@ -19,6 +19,7 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+/** Tạo prompt và schema đầu ra cho đề xuất chấm theo rubric. */
 @Component
 public class GradingPromptBuilder {
     public static final int MAX_AI_RUBRIC_ITEMS = edu.aiplatform.ai.contract.AiGradingLimits.MAX_RUBRIC_ITEMS;

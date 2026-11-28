@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
+/** Giữ thông tin ghi danh và quản lý việc hủy hoặc khôi phục ghi danh. */
 public record Enrollment(UUID classId, UUID accountId, EnrollmentStatus status,
         EnrollmentSource source, Instant enrolledAt, Instant removedAt) {
     /** Validates enrollment state and lifecycle timestamps. */

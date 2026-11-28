@@ -19,6 +19,7 @@ import org.springframework.transaction.*;
 import org.springframework.transaction.support.TransactionTemplate;
 import static edu.aiplatform.academics.dto.AcademicsDtos.*;
 
+/** Điều phối tạo và quản lý lớp, phân công giảng viên và ghi danh sinh viên. */
 @Service
 public class AcademicsService {
     private final ICourseClassRepository courseClassRepository;

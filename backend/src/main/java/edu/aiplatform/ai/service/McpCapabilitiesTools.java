@@ -6,6 +6,7 @@ import edu.aiplatform.shared.error.ApiException;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
+/** Khai báo tool tra quyền gọi MCP và cung cấp hướng dẫn theo vai trò. */
 @Component
 public class McpCapabilitiesTools implements IMcpToolProvider {
     // Đăng ký điểm tra khả năng mà agent có thể gọi trước khi chọn workflow.

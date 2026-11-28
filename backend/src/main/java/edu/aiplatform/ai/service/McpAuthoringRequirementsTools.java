@@ -8,6 +8,7 @@ import edu.aiplatform.identity.contract.Actor;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
+/** Trả schema tạo và lưu nháp hiện hành để agent soạn nội dung đúng định dạng. */
 @Component
 public class McpAuthoringRequirementsTools implements IMcpToolProvider {
     private static final String ASSIGNMENT_WORKFLOW = "Read read_agent_workflow with "
