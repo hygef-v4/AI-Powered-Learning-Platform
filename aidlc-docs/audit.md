@@ -17139,3 +17139,12 @@ backup_replicator|t"
 **Context**: Construction - đưa bản sửa i18n từ staging lên main theo yêu cầu người dùng.
 
 ---
+
+## Merge main ngược về staging
+**Timestamp**: 2026-11-29T14:00:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "merge main ngược về staging"
+**AI Response**: "Merge origin/main (ab570e6b, merge PR #166) vào staging bằng merge commit, không xung đột, không đổi mã; push lên origin/staging để main và staging đồng bộ lịch sử."
+**Context**: Construction - đồng bộ nhánh sau khi phát hành lên main.
+
+---
