@@ -16496,3 +16496,21 @@ check xem còn case nào chưa được thực hiện hay còn failed không?" t
 **Context**: Construction - defect fix nhỏ theo báo cáo kiểm tra lỗi 2026-11-29.
 
 ---
+
+## Main Business Flows — bản ngang
+**Timestamp**: 2026-11-27T12:50:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Vẽ BF ngang cho tôi"
+**AI Response**: "Vẽ 5 sơ đồ BF-01..BF-05 dạng làn ngang (làn là hàng, luồng từ trái sang phải) bằng cách chuyển vị bố cục dọc đã kiểm tra; giữ nguyên bước, số và nhãn. Xuất PNG 2× và file draw.io (riêng và gộp) vào D:\Download\ALAP-BF-horizontal; không đổi repo."
+**Context**: Inception, Main Business Flows (slides).
+
+---
+
+## Main Business Flows — đưa bản ngang vào repo
+**Timestamp**: 2026-11-29T12:30:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "bộ BF mới đã được commit lên chưa?" — sau đó: "Có, mở PR"
+**AI Response**: "Bản dọc đã merge (PR #147); bản ngang chưa có trong repo. Thêm aidlc-docs/inception/main-business-flows/horizontal/ (5 PNG, 5 drawio, 1 drawio gộp) và một đoạn trong README; mở PR vào staging từ nhánh riêng, không đụng các thay đổi chưa commit khác trên staging ở máy."
+**Context**: Inception, Main Business Flows (horizontal versions).
+
+---
