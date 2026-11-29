@@ -18,13 +18,31 @@ const res = await fetch(APP + url, { headers: { Cookie: sv.cookieHeader(url) } }
 const bytes = (await res.arrayBuffer()).byteLength;
 await fetch(APP + "/api/v1/health", { headers: { Referer: APP + url } }).catch(() => null);
 await new Promise((r) => setTimeout(r, 1500));
-const logs = execFileSync("docker", ["logs", "--since", since, "systest-nginx-1"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-const lines = logs.split(/\r?\n/).filter((l) => l.includes("/api/v1/files/download/") || l.includes("/api/v1/health"));
+const logs = execFileSync("docker", ["logs", "--since", since, "systest-nginx-1"], {
+  encoding: "utf8",
+  stdio: ["ignore", "pipe", "pipe"],
+});
+const lines = logs
+  .split(/\r?\n/)
+  .filter((l) => l.includes("/api/v1/files/download/") || l.includes("/api/v1/health"));
 const result = {
-  case: "TC-SEC-036 retest (nginx access log)", executedAt: new Date().toISOString(),
+  case: "TC-SEC-036 retest (nginx access log)",
+  executedAt: new Date().toISOString(),
   sut: "systest, nginx 1.30.8 with infra/nginx/snippets/http.conf (server_tokens off, REDACTED download token)",
-  tokenIssued: { status: tok.status, length: token.length }, download: { status: res.status, bytes },
-  tokenFoundInNginxLog: logs.includes(token), loggedLines: lines.map((l) => l.split(token).join("<TOKEN>")),
+  tokenIssued: { status: tok.status, length: token.length },
+  download: { status: res.status, bytes },
+  tokenFoundInNginxLog: logs.includes(token),
+  loggedLines: lines.map((l) => l.split(token).join("<TOKEN>")),
 };
 fs.writeFileSync(path.join(out, "result.json"), JSON.stringify(result, null, 2));
-console.log(JSON.stringify({ download: result.download, tokenFoundInNginxLog: result.tokenFoundInNginxLog, loggedLines: result.loggedLines }, null, 1));
+console.log(
+  JSON.stringify(
+    {
+      download: result.download,
+      tokenFoundInNginxLog: result.tokenFoundInNginxLog,
+      loggedLines: result.loggedLines,
+    },
+    null,
+    1,
+  ),
+);

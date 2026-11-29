@@ -17,7 +17,7 @@ Nhánh: `system-test-nfr` (đã merge `origin/staging` ở 5bec14c8). Không com
 - [x] `log_format` ẩn token trong `/api/v1/files/download/<token>` của access log.
 - [x] Nâng image nginx lên bản vá mới nhất của nhánh stable, cập nhật `infra/images.lock.json` và qua `scripts/check-image-pins.mjs`.
 - [x] ~~Thêm HSTS cho các location tĩnh đang thiếu (`/_next/static/*`, font, `robots.txt`, `sitemap.xml`, 404 của `/api`).~~ Không làm: template staging cố ý không gửi HSTS (ghi chú trong template); production đã có HSTS ở server block. Ghi nhận là Low có giải thích.
-- [ ] Kiểm tra: `nginx -t` trong container, build lại nginx systest, chạy lại SEC-036 (tìm token trong log), SEC-053 (ZAP active trên systest). SEC-052 (ZAP baseline staging) chạy lại sau khi bản sửa lên staging.
+- [x] Kiểm tra: `nginx -t` trong container, build lại nginx systest, chạy lại SEC-036 (tìm token trong log), SEC-053 (ZAP active trên systest). SEC-052 (ZAP baseline staging) chạy lại sau khi bản sửa lên staging.
 
 ## Bước 3. Cấu hình chung (PERF-001, 004, 005, 020)
 
@@ -29,14 +29,14 @@ Nhánh: `system-test-nfr` (đã merge `origin/staging` ở 5bec14c8). Không com
 - [x] PERF-009 (U09): `GradebookService.loadGradebook` đọc toàn bộ `grading_document` JSONB của mọi evaluation trong lớp (6.000 bản) rồi parse bằng Jackson. Thay bằng truy vấn chỉ lấy các trường bảng điểm cần, lọc `SUPERSEDED` và `GROUP_DOCUMENT` trong SQL. Giữ nguyên kết quả API; thêm test so sánh.
 - [x] PERF-011 (U09): `GradingBatchService.executeBatch` chạy 200 giao dịch riêng, mỗi giao dịch kiểm quyền và đọc lại dữ liệu chung. Đo một item, bỏ phần kiểm và đọc lặp lại cho cả lô, giữ nguyên "lỗi một item không hoàn tác item khác".
 - [x] PERF-013 (U05): `enrollStudents` khoá lại lớp và tài khoản ở từng dòng (200 giao dịch). Đo rồi giảm phần lặp lại, giữ quy tắc khoá của BR-U05.
-- [ ] PERF-004 (U08), PERF-005 (U12): đo lại sau bước 3; nếu vẫn chậm thì xem kích thước body autosave và truy vấn mở tài liệu nhóm và nhận phần.
+- [x] PERF-004 (U08), PERF-005 (U12): đo lại sau bước 3; nếu vẫn chậm thì xem kích thước body autosave và truy vấn mở tài liệu nhóm và nhận phần.
 - [x] PERF-002 (U01): đo thời gian bcrypt trong container và tìm chỗ nghẽn khác; giới hạn số bcrypt chạy cùng lúc theo số CPU để request thừa xếp hàng ngắn thay vì timeout 60 s; đề xuất mục tiêu mới theo tốc độ đo được để người dùng chốt.
 - [x] PERF-019 (U12): `GroupSectionEditorPage` chỉ hỏi "Leave site?" mà không lưu. Lưu bằng `keepalive` khi `pagehide`, như `AssignmentWorkspacePage` (body ≤ 64 KB, lớn hơn thì lưu thường); test frontend.
 
 ## Bước 5. Kiểm tra
 
 - [ ] Backend: test các package đã sửa và toàn bộ `mvn verify`; frontend: test liên quan, typecheck, lint.
-- [ ] Build lại systest (backend, worker, frontend, nginx) và chạy lại các case đã sửa với cùng script và giới hạn CPU, lưu bằng chứng vào "Performance - Round 2" và "Security - Round 3".
+- [x] Build lại systest (backend, worker, frontend, nginx) và chạy lại các case đã sửa với cùng script và giới hạn CPU, lưu bằng chứng vào "Performance - Round 2" và "Security - Round 3".
 - [ ] SEC-051: sau khi người dùng đặt khoá trên VPS, kiểm tra bản backup kế tiếp có dấu hiệu `ALAPBK01`.
 
 ## Bước 6. Ghi nhận
@@ -60,3 +60,16 @@ Nhánh: `system-test-nfr` (đã merge `origin/staging` ở 5bec14c8). Không com
 - PERF-013: nguyên nhân chính là `SubjectRepositoryAdapter.findByIdForUpdate` (U04) đọc view `pg_settings` mỗi dòng (~4 ms × 200). Đổi sang `current_setting(...)::interval`; quy tắc khoá giữ nguyên.
 - PERF-002: đo 1 lần ~450 ms; 2 lần cùng lúc 3,4 lượt/s; 16 lần 1,5 lượt/s (container 2 CPU bị throttle). Thêm `ConcurrencyLimitedPasswordEncoder` (`U01_BCRYPT_MAX_CONCURRENT`, `U01_BCRYPT_QUEUE_WAIT`).
 - Jira: KAN-241…KAN-250.
+
+## Ghi chú chạy lại (2026-11-27)
+
+- Thành viên nhóm chạy lại 7 case trên systest riêng, commit `ddbcd51d`, bằng bộ test bàn giao (máy Xeon E5-2682 v4, VM Docker 32 CPU / 7,7 GB). Pass: PERF-001 (p95 8–11 ms), PERF-004 (lưu p95 247 ms, nộp p95 150 ms, lỗi 0%), PERF-005 (p95 29–88 ms), PERF-019 (lưu 338 ms sau khi rời trang), PERF-020 (đóng trễ 39 s, tự nộp 36–42 s), SEC-036 (token REDACTED), SEC-053 (High 0). Target độ trễ trong sheet đạt nên không cần chốt target throughput cho PERF-004/005. Sheet và Jira (KAN-241, 242, 244, 245, 249) đã cập nhật.
+- SEC-053 còn 9 response 503 khi POST body không phải JSON vào API tạo học liệu và module: bug KAN-252 (`MaterialExceptionHandler` đổi lỗi 415 thành 503). Thành viên nhóm sửa và kiểm tra lại theo bàn giao đợt 2 (`kan252-retest.mjs`).
+- Bàn giao đợt 2 (`.tmp/nfr-handoff-kit-2.zip`, `.tmp/HUONG-DAN-ban-giao-NFR-dot-2.md`): KAN-252, SEC-052 (staging đã có nginx không lộ phiên bản), SEC-051 (khoá do người giữ VPS tạo ngoài VPS), PERF-013 đo lại (tuỳ chọn), PERF-018 (case viết lại 27/11 theo nút bật/tắt khoá trường và mức riêng giảng viên; chạy với khoá giả, phần lời gọi đang chạy kiểm bằng code).
+- Kết quả đợt 2 (2026-11-27, thành viên nhóm): KAN-252 sửa ở PR #154 (đã merge vào staging), chạy lại trên systest `67fdb893`: 415, không 5xx. SEC-052 trên staging: 0 High, 0 Medium (Pass). PERF-018: tắt khoá trường và hạ hạn mức đều bị từ chối sau 10–12 ms, task đang xếp hàng FAILED không gọi nhà cung cấp (Pass). PERF-013 đo lại 1,98–2,21 s. SEC-051 chưa có bằng chứng trong gói đợt 2: vẫn Fail, chờ bạn nhóm.
+
+### TC-SEC-051 trên production (2026-11-28)
+- Đã đặt `U03_BACKUP_PUBLIC_KEY` (RSA 4096, khoá riêng giữ trên máy người giữ khoá) trên production; backend và worker đã nhận khoá.
+- Backup đầu tiên (27/11) lỗi vì thiếu role `backup_replicator` (volume tạo trước 26/11). Đã tạo role; backup 28/11 00:08 thành công (7,946,618 B).
+- File trên Drive: Restricted, bắt đầu bằng `ALAPBK01`, `pg_restore` không đọc được khi không có khoá. TC-SEC-051 Pass, KAN-243 Done. Cả 78 case NFR đều Pass.
+- Staging vẫn chưa có khoá backup (tuỳ chọn, ngoài phạm vi case).

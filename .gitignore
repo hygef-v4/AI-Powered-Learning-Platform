@@ -35,3 +35,6 @@ uml/
 # Local tooling artifacts
 *.whl
 ~$*
+
+# SonarQube local cache
+backend/.sonar/

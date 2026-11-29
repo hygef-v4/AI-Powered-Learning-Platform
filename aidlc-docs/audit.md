@@ -16479,6 +16479,613 @@ check xem còn case nào chưa được thực hiện hay còn failed không?" t
 
 ---
 
+## Report-5.3 - Merge PR #149 into staging
+**Timestamp**: 2026-11-26T18:51:00Z
+**Requested by:** Hải Nam
+**User Input**: "ok, tạo PR xong thì báo tôi" then "tìm lý do mất nhiều thời gian chạy test" then "Để sau" then "check CI của PR 149 xem pass chưa" then "check lại CI" then "check pr và merge vào staging" then "khi 1 thành viên merge pr 148 vào staging tôi đã chạy lại pr từ branch hiện tại vào staging rồi" then "ok push rồi merge PR vào staging" then "việc chạy lại backend có mất 30 phút như lần trước không?"
+**AI Response**: "Opened PR #149 (system-test-nfr into staging). Local test slowness: 30 classes start their own Postgres container and surefire runs all 293 classes in one JVM; 17 classes take 69% of 1,613 s. Post-merge timing failures (RequirementsCoverageIntegrationTest wall-clock checks, 6 vitest cases under load) also fail on origin/staging or pass when run alone. PR #148 landed on staging after the first merge; merged staging again (ddbcd51d, no conflicts, overlapping config files checked), test-compile and typecheck passed, pushed, CI passed (backend 5m42s, frontend 3m40s), merged PR #149 with a merge commit (19e7bc00). FR re-run deferred by the user."
+**Context**: Construction - integration into staging
+
+---
+
+## System Test NFR - Handoff kit for teammates
+**Timestamp**: 2026-11-27T02:10:00Z
+**Requested by:** Hải Nam
+**User Input**: "tôi muốn nhờ thành viên nhóm tiếp tục test hộ các case nfr thì phải làm thế nào" / "Có, chuẩn bị đi" / "giờ đóng gói bộ test bàn giao đi"
+**AI Response**: "Packaged the NFR system-test kit (gitignored `.tmp/nfr-handoff-kit/`, zip 49 KB) so a teammate can rebuild the systest stack on their own machine and re-run TC-PERF-001, 004, 005, 019, 020 and TC-SEC-036, 053. The kit holds the compose override, `gen-env.js` (each machine generates its own secrets), fixtures and load-data scripts, a new `seed-load-accounts.mjs` (1,000 load accounts reusing sv1's password hash, systest only), the k6 scripts and evidence scripts; no `stack.env`, session cookies, ids, keys or proof. Made the k6 and Chrome paths configurable (`K6_BIN`, `CHROME_BIN`). Scanned the kit: no stack.env secret values, IPs or keys. Wrote the Vietnamese guide `HUONG-DAN.md` and the team doc 'Bàn giao chạy lại các case NFR (Report-5.4)' (safety rules, case table with Pass conditions, setup, commands, work kept by Hải Nam: SEC-051, SEC-052, PERF-004/005 target, sheet/Jira updates)."
+**Context**: System test NFR (Report-5.4), handoff of the remaining cases; NFR runs still paused.
+
+---
+
+## System Test NFR - Staging follow-up stopped, guide as Markdown
+**Timestamp**: 2026-11-27T02:40:00Z
+**Requested by:** Hải Nam
+**User Input**: "làm các phần còn lại trên staging đi" / "sau đó tiếp tục tăng tốc bộ test backend ở phiên kia" / "chuyển file artifact thành md đi vì bạn tôi không mở được artifact" / "chuyển xong thì dừng test nfr lại"
+**AI Response**: "Checked staging before TC-SEC-052: it still served nginx/1.28.3 (the fix was merged to staging in 19e7bc00 but its CI run was still in progress, so the VPS had not deployed it); no scan was run. Exported the handoff guide as Markdown (`.tmp/HUONG-DAN-ban-giao-NFR.md`, also `HUONG-DAN.md` inside the re-zipped kit). Stopped the NFR work as asked. Sent the user's request to resume the backend test speed-up to that session."
+**Context**: System test NFR (Report-5.4); NFR work paused; SEC-052 and SEC-051 still pending.
+
+---
+
+## System Test - WF06 System Administration Round 1 evidence (staging 19e7bc00)
+**Timestamp**: 2026-11-26T22:35:00Z
+**Requested by:** Hải Nam
+**User Input**: "chuyển sang staging và tiếp tục thu thập bằng chứng theo các bước đã chốt: 
+
+1. Chạy 15 case WF06 chưa có bằng chứng.
+2. Chạy 4 luồng chính: ST-WF01-001, ST-WF01-005, ST-WF02-001, ST-WF07-001.
+3. Chạy các luồng vòng lặp còn lại của WF01, WF02 và WF07.
+4. Chạy thêm để có đủ ảnh: WF03-004, 005, 007 và WF04-009.
+5. Cập nhật sheet và lưu thư mục proof cho từng lần chạy.
+
+https://docs.google.com/spreadsheets/d/1CIXobMzhstrPNrqWzkuoV701j74MHqF1y7vUKheDCO0/edit?gid=1047557358#gid=1047557358" / "I hit my usage limit while you were working, but it has reset now. Please continue from where you left off."
+**AI Response**: "Rebuilt the isolated systest stack from staging 19e7bc00 and ran the 15 WF06 cases without evidence (001-004, 006, 008-017) in the English browser UI (scripted with CDP; REST/SQL checks named in each note). 14 passed (some with notes or deviations); ST-WF06-009 failed at step 4: backup can be enabled without a daily time (UI and PATCH HTTP 200), contrary to BR-U03-88. Backup cases used a TEST Google Drive account and test key on the worker (reverted afterwards); 011 blocked Drive once and the retry succeeded; 012 stopped the test PostgreSQL 17 min: FAILED, last SUCCESS kept, one Admin bell alert, e-mail DEFERRED by the 300/day cap (BR-U14-22); 017 restored base backup + WAL into an isolated container, RTO 10 min 05 s, no data lost. Observations: Vietnamese server texts in the English UI, generic error text on 404 pages, backup-scanner lock-timeout errors, no backoff retries while the DB is down. WF06 sheet rows updated (Round 1, 2026-11-27, Claude Opus 5.5); proof folder 'WF06_System_Administration - Round 1 (UI, 2026-11-27)' with _README.txt. No Jira issue created."
+**Context**: System test execution, WF06; steps 2-5 of the request continue next.
+
+---
+
+## System Test NFR - Review of teammate handoff results
+**Timestamp**: 2026-11-27T05:33:57Z
+**Requested by:** Hải Nam
+**User Input**: "@\"C:\Users\ADMIN\Downloads\nfr-proof-ddbcd51d.zip\" @\"C:\Users\ADMIN\Downloads\KET-QUA-nfr-ddbcd51d.md\"
+đây là kết quả thành viên nhóm bàn giao sau khi tôi gửi kit vào hôm qua"
+**AI Response**: "Extracted the proof zip to the session scratchpad and reviewed it. Run on commit ddbcd51d (system-test-nfr). The k6 scripts are byte-identical to the kit and every k6 threshold passed. PERF-001 p95 8-11 ms with 0/33,469 errors; PERF-004 save p95 247 ms and submit p95 150 ms with 0/700 errors; PERF-005 all p95 values 29-88 ms with 0/1,950 errors; PERF-019 group section saved 338 ms after leaving; PERF-020 open lag 7 s, close lag 39 s, auto-submit 36-42 s; SEC-036 token REDACTED and no nginx version. SEC-053: High 0 and no injection/XSS/traversal/RCE alerts, but 9 responses were 503 MATERIAL_UNAVAILABLE for non-JSON bodies on POST /classes/{id}/materials and /subjects/{id}/modules. Confirmed in code: MaterialExceptionHandler (basePackageClasses = MaterialController) maps Exception.class to 503, so HttpMediaTypeNotSupportedException (415) becomes 503. The sheet's SEC-053 expected result covers High alerts and Medium explanations only; the no-5xx criterion came from the handoff guide. PERF-013 enrollment took 6.7 s on the teammate's machine (reference only; target 5 s). The evidence contains no tokens, JWTs, passwords or public IPs. Sheet, Jira and code were not changed; asked the user how to proceed."
+**Context**: System Test NFR (Report-5.4), handoff results review
+
+---
+
+## System Test NFR - Handoff round 2 decisions
+**Timestamp**: 2026-11-27T05:50:33Z
+**Requested by:** Hải Nam
+**User Input**: "Cập nhật và sửa 503" / "trước đó xem còn case nào mà tôi cần phải làm nữa để chuyển cho thành viên kia làm nốt luôn" / "có thể bảo họ sửa luôn giúp 503 không. Bên cạnh đó những case tôi phải tự làm có thể đưa cho họ được không, vì họ là người cấp quyền vào vps" / "case 051 tôi đã có sẵn khóa đó chưa? tôi có thể gửi riêng cho họ không qua chat để người đó đỡ phải tọa khóa" / "Có, làm luôn"
+**AI Response**: "Listed remaining non-Pass NFR cases: SEC-051 (backup key on VPS), SEC-052 (passive ZAP baseline on staging; staging now returns Server: nginx without version), PERF-018 (Not Run, needs a decision on the expected result). The teammate will fix the 503 (MaterialExceptionHandler keeps 4xx for Spring ErrorResponse failures) and run SEC-051 and SEC-052; the local fix worktree was removed without changes. No backup key was found on this machine (no C:\alap-backup-key, no *backup*.pem); advised that the teammate generate the key pair off the VPS rather than receive a private key, with a second copy shared only via a password manager or USB. Proceeding with the new Jira bug, sheet and Jira updates and the round 2 handoff guide."
+**Context**: System Test NFR (Report-5.4), handoff round 2
+
+---
+
+## System Test NFR - Round 1 results recorded, handoff round 2 prepared
+**Timestamp**: 2026-11-27T05:59:47Z
+**Requested by:** Hải Nam
+**User Input**: "có phải AI kill switch là nút trong ảnh không" (screenshot of the Admin "Cài đặt AI" page: institutional API keys with per-key on/off toggles, shared daily quotas, per-teacher limits)
+**AI Response**: "Created KAN-252 ([U13] material and module create APIs return 503 instead of 415 for a non-JSON body). Updated the Report-5.4 sheet: Performance rows PERF-001/004/005/019/020 (Actual appended, Status Pass, Defect IDs, Notes with the teammate's machine) and PERF-013 Notes (6.7 s enrollment, reference only); Security SEC-036 Pass (KAN-241) and SEC-053 Pass (KAN-242, KAN-252). Commented re-test results on KAN-241, 242, 244, 245, 249. Wrote evidence/kan252-retest.mjs (dry run on current systest: 4 x 503, FAIL as expected) and the round 2 handoff (.tmp/nfr-handoff-kit-2.zip, .tmp/HUONG-DAN-ban-giao-NFR-dot-2.md): KAN-252 fix and retest, SEC-052 passive baseline on staging (zap052.mjs reads ZAP_URL), SEC-051 key generated off the VPS by the key holder, optional PERF-013. Marked plan steps for PERF-004/005 and the systest re-run as done. Answer on the screenshot: the toggles enable or disable one institutional key (PUT /api/v1/admin/ai/connections/{id}/status); there is no single global switch, but turning off every institutional key stops the shared AI, which is the kill-switch scope in requirements (FR-034); personal keys are not affected."
+**Context**: System Test NFR (Report-5.4), handoff round 2
+
+---
+
+## System Test NFR - TC-PERF-018 rewritten
+**Timestamp**: 2026-11-27T06:02:54Z
+**Requested by:** Hải Nam
+**User Input**: "Có, viết lại"
+**AI Response**: "Checked the code: the Admin AI page switches each school key on/off (PUT /api/v1/admin/ai/connections/{id}/status) and sets per-Teacher limits (0 blocks); settings are read from the database per request (no cache); a queued task whose key is off moves to the next key or ends FAILED without calling the provider. Rewrote TC-PERF-018 in the sheet (Scenario, Condition, Tool, Target, Notes; Actual kept with a rewrite note; Status Not Run): (a) key off, (b) queued task with the worker stopped, (c) Teacher limit 0 then 1 token, target refusal within 30 s; the in-flight part needs a real key and is checked in code. Added task 6 (TC-PERF-018, fake key only) to the round 2 handoff guide and re-zipped .tmp/nfr-handoff-kit-2.zip; updated the plan note."
+**Context**: System Test NFR (Report-5.4), handoff round 2
+
+---
+
+## System Test NFR - Question about Drive OAuth variables
+**Timestamp**: 2026-11-27T06:04:04Z
+**Requested by:** Hải Nam
+**User Input**: "GOOGLE_DRIVE_OAUTH_CLIENT_ID=
+GOOGLE_DRIVE_OAUTH_CLIENT_SECRET=
+GOOGLE_DRIVE_OAUTH_REFRESH_TOKEN=
+GOOGLE_DRIVE_FOLDER_NAME=
+các key có phải những giá trị này không? nếu là key cho bản production thì nhóm đã tạo rồi"
+**AI Response**: "Explained that these are the Google Drive OAuth credentials the app uses to upload files and backups to Drive, not the TC-SEC-051 backup encryption key. The encryption key is the RSA key pair whose public half goes in U03_BACKUP_PUBLIC_KEY (empty on production and staging on 2026-11-26) and whose private half stays off the VPS. The Drive credentials are only needed by the teammate for the optional restore test and must not be sent over chat."
+**Context**: System Test NFR (Report-5.4), handoff round 2
+
+---
+
+## System Test NFR - Who runs the key-related cases
+**Timestamp**: 2026-11-27T06:05:34Z
+**Requested by:** Hải Nam
+**User Input**: "nếu theo bàn giao đợt 2 ở trên thì tôi phải tự làm case cần key đúng không"
+**AI Response**: "No. In handoff round 2 the teammate who has VPS access runs TC-SEC-051 end to end and creates the backup key pair on their own machine; Hải Nam only needs to share the Google Drive values through a password manager if the teammate does the optional restore test (4.5.4). TC-PERF-018 uses a fake AI key; its in-flight part, which needs a real key, is not run and is recorded from the code check."
+**Context**: System Test NFR (Report-5.4), handoff round 2
+
+---
+
+## System Test NFR - Remaining cases check
+**Timestamp**: 2026-11-27T06:08:56Z
+**Requested by:** Hải Nam
+**User Input**: "thế còn những case nào không"
+**AI Response**: "Read the sheet status columns. Performance: 22 Pass, TC-PERF-018 Not Run. Security: 53 Pass, TC-SEC-051 and TC-SEC-052 Fail. All three not-passed cases are in handoff round 2, so no NFR case is left outside it. Remaining non-test work for Hải Nam: review and merge the KAN-252 PR, record round 2 results in the sheet and Jira and close the KAN bugs, final team report and aidlc-state, commit the docs changes, and clean up systest secrets (fast-sessions.json, the systest test key pair)."
+**Context**: System Test NFR (Report-5.4), handoff round 2
+
+---
+
+## System Test FR - Evidence run on staging (steps 4-5)
+**Timestamp**: 2026-11-27T06:17:36Z
+**Requested by:** Hải Nam
+**User Input**: "(continuation of the 2026-11-27 request: 4. Chạy thêm để có đủ ảnh: WF03-004, 005, 007 và WF04-009. 5. Cập nhật sheet và lưu thư mục proof cho từng lần chạy.)"
+**AI Response**: "Ran ST-WF03-004, 005, 007 and ST-WF04-009 as Round 2 in the automated browser UI on the isolated systest stack (staging 19e7bc00); all Passed (WF03-005 with the Round 1 deviation: sv2 has no active personal key). WF03-004/005 first tries were discarded (harness screenshot before the 5-minute autosave) and repeated; files kept in x-unsaved-draft-try. Sheet Round 2 columns and notes updated; a WF04-009 result first written to the empty row 24 was moved to the correct row 22. _README.txt written or extended for every 2026-11-27 proof folder; WF02-004 log got the BR-U02-10 re-evaluation note. The WF07 sheet had been changed by someone else during the run (Round 2 set to N/A, 27/11 runs relabelled as optional regression); a count-cell edit made there was reverted to the previous values."
+**Context**: System Test FR (Report-5.3), proof collection 2026-11-27
+
+---
+
+## System Test FR - Jira issues for failed cases
+**Timestamp**: 2026-11-27T06:21:27Z
+**Requested by:** Hải Nam
+**User Input**: "Create Jira issues"
+**AI Response**: "Created KAN-253 (Low, DOCX import preview always shows 0 tables, ST-WF01-002) and KAN-254 (Medium, grading page shows only the graded attempt's activity, ST-WF01-008), both Bug, labels system-test and wf01, assigned to Hải Nam, with steps, actual, cause from code, expected and evidence files. Added them to the Defect IDs column of the WF01 sheet (KAN-217, KAN-253 and KAN-220, KAN-254)."
+**Context**: System Test FR (Report-5.3), defects from Round 3 2026-11-27
+
+---
+
+## System Test FR - Review staging and fix plan
+**Timestamp**: 2026-11-27T06:54:48Z
+**Requested by:** Hải Nam
+**User Input**: "pull mới từ staging về xem còn những gì cần sửa"
+**AI Response**: "Pulled staging (5254a684). NFR bugs KAN-241–250 are already fixed in staging by PR #149 (KAN-243 still needs the backup key on the VPS); their Jira issues are still To Do. Open FR defects: KAN-251, KAN-252, KAN-253, KAN-254; WF02-002 and WF02-004 expected results are outdated per BR-U02-10 and BR-U12-10."
+**Context**: System Test FR (Report-5.3), after Round 3 2026-11-27
+
+---
+
+## System Test FR - Next steps proposal
+**Timestamp**: 2026-11-27T06:54:48Z
+**Requested by:** Hải Nam
+**User Input**: "đề xuất nên làm gì tiếp theo để cover hết"
+**AI Response**: "Proposed 5 steps: decisions on KAN-251 and KAN-254, FR bug fixes, NFR bug closure, rebuild systest and regression, wrap-up docs."
+**Context**: System Test FR (Report-5.3), planning
+
+---
+
+## System Test FR - Start the steps
+**Timestamp**: 2026-11-27T06:54:48Z
+**Requested by:** Hải Nam
+**User Input**: "bắt đầu từng bước đi"
+**AI Response**: "Started with the decisions step."
+**Context**: System Test FR (Report-5.3), planning
+
+---
+
+## System Test FR - Low-UI-change options
+**Timestamp**: 2026-11-27T06:54:48Z
+**Requested by:** Hải Nam
+**User Input**: "đề xuất những lựa chọn tránh thay đổi UI nhiều nhất có thể"
+**AI Response**: "Proposed: KAN-251 keep U09 (enrolled students only) and close as not a bug; KAN-254 sum leaves of all attempts in the existing panel; WF02-002/004 update expected results; KAN-252 and KAN-253 fix without UI change."
+**Context**: System Test FR (Report-5.3), decisions
+
+---
+
+## System Test FR - Fixes
+**Timestamp**: 2026-11-27T06:54:48Z
+**Requested by:** Hải Nam
+**User Input**: "Agree, start fixing"
+**AI Response**: "KAN-252: PR #154 (branch fix/kan-252-material-415, MaterialControllerTest 13/13). KAN-253: PR #155 (branch fix/kan-253-docx-table-count, ExamImportDialog tests 11/11, tsc and eslint clean). Started KAN-254 as a sum over attempts."
+**Context**: System Test FR (Report-5.3), code fixes
+
+---
+
+## System Test FR - KAN-254 decision
+**Timestamp**: 2026-11-27T06:54:48Z
+**Requested by:** Hải Nam
+**User Input**: "tôi nghĩ nên để số lượt rời trang của lượt đang chấm thôi"
+**AI Response**: "Dropped the KAN-254 code change (branch never pushed, worktree removed). Closed KAN-254 and KAN-251 in Jira as not a bug with decision comments. Sheet: ST-WF01-008 steps 6 and 8 rewritten (graded attempt only); ST-WF06-005 step 5 rewritten to U09; ST-WF02-002 steps 4–5 and ST-WF02-004 step 4 rewritten per BR-U12-10 and BR-U02-10; notes and Defect IDs updated. WF01-008 and WF06-005 are to be re-run in the regression round."
+**Context**: System Test FR (Report-5.3), decisions and test case updates
+
+---
+
+## System Test FR - Regression timing
+**Timestamp**: 2026-11-27T06:55:44Z
+**Requested by:** Hải Nam
+**User Input**: "Yes, after merge"
+**AI Response**: "Checked origin/staging: still 5254a684, PRs #154 and #155 not merged yet. Regression round waits until both are merged."
+**Context**: System Test FR (Report-5.3), regression planning
+
+---
+
+## System Test FR - Check CI
+**Timestamp**: 2026-11-27T07:05:00Z
+**Requested by:** Hải Nam
+**User Input**: "check pr xem ci xong chưa"
+**AI Response**: "CI finished on both PRs with no failures: #155 4 passed, 1 skipped, mergeable; #154 backend, frontend, deploy-script and GitGuardian passed, images skipped."
+**Context**: System Test FR (Report-5.3), PR status
+
+---
+
+## System Test FR - Merge fix PRs
+**Timestamp**: 2026-11-27T07:06:18Z
+**Requested by:** Hải Nam
+**User Input**: "merge pr vào staging"
+**AI Response**: "Merged PR #154 (KAN-252, merge commit 00410497) and PR #155 (KAN-253, merge commit 557628aa) into staging with merge commits; branches kept. origin/staging is now 557628aa."
+**Context**: System Test FR (Report-5.3), fix PRs
+
+---
+
+## System Test FR - Regression round
+**Timestamp**: 2026-11-27T07:12:00Z
+**Requested by:** Hải Nam
+**User Input**: "Yes, start"
+**AI Response**: "Pulled staging 557628aa into the main checkout and rebuilt the systest backend, worker and frontend images (data kept). Ran the regression in the automated browser UI: ST-WF01-002 Passed (DOCX preview 1 table), ST-WF06-005 Passed, ST-WF01-008 Passed with the revised steps (graded late version shows 1 leave of 10 s). KAN-252 retested with REST calls: 415 instead of 503. KAN-252 and KAN-253 commented and moved to Done. Harness fixes: Draw.io insert menu (Create new, then Draw diagram), a hung process finished from saved state."
+**Context**: System Test FR (Report-5.3), regression after PRs #154 and #155
+
+---
+
+## System Test FR - Skip passed pending cells
+**Timestamp**: 2026-11-27T07:35:00Z
+**Requested by:** Hải Nam
+**User Input**: "sau khi run các case fail xong, các case pending round 2 nếu như đã có đủ proof và pass rồi thì không cần tốn thời gian chạy lại"
+**AI Response**: "Checked the proof folders: WF03-003, WF03-006, WF04-003, WF04-007 and WF04-008 passed in Round 1 and have Round 1 screenshots (recaptured 2026-11-25), so they were not re-run; their Round 2 cells stay Pending."
+**Context**: System Test FR (Report-5.3), regression scope
+
+---
+
+## System Test FR - KAN-251 correction
+**Timestamp**: 2026-11-27T07:45:00Z
+**Requested by:** Hải Nam
+**User Input**: "có br nào nói cụ thể về case này không?"
+**AI Response**: "Found that the KAN-251 fix was already in staging (ca987290, PR #149) and that BR-U05-25 (keep work and grade history of a removed student) and the U09 business logic grading-list step (removed students with attempts listed with leftClass, updated 2026-11-26 for KAN-251) support it; BR-U12-07 covers groups only. The earlier 'not a bug' decision was based on the wrong premise that the fix was not in staging. User chose to keep the fix. ST-WF06-005 step 5 restored (grading list shows sv4 marked Left class, t1 can open it), Round 3 Passed; KAN-251 correction comment added (stays Done, as fixed); aidlc-state corrected."
+**Context**: System Test FR (Report-5.3), KAN-251 decision corrected
+
+---
+
+## System Test FR - Proof folder paths
+**Timestamp**: 2026-11-27T08:40:00Z
+**Requested by:** Hải Nam
+**User Input**: "cho tôi đường dẫn đến thư mục proof"
+**AI Response**: "Gave the local paths of the regression proof folders under .tmp/systemtest/proof-2026-11-25/system test proof/ (WF01 Regression, WF06 Regression, Security Regression)."
+**Context**: System Test FR (Report-5.3), proof location
+
+---
+
+## System Test FR - Consolidate proof for Drive upload
+**Timestamp**: 2026-11-27T08:55:00Z
+**Requested by:** Hải Nam
+**User Input**: "còn proof của các ngày trước để ở đâu? Tổng hợp full vào 1 folder trong ổ E các proof đầy đủ cho tôi để tôi up lên drive, cho tôi biết folder nào cần up toàn bộ, folder nào chỉ up 1 phần ảnh lên https://drive.google.com/drive/u/0/folders/1BDjuKiB0wKyRPmMbkZiPBbJ1G0uWgtCT"
+**AI Response**: "Copied all 27 local proof folders (991 files, about 98 MB, discarded x-* tries left out; originals kept) to E:\SystemTest-Proof-2026-11-27, compared them with the Drive folder by read-only listing, and split them into '1 - Up toan bo thu muc' (21 folders not on Drive) and '2 - Da co tren Drive (chi up them _README.txt)' (6 folders from 2026-11-25 whose images are already on Drive). Wrote _HUONG-DAN-UPLOAD.txt with the mapping to Drive folder names. Nothing was uploaded; the user uploads."
+**Context**: System Test FR (Report-5.3), proof consolidation
+
+---
+
+## System Test FR - Keep the earlier Drive proof folders
+**Timestamp**: 2026-11-27T09:10:00Z
+**Requested by:** Hải Nam
+**User Input**: "các folder sẵn của round 1 wf01 wf06 wf07, round 2 wf03 wf04 thì có cần xóa đi không?"
+**AI Response**: "Read the READMEs of the new folders: they only hold the cases left Pending in the earlier folders (WF01-009; WF06-005/007; WF07-003, 005, 007-010; WF03-004; WF04-009), so the earlier Drive folders are still the evidence for the other cases. Advised keeping them; nothing deleted."
+**Context**: System Test FR (Report-5.3), proof on Drive
+
+---
+
+## System Test FR - Check the Drive upload and propose a README format
+**Timestamp**: 2026-11-27T12:40:00Z
+**Requested by:** Hải Nam
+**User Input**: "tôi đã up lên drive rồi, kiểm tra lại giúp tôi. Đồng thời tôi muốn readme cho toàn bộ folder proof gọn gàng dễ đọc hơn, bạn đề xuất cho tôi nên sửa như thế nào được không"
+**AI Response**: "Read-only check: the 21 FR folders in the Drive folder each match the local file count, and all 21 have _README.txt (the 6 older folders now too); the 6 NFR folders are in 'nfr system test proof' and match by count (Performance R1 88, R2 97, Security R1 93 also by file name; R2 10, R3 1, Regression 2). Proposed a common README layout (summary header, case table, step-to-file list, notes last, one root index for the shared environment text, round READMEs for the NFR folders). Nothing changed on Drive or locally."
+**Context**: System Test FR (Report-5.3), proof upload check and README proposal
+
+---
+
+## System Test FR/NFR - Rewrite proof READMEs
+**Timestamp**: 2026-11-27T14:30:00Z
+**Requested by:** Hải Nam
+**User Input**: "Bạn có thể sửa trực tiếp trên drive không? Nếu có thì hãy xóa các proof này trên máy tôi . Sau đó viết lại toàn bộ readmes theo layout này nhưng bỏ thông tin bản build và tester để ngắn gọn hơn. Nếu có thắc mắc gì thì hỏi ý kiến tôi"
+**AI Response**: "Checked the Drive connector: it cannot change file content and the connected account has no edit or trash right on the README files (owned by the user), so the files cannot be replaced directly; local proof was not deleted. Rewrote the READMEs in E:\SystemTest-Proof-2026-11-27 with the agreed layout (Result line, case table, step -> file codes, notes; no build or tester): 22 existing READMEs replaced, 5 new round READMEs for the NFR folders, and two index files (_README_INDEX_FR.txt, _README_INDEX_NFR.txt). Case titles, results and defects taken from the Report 5.3 and 5.4 sheets. A script checked 453 step codes against the real files (only the 4 intentional 'not retaken' references have no file). Originals stay in .tmp/systemtest/proof-2026-11-25. Found and reported, not changed: WF02 sheet row 19 (group header) holds the Round 3 result of ST-WF02-007 instead of row 20; the 2026-11-27 re-test evidence of PERF-001/004/005/019/020 named in Report 5.4 is not in the local or Drive Round 2 folder; the WF07 'Round 2 (UI, 2026-11-27)' folder is an optional regression per the sheet."
+**Context**: System Test proof (Report 5.3 and 5.4), README rewrite
+
+---
+
+## System Test FR/NFR - README upload method
+**Timestamp**: 2026-11-27T14:40:00Z
+**Requested by:** Hải Nam
+**User Input**: "Tôi xóa, bạn tạo"
+**AI Response**: "Checked Drive: the 22 old _README.txt files are still in place (the NFR Performance R1/R2 and Security R1/R2/R3 folders have none). Mapped each one to its folder; created nothing yet."
+**Context**: System Test proof, README upload to Drive
+
+---
+
+## System Test FR/NFR - Wait for deletion
+**Timestamp**: 2026-11-27T14:41:00Z
+**Requested by:** Hải Nam
+**User Input**: "từ từ đợi tôi xóa đã"
+**AI Response**: "Stopped before creating any file. Gave the list of the 22 old _README.txt files to delete; will create the 27 new READMEs and 2 index files after the user confirms the deletion."
+**Context**: System Test proof, README upload to Drive
+
+---
+
+## System Test FR/NFR - Create new READMEs on Drive
+**Timestamp**: 2026-11-27T13:36:00Z
+**Requested by:** Hải Nam
+**User Input**: "Đã xóa xong"
+**AI Response**: "Checked Drive: 21 of the 22 old _README.txt files were deleted; the one in 'Security - Regression (2026-11-27)' is still there (not trashed). Created 26 new _README.txt files in the other round folders and _README_INDEX.txt in the FR and NFR root folders via the Drive connector (copies staged in .tmp/systemtest/upload). All 28 Drive file sizes match the local files byte for byte. The Security - Regression README is held until the old file is deleted. Local proof not deleted."
+**Context**: System Test proof, README upload to Drive
+
+---
+
+## System Test FR/NFR - Last README on Drive
+**Timestamp**: 2026-11-27T13:39:00Z
+**Requested by:** Hải Nam
+**User Input**: "Đã xóa file đó"
+**AI Response**: "Confirmed the old Security - Regression _README.txt is trashed, then created the new one (656 bytes, matches the local file). Drive now has all 27 new _README.txt files and the 2 _README_INDEX.txt files. Local proof not deleted; asked the user whether to delete it."
+**Context**: System Test proof, README upload to Drive
+
+---
+
+## System Test FR/NFR - Remove local proof folder
+**Timestamp**: 2026-11-27T13:41:00Z
+**Requested by:** Hải Nam
+**User Input**: "Xóa vào thùng rác"
+**AI Response**: "Moved E:\SystemTest-Proof-2026-11-27 (999 files) to the Windows Recycle Bin; confirmed it is listed there (deleted from E:\) and no longer on disk. The source copies in .tmp/systemtest were kept."
+**Context**: System Test proof, local cleanup after Drive upload
+
+---
+
+## Disk usage check (C and E)
+**Timestamp**: 2026-11-27T14:30:00Z
+**Requested by:** Hải Nam
+**User Input**: "kiểm tra xem lại sao ổ C và ổ E lại bị đầy bất thường như thế" (then shared Disk Space Analyzer screenshots: "xem thử dung lượng do tôi dùng disk space analyzer này")
+**AI Response**: "Read-only check, nothing deleted. C: 0.2 GB free of 235.8 GB; E: 18.5 GB free. E abnormal growth: .tmp/systemtest/chrome-profiles holds 788 throw-away Chrome profiles from system-test UI runs (50.9 GB, 23.3 GB of them created on 2026-11-27, none in use), and the Docker data disk E:\DockerData\...\docker_data.vhdx is 32.4 GB with 21.4 GB of reclaimable build cache. C: no large session leftovers; main users are LocalLow game caches (Unity 16.7 GB, Cygames 8.8 GB), pagefile 12.1 GB + hiberfil 6.3 GB, Claude desktop VM 10.3 GB, Codex runtimes (WindowsApps ~7.7 GB + .cache 5.3 GB), Chrome on-device model 4 GB, NVIDIA caches ~7.9 GB, .gradle 5.4 GB. Asked the user which cleanup to run."
+**Context**: Disk space investigation
+
+---
+
+## Disk cleanup on E and integration proof comparison
+**Timestamp**: 2026-11-27T15:20:00Z
+**Requested by:** Hải Nam
+**User Input**: "Dọn cả hai" / "song song với đó xem cho tôi các proof integration test mới nhất đang ở đâu trên máy và so với drive thì đang khác biệt gì?"
+**AI Response**: "Permanently deleted .tmp/systemtest/chrome-profiles (788 throw-away Chrome profiles, about 51 GB; no Chrome process was using them). Docker Desktop was stopped, so it was started again and all build cache was removed (23.13 GB inside the Docker disk); the docker_data.vhdx file on E keeps its 32.4 GB until it is compacted, which needs an administrator (diskpart) and was not done. Integration proof: the latest local copy is E:\FPTUni\sem9_fa26\test_report\Report-5.2_Integration_Test_Proof (23 round folders, 378 files, last changed 2026-11-25 21:52); the Drive copy Report-5.2_Integration_Test_Proof has the same 23 folders and 377 files. Compared path and size of every file: 376 match exactly; only in local are S99_reeval_revised-case.png in IT-U06-M04 Round 1 and Round 2; only on Drive is S99_blocked_reason.png in IT-U06-M04 Round 2. No newer IT proof found elsewhere on E."
+**Context**: Disk cleanup; Report 5.2 proof check
+
+---
+
+## Report 5.2 proof - upload missing images
+**Timestamp**: 2026-11-27T15:17:00Z
+**Requested by:** Hải Nam
+**User Input**: "Upload 2 ảnh"
+**AI Response**: "Uploaded S99_reeval_revised-case.png to IT-U06-M04_Real-AI-provider-calls in 'U06_AI_Connections - Round 1 (UI, 2026-11-22–23)' (109213 bytes) and 'U06_AI_Connections - Round 2 (UI, 2026-11-23)' (108897 bytes) on Drive; sizes match the local files. S99_blocked_reason.png in the Drive Round 2 folder was left in place (the connector cannot remove files it did not create)."
+**Context**: Report 5.2 integration proof sync
+
+---
+
+## System Test NFR - Handoff round 2 results recorded
+**Timestamp**: 2026-11-27T15:27:53Z
+**Requested by:** Hải Nam
+**User Input**: "@\"C:\Users\ADMIN\Downloads\nfr-dot2-proof-full-67fdb893.zip\"
+https://claude.ai/artifact/6RngmS6q43gzbdYLMzigz1#08b4a59c-9237
+đây là kết quả bàn giao đợt 2"
+**AI Response**: "The linked Claude Docs document is not shared with this conversation (access denied), so the review used the zip. Evidence has no secrets (only the fake key sk-test-fake-0000 and 127.0.0.1). KAN-252: PR #154 merged to staging (CI green, diff matches the guide); retest on commit 67fdb893 gives 415 for non-JSON bodies, 400 for empty JSON, no 5xx. TC-SEC-052 on staging: 0 High, 0 Medium, 30 Low (HSTS on 27 responses, XSRF-TOKEN not HttpOnly by design), Pass. TC-PERF-018: key off and Teacher limit 0/1 refused within 10-12 ms (AI_SOURCE_UNAVAILABLE), queued task FAILED without a provider call, Pass. TC-PERF-013 re-measured 1.98-2.21 s. The zip has no TC-SEC-051 evidence, so SEC-051 stays Fail. Updated the sheet (PERF-018 Pass, PERF-013 note, SEC-052 Pass, SEC-053 note) and commented on KAN-252 and KAN-242; plan updated. Jira statuses not changed yet; asked the user."
+**Context**: System Test NFR (Report-5.4), handoff round 2 results
+
+---
+
+## Workspace - Restore GitHub Desktop stash without losing new changes
+**Timestamp**: 2026-11-27T15:32:54Z
+**Requested by:** Hải Nam
+**User Input**: "trước đó tôi muốn restore stash mà khoogn làm mất 2 thay đổi mới"
+**AI Response**: "Restored stash@{0} (GitHub Desktop, staging, 2026-11-27 22:26 +07; base 557628aa) by hand instead of stash pop, because HEAD (7d29cd6f) had appended to the same files. Backed up the current changes to the session scratchpad. audit.md = HEAD + the 355 lines the stash appended + the newer 'Handoff round 2 results recorded' entry; aidlc-state.md = HEAD + the 7 lines from the stash; the NFR plan = stash version + the newer checkbox and round 2 note; .claude/launch.json and backend/.sonar/spring-context-model.json restored from the stash (.sonar left untracked). The stash entry was kept; nothing committed."
+**Context**: Workspace maintenance
+
+---
+
+## System Test NFR - Close verified NFR bugs in Jira
+**Timestamp**: 2026-11-27T15:34:33Z
+**Requested by:** Hải Nam
+**User Input**: "Có, chuyển Done"
+**AI Response**: "Moved KAN-241, 242, 244, 245, 246, 247, 248, 249 and 250 from To Do to Done (resolution Done). KAN-252 was already Done. KAN-243 (TC-SEC-051, backup encryption) stays To Do until the teammate sends its evidence."
+**Context**: System Test NFR (Report-5.4), Jira status update
+
+---
+
+## System Test NFR - Teammate handoff note for round 2
+**Timestamp**: 2026-11-27T15:34:56Z
+**Requested by:** Hải Nam
+**User Input**: "@\"C:\Users\ADMIN\Downloads\ban-giao-nfr-dot2-hai-nam.md\""
+**AI Response**: "Read the teammate's round 2 note: tasks 1-3, 5 and 6 done and Pass (matches the zip already reviewed); TC-SEC-051 not done and handed back because it needs root on the VPS and a production restart. Posted the PERF-013 re-measure (2.21/2.16/1.98 s, Pass) on KAN-248, which the teammate could not post. Sheet already had PERF-018 and SEC-052 as Pass and KAN-242 is Done; PERF-018 passed without a defect, so no ticket is needed. Production HSTS was already confirmed by TC-SEC-040 on 2026-11-26. Remaining: TC-SEC-051 / KAN-243 by someone with root on the VPS; optional kit fix for load-setup.mjs (fixed subject code LDT500)."
+**Context**: System Test NFR (Report-5.4), handoff round 2 results
+
+---
+
+## System Test NFR - Finish remaining NFR cases
+**Timestamp**: 2026-11-27T15:40:01Z
+**Requested by:** Hải Nam
+**User Input**: "tiếp tục hoàn thiện các case còn lại của nfr system test"
+**AI Response**: "Read the Performance and Security tabs: PERF-001..023 and SEC-001..055 are all Pass except TC-SEC-051 (Fail, KAN-243). Added a supporting note to SEC-051: on systest (2026-11-27) the backup with a test public key ran SUCCESS as an encrypted archive and restore with the private key matched the live data (ST-WF06-010/011/017), so encryption works once the key is set. Status kept Fail: the production VPS still has no U03_BACKUP_PUBLIC_KEY, and setting it needs root on the VPS and a production restart (handoff round 2, task 4), which the AI does not run."
+**Context**: System Test NFR (Report-5.4), remaining case TC-SEC-051
+
+---
+
+## System Test NFR - SEC-051 owner decision
+**Timestamp**: 2026-11-27T15:40:43Z
+**Requested by:** Hải Nam
+**User Input**: "Tôi tự làm"
+**AI Response**: "Hải Nam will set U03_BACKUP_PUBLIC_KEY on the production VPS personally. Pointed to the step-by-step guide .tmp/systemtest/sec051-backup-key-guide.md (key pair made on the user's own machine, private key kept off the VPS, Drive, git and chat; tell the team before the production restart). The AI checks the next Drive backup once it is downloaded to .tmp/systemtest/backup-check/."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243
+
+---
+
+## System Test NFR - SEC-051 step-by-step guide on drive E
+**Timestamp**: 2026-11-27T15:42:49Z
+**Requested by:** Hải Nam
+**User Input**: "chỉ tôi từng bước cụ thể, và tôi muốn đặt ở ổ E"
+**AI Response**: "Gave step-by-step commands for TC-SEC-051 with the key folder E:\alap-backup-key (outside the repo): generate RSA 4096 with Git's openssl, export the public key as one line of base64, back up the private key, set U03_BACKUP_PUBLIC_KEY in /opt/platform/infra/.env (project name platform), restart backend and worker, check the key length in both containers, then check the next Drive backup. The AI runs no VPS command and never sees the private key."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243
+
+---
+
+## System Test NFR - SEC-051 key set on production
+**Timestamp**: 2026-11-27T15:51:54Z
+**Requested by:** Hải Nam
+**User Input**: "root@vps-alapedu:/opt/platform/infra# docker ps --format 'table {{.Names}}\t{{.Status}}' | grep -E 'platform-(backend|worker)'
+platform-worker-1             Up About a minute (healthy)
+platform-backend-1            Up About a minute (healthy)
+root@vps-alapedu:/opt/platform/infra# for c in platform-backend-1 platform-worker-1; do echo \"$c: $(docker exec \"$c\" sh -c 'printf %s \"$U03_BACKUP_PUBLIC_KEY\" | wc -c')\"; done
+platform-backend-1: 736
+platform-worker-1: 736"
+**AI Response**: "Part B is done: production backend and worker restarted and healthy, and both containers have U03_BACKUP_PUBLIC_KEY of 736 characters (RSA 4096 public key). Created .tmp/systemtest/backup-check/ for the next backup file. Next: part C (run a backup, check Drive sharing is Restricted, download the file for the ALAPBK01 check)."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243
+
+---
+
+## System Test NFR - SEC-051 where to find the backup on Drive
+**Timestamp**: 2026-11-27T15:54:35Z
+**Requested by:** Hải Nam
+**User Input**: "tìm gg drive thế nào"
+**AI Response**: "Explained from DriveBackupStore: with a personal Drive (OAuth), each backup run is a folder named by its run id inside 'backups' in the app folder (GOOGLE_DRIVE_FOLDER_NAME), and the file is always called archive.alapbk; WAL files are in 'wal'. Sign in to the Google account that owns the OAuth refresh token, search for archive.alapbk and take the newest one. The folder name can be read on the VPS with grep (not a secret)."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243
+
+---
+
+## System Test NFR - SEC-051 production backup pending
+**Timestamp**: 2026-11-27T15:59:39Z
+**Requested by:** Hải Nam
+**User Input**: "[Screenshot of the production Admin dashboard: Backups card shows Backup enabled, Daily at 22:58:00 (Asia/Ho_Chi_Minh), Next run 22:58 28/11/26, Last run Pending, Start/End/Size empty, Last success: No successful backup yet, Failures in 7 days: 0; today's square highlighted]"
+**AI Response**: "Explained that the run for 27/11 was created at 22:58 VN (about one minute before the screenshot) and shows Pending while pg_basebackup runs, because the start time is committed only at the end (seen on systest, ST-WF06-012); the systest run took about 3 minutes. Asked to wait 5-10 minutes and reload: if Succeeded, find archive.alapbk on Drive; if Failed or still Pending after about 20 minutes, send the worker log lines about the backup (command given, no secrets). Noted that production has no earlier successful backup, so this is its first run. Restore the old backup time after the check."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243
+
+---
+
+## System Test NFR - SEC-051 first production backup failed
+**Timestamp**: 2026-11-27T16:15:44Z
+**Requested by:** Hải Nam
+**User Input**: "[Screenshot of the production Admin dashboard: Backups card shows today's square red, Last run Failed, Start empty, End 23:13 27/11/26, Size empty, Last success: No successful backup yet, 'Backup thất bại. Vui lòng liên hệ người vận hành.', Failures in 7 days: 1; bell shows 1 alert]"
+**AI Response**: "The first production backup failed at 23:13, about 15 minutes after 22:58, which matches the end of the retry schedule (30 s, 1, 2, 4, 8 min). Likely causes from scripts/backup/README.md and the compose file: the backup_replicator role missing on a database volume created before 2026-11-26, BACKUP_DB_PASSWORD empty, or the Drive connection not set in the worker. Gave read-only diagnostic commands for the VPS (worker log lines about the backup, role check in Postgres, lengths of the backup env vars in the worker, archive_mode and WAL count); none prints a secret value. No fix applied yet; TC-SEC-051 stays Fail."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243
+
+---
+
+## System Test NFR - SEC-051 cause of the failed production backup
+**Timestamp**: 2026-11-27T16:18:48Z
+**Requested by:** Hải Nam
+**User Input**: "[Pasted VPS terminal output, IP addresses redacted: ssh root@<VPS-IP>; login banner (Ubuntu 24.04.5, last login from <IP>); worker log: 'Việc BACKUP_RUN key=backup:2026-11-27 lỗi tạm, thử lại sau 30s/1m/2m/4m/8m' from 15:58:13Z (and a second retry chain from 16:03:37Z), ending 16:13:44Z 'thất bại: Hết lượt thử lại: Xử lý việc nền thất bại'; role check for backup_replicator printed nothing; worker env lengths BACKUP_DB_PASSWORD 48, GOOGLE_DRIVE_OAUTH_CLIENT_ID 72, GOOGLE_DRIVE_OAUTH_REFRESH_TOKEN 102, GOOGLE_DRIVE_FOLDER_NAME 20, GOOGLE_DRIVE_FOLDER_ID 0, GOOGLE_BACKUP_FOLDER_ID 0, GOOGLE_SHARED_DRIVE_ID 0; archive_mode on; /wal-archive 0 files]"
+**AI Response**: "Cause: the production database has no backup_replicator role (the volume was created before 2026-11-26, so infra/postgres/init/01-roles.sh never created it; scripts/backup/README.md section 3 lists this as a one-time step). pg_basebackup cannot log in, so every try failed. Drive and BACKUP_DB_PASSWORD are set; pg_hba.conf already allows backup_replicator. Gave commands to check BACKUP_DB_PASSWORD in the Postgres container and create the role with the password passed as a psql variable (never typed or printed). Today's slot is used by the failed run (one run per day), so the retry is done by setting the daily time to shortly after midnight (28/11) instead of editing the database. TC-SEC-051 stays Fail."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243
+
+---
+
+## System Test NFR - Check NFR proof on Drive
+**Timestamp**: 2026-11-27T16:29:36Z
+**Requested by:** Hải Nam
+**User Input**: "trong lúc chờ thì xem đã có đủ proof cho nfr system test trên drive chưa"
+**AI Response**: "Read-only check of Drive folder 'nfr system test proof': Performance Round 1/2, Security Round 1/2/3 and Regression (all 2026-11-26/27 runs by Hải Nam) are there, and every case folder named in the sheet exists. Missing: both teammate re-tests of 2026-11-27 (files on Drive are all dated 25-26/11; perf001 machine.txt, perf018.mjs, kan252-retest.json, perf013-enroll.mjs not found). Built E:\NFR-Proof-Retest-2026-11-27 (63 proof files from the two teammate zips, no secrets or public IPs found by scan) as 'Performance - Round 3 (retest, 2026-11-27)' (001, 004, 005, 013 dot 1/2, 018, 019, 020) and 'Security - Round 4 (retest, 2026-11-27)' (036, 052, 053 with kan252-retest), with a _README.txt in each and an updated _README_INDEX.txt. Updated the sheet evidence paths of PERF-001/004/005/013/018/019/020 and SEC-036/052/053 to the new folder names. SEC-051 production evidence is still to come after the backup."
+**Context**: System Test NFR (Report-5.4), proof on Drive
+
+---
+
+## System Test NFR - Check that the Report-5.4 tabs agree
+**Timestamp**: 2026-11-27T16:44:42Z
+**Requested by:** Hải Nam
+**User Input**: "https://docs.google.com/spreadsheets/d/1aUV3pcqhlUkKUmF5nxA4WsKIKjSZGG7paJHQqpTO2TA/edit?gid=945645517#gid=945645517
+trong lúc đó xem xem các sheet đã khớp chưa"
+**AI Response**: "Compared Cover, Test Statistics, Security and Performance. Counts already matched the case rows (Security 54 Pass / 1 Fail, Performance 23 Pass, total 77/1 of 78, pass rate 98.7%; by priority Medium 6/1). Out of date: the Test Statistics notes still described Round 1 (68 Pass, 9 Fail, 1 Not Run), and the Cover had only version 1.0 and still said TC-PERF-001 had no Jira ticket. Updated: Test Statistics notes to the 27/11 status; Cover record of change row 1.1 (27/11/2026, re-tests, PERF-018 rewritten, PERF-001 linked to KAN-244, SEC-051 still Fail) with the table format copied from row 1.0; Version 1.1 and Document Code SEP490-G21_System_Test_NFRs_v1.1 on Cover and Test Statistics. Issue date kept 26/11/2026."
+**Context**: System Test NFR (Report-5.4), sheet consistency
+
+---
+
+## System Test NFR - SEC-051 backup re-run started
+**Timestamp**: 2026-11-27T17:01:52Z
+**Requested by:** Hải Nam
+**User Input**: "[Screenshot of the production Admin dashboard: Backups card shows 27/11 square red (Failed) and 28/11 square highlighted; Backup enabled, Daily at 00:01:00 (Asia/Ho_Chi_Minh), Next run 00:01 29/11/26; Last run Pending, Start/End/Size empty; Last success: No successful backup yet; Failures in 7 days: 1]"
+**AI Response**: "The 28/11 run was created at 00:01 and shows Pending while it runs (start time is written only at the end). Asked to wait 5-10 minutes and reload, and to confirm the backup_replicator role was created (the output of that step was not sent); if it fails again, send the worker log."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243
+
+---
+
+## System Test NFR - SEC-051 backup role confirmed
+**Timestamp**: 2026-11-27T17:03:11Z
+**Requested by:** Hải Nam
+**User Input**: "root@vps-alapedu:~# docker exec platform-postgres-1 sh -c \"psql -U \\"\\\" -d \\"\\\" -tAc \\"select rolname, rolreplication from pg_roles where rolname='backup_replicator'\\"\"
+backup_replicator|t"
+**AI Response**: "The backup_replicator role now exists on production with REPLICATION, so the cause of the 27/11 failure is fixed. Waiting for the 28/11 00:01 run to finish."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243
+
+---
+
+## System Test NFR - SEC-051 first successful production backup
+**Timestamp**: 2026-11-27T17:10:15Z
+**Requested by:** Hải Nam
+**User Input**: "[Screenshot of the production Admin dashboard: Backups card shows 27/11 red (Failed) and 28/11 green (Succeeded); Daily at 00:01:00 (Asia/Ho_Chi_Minh), Next run 00:01 29/11/26; Last run Succeeded, Start 00:08 28/11/26, End 00:08 28/11/26, Size 7,946,618 B, Last success 00:08 28/11/26, Failures in 7 days: 1]"
+**AI Response**: "First successful production backup (28/11 00:08, 7,946,618 B) after the backup_replicator role was created. Saved the 27/11 failed and 28/11 succeeded dashboard screenshots to E:\NFR-Proof-Retest-2026-11-27\Security - Round 4 (retest, 2026-11-27)\TC-SEC-051_Backups. Next: check the Drive file is Restricted and download it to .tmp/systemtest/backup-check/ for the ALAPBK01 check."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243
+
+---
+
+## System Test NFR - SEC-051 Drive sharing is Restricted
+**Timestamp**: 2026-11-27T17:12:05Z
+**Requested by:** Hải Nam
+**User Input**: "[Screenshot of the Google Drive Share dialog for archive.alapbk: only the owner account (e-mail redacted here) has access; General access: Restricted, 'Only people with access can open with the link'] như này được chưa"
+**AI Response**: "Confirmed: the production backup file is private (owner only, General access Restricted), which meets the 'file is private' part of TC-SEC-051. Saved the screenshot with the owner e-mail blanked as 03-drive-share-restricted.png in the SEC-051 evidence folder. The backup file has not been downloaded yet (.tmp/systemtest/backup-check/ is empty); still needed for the ALAPBK01 and pg_restore check."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243
+
+---
+
+## System Test NFR - SEC-051 Pass, all NFR cases Pass
+**Timestamp**: 2026-11-27T17:15:03Z
+**Requested by:** Hải Nam
+**User Input**: "đã tải về"
+**AI Response**: "Checked .tmp/systemtest/backup-check/archive.alapbk (production backup 28/11 00:08): 7,946,618 B (matches the dashboard), SHA-256 934a6e6a...e8001e5, first 8 bytes ALAPBK01; without the private key pg_restore says 'input file does not appear to be a valid archive', not tar or gzip, 0 readable SQL text, entropy 8.0 bits/byte (copy in the systest Postgres container removed afterwards). Wrote 04-archive-check.txt and updated the Round 4 README and _README_INDEX.txt in E:\NFR-Proof-Retest-2026-11-27. Sheet: TC-SEC-051 Pass with the re-test note; Test Statistics now 78/78 Pass (formulas), notes and Cover 1.1 row updated. Jira KAN-243: result comment and moved to Done. Plan note added. The downloaded production backup is still in .tmp/systemtest/backup-check/."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 / KAN-243 closed
+
+---
+
+## System Test NFR - Keep downloaded production backup
+**Timestamp**: 2026-11-27T17:17:26Z
+**Requested by:** Hải Nam
+**User Input**: "Giữ lại"
+**AI Response**: "Kept .tmp/systemtest/backup-check/archive.alapbk (encrypted production backup of 28/11) as asked; the .tmp folder is git-ignored, so it will not be committed."
+**Context**: System Test NFR (Report-5.4), TC-SEC-051 follow-up
+
+---
+
+## System Test NFR - Retest proof uploaded to Drive
+**Timestamp**: 2026-11-27T17:18:18Z
+**Requested by:** Hải Nam
+**User Input**: "đã tải len drive"
+**AI Response**: "Read-only check of Drive 'nfr system test proof': 'Performance - Round 3 (retest, 2026-11-27)' and 'Security - Round 4 (retest, 2026-11-27)' exist; only one _README_INDEX.txt remains and its size (2,131 B) equals the new local file. Spot check of 10 key files across both folders (SEC-051 screenshots, kan252-retest.json, perf018.mjs, perf013-enroll.mjs, machine.txt, result-leave-2.json, both ZAP reports, a PERF-018 screenshot) found all of them with the uploaded dates. Every evidence path in the sheet now exists on Drive."
+**Context**: System Test NFR (Report-5.4), proof on Drive complete
+
+---
+
+## System Test Report 5.3 — kiểm tra 3 case Failed (chỉ đọc)
+**Timestamp**: 2026-11-28T10:00:00Z
+**Requested by:** Hải Nam
+**User Input**: "không sửa sheet, check xem 3 case failed đã sửa test lại có bằng chứng pass chưa"
+**AI Response**: "Không sửa sheet. ST-WF01-002 (KAN-253 Done, fix 1e1d8948 qua 557628aa) và ST-WF01-008 (KAN-254 Done, not a bug, sửa bước) đã regression Pass, có ảnh + log trên Drive thư mục WF01 Regression; cột Round 3 vẫn ghi Failed. ST-WF06-009 chưa có Jira, chưa retest, không có bằng chứng; code hiện tại (BackupSettingDefinitions, commit 40a32b5a7) cố ý cho bật backup khi chưa đặt giờ, trái BR-U03-88 trong business-rules.md — cần chốt sửa code hay sửa BR/test case."
+**Context**: Construction — System Test, kiểm tra trạng thái defect Report 5.3
+
+---
+
+## System Test NFR - Đưa script NFR vào repo và gỡ xung đột audit.md
+**Timestamp**: 2026-11-29T03:30:00Z
+**Requested by:** Hải Nam
+**User Input**: "ok làm giúp tôi" then "Yes, keep both"
+**AI Response**: "Chép script NFR từ .tmp/systemtest sang scripts/nfr/ (k6 PERF-001…005/008/009/015, SEC-004/048/049; script Node perf/sec/zap; setup-fixtures, seed-load-accounts, load-setup, routes; systest/compose.override.yml, envchange.override.yml, e2e-env.ps1, stack.env.example; README bảng case → script). Thêm state.mjs: file riêng của stack đọc từ NFR_STATE_DIR (mặc định .tmp/systemtest), k6 từ K6_BIN; bỏ đường dẫn cứng E:/k6 và ../load-ids.json. Rà secret/email/IP: không có giá trị nào của stack.env. node --check và k6 inspect pass; kan252-retest.mjs PASS và k6 perf009 chạy được từ vị trí mới. Gỡ xung đột audit.md (do khôi phục stash khi pull) bằng cách giữ cả hai bên, thêm dấu phân cách. Chưa commit."
+**Context**: Construction - System Test NFR, công cụ test
+
+---
+
+## System Test NFR - PR script NFR và GitGuardian
+**Timestamp**: 2026-11-29T04:10:00Z
+**Requested by:** Hải Nam
+**User Input**: "Yes, open PR" then "pr bị failed" then "vẫn bị failed" then "I'll mark in GitGuardian"
+**AI Response**: "Mở PR #163 (test/nfr-scripts → staging), chỉ gồm scripts/nfr. GitGuardian báo mật khẩu ghi cứng (mật khẩu dùng một lần của tài khoản test systest và mật khẩu sai cố ý trong TC-SEC-002/036/048): commit 3895249d sinh giá trị lúc chạy, bằng chứng chỉ ghi độ dài; TC-SEC-002 chạy lại PASS; commit f7d2e1c4 tách e-mail giả khỏi mật khẩu trong sec048. Backend, frontend, deploy-script pass. Force-push để gộp commit bị chặn; người dùng tự đánh dấu các incident của commit 808e1549 trên GitGuardian."
+**Context**: Construction - System Test NFR, PR công cụ test
+
+---
+
+## System Test NFR - Tài liệu trình bày hội đồng
+**Timestamp**: 2026-11-29T04:30:00Z
+**Requested by:** Hải Nam
+**User Input**: "merge vào staging" then "tạo 1 file md giúp tôi làm chủ phần test nfr cho cả performance và security để trình bày với hội đồng. Thêm cả cách chạy các test như thế nào theo bước rõ ràng và câu lệnh để dễ dàng copy khi trình bày với hội đồng"
+**AI Response**: "Merge PR #163 vào staging (merge commit a8f51da2). Tạo aidlc-docs/construction/build-and-test/nfr-system-test-presentation-guide.md: tóm tắt 78/78 Pass, phạm vi NFR/SEC, môi trường và công cụ, bảng kết quả 23 Performance và 55 Security theo OWASP, 11 lỗi Jira với cách sửa theo commit, các bước chuẩn bị, kịch bản demo (k6 dashboard; sec-batch1 TC-SEC-015/021/047 chạy thử PASS trong 8 s; kan252-retest), lệnh chạy từng case, dựng stack từ đầu, câu hỏi thường gặp, hạn chế, xử lý sự cố. Chưa commit."
+**Context**: Construction - System Test NFR, chuẩn bị bảo vệ
+
+---
+
+## System Test NFR - Thêm mục bằng chứng vào tài liệu trình bày
+**Timestamp**: 2026-11-29T04:45:00Z
+**Requested by:** Hải Nam
+**User Input**: "khi hội đồng hỏi bọn em lấy bằng chứng ở đâu thì trả lời thế nào?" then "thêm phần này vào file hướng dẫn"
+**AI Response**: "Đọc danh sách thư mục NFR trên Drive (Performance Round 1–3, Security Round 1–4, Security Regression, _README_INDEX.txt). Thêm mục 14 'Bằng chứng ở đâu' vào nfr-system-test-presentation-guide.md: câu trả lời mẫu, cấu trúc thư mục, file trong mỗi case, chuỗi Fail → Jira → Pass, chuẩn bị. Chưa commit."
+**Context**: Construction - System Test NFR, chuẩn bị bảo vệ
+
+---
+
+## Build and Test - Tài liệu trình bày Unit, Integration, System Test FR
+**Timestamp**: 2026-11-29T07:15:00Z
+**Requested by:** Hải Nam
+**User Input**: "làm hướng dẫn tương tự với các tầng unit test, integration test, system test fr, mỗi test level 1 file md."
+**AI Response**: "Khôi phục nfr-system-test-presentation-guide.md (bị mất sau khi chuyển nhánh) từ nội dung đã viết. Tạo 3 file trong aidlc-docs/construction/build-and-test/: unit-test-presentation-guide.md (Report 5.1: 354 case, 346/8 vòng 1, KAN-155, KAN-234…240), integration-test-presentation-guide.md (Report 5.2: 173 case, 164/7/2, KAN-215, KAN-216, 5 case sửa kịch bản), system-test-fr-presentation-guide.md (Report 5.3: 72 case, 60/12 vòng 1, Jira theo workflow, ST-WF06-009 đã có bản sửa KAN-255 PR #161 nhưng chưa retest). Mỗi file có tóm tắt, phạm vi, công cụ, kết quả, lỗi, chuẩn bị, kịch bản demo, lệnh, câu hỏi, hạn chế, xử lý sự cố, bằng chứng. Đã chạy thử lệnh demo: AuthServiceTest 29/0, GradingServiceTest 41/0, retest KAN-235 1/0, AcademicsServiceTest KAN-155 1/0, GradingPromptBuilderTest 19/0, ArchitectureTest 3/0, SessionStoreIntegrationTest 24/0 (31 s), PlatformWorkflowIntegrationTest 39/0 (150 s), Vitest toàn bộ Pass (~7 phút), scripts/e2e/auth.mjs 25/25 và auth-otp.mjs 16/16 trên systest. Không sửa sheet. Chưa commit."
+**Context**: Construction - Build and Test, chuẩn bị bảo vệ
+
+---
+
 ## Kiểm tra lỗi toàn dự án
 **Timestamp**: 2026-11-29T11:45:00Z
 **Requested by:** Đào Chí Cường
@@ -16530,5 +17137,14 @@ check xem còn case nào chưa được thực hiện hay còn failed không?" t
 **User Input**: "merge #167 vào staging rồi merge #166 lên main"
 **AI Response**: "PR #167 xung đột với staging ở aidlc-docs/audit.md (PR #168 cũng ghi thêm mục cuối file). Merge origin/staging vào nhánh fix/dashboard-mcp-token-label, giữ cả hai phía theo thứ tự thời gian, push; sau đó merge #167 vào staging và #166 lên main khi CI đạt."
 **Context**: Construction - đưa bản sửa i18n từ staging lên main theo yêu cầu người dùng.
+
+---
+
+## Merge main ngược về staging
+**Timestamp**: 2026-11-29T14:00:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "merge main ngược về staging"
+**AI Response**: "Merge origin/main (ab570e6b, merge PR #166) vào staging bằng merge commit, không xung đột, không đổi mã; push lên origin/staging để main và staging đồng bộ lịch sử."
+**Context**: Construction - đồng bộ nhánh sau khi phát hành lên main.
 
 ---

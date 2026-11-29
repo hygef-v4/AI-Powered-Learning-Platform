@@ -12,10 +12,25 @@ export default function () {
   const t0 = Date.now();
   for (let i = 1; i <= 32; i++) {
     const correct = i > 30;
-    const body = correct ? { email: __ENV.OK_EMAIL, password: __ENV.TEST_ACCOUNT_PASSWORD } : { email: UNKNOWN_EMAIL, password: wrongPassword(i) };
+    const body = correct
+      ? { email: __ENV.OK_EMAIL, password: __ENV.TEST_ACCOUNT_PASSWORD }
+      : { email: UNKNOWN_EMAIL, password: wrongPassword(i) };
     const r = http.post(`${APP}/api/v1/auth/login`, JSON.stringify(body), H);
-    let code = null; try { code = r.json("code"); } catch (e) { /* no body */ }
-    rows.push({ n: i, password: correct ? "correct" : "wrong", status: r.status, code, retryAfter: r.headers["Retry-After"] || null, ms: Math.round(r.timings.duration), atSec: ((Date.now() - t0) / 1000).toFixed(1) });
+    let code = null;
+    try {
+      code = r.json("code");
+    } catch (e) {
+      /* no body */
+    }
+    rows.push({
+      n: i,
+      password: correct ? "correct" : "wrong",
+      status: r.status,
+      code,
+      retryAfter: r.headers["Retry-After"] || null,
+      ms: Math.round(r.timings.duration),
+      atSec: ((Date.now() - t0) / 1000).toFixed(1),
+    });
   }
   console.log("ROWS " + JSON.stringify(rows));
 }

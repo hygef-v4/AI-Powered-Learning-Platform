@@ -1686,3 +1686,10 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 
 - [x] Một container PostgreSQL dùng chung cho mỗi JVM test, mỗi lớp test một database riêng (`SharedPostgres`). Surefire chạy 3 fork, lượt `serial-tests` cho lớp có tag `serial`, profile `quick` bỏ tag `slow` và `perf`. Không đổi code production.
 - [x] `mvn verify` 2.750 test: 29:12 → 15:02, 0 lỗi, guard CI qua. [Kết quả](construction/build-and-test/2026-11-27/2026-11-27-backend-test-speed-results.md). Chưa commit, chưa đo trên runner CI.
+
+## 2026-11-27 — Kiểm thử hệ thống: sửa lỗi sau vòng 3
+
+- [x] KAN-252 (API học liệu trả 503 thay vì 415 khi body không phải JSON): PR #154, giữ mã 4xx trong `MaterialExceptionHandler`. KAN-253 (xem trước DOCX luôn 0 bảng): PR #155, đếm khối TABLE ở frontend. Không đổi UI hay API. Hai PR đã merge vào staging (557628aa).
+- [x] KAN-254 đóng, không phải lỗi: trang chấm chỉ tính rời trang của lượt đang chấm; đã sửa ca ST-WF01-008. Expected result ST-WF02-002, 004 sửa theo BR-U12-10, BR-U02-10.
+- [x] KAN-251 đã sửa trong staging từ PR #149 (ca987290): danh sách chấm giữ sinh viên đã rời lớp có lượt làm, nhãn "Left class" (BR-U05-25, U09 business logic). Ca ST-WF06-005 giữ expected result này.
+- [x] Dựng lại systest ở staging 557628aa và chạy hồi quy: ST-WF01-002, ST-WF01-008 (bước sửa), ST-WF06-005 (Round 3) đạt; KAN-252 trả 415. KAN-252, 253 đóng. Các ô Round 2 còn Pending (WF03-003, 006; WF04-003, 007, 008) không chạy lại vì Round 1 đã đạt và có ảnh.
