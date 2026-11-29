@@ -33,6 +33,8 @@ A short form of this note is printed under every diagram.
 
 Notifications and email (old BF-10) and AI requests (old BF-08) appear as steps inside the flows that trigger them.
 
+**Horizontal versions (2026-11-27).** [horizontal/](horizontal/) holds the same five flows drawn as horizontal swimlanes (lanes are rows, the flow runs from left to right) for slides and landscape pages. They have the same steps, numbers and labels as the vertical diagrams below, so the activity tables apply to both. Each flow has a `.drawio` file and a 2× PNG; `ALAP-Main-Business-Flows-horizontal.drawio` contains all five pages.
+
 ## Council feedback coverage
 
 | Council comment | Where it is addressed |
