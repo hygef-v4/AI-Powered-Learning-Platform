@@ -6,7 +6,7 @@ import { acceptAttribute, checkFile, type PurposePolicy } from "@/features/files
 import { AiSourcePicker, type SourceChoice } from "@/shared/ai";
 import { Alert, Button, Dialog, Field, FileDropZone, Icon, IconButton, Select, Textarea, TextInput } from "@/shared/ui";
 import { AiProgress, ReferencePicker, type SourceUpload } from "./AiDraftDialog";
-import { AiRequestLength, MAX_AI_REQUEST_LENGTH } from "./AiRequestLength";
+import { MAX_AI_REQUEST_LENGTH } from "./AiRequestLength";
 import { describeAiFailure } from "@/shared/api/errorMessages";
 import { SearchPicker } from "./SearchPicker";
 import { TemplateFileField } from "./TemplateFileField";
@@ -14,13 +14,10 @@ import { checkImportFiles, IMPORT_ACCEPT, importKindOf } from "../model/importFi
 import { savePendingImport } from "../model/pendingImports";
 import { assignmentsApi, type CreateInput } from "../api";
 import { Choice, ChoiceHint as Hint } from "./Choice";
-import { describeError, parseQuestionCount, parseQuestionPoints, requestRef, requiresAiDraftReview } from "../model/format";
-import { QuestionCountField } from "./QuestionCountField";
-import { QuestionPointsField } from "./QuestionPointsField";
+import { describeError, requestRef, requiresAiDraftReview } from "../model/format";
 import { extractTemplateText } from "../model/templateText";
 import { type AiDraft, type AssignmentDetail, type CopySource, type Material } from "../model/types";
 import { msg } from "@/i18n/msg";
-import { formatDate } from "@/shared/dateTime";
 import { LOCALES, LOCALE_NAMES } from "@/i18n/locales";
 
 type Props = {
@@ -84,8 +81,6 @@ export function CreateAssignmentDialog({ target, onClose, onCreated }: Props) {
   const [aiTemplateId, setAiTemplateId] = useState("");
   const [aiTemplateFile, setAiTemplateFile] = useState<File | null>(null);
   const [preserveTemplatePoints, setPreserveTemplatePoints] = useState(false);
-  const [questionCountText, setQuestionCountText] = useState("");
-  const [questionPointsText, setQuestionPointsText] = useState("");
   const [materials, setMaterials] = useState<Material[] | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [uploads, setUploads] = useState<SourceUpload[]>([]);
@@ -111,13 +106,12 @@ export function CreateAssignmentDialog({ target, onClose, onCreated }: Props) {
   const options = candidates.map((item) => ({ id: item.id, label: item.title }))
     .filter((option) => option.id !== sourceId);
   const picked = candidates.find((item) => item.id === sourceId);
-  const subjectTemplates = (sources ?? []).filter((source) => source.kind === "SUBJECT").flatMap((source) => source.assignments);
-  const templateName = aiTemplateFile?.name ?? subjectTemplates.find((item) => item.id === aiTemplateId)?.title;
+  // Mẫu đề của Tạo từ AI: cùng danh sách Đề có sẵn (đề mẫu của môn, bài mình tạo ở lớp này và lớp khác cùng môn), trừ bài đã
+  // ngưng giao (yêu cầu 2026-11-30).
+  const aiTemplates = candidates.filter((item) => item.status !== "RETIRED");
+  const templateName = aiTemplateFile?.name ?? aiTemplates.find((item) => item.id === aiTemplateId)?.title;
   const canPreserveTemplatePoints = !!aiTemplateId && !aiTemplateFile && kind !== "PRACTICE";
   const keepTemplatePoints = canPreserveTemplatePoints && preserveTemplatePoints;
-  const showQuestionPoints = kind !== "PRACTICE" && !keepTemplatePoints;
-  const questionPoints = showQuestionPoints ? parseQuestionPoints(questionPointsText) : [];
-  const questionCount = keepTemplatePoints || questionPoints?.length ? undefined : parseQuestionCount(questionCountText);
   const locked = busy || !!created;
   // Bài đã tạo cho AI: không đổi tiêu đề, cách tạo, loại nữa; vẫn sửa được mẫu đề, tài liệu, yêu cầu để thử lại.
   const setupLocked = locked || !!aiCreated;
@@ -231,10 +225,8 @@ export function CreateAssignmentDialog({ target, onClose, onCreated }: Props) {
       preserveTemplateQuestionPoints: keepTemplatePoints || undefined,
       source: choice.source,
       provider: choice.source === "PERSONAL" ? choice.provider ?? undefined : undefined,
-      options: { profile: "AUTO", language,
-        targetPoints: keepTemplatePoints || questionPoints?.length ? undefined : AI_TARGET_POINTS,
-        ...(questionCount ? { questionCount } : {}),
-        ...(questionPoints?.length ? { questionPoints } : {}) },
+      // Số câu và điểm từng câu do yêu cầu quyết định (yêu cầu 2026-11-30: bỏ hai ô này khỏi popup).
+      options: { profile: "AUTO", language, targetPoints: keepTemplatePoints ? undefined : AI_TARGET_POINTS },
       requestRef: requestRef(),
     });
     while (draft.status === "PENDING") {
@@ -273,14 +265,6 @@ export function CreateAssignmentDialog({ target, onClose, onCreated }: Props) {
     }
     if (ai && uploads.some((item) => item.status !== "READY")) {
       setError(msg("assignments.components.CreateAssignmentDialog.waitForUploadsToFinish"));
-      return;
-    }
-    if (ai && questionPoints === null) {
-      setError(msg("assignments.components.QuestionPointsField.invalid"));
-      return;
-    }
-    if (ai && questionCount === null) {
-      setError(msg("assignments.components.AiDraftDialog.theNumberOfQuestionsMust"));
       return;
     }
     if (ai && !choice) {
@@ -426,8 +410,8 @@ export function CreateAssignmentDialog({ target, onClose, onCreated }: Props) {
                       setPreserveTemplatePoints(false);
                     }}>
                   <SearchPicker id="ai-template" label={msg("assignments.components.CreateAssignmentDialog.template")} placeholder={msg("assignments.components.CreateAssignmentDialog.chooseATemplateOrUpload")} disabled={busy}
-                    optionIcon="assignment" loading={sources === null} emptyText={msg("assignments.components.CreateAssignmentDialog.theSubjectHasNoTemplates")} onOpen={loadSources}
-                    options={subjectTemplates.filter((item) => item.id !== aiTemplateId).map((item) => ({ id: item.id, label: item.title, hint: item.createdAt ? formatDate(item.createdAt) : undefined }))}
+                    optionIcon="assignment" loading={sources === null} emptyText={msg("assignments.components.CreateAssignmentDialog.noAssignmentsToCopyYet")} onOpen={loadSources}
+                    options={aiTemplates.filter((item) => item.id !== aiTemplateId).map((item) => ({ id: item.id, label: item.title }))}
                     onPick={(id) => { setAiTemplateFile(null); setAiTemplateId(id); setPreserveTemplatePoints(false); }}
                     selected={templateName ? { label: templateName, clearLabel: msg("assignments.components.CreateAssignmentDialog.removeTemplate"),
                       onClear: () => { setAiTemplateId(""); setAiTemplateFile(null); setPreserveTemplatePoints(false); } } : undefined}
@@ -452,18 +436,6 @@ export function CreateAssignmentDialog({ target, onClose, onCreated }: Props) {
                   {msg("assignments.components.CreateAssignmentDialog.preserveTemplatePoints")}
                 </label>
               )}
-              {!keepTemplatePoints && (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <QuestionCountField id="create-ai-question-count"
-                    value={questionPoints?.length ? String(questionPoints.length) : questionCountText}
-                    onChange={setQuestionCountText} invalid={questionCount === null}
-                    disabled={busy || Boolean(questionPoints?.length)} />
-                  {showQuestionPoints && (
-                    <QuestionPointsField id="create-ai-question-points" value={questionPointsText}
-                      onChange={setQuestionPointsText} points={questionPoints} disabled={busy} />
-                  )}
-                </div>
-              )}
               <Field label={msg("assignments.components.CreateAssignmentDialog.references")} htmlFor="ai-reference">
                 <ReferencePicker materials={materials ?? []} chosen={chosen} uploads={uploads} disabled={busy}
                   canUpload={!!sourcePolicy && uploads.length < MAX_SOURCE_FILES}
@@ -474,10 +446,9 @@ export function CreateAssignmentDialog({ target, onClose, onCreated }: Props) {
               </Field>
               <Field label={msg("assignments.components.CreateAssignmentDialog.request")} htmlFor="ai-request">
                 <Textarea id="ai-request" rows={2} value={request} disabled={busy}
-                  invalid={requestTooLong} aria-describedby="create-ai-request-length"
+                  invalid={requestTooLong} maxLength={MAX_AI_REQUEST_LENGTH}
                   placeholder={msg("assignments.components.CreateAssignmentDialog.describeTheAssignmentYouNeed")}
                   onChange={(e) => setRequest(e.target.value)} />
-                <AiRequestLength id="create-ai-request-length" length={request.length} />
               </Field>
             </>
           )}

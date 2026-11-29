@@ -49,13 +49,13 @@ final class AssignmentDraftGenerationSchema {
             addBoundedText(fields, "title", 1, 200);
             addBoundedText(fields, "guidance", 1, 3000);
             ObjectNode rubric = (ObjectNode) fields.path("rubric");
-            rubric.put("minItems", mode.hasPoints() ? 1 : 0)
-                    .put("maxItems", fromBlankRevision ? AssignmentRubric.CRITERIA_MAX : 6);
+            // Rubric giảng viên ghi sẵn nhiều mục không bị cắt (lỗi 2026-11-30: trần 6 làm AI bỏ bớt mục, lệch tổng điểm).
+            rubric.put("minItems", mode.hasPoints() ? 1 : 0).put("maxItems", AssignmentRubric.CRITERIA_MAX);
             ObjectNode criterion = (ObjectNode) rubric.path("items").path("properties");
             addBoundedText(criterion, "title", 1, 200);
             addBoundedText(criterion, "description", 0, 1000);
             ObjectNode items = (ObjectNode) criterion.path("items");
-            items.put("minItems", 1).put("maxItems", fromBlankRevision ? AssignmentRubric.ITEMS_MAX : 6);
+            items.put("minItems", 1).put("maxItems", AssignmentRubric.ITEMS_MAX);
             ObjectNode item = (ObjectNode) items.path("items").path("properties");
             addBoundedText(item, "text", 1, 1000);
             ObjectNode points = (ObjectNode) item.path("points");

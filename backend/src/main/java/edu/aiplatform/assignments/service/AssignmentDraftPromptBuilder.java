@@ -56,6 +56,8 @@ final class AssignmentDraftPromptBuilder {
                 + "include only the domain, actors, rules and exception flows. instructions must be at most 1200 characters. "
                 + "Do not repeat sentences, add motivational filler, good-luck messages, conclusions or end-of-text statements. "
                 + "Keep lettered subquestions in guidance under their main question. Create a matching rubric item for each scored deliverable. "
+                + "When the request already lists rubric items with points, copy every listed item with its exact points; "
+                + "never merge, drop, split or summarize them, and group them into criteria of at most 20 items each. "
                 + "Use DIAGRAM for evidence in a drawing and TEXT for written explanations. Keep explicit point allocations, "
                 + "use positive item points with at most two decimal places. Allocate the confirmed total across questions "
                 + "before writing rubric items. If confirmedQuestionPointsInOrder is present, question i must use the "
