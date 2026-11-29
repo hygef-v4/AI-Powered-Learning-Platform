@@ -469,20 +469,25 @@ public class GradingProposalTransactions {
         requireGradableTarget(evaluation, "AI proposals require a pending or draft grade");
         var rubrics = GradingJson.readRubrics(objectMapper, evaluation.rubricSnapshot);
         payload = coerceProposalToSchema(payload, rubrics);
+        var submitted = payload;
+        var document = loadProposalDocument(actor, evaluation);
+        var content = assignmentQuery == null || document == null ? null
+                : assignmentQuery.getContent(evaluation.assignmentId).orElse(null);
+        // Agent đọc cả bài nên có thể chấm cả mục sinh viên bỏ trống: mục trống luôn 0 điểm như khi chấm bằng AI trong
+        // hệ thống (yêu cầu 2026-11-29).
+        payload = zeroEmptyRubrics(payload, document, content, rubrics);
         var existing = gradingProposalRepository.findByRequestRef(requestRef).orElse(null);
         if (existing != null) {
             requireSameMcpProposalTarget(actor, evaluation, existing);
-            if (Objects.equals(existing.proposal, payload)) {
+            // Đề xuất lưu trước khi có bước đặt 0 cho mục trống vẫn nhận lại đúng bản gửi cũ.
+            if (Objects.equals(existing.proposal, payload) || Objects.equals(existing.proposal, submitted)) {
                 return existing;
             }
         }
-        var document = loadProposalDocument(actor, evaluation);
         var validBlockIds = GradingFeedbackValidator.listValidBlockIds(rubrics, document);
         if (existing == null) {
             gradingProposalValidator.validateProposal(payload, rubrics, validBlockIds);
         }
-        var content = assignmentQuery == null || document == null ? null
-                : assignmentQuery.getContent(evaluation.assignmentId).orElse(null);
         var reviewed = content == null ? payload
                 : gradingProposalValidator.flagProposalEvidenceForReview(
                         payload, rubrics, document, content.parts());
@@ -500,6 +505,19 @@ public class GradingProposalTransactions {
         var proposal = buildMcpProposal(actor, evaluationId, hash, requestRef, reviewed,
                 agentLabel, evaluation);
         return gradingProposalRepository.saveProposal(proposal);
+    }
+
+    // Đặt 0 điểm cho rubric của các mục sinh viên chưa làm, kể cả khi đề xuất đã chấm các mục đó.
+    private JsonNode zeroEmptyRubrics(JsonNode payload, DocumentModel document, AssignmentContent content,
+            List<RubricView> rubrics) {
+        if (payload == null || !payload.isObject() || content == null || gradingPromptBuilder == null) {
+            return payload;
+        }
+        var emptyRubrics = gradingPromptBuilder.findEmptyRubrics(document, content.skeleton(), rubrics);
+        if (emptyRubrics == null || emptyRubrics.isEmpty()) {
+            return payload;
+        }
+        return GradingPromptBuilder.mergeProposalWithEmptyRubrics(payload, rubrics, emptyRubrics, objectMapper);
     }
 
     /**

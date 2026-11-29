@@ -9,6 +9,7 @@ import edu.aiplatform.assignments.contract.RubricView;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -95,16 +96,21 @@ final class GradingProposalNormalizer {
         itemObj.putNull("reviewReason");
     }
 
-    // Sao chép kết quả AI trước khi ghép thêm điểm và phản hồi cho các mục trống.
+    /**
+     * Sao chép kết quả AI rồi đặt điểm 0 cho rubric của các mục trống. Kết quả đã chấm mục trống (agent MCP đọc cả bài nên
+     * có thể chấm cả mục sinh viên bỏ trống) bị bỏ trước khi ghép: điểm, ô đánh dấu, nhận xét mục và nhận xét từng tiêu chí;
+     * tổng điểm trừ đi phần điểm đã bỏ để bước kiểm tổng vẫn bắt được tổng sai của chính AI.
+     */
     static JsonNode mergeProposalWithEmptyRubrics(JsonNode aiPayload,
             List<RubricView> allRubrics, List<RubricView> emptyRubrics, ObjectMapper objectMapper) {
-        if (emptyRubrics == null || emptyRubrics.isEmpty()) {
+        if (emptyRubrics == null || emptyRubrics.isEmpty() || aiPayload == null || !aiPayload.isObject()) {
             return aiPayload;
         }
         ObjectNode merged = (ObjectNode) aiPayload.deepCopy();
         ObjectNode checks = ensureObject(merged, "checks");
         ObjectNode scores = ensureObject(merged, "itemScoresByRubric");
         ArrayNode sections = ensureArray(merged, "sections");
+        dropGradedEmptyRubrics(merged, checks, scores, sections, emptyRubrics);
         Set<String> existingPartIds = collectExistingPartIds(sections);
         ObjectNode structured = ensureStructuredForMerge(merged);
         ArrayNode items = ensureArray(structured, "items");
@@ -119,6 +125,51 @@ final class GradingProposalNormalizer {
             impArray.add("Các phần để trống đã được tính 0 điểm.");
         }
         return merged;
+    }
+
+    // Bỏ phần AI đã chấm cho rubric của mục trống; tổng điểm (nếu có) trừ đi số điểm đã bỏ.
+    private static void dropGradedEmptyRubrics(ObjectNode merged, ObjectNode checks, ObjectNode scores,
+            ArrayNode sections, List<RubricView> emptyRubrics) {
+        Set<String> rubricIds = new HashSet<>();
+        Set<String> partIds = new HashSet<>();
+        for (RubricView rubric : emptyRubrics) {
+            rubricIds.add(rubric.rubricId().toString());
+            partIds.add(rubric.partId());
+        }
+        BigDecimal dropped = BigDecimal.ZERO;
+        for (String rId : rubricIds) {
+            checks.remove(rId);
+            JsonNode removed = scores.remove(rId);
+            if (removed != null && removed.isObject()) {
+                for (JsonNode value : removed) {
+                    if (value.isNumber()) {
+                        dropped = dropped.add(value.decimalValue());
+                    }
+                }
+            }
+        }
+        removeWhere(sections, section -> partIds.contains(section.path("partId").asText("")));
+        JsonNode items = merged.path("structuredFeedback").path("items");
+        if (items instanceof ArrayNode itemArray) {
+            removeWhere(itemArray, item -> rubricIds.contains(item.path("rubricId").asText("")));
+        }
+        JsonNode score = merged.get("score");
+        if (dropped.signum() != 0 && score != null && !score.isNull()) {
+            try {
+                BigDecimal total = score.isNumber() ? score.decimalValue() : new BigDecimal(score.asText().trim());
+                merged.put("score", total.subtract(dropped).setScale(2, RoundingMode.HALF_UP).toPlainString());
+            } catch (NumberFormatException ex) {
+                // Tổng không đọc được: để nguyên cho bước kiểm báo lỗi như trước.
+            }
+        }
+    }
+
+    private static void removeWhere(ArrayNode array, java.util.function.Predicate<JsonNode> test) {
+        for (Iterator<JsonNode> it = array.elements(); it.hasNext();) {
+            if (test.test(it.next())) {
+                it.remove();
+            }
+        }
     }
 
     // Lập tập ID mục đã có trong đề xuất để bước ghép không thêm trùng.
