@@ -828,6 +828,12 @@ export function DocumentEditor({
   useEffect(() => { latestView.current = view; }, [view]);
   const pinned = useRef<string | null>(null);
   const reportCurrent = useRef<() => void>(() => {});
+  /**
+   * Kéo chuột chọn nhiều đoạn (lỗi 2026-11-30): mỗi đoạn là một ô soạn riêng nên trình duyệt chỉ bôi đen trong một đoạn. Bấm
+   * giữ ở một đoạn rồi kéo sang đoạn khác thì chọn nguyên các đoạn ở giữa, như Ctrl+A chọn cả phần.
+   */
+  const dragFrom = useRef<string | null>(null);
+  const dragTo = useRef<(x: number, y: number) => boolean>(() => false);
   // Người dùng tự cuộn (con lăn, chạm, phím) thì bỏ mục ghim, lại theo chỗ cuộn tới.
   useEffect(() => {
     const release = (event: Event) => {
@@ -855,6 +861,31 @@ export function DocumentEditor({
     const addPart = (event: Event) => addPartFrom.current((event as CustomEvent<{ parentId: string | null }>).detail?.parentId ?? null);
     window.addEventListener("document:add-part", addPart);
     return () => window.removeEventListener("document:add-part", addPart);
+  }, []);
+
+  // Kéo chuột qua nhiều đoạn: theo dõi trên cả trang để vẫn chọn tiếp khi chuột ra ngoài ô đang soạn.
+  useEffect(() => {
+    const owner = globalThis.document;
+    let spanning = false;
+    const move = (event: MouseEvent) => {
+      if (!dragFrom.current || (event.buttons & 1) === 0) return;
+      const next = dragTo.current(event.clientX, event.clientY);
+      if (next) {
+        spanning = true;
+        owner.getSelection()?.removeAllRanges();
+        event.preventDefault();
+      } else {
+        spanning = false;
+      }
+    };
+    const up = () => {
+      if (dragFrom.current && spanning) paper.current?.focus({ preventScroll: true });
+      dragFrom.current = null;
+      spanning = false;
+    };
+    owner.addEventListener("mousemove", move);
+    owner.addEventListener("mouseup", up);
+    return () => { owner.removeEventListener("mousemove", move); owner.removeEventListener("mouseup", up); };
   }, []);
 
   // Vùng bôi đen để thanh công cụ hiện đúng định dạng của phần đang chọn.
@@ -1799,6 +1830,34 @@ export function DocumentEditor({
     paper.current?.focus({ preventScroll: true });
     return true;
   }
+  /**
+   * Kéo từ đoạn {@link dragFrom} tới điểm ({@code x}, {@code y}): sang đoạn khác cùng khối văn bản thì chọn nguyên các đoạn
+   * sửa được nằm giữa (không gồm tiêu đề, mục con, phần đề bị khóa); còn trong đoạn đầu thì để trình duyệt bôi đen chữ.
+   * Trả true khi đang chọn nhiều đoạn.
+   */
+  dragTo.current = (x, y) => {
+    const startId = dragFrom.current;
+    const start = startId ? blocks.find((b) => b.id === startId) : undefined;
+    const section = start ? sectionOfBlock.get(start.id) : undefined;
+    const over = (globalThis.document.elementFromPoint?.(x, y) as HTMLElement | null)?.closest<HTMLElement>("[data-block-id]");
+    const targetId = over?.dataset.blockId;
+    const target = targetId ? blocks.find((b) => b.id === targetId) : undefined;
+    if (!start || !section || !target || target.id === start.id) {
+      if (allSelected && start && (!target || target.id === start.id)) setAllSelected(null);
+      return false;
+    }
+    const segment = section.children.find((child) => child.trailing.some((b) => b.id === start.id))?.trailing ?? section.blocks;
+    const position = new Map(blocks.map((b, index) => [b.id, index]));
+    const from = position.get(start.id)!;
+    const to = position.get(target.id)!;
+    const [low, high] = from < to ? [from, to] : [to, from];
+    const ids = segment.filter((b) => b.type !== "HEADING" && !isBlockLocked(b))
+      .filter((b) => { const at = position.get(b.id)!; return at >= low && at <= high; }).map((b) => b.id);
+    if (ids.length < 2) return false;
+    const key = section.heading?.id ?? "DOCUMENT";
+    if (!allSelected || allSelected.key !== key || allSelected.ids.join() !== ids.join()) setAllSelected({ key, ids });
+    return true;
+  };
   function selectedText(): string {
     return blocks.filter((b) => selectedIds.has(b.id)).map(blockText).filter(Boolean).join("\n");
   }
@@ -1981,7 +2040,14 @@ export function DocumentEditor({
       <div className={rail ? cx("grid items-start gap-5", !fullWidth && "justify-center") : cx("mx-auto w-full", !fullWidth && "max-w-[816px]")}
         style={rail ? { gridTemplateColumns: `${fullWidth ? "minmax(0,1fr)" : "minmax(0,816px)"} ${railWidth}px` } : undefined}>
         <div ref={paper} data-testid="document-paper" tabIndex={-1} onMouseLeave={stopHover} onMouseOver={stopHover}
-          onMouseDownCapture={() => { if (allSelected) setAllSelected(null); }}
+          onMouseDownCapture={(event) => {
+            if (allSelected) setAllSelected(null);
+            // Bấm trái vào chữ của một đoạn sửa được: có thể kéo sang đoạn khác để chọn nhiều đoạn.
+            const host = (event.target as HTMLElement).closest<HTMLElement>("[data-block-id]");
+            const block = host && event.button === 0 && !event.shiftKey ? blocks.find((b) => b.id === host.dataset.blockId) : undefined;
+            dragFrom.current = block && (block.type === "PARAGRAPH" || block.type === "LIST") && !isBlockLocked(block)
+              && (event.target as HTMLElement).closest("[contenteditable=true]") ? block.id : null;
+          }}
           onFocusCapture={(event) => { if (allSelected && event.target !== paper.current) setAllSelected(null); }}
           onBlurCapture={(event) => {
             if (event.target === paper.current && allSelected) setAllSelected(null);

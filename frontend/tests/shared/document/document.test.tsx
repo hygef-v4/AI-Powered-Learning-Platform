@@ -528,6 +528,38 @@ describe("DocumentEditor", () => {
     expect(blocks.findIndex((b) => b.id === "q2")).toBeGreaterThan(2);
   });
 
+  it("kéo chuột từ đoạn này sang đoạn khác trong ô bài làm thì chọn được nhiều đoạn rồi xóa một lần", () => {
+    const onChange = vi.fn();
+    const line = (id: string, text: string): DocumentBlock => ({ id, origin: "STUDENT", type: "PARAGRAPH", content: { runs: [{ text }] } });
+    const work: DocumentModel = { blocks: [
+      { id: "q1", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Câu 1" } },
+      { id: "q1t", origin: "TEACHER", type: "PARAGRAPH", content: { runs: [{ text: "Đề câu 1" }] } },
+      line("a1", "Dòng 1"), line("a2", "Dòng 2"), line("a3", "Dòng 3"),
+      { id: "q2", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Câu 2" } },
+      line("b1", "Câu 2 trả lời"),
+    ] };
+    render(<DocumentEditor document={work} onChange={onChange} mode="student" diagramEnabled={false} answerGuidance />);
+    const editable = (id: string) => within(screen.getByTestId(`block-${id}`)).getByRole("textbox");
+    const point = vi.fn(() => editable("a3"));
+    const original = document.elementFromPoint;
+    document.elementFromPoint = point as unknown as typeof document.elementFromPoint;
+    try {
+      fireEvent.mouseDown(editable("a1"), { button: 0 });
+      fireEvent.mouseMove(document, { buttons: 1, clientX: 10, clientY: 200 });
+      fireEvent.mouseUp(document);
+      // Đoạn đề của giảng viên và câu 2 không bị chọn.
+      expect(["a1", "a2", "a3"].map((id) => screen.getByTestId(`block-${id}`).className.includes("bg-primary-soft"))).toEqual([true, true, true]);
+      expect(screen.getByTestId("block-q1t").className).not.toContain("bg-primary-soft");
+      expect(screen.getByTestId("block-b1").className).not.toContain("bg-primary-soft");
+      fireEvent.keyDown(screen.getByTestId("document-paper"), { key: "Delete" });
+      const blocks = (onChange.mock.calls.at(-1)![0] as DocumentModel).blocks;
+      expect(blocks.map((b) => b.id).filter((id) => ["a1", "a2", "a3"].includes(id))).toEqual([]);
+      expect(blocks.map((b) => b.id)).toContain("b1");
+    } finally {
+      document.elementFromPoint = original;
+    }
+  });
+
   it("Từng phần: chưa đặt con trỏ thì bảng chèn vào cuối trang đang xem, con trỏ còn ở trang khác cũng vậy", () => {
     const onChange = vi.fn();
     const two: DocumentModel = { blocks: [
