@@ -1,0 +1,33 @@
+# Stack system test cô lập (project "systest"): cổng riêng trên 127.0.0.1, file và backup lưu ở .tmp/systemtest/data.
+# Chạy từ thư mục gốc repo:
+#   docker compose -p systest -f infra/docker-compose.yml -f infra/docker-compose.local.yml -f scripts/nfr/systest/compose.override.yml --env-file .tmp/systemtest/stack.env up -d --build --wait
+services:
+  nginx:
+    ports: !override
+      - "127.0.0.1:49088:80"
+  frontend:
+    image: platform-frontend:systest
+  backend:
+    image: platform-backend:systest
+    ports: !override
+      - "127.0.0.1:49080:8080"
+    volumes: !override
+      - upload-tmp:/tmp/uploads
+      - ../.tmp/systemtest/data/files:/app/data/files
+  worker:
+    image: platform-backend:systest
+    volumes: !override
+      - backup-tmp:/tmp/backup
+      - wal-archive:/wal-archive
+      - ../.tmp/systemtest/data/files:/app/data/files
+      - ../.tmp/systemtest/data/backups:/app/data/backups
+  postgres:
+    ports: !override
+      - "127.0.0.1:45432:5432"
+  redis:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  mailpit:
+    ports: !override
+      - "127.0.0.1:49025:8025"
