@@ -16496,3 +16496,12 @@ check xem còn case nào chưa được thực hiện hay còn failed không?" t
 **Context**: Construction - defect fix nhỏ theo báo cáo kiểm tra lỗi 2026-11-29.
 
 ---
+
+## Auto-fix review PR #165: nhãn lý do UNKNOWN_EMAIL
+**Timestamp**: 2026-11-29T12:40:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Bật Auto-fix"
+**AI Response**: "Xử lý nhận xét review PR #165 do Auto-fix chuyển tới: UNKNOWN_EMAIL: 'Sai email' viết cứng trong REASON_LABELS (audit/model/labels.ts) đổi sang msg('audit.model.labels.wrongEmail'), thêm khóa vi/en. Thêm test kiểm tra bản tiếng Anh cho wrongEmail và nhãn 'Rejected: View MCP agent token'. Cập nhật mục 4 báo cáo kiểm tra lỗi. Test admindashboard, audit, i18n (75/75), typecheck, lint đều qua."
+**Context**: Construction - defect fix theo nhận xét review trên PR đã merge vào staging.
+
+---

@@ -1994,6 +1994,7 @@
         "attempt": "Lượt làm bài",
         "wrongRole": "Sai vai trò",
         "wrongPassword": "Sai mật khẩu",
+        "wrongEmail": "Sai email",
         "accountLocked": "Tài khoản khóa",
         "tooManyAttempts": "Thử quá nhiều",
         "overLimit": "Quá giới hạn",

@@ -43,7 +43,7 @@ Không tìm thấy lỗi mức trung bình hoặc cao.
 - Listener/interval không dọn khi unmount: các listener còn lại đều được gỡ (luồng SSE trong `NotificationBell` tự đóng; listener kéo thả trong `DocumentEditor` gỡ ở `mouseup`). Không thấy rò.
 - `@Transactional` trên method `private`, so sánh chuỗi bằng `==`, `catch` nuốt lỗi rỗng: không có.
 - Ngày giờ: `formatVietnamDay`, `DateInput.parseDate`, `convertToLocalInput` đều tính theo UTC/giờ Việt Nam cố định, không phụ thuộc múi giờ trình duyệt.
-- Chuỗi tiếng Việt viết cứng trong UI: chỉ có lỗi #1; các chuỗi khác là khóa ánh xạ lỗi server (`errorMessages.ts`, `quizzes/model/labels.ts`), từ khóa nhận diện rubric hoặc tên ngôn ngữ, đều hợp lệ.
+- Chuỗi tiếng Việt viết cứng trong UI: lần quét đầu chỉ bắt chuỗi có dấu, nên tìm được lỗi #1; các chuỗi có dấu khác là khóa ánh xạ lỗi server (`errorMessages.ts`, `quizzes/model/labels.ts`), từ khóa nhận diện rubric hoặc tên ngôn ngữ, đều hợp lệ. Review PR #165 chỉ ra thêm `UNKNOWN_EMAIL: "Sai email"` (không dấu) trong `REASON_LABELS` của `frontend/src/features/audit/model/labels.ts`, hiện trên dashboard và trang Audit; đã sửa sang khóa `audit.model.labels.wrongEmail` ("Sai email" / "Unknown email"). Quét lại các map nhãn dạng `CODE: "..."`: phần còn lại là tên riêng, mã kỹ thuật hoặc đường dẫn API.
 
 ## 5. Chưa kiểm tra
 

@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { ACTION_LABELS, describeAction, describeObjectType, OBJECT_TYPE_LABELS } from "@/features/audit/model/labels";
+import { buildTranslator } from "@/i18n/msg";
+import { ACTION_LABELS, describeAction, describeObjectType, OBJECT_TYPE_LABELS, shortenReason } from "@/features/audit/model/labels";
 
 describe("nhãn nhật ký", () => {
+  it("lý do UNKNOWN_EMAIL và nhãn MCP_TOKEN_REVEALED bị từ chối có bản dịch cả hai ngôn ngữ", () => {
+    expect(shortenReason("UNKNOWN_EMAIL")).toBe("Sai email");
+    const en = buildTranslator("en");
+    expect(en("audit.model.labels.wrongEmail")).toBe("Unknown email");
+    expect(en("admindashboard.pages.AdminDashboardPage.rejected", { value: en("audit.model.labels.viewMcpAgentToken") }))
+      .toBe("Rejected: View MCP agent token");
+  });
+
   it.each(["QUIZ_PUBLISHED", "GROUP_DOC_IMPORTED", "GROUP_ASSIGNMENT_LOCKED", "GROUP_ASSIGNMENT_UNLOCKED", "LOGIN_FAILED", "CLASS_CREATED", "MATERIAL_MODULE_CREATED"])(
     "hành động %s có nhãn tiếng Việt", (code) => {
       expect(describeAction(code)).not.toBe(code);
