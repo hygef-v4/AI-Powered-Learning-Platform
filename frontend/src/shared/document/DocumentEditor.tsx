@@ -697,6 +697,16 @@ export function DocumentEditor({
   const [focusedId, setFocusedId] = useState<string | null>(null);
   /** Con trỏ đang ở dòng cuối của một ô trắng: thêm ngay sau {@code afterId}, trong phần {@code sectionKey}. */
   const [cursorLine, setCursorLine] = useState<{ afterId: string | null; sectionKey: string; tailKey: string } | null>(null);
+  /**
+   * Con trỏ ở ô viết còn trống của một phần (người học: ô Bài làm chưa có chữ). Ô này không phải block nên không có
+   * {@code focusedId}; chèn bảng, ảnh, sơ đồ vào ngay sau {@code afterId} của phần đó thay vì xuống cuối bài.
+   */
+  const [emptyPart, setEmptyPart] = useState<{ afterId: string | null; sectionKey: string } | null>(null);
+  /**
+   * Chỗ con trỏ gần nhất (block, dòng cuối, ô viết trống), giữ lại cả khi trang mất focus: mở hộp chọn tệp khi chèn ảnh hay vẽ
+   * trong Draw.io làm trang mất focus và xóa chỗ con trỏ, chèn ảnh xong lại rơi xuống cuối bài (lỗi 2026-11-29).
+   */
+  const lastAnchor = useRef<{ afterId: string | null } | null>(null);
   /** Định dạng, căn lề, kiểu danh sách đặt sẵn cho dòng cuối (chưa có chữ); gõ vào thì đoạn mới mang theo. */
   const [tailStyles, setTailStyles] = useState<Record<string, TailStyle>>({});
   const readTailRuns = (key: string): Run[] => {
@@ -818,6 +828,12 @@ export function DocumentEditor({
   useEffect(() => { latestView.current = view; }, [view]);
   const pinned = useRef<string | null>(null);
   const reportCurrent = useRef<() => void>(() => {});
+  /**
+   * Kéo chuột chọn nhiều đoạn (lỗi 2026-11-30): mỗi đoạn là một ô soạn riêng nên trình duyệt chỉ bôi đen trong một đoạn. Bấm
+   * giữ ở một đoạn rồi kéo sang đoạn khác thì chọn nguyên các đoạn ở giữa, như Ctrl+A chọn cả phần.
+   */
+  const dragFrom = useRef<string | null>(null);
+  const dragTo = useRef<(x: number, y: number) => boolean>(() => false);
   // Người dùng tự cuộn (con lăn, chạm, phím) thì bỏ mục ghim, lại theo chỗ cuộn tới.
   useEffect(() => {
     const release = (event: Event) => {
@@ -845,6 +861,31 @@ export function DocumentEditor({
     const addPart = (event: Event) => addPartFrom.current((event as CustomEvent<{ parentId: string | null }>).detail?.parentId ?? null);
     window.addEventListener("document:add-part", addPart);
     return () => window.removeEventListener("document:add-part", addPart);
+  }, []);
+
+  // Kéo chuột qua nhiều đoạn: theo dõi trên cả trang để vẫn chọn tiếp khi chuột ra ngoài ô đang soạn.
+  useEffect(() => {
+    const owner = globalThis.document;
+    let spanning = false;
+    const move = (event: MouseEvent) => {
+      if (!dragFrom.current || (event.buttons & 1) === 0) return;
+      const next = dragTo.current(event.clientX, event.clientY);
+      if (next) {
+        spanning = true;
+        owner.getSelection()?.removeAllRanges();
+        event.preventDefault();
+      } else {
+        spanning = false;
+      }
+    };
+    const up = () => {
+      if (dragFrom.current && spanning) paper.current?.focus({ preventScroll: true });
+      dragFrom.current = null;
+      spanning = false;
+    };
+    owner.addEventListener("mousemove", move);
+    owner.addEventListener("mouseup", up);
+    return () => { owner.removeEventListener("mousemove", move); owner.removeEventListener("mouseup", up); };
   }, []);
 
   // Vùng bôi đen để thanh công cụ hiện đúng định dạng của phần đang chọn.
@@ -882,7 +923,6 @@ export function DocumentEditor({
   // ở đoạn văn, dòng cuối thì thêm tại con trỏ; chỉ khóa ở chỗ không được thêm (bảng, ảnh, sơ đồ, danh sách).
   const addAtEnd = inHeader || (cursorLine === null && (!focused || focused.type === "HEADING"));
   const addSectionAllowed = addAtEnd || cursorLine !== null || onText;
-  const insertAllowed = !inHeader && (cursorLine !== null || onText) && (focused ? isInPart(focused.id) : atEndInPart);
   // Ở tên bài hay ở dòng cuối (chưa phải đoạn văn) thì không có khối nào để định dạng.
   const target = focused && !isBlockLocked(focused) && !inHeader && !cursorLine ? focused : undefined;
   const style = resolveStyle(target);
@@ -1001,8 +1041,11 @@ export function DocumentEditor({
     if (next) focusField(paper.current, { id: next.id, at: direction < 0 ? "end" : "start" });
   }
   function focusBlock(id: string) {
+    // Chỉ đoạn văn mới là chỗ chèn bảng, ảnh, sơ đồ (như nút chèn trên thanh công cụ).
+    lastAnchor.current = blocks.find((b) => b.id === id)?.type === "PARAGRAPH" ? { afterId: id } : null;
     if (id !== focusedId) setFocusedId(id);
     if (cursorLine) setCursorLine(null);
+    if (emptyPart) setEmptyPart(null);
     if (inHeader) setInHeader(false);
     onFocusBlock?.(id);
   }
@@ -1096,9 +1139,7 @@ export function DocumentEditor({
    */
   function insert(block: DocumentBlock) {
     if (!insertAllowed) return;
-    const afterId = cursorLine ? cursorLine.afterId : focused?.id ?? null;
-    const index = afterId ? blocks.findIndex((b) => b.id === afterId) : -1;
-    const at = index < 0 ? blocks.length : index + 1;
+    const at = resolveInsertAt();
     const next = blocks[at];
     const sectionKey = cursorLine?.sectionKey ?? cursorSection?.heading?.id ?? "DOCUMENT";
     const ownTail = cursorLine?.tailKey ?? (cursorSection && cursorSection.children.length === 0 ? `tail-${sectionKey}` : null);
@@ -1261,6 +1302,36 @@ export function DocumentEditor({
   const stepping = view === "step";
   const stepIndex = Math.min(stepAt, Math.max(0, leaves.length - 1));
   const currentLeaf = stepping ? leaves[stepIndex]! : null;
+  // Từng phần: block của trang đang xem; con trỏ còn ở trang khác (đã chuyển trang) thì không tính là chỗ con trỏ.
+  const pageIds = currentLeaf ? new Set([currentLeaf.heading, ...currentLeaf.blocks].flatMap((b) => (b ? [b.id] : []))) : null;
+  const onPage = (id: string | null) => !pageIds || id === null || pageIds.has(id);
+  /**
+   * Chỗ chèn bảng, ảnh, sơ đồ: sau dòng cuối, block hay ô viết trống đang có con trỏ; chưa đặt con trỏ thì cuối trang đang
+   * xem (Từng phần), không thì cuối bài. {@code afterId} rỗng là đầu bài (phần gốc chưa có gì). Trước đây ô Bài làm trống
+   * và trang Từng phần không có chỗ neo nên chèn ở phần 1 lại xuống phần cuối.
+   */
+  // Chỗ con trỏ gần nhất còn trong bài (và trên trang đang xem): dùng khi trang vừa mất focus.
+  const remembered = lastAnchor.current
+    && (lastAnchor.current.afterId === null || blocks.some((b) => b.id === lastAnchor.current!.afterId))
+    && onPage(lastAnchor.current.afterId) ? lastAnchor.current : null;
+  const insertAnchor: { afterId: string | null } | null =
+    cursorLine ? { afterId: cursorLine.afterId }
+      : focused && onPage(focused.id) ? { afterId: focused.id }
+        : emptyPart && onPage(emptyPart.afterId) ? { afterId: emptyPart.afterId }
+          : remembered ? remembered
+          : currentLeaf ? { afterId: (currentLeaf.blocks.at(-1) ?? currentLeaf.heading)?.id ?? null }
+            : null;
+  const anchorFocused = insertAnchor && focused && insertAnchor.afterId === focused.id && !cursorLine ? focused : undefined;
+  const insertAllowed = !inHeader && (anchorFocused ? anchorFocused.type === "PARAGRAPH" : true)
+    && (insertAnchor
+      ? insertAnchor.afterId === null ? !sections || rootWritable : isInPart(insertAnchor.afterId)
+      : atEndInPart);
+  function resolveInsertAt(): number {
+    if (!insertAnchor) return blocks.length;
+    if (insertAnchor.afterId === null) return 0;
+    const index = blocks.findIndex((b) => b.id === insertAnchor.afterId);
+    return index < 0 ? blocks.length : index + 1;
+  }
   // Từng phần: chỉ các mục đang hiện (mục của trang và các mục cha) mới có ghi chú bên lề, không để cột ghi chú kéo dài trang.
   const shownHeadings = new Set<string>();
   if (currentLeaf) {
@@ -1339,6 +1410,13 @@ export function DocumentEditor({
    * Chỗ viết của phần lá chưa có nội dung (người học: chưa có bài làm; người soạn: mới có tiêu đề): một dòng trống, bấm
    * vào là viết, không có chữ gợi ý (yêu cầu 2026-10-22).
    */
+  function markEmptyPart(afterId: string | null, sectionKey: string) {
+    lastAnchor.current = { afterId };
+    setFocusedId(null);
+    setCursorLine(null);
+    setInHeader(false);
+    setEmptyPart({ afterId, sectionKey });
+  }
   function renderEmptyLeaf(section: DocSection, key: string): ReactNode {
     const last = section.blocks.at(-1) ?? section.heading;
     // Đề chỉ có phần gốc và chưa có khối nào: người học vẫn có chỗ viết ngay dưới gốc (yêu cầu 2026-11-27).
@@ -1353,6 +1431,7 @@ export function DocumentEditor({
     }
     return (
       <button type="button" aria-label={msg("shared.document.DocumentEditor.writeInThisPart")} data-testid={`write-part-${key}`}
+        onFocus={() => markEmptyPart(last?.id ?? null, key)} onPointerDown={() => markEmptyPart(last?.id ?? null, key)}
         onClick={() => insertAfter(last?.id ?? null, createBlock("PARAGRAPH", origin))} className={cx("block w-full cursor-text text-left text-sm text-muted", guided ? "min-h-16 rounded-md px-2 focus-visible:ring-2 focus-visible:ring-focus" : "h-7")}>
         {guided && ANSWER_PLACEHOLDER}
       </button>
@@ -1413,6 +1492,8 @@ export function DocumentEditor({
         className="border-b border-dashed border-line-strong py-0.5 transition-colors focus-within:border-primary"
         onFocusCapture={() => {
           if (anchor) focusBlock(anchor.id);
+          lastAnchor.current = { afterId: anchor?.id ?? null };
+          setEmptyPart(null);
           setCursorLine({ afterId: anchor?.id ?? null, sectionKey: key, tailKey });
         }}>
         <TailList list={tailStyles[tailKey]?.list}>
@@ -1716,7 +1797,8 @@ export function DocumentEditor({
     section.children.forEach(mapSections);
   };
   mapSections(tree);
-  const cursorSection = cursorLine ? sectionByKey.get(cursorLine.sectionKey) : focused ? sectionOfBlock.get(focused.id) : undefined;
+  const cursorSection = cursorLine ? sectionByKey.get(cursorLine.sectionKey) : focused ? sectionOfBlock.get(focused.id)
+    : emptyPart ? sectionByKey.get(emptyPart.sectionKey) : undefined;
   const selectedIds = new Set(allSelected?.ids.filter((id) => blocks.some((b) => b.id === id)) ?? []);
 
   /**
@@ -1748,6 +1830,34 @@ export function DocumentEditor({
     paper.current?.focus({ preventScroll: true });
     return true;
   }
+  /**
+   * Kéo từ đoạn {@link dragFrom} tới điểm ({@code x}, {@code y}): sang đoạn khác cùng khối văn bản thì chọn nguyên các đoạn
+   * sửa được nằm giữa (không gồm tiêu đề, mục con, phần đề bị khóa); còn trong đoạn đầu thì để trình duyệt bôi đen chữ.
+   * Trả true khi đang chọn nhiều đoạn.
+   */
+  dragTo.current = (x, y) => {
+    const startId = dragFrom.current;
+    const start = startId ? blocks.find((b) => b.id === startId) : undefined;
+    const section = start ? sectionOfBlock.get(start.id) : undefined;
+    const over = (globalThis.document.elementFromPoint?.(x, y) as HTMLElement | null)?.closest<HTMLElement>("[data-block-id]");
+    const targetId = over?.dataset.blockId;
+    const target = targetId ? blocks.find((b) => b.id === targetId) : undefined;
+    if (!start || !section || !target || target.id === start.id) {
+      if (allSelected && start && (!target || target.id === start.id)) setAllSelected(null);
+      return false;
+    }
+    const segment = section.children.find((child) => child.trailing.some((b) => b.id === start.id))?.trailing ?? section.blocks;
+    const position = new Map(blocks.map((b, index) => [b.id, index]));
+    const from = position.get(start.id)!;
+    const to = position.get(target.id)!;
+    const [low, high] = from < to ? [from, to] : [to, from];
+    const ids = segment.filter((b) => b.type !== "HEADING" && !isBlockLocked(b))
+      .filter((b) => { const at = position.get(b.id)!; return at >= low && at <= high; }).map((b) => b.id);
+    if (ids.length < 2) return false;
+    const key = section.heading?.id ?? "DOCUMENT";
+    if (!allSelected || allSelected.key !== key || allSelected.ids.join() !== ids.join()) setAllSelected({ key, ids });
+    return true;
+  };
   function selectedText(): string {
     return blocks.filter((b) => selectedIds.has(b.id)).map(blockText).filter(Boolean).join("\n");
   }
@@ -1930,7 +2040,14 @@ export function DocumentEditor({
       <div className={rail ? cx("grid items-start gap-5", !fullWidth && "justify-center") : cx("mx-auto w-full", !fullWidth && "max-w-[816px]")}
         style={rail ? { gridTemplateColumns: `${fullWidth ? "minmax(0,1fr)" : "minmax(0,816px)"} ${railWidth}px` } : undefined}>
         <div ref={paper} data-testid="document-paper" tabIndex={-1} onMouseLeave={stopHover} onMouseOver={stopHover}
-          onMouseDownCapture={() => { if (allSelected) setAllSelected(null); }}
+          onMouseDownCapture={(event) => {
+            if (allSelected) setAllSelected(null);
+            // Bấm trái vào chữ của một đoạn sửa được: có thể kéo sang đoạn khác để chọn nhiều đoạn.
+            const host = (event.target as HTMLElement).closest<HTMLElement>("[data-block-id]");
+            const block = host && event.button === 0 && !event.shiftKey ? blocks.find((b) => b.id === host.dataset.blockId) : undefined;
+            dragFrom.current = block && (block.type === "PARAGRAPH" || block.type === "LIST") && !isBlockLocked(block)
+              && (event.target as HTMLElement).closest("[contenteditable=true]") ? block.id : null;
+          }}
           onFocusCapture={(event) => { if (allSelected && event.target !== paper.current) setAllSelected(null); }}
           onBlurCapture={(event) => {
             if (event.target === paper.current && allSelected) setAllSelected(null);
@@ -1942,6 +2059,7 @@ export function DocumentEditor({
               if (!globalThis.document.hasFocus() || paper.current?.contains(globalThis.document.activeElement)) return;
               setFocusedId(null);
               setCursorLine(null);
+              setEmptyPart(null);
               setInHeader(false);
             }, 0);
           }}
@@ -1954,7 +2072,7 @@ export function DocumentEditor({
             {titleField && (
               // Thiếu tên bài khi hoàn tất, xếp lịch: viền đỏ quanh cả ô tên (yêu cầu 2026-11-12), hết khi gõ tên.
               <div data-block-id="TITLE" data-invalid={titleField.invalid || undefined}
-                className={cx("mb-2", titleField.invalid && "rounded-lg px-2 py-1 outline-2 outline-danger")} onFocusCapture={() => { setInHeader(true); if (cursorLine) setCursorLine(null); }}>
+                className={cx("mb-2", titleField.invalid && "rounded-lg px-2 py-1 outline-2 outline-danger")} onFocusCapture={() => { setInHeader(true); if (cursorLine) setCursorLine(null); setEmptyPart(null); }}>
                 {titleField.readOnly || readOnly
                   ? <h2 className={cx(TITLE_CLASS, alignClass(document.title?.align))}>{titleField.text ? <RunsView runs={titleRuns} /> : msg("shared.document.DocumentEditor.untitledAssignment")}</h2>
                   : <RichText aria-label={msg("shared.document.DocumentEditor.assignmentTitle")} runs={titleRuns} placeholder={titleField.placeholder}

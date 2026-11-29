@@ -201,15 +201,15 @@ describe("CreateAssignmentDialog", () => {
     await screen.findByRole("option", { name: "Bài m1" });
     // Chỉ liệt kê bài, không chia nhóm cùng môn / lớp; gõ để tìm.
     expect(screen.queryAllByRole("group")).toHaveLength(0);
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài m1", "Bài k1 · SE01 · SP27"]);
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài m1", "Bài k1"]);
     fireEvent.change(search, { target: { value: "k1" } });
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài k1 · SE01 · SP27"]);
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài k1"]);
     fireEvent.change(search, { target: { value: "" } });
     fireEvent.mouseDown(screen.getByRole("option", { name: "Bài m1" }));
     // Chỉ chọn một bài: bài đã chọn hiện dưới ô tìm, chọn bài khác thì thay.
     expect(screen.getByTestId("copy-source")).toHaveTextContent("Bài m1");
     fireEvent.focus(search);
-    fireEvent.mouseDown(screen.getByRole("option", { name: "Bài k1 · SE01 · SP27" }));
+    fireEvent.mouseDown(screen.getByRole("option", { name: "Bài k1" }));
     expect(screen.getByTestId("copy-source")).toHaveTextContent("Bài k1");
     fireEvent.click(screen.getByRole("button", { name: "Bỏ bài đã chọn" }));
     fireEvent.focus(search);
@@ -261,7 +261,7 @@ describe("CreateAssignmentDialog", () => {
     const search = screen.getByRole("combobox", { name: "Đề có sẵn" });
     fireEvent.focus(search);
     await screen.findByRole("option", { name: "Bài m2" });
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài m1", "Bài m2", "Bài k1 · SE01 · SP27"]);
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài m1", "Bài m2", "Bài k1"]);
     fireEvent.mouseDown(screen.getByRole("option", { name: "Bài m2" }));
     expect(screen.getByTestId("copy-source")).toHaveTextContent("Bài m2");
     expect(screen.getByTestId("create-assignment-title")).toHaveValue("Lab 1");
@@ -290,6 +290,24 @@ describe("CreateAssignmentDialog", () => {
     expect(screen.getByRole("radio", { name: "Luyện tập" })).toBeChecked();
     fireEvent.click(screen.getByTestId("create-assignment-submit"));
     await waitFor(() => expect(copy).toHaveBeenCalledWith("c1", "m1", "Lab 2", { submissionMode: "INDIVIDUAL", gradingMode: "PRACTICE" }));
+    vi.restoreAllMocks();
+  });
+
+  it("chọn bài nguồn của lớp có loại khác không đổi Loại giảng viên đang chọn", async () => {
+    const created = { id: "a5", version: 0 } as AssignmentDetail;
+    vi.spyOn(assignmentsApi, "copySources").mockResolvedValue([
+      { classId: "c1", code: "SE02", name: "Lớp này", status: "OPEN", kind: "CLASS", term: "FA26",
+        assignments: [{ id: "k9", title: "Bài nhóm cũ", gradingMode: "PRACTICE", submissionMode: "GROUP" }] as never },
+    ]);
+    const copy = vi.spyOn(assignmentsApi, "copy").mockResolvedValue(created);
+    render(<CreateAssignmentDialog target={{ kind: "class", classId: "c1", groupSupported: true }} onClose={vi.fn()} onCreated={vi.fn()} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Đề có sẵn" }));
+    fireEvent.change(screen.getByTestId("create-assignment-title"), { target: { value: "Lab 3" } });
+    fireEvent.focus(screen.getByRole("combobox", { name: "Đề có sẵn" }));
+    fireEvent.mouseDown(await screen.findByRole("option", { name: "Bài nhóm cũ" }));
+    expect(screen.getByRole("radio", { name: "Cá nhân" })).toBeChecked();
+    fireEvent.click(screen.getByTestId("create-assignment-submit"));
+    await waitFor(() => expect(copy).toHaveBeenCalledWith("c1", "k9", "Lab 3", { submissionMode: "INDIVIDUAL", gradingMode: "GRADED" }));
     vi.restoreAllMocks();
   });
 

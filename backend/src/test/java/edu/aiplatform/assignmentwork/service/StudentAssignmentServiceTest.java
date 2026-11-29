@@ -91,6 +91,24 @@ class StudentAssignmentServiceTest {
     }
 
     @Test
+    void practiceShowsTheEstimatedScoreOfTheNewestSubmittedAttemptThatHasOne() {
+        AssignmentAttempt first = f.attempt(1, AttemptStatus.SUBMITTED, NOW, false);
+        AssignmentAttempt second = f.attempt(2, AttemptStatus.SUBMITTED, NOW, false);
+        var practice = new AssignmentView(UUID.randomUUID(), AssignmentScope.CLASS, f.classId, f.subjectId, 1, "Luyện tập",
+                SubmissionMode.INDIVIDUAL, GradingMode.PRACTICE, false, AssignmentStatus.OPEN, NOW, NOW, null, 3, false, null, List.of());
+        var older = new WorkViews.PracticeScore(new BigDecimal("6"), new BigDecimal("10"));
+        var newer = new WorkViews.PracticeScore(new BigDecimal("8.5"), new BigDecimal("10"));
+        // Lượt mới nhất chưa có góp ý có điểm thì lấy lượt trước.
+        assertThat(StudentAssignmentService.resolvePracticeScore(practice, List.of(first, second),
+                java.util.Map.of(first.id(), older))).isEqualTo(older);
+        assertThat(StudentAssignmentService.resolvePracticeScore(practice, List.of(first, second),
+                java.util.Map.of(first.id(), older, second.id(), newer))).isEqualTo(newer);
+        // Bài có chấm không có điểm ước tính.
+        assertThat(StudentAssignmentService.resolvePracticeScore(other(UUID.randomUUID(), AssignmentStatus.OPEN, NOW),
+                List.of(first), java.util.Map.of(first.id(), older))).isNull();
+    }
+
+    @Test
     void detailExplainsWhyStartIsBlockedAndMarksGradedAttempt() {
         f.attempt(1, AttemptStatus.SUBMITTED, NOW, false);
         AssignmentAttempt last = f.attempt(2, AttemptStatus.SUBMITTED, NOW, false);

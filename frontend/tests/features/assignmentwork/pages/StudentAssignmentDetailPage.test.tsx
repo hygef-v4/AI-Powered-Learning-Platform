@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { workApi } from "@/features/assignmentwork/api";
 import { StudentAssignmentDetailPage } from "@/features/assignmentwork/pages/StudentAssignmentDetailPage";
 import { attemptResultSources } from "@/features/assignmentwork/slots";
-import type { Attempt, AttemptSummary, StudentDetail } from "@/features/assignmentwork/model/types";
+import type { Attempt, AttemptSummary, Feedback, StudentDetail } from "@/features/assignmentwork/model/types";
 
 const mocks = vi.hoisted(() => ({ push: vi.fn() }));
 
@@ -62,5 +62,35 @@ describe("student published result entry", () => {
     } else {
       expect(screen.queryByRole("link", { name: "Xem chi tiết chấm điểm" })).not.toBeInTheDocument();
     }
+  });
+
+  it("shows the practice result card like a graded result, from the newest scored attempt", async () => {
+    const first = { attemptId: "p1", attemptNo: 1, status: "SUBMITTED", graded: false, practiceScore: { score: 6, maxScore: 10 } } as AttemptSummary;
+    const second = { attemptId: "p2", attemptNo: 2, status: "SUBMITTED", graded: false, practiceScore: null } as AttemptSummary;
+    vi.spyOn(workApi, "detail").mockResolvedValue({ ...detail, gradingMode: "PRACTICE", latestAttempt: second, inProgressAttemptId: null, maxAttempts: 3, attemptsUsed: 2 });
+    vi.spyOn(workApi, "history").mockResolvedValue([second, first]);
+    vi.spyOn(workApi, "attempt").mockResolvedValue({ parts: [
+      { partId: "q1", headingBlockId: "q1", ancestorHeadingIds: [], title: "Class Diagram" },
+      { partId: "q2", headingBlockId: "q2", ancestorHeadingIds: [], title: "Sequence Diagram" },
+    ] } as unknown as Attempt);
+    const feedback = vi.spyOn(workApi, "feedback").mockResolvedValue([{
+      feedbackId: "f", attemptId: "p1", origin: "AI_TASK", status: "READY", taskId: null, provenance: {}, safeError: null,
+      createdAt: "2026-11-10T00:00:00Z", completedAt: "2026-11-10T00:01:00Z",
+      feedback: { label: "", summary: "", strengths: [], suggestions: [], score: 6, maxScore: 10,
+        parts: [{ partId: "q1", comment: "", score: 2, maxScore: 3 }, { partId: "q2", comment: "", score: 4, maxScore: 7 }] },
+    } as Feedback]);
+
+    render(<StudentAssignmentDetailPage assignmentId="assignment" />);
+
+    expect(await screen.findByText("Tổng điểm")).toBeInTheDocument();
+    expect(feedback).toHaveBeenCalledWith("p1", expect.anything());
+    const scores = screen.getByTestId("result-scores");
+    expect(scores).toHaveTextContent("6");
+    expect(scores).toHaveTextContent("/ 10");
+    expect(await screen.findByText("Sequence Diagram")).toBeInTheDocument();
+    expect(scores).toHaveTextContent("4 / 7");
+    expect(screen.getByRole("link", { name: "Xem chi tiết chấm điểm" })).toHaveAttribute(
+      "href", "/my-assignments/assignment/history?classId=c1&from=all&attempt=p1",
+    );
   });
 });

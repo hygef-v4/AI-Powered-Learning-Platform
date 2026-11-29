@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as XLSX from "xlsx";
-import { buildGroupImport, readGroupWorkbook, type GroupImportRow } from "@/features/groups/model/groupWorkbook";
+import { buildGroupImport, buildTemplateRows, readGroupWorkbook, type GroupImportRow } from "@/features/groups/model/groupWorkbook";
 import type { GroupSetView, Person } from "@/features/groups/model/types";
 
 function createFile(rows: unknown[][], name = "groups.xlsx") {
@@ -94,25 +94,90 @@ describe("buildGroupImport", () => {
     ]);
   });
 
-  it("skips rows outside the class, already grouped, duplicated, too long or using an existing group name", () => {
+  it("skips rows outside the class, duplicated, too long or without a student", () => {
     const preview = buildGroupImport([
       row(2, "SE999999", "Nhóm A"),
-      row(3, "SE180005", "Nhóm A"),
       row(4, "SE180001", "Nhóm A", true),
       row(5, "SE180001", "Nhóm B"),
       row(6, "SE180002", "x".repeat(101)),
-      row(7, "SE180004", "NHÓM 1"),
       row(8, "", "Nhóm C"),
     ], { set, people });
     expect(preview.issues.map((i) => [i.row, i.code])).toEqual([
       [2, "NOT_IN_CLASS"],
-      [3, "ALREADY_GROUPED"],
       [5, "DUPLICATE_STUDENT"],
       [6, "NAME_TOO_LONG"],
-      [7, "GROUP_NAME_TAKEN"],
       [8, "MISSING_STUDENT"],
     ]);
     expect(preview.groups.map((g) => g.memberIds)).toEqual([["a"]]);
+  });
+
+  it("adds students to an existing group whose name matches, keeping its leader", () => {
+    const preview = buildGroupImport([
+      row(2, "SE180001", "NHÓM 1"),
+      row(3, "SE180002", "nhóm  1"),
+    ], { set, people });
+    expect(preview.issues).toEqual([]);
+    expect(preview.groups).toMatchObject([{
+      key: "g1", id: "g1", name: "Nhóm 1", memberIds: ["e", "a", "b"], leaderId: "e",
+      added: [{ accountId: "a", fromGroup: null }, { accountId: "b", fromGroup: null }],
+    }]);
+    expect(preview.drafts).toEqual([{ key: "g1", id: "g1", name: "Nhóm 1", leaderId: "e", memberIds: ["e", "a", "b"] }]);
+  });
+
+  it("moves grouped students to the group in the file and drops groups left empty", () => {
+    const twoGroups: GroupSetView = {
+      ...set,
+      groups: [
+        ...set.groups,
+        {
+          id: "g2", name: "Nhóm 2", leaderId: "a", used: false,
+          members: [
+            { accountId: "a", name: "An", email: null, active: true, leader: true },
+            { accountId: "b", name: "Bình", email: null, active: true, leader: false },
+          ],
+        },
+      ],
+    };
+    const preview = buildGroupImport([
+      row(2, "SE180005", "Nhóm 2"),
+      row(3, "SE180001", "Nhóm Mới", true),
+    ], { set: twoGroups, people });
+    expect(preview.issues).toEqual([]);
+    expect(preview.removed).toEqual(["Nhóm 1"]);
+    expect(preview.shrunk).toEqual([]);
+    expect(preview.groups.map((g) => [g.name, g.memberIds, g.leaderId, g.added])).toEqual([
+      ["Nhóm 2", ["b", "e"], null, [{ accountId: "e", fromGroup: "Nhóm 1" }]],
+      ["Nhóm Mới", ["a"], "a", [{ accountId: "a", fromGroup: "Nhóm 2" }]],
+    ]);
+    expect(preview.drafts.map((d) => [d.key, d.memberIds])).toEqual([["g2", ["b", "e"]], ["import-1", ["a"]]]);
+  });
+
+  it("keeps the first remaining member as leader of a group that only loses people", () => {
+    const big: GroupSetView = {
+      ...set,
+      groups: [{
+        id: "g1", name: "Nhóm 1", leaderId: "a", used: false,
+        members: ["a", "b", "c"].map((accountId) => ({ accountId, name: null, email: null, active: true, leader: accountId === "a" })),
+      }],
+    };
+    const preview = buildGroupImport([row(2, "SE180001", "Nhóm 9", true)], { set: big, people });
+    expect(preview.shrunk).toEqual(["Nhóm 1"]);
+    expect(preview.drafts[0]).toEqual({ key: "g1", id: "g1", name: "Nhóm 1", leaderId: "b", memberIds: ["b", "c"] });
+  });
+
+  it("ignores rows that keep students in their current group and does not empty a group in use", () => {
+    const used: GroupSetView = { ...set, groups: [{ ...set.groups[0]!, used: true }] };
+    const preview = buildGroupImport([
+      row(2, "SE180005", "Nhóm 1"),
+      row(3, "SE180005", "Nhóm 2"),
+    ], { set: used, people });
+    expect(preview.issues.map((i) => [i.row, i.code])).toEqual([[3, "DUPLICATE_STUDENT"]]);
+    expect(preview.groups).toEqual([]);
+
+    const blocked = buildGroupImport([row(2, "SE180005", "Nhóm 2")], { set: used, people });
+    expect(blocked.issues.map((i) => [i.row, i.code, i.groupName])).toEqual([[2, "SOURCE_GROUP_IN_USE", "Nhóm 1"]]);
+    expect(blocked.groups).toEqual([]);
+    expect(blocked.removed).toEqual([]);
   });
 
   it("matches by student ID when present and uses email only for rows without one", () => {
@@ -134,5 +199,18 @@ describe("buildGroupImport", () => {
     const [a, b] = preview.groups;
     expect(a).toMatchObject({ leaderId: null, leaderCount: 2, sizeWarning: "ABOVE_MAX", inProposal: [{ accountId: "b", proposalName: "Đề xuất X" }] });
     expect(b).toMatchObject({ leaderId: "c", sizeWarning: "BELOW_MIN", inProposal: [] });
+  });
+});
+
+describe("buildTemplateRows", () => {
+  it("lists every student with their current group, grouped students first", () => {
+    const rows = buildTemplateRows(set, people);
+    expect(rows.map((r) => [r.person.accountId, r.groupName, r.leader])).toEqual([
+      ["e", "Nhóm 1", true],
+      ["a", "", false],
+      ["b", "", false],
+      ["c", "", false],
+      ["d", "", false],
+    ]);
   });
 });

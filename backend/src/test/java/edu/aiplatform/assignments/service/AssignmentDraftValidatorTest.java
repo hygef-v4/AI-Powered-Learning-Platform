@@ -13,21 +13,17 @@ class AssignmentDraftValidatorTest {
     private final ObjectMapper json = new ObjectMapper();
 
     @Test
-    void warnsAboveThirtyItemsWithoutBlockingManualAuthoring() {
+    void acceptsAnyNumberOfRubricItems() {
         var proposal = json.createObjectNode().put("instructions", "Answer each part");
         var sections = proposal.putArray("sections");
-        for (int n = 0; n < 31; n++) {
+        for (int n = 0; n < 42; n++) {
             var section = sections.addObject().put("level", 1).put("title", "Question " + n);
             section.putArray("rubric").addObject().put("title", "Criterion").put("kind", "TEXT")
                     .putArray("items").addObject().put("text", "Required answer").put("points", 1);
         }
         var result = AssignmentDraftValidator.validate(proposal, GradingMode.GRADED,
                 AssignmentDraftValidator.Options.createLegacyOptions());
-        assertThat(result.path("status").asText()).isEqualTo("NEEDS_REVIEW");
-        assertThat(issueCodes(result)).contains("AI_GRADING_RUBRIC_LIMIT");
-        sections.remove(30);
-        assertThat(AssignmentDraftValidator.validate(proposal, GradingMode.GRADED,
-                AssignmentDraftValidator.Options.createLegacyOptions()).path("status").asText()).isEqualTo("VALID");
+        assertThat(result.path("status").asText()).as("không giới hạn số mục rubric").isEqualTo("VALID");
     }
 
     @Test

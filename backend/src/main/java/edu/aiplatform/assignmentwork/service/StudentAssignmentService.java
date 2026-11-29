@@ -89,6 +89,11 @@ public class StudentAssignmentService {
         List<UUID> groupIds = views.values().stream().filter(v -> v.submissionMode() == SubmissionMode.GROUP)
                 .map(AssignmentView::assignmentId).toList();
         Map<UUID, GroupWorkStatus> groups = groupIds.isEmpty() ? Map.of() : groupStatus(actor.accountId(), groupIds);
+        // Luyện tập: điểm AI ước tính của các lượt đã nộp (yêu cầu 2026-11-30).
+        List<UUID> practiceAttempts = views.values().stream().filter(v -> v.gradingMode() == GradingMode.PRACTICE)
+                .flatMap(v -> mine.getOrDefault(v.assignmentId(), List.of()).stream())
+                .filter(a -> a.status() == AttemptStatus.SUBMITTED).map(AssignmentAttempt::id).toList();
+        Map<UUID, WorkViews.PracticeScore> scores = feedback.findLatestScores(practiceAttempts);
         Instant now = clock.instant();
         List<WorkViews.Row> rows = new ArrayList<>();
         for (AssignmentView view : views.values()) {
@@ -97,7 +102,7 @@ public class StudentAssignmentService {
             if (view.status() == AssignmentStatus.RETIRED && !submitted) {
                 continue;
             }
-            rows.add(buildRow(view, classOf.get(view.assignmentId()), list, groups.get(view.assignmentId()), now));
+            rows.add(buildRow(view, classOf.get(view.assignmentId()), list, groups.get(view.assignmentId()), scores, now));
         }
         rows.sort(Comparator.comparing(WorkViews.Row::closesAt, Comparator.nullsLast(Comparator.naturalOrder())));
         return rows;
@@ -119,9 +124,11 @@ public class StudentAssignmentService {
         AssignmentAttempt inProgress = list.stream().filter(AssignmentAttempt::hasInProgressStatus).findFirst().orElse(null);
         String blocked = startBlocked(view, window, list.size(), inProgress);
         Map<UUID, Long> feedbackCounts = feedback.countReadyFeedback(list.stream().map(AssignmentAttempt::id).toList());
+        Map<UUID, WorkViews.PracticeScore> scores = loadPracticeScores(view.gradingMode(), list);
         UUID graded = findGradedAttemptId(view.gradingMode(), list);
         WorkViews.AttemptSummary latest = list.isEmpty() ? null
-                : buildSummary(list.get(0), graded, feedbackCounts.getOrDefault(list.get(0).id(), 0L));
+                : buildSummary(list.get(0), graded, feedbackCounts.getOrDefault(list.get(0).id(), 0L),
+                        scores.get(list.get(0).id()));
         BigDecimal maxPoints = content.rubrics().stream().map(RubricView::maxPoints)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         return new WorkViews.Detail(view.assignmentId(), ref.classId(), ref.code(), ref.subjectCode(), view.scope(),
@@ -140,8 +147,14 @@ public class StudentAssignmentService {
         AssignmentView view = access.requireVisible(actor, ref, assignmentId, "SUBMISSION_HISTORY_VIEW");
         List<AssignmentAttempt> list = attempts.listMine(assignmentId, actor.accountId());
         Map<UUID, Long> counts = feedback.countReadyFeedback(list.stream().map(AssignmentAttempt::id).toList());
+        Map<UUID, WorkViews.PracticeScore> scores = loadPracticeScores(view.gradingMode(), list);
         UUID graded = findGradedAttemptId(view.gradingMode(), list);
-        return list.stream().map(a -> buildSummary(a, graded, counts.getOrDefault(a.id(), 0L))).toList();
+        return list.stream().map(a -> buildSummary(a, graded, counts.getOrDefault(a.id(), 0L), scores.get(a.id()))).toList();
+    }
+
+    private Map<UUID, WorkViews.PracticeScore> loadPracticeScores(GradingMode mode, List<AssignmentAttempt> list) {
+        return mode == GradingMode.PRACTICE ? feedback.findLatestScores(list.stream().map(AssignmentAttempt::id).toList())
+                : Map.of();
     }
 
     /** Bài GRADED chấm lượt nộp cuối (BR-U08-30); Practice không có lượt được chấm. */
@@ -186,13 +199,18 @@ public class StudentAssignmentService {
     }
 
     static WorkViews.AttemptSummary buildSummary(AssignmentAttempt a, UUID graded, long feedbackCount) {
+        return buildSummary(a, graded, feedbackCount, null);
+    }
+
+    static WorkViews.AttemptSummary buildSummary(AssignmentAttempt a, UUID graded, long feedbackCount,
+                                                 WorkViews.PracticeScore practiceScore) {
         return new WorkViews.AttemptSummary(a.id(), a.attemptNo(), a.status(), a.startedAt(), a.deadlineAt(),
                 a.lastSavedAt(), a.submittedAt(), a.late(), a.submitMode(), a.receiptHash(), a.id().equals(graded),
-                feedbackCount, a.submitWarnings());
+                feedbackCount, a.submitWarnings(), practiceScore);
     }
 
     private WorkViews.Row buildRow(AssignmentView view, ClassRef ref, List<AssignmentAttempt> list, GroupWorkStatus group,
-                              Instant now) {
+                              Map<UUID, WorkViews.PracticeScore> scores, Instant now) {
         AssignmentAttempt inProgress = list.stream().filter(AssignmentAttempt::hasInProgressStatus).findFirst().orElse(null);
         List<AssignmentAttempt> submitted = list.stream().filter(a -> a.status() == AttemptStatus.SUBMITTED).toList();
         AssignmentAttempt last = submitted.stream().max(Comparator.comparingInt(AssignmentAttempt::attemptNo))
@@ -215,7 +233,17 @@ public class StudentAssignmentService {
                 inProgress == null ? null : inProgress.id(), last == null ? null : last.submittedAt(),
                 group == null ? null : new WorkViews.GroupWork(group.groupDocumentId(), group.submitted(),
                         group.submittedAt(), group.changedSinceSubmit()),
-                ref.term());
+                ref.term(), resolvePracticeScore(view, submitted, scores));
+    }
+
+    /** Luyện tập: điểm ước tính của lượt nộp mới nhất có điểm (lượt mới nhất chưa được góp ý thì lấy lượt trước). */
+    static WorkViews.PracticeScore resolvePracticeScore(AssignmentView view, List<AssignmentAttempt> submitted,
+                                                        Map<UUID, WorkViews.PracticeScore> scores) {
+        if (view.gradingMode() != GradingMode.PRACTICE) {
+            return null;
+        }
+        return submitted.stream().sorted(Comparator.comparingInt(AssignmentAttempt::attemptNo).reversed())
+                .map(a -> scores.get(a.id())).filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 
     private static boolean isClosed(AssignmentView view, Instant now) {

@@ -34,7 +34,12 @@ export type StudentRow = {
   lastSubmittedAt: string | null;
   /** {@code changedSinceSubmit}: nhóm sửa sau lần nộp cuối, bài lại là Đang làm. */
   group: { groupDocumentId: string | null; submitted: boolean; submittedAt: string | null; changedSinceSubmit?: boolean } | null;
+  /** Luyện tập: điểm AI ước tính của lượt nộp mới nhất có điểm. */
+  practiceScore?: PracticeScore | null;
 };
+
+/** Điểm AI ước tính của bài Luyện tập theo rubric (không phải điểm chính thức). */
+export type PracticeScore = { score: number; maxScore: number };
 
 export type AttemptSummary = {
   attemptId: string;
@@ -50,6 +55,8 @@ export type AttemptSummary = {
   graded: boolean;
   feedbackCount: number;
   warnings: ValidationIssue[];
+  /** Luyện tập: điểm của góp ý AI gần nhất có điểm của lượt này. */
+  practiceScore?: PracticeScore | null;
 };
 
 /** Trang thông tin trước khi làm bài: không có đề và rubric (yêu cầu 2026-10-21). */

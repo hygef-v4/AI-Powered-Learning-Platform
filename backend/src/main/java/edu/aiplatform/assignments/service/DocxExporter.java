@@ -422,6 +422,10 @@ final class DocxExporter {
                             item.points() == null ? "" : formatPoints(item.points())});
                 }
             }
+            if (rows.isEmpty()) {
+                // Phần chưa có mục chấm: một dòng trống để điền rồi nhập lại (yêu cầu 2026-11-29).
+                rows.add(new String[]{"", ""});
+            }
             XWPFTable table = doc.createTable(rows.size() + 1, 2);
             table.setStyleID("TableGrid");
             // Bảng rộng hết trang, cột Điểm hẹp: mục chấm dài không bị bóp thành cột nhỏ.
