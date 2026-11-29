@@ -1,0 +1,13 @@
+# Ghi đè tạm cho TC-SEC-011 và TC-PERF-017: thêm -f scripts/nfr/systest/envchange.override.yml sau compose.override.yml,
+# chạy xong thì dựng lại stack không có file này.
+services:
+  backend:
+    environment:
+      U01_REFRESH_IDLE_TTL: 2m
+      U01_REFRESH_MAX_TTL: 5m
+      U08_FEEDBACK_PER_DAY: "3"
+  worker:
+    environment:
+      U01_REFRESH_IDLE_TTL: 2m
+      U01_REFRESH_MAX_TTL: 5m
+      U08_FEEDBACK_PER_DAY: "3"
