@@ -40,6 +40,8 @@ public class MaterialTextExtractJobHandler implements IJobHandler, IPendingSweep
         int number = readVersionNo(message);
         var material = materialRepository.findMaterial(id);
         var version = materialRepository.findVersion(id, number);
+        // Job có thể chạy lại hoặc đến muộn: bỏ qua nếu đã có phiên bản mới hơn hoặc phiên bản này
+        // đã xử lý xong, để không ghi đè kết quả.
         if (material.isEmpty()
                 || version.isEmpty()
                 || material.get().currentVersionNo() != number
@@ -51,6 +53,8 @@ public class MaterialTextExtractJobHandler implements IJobHandler, IPendingSweep
             throw new RetryableJobException("Material extraction temporarily unavailable");
         }
         String text = result.text().substring(0, Math.min(1_000_000, result.text().length()));
+        // Trung bình dưới 50 ký tự mỗi trang coi như không có lớp chữ (thường là PDF scan, vì OCR
+        // bị tắt): lưu NO_TEXT để AI không nhận nguồn gần như rỗng.
         boolean hasText = (double) text.strip().length() / Math.max(1, result.pages()) >= 50;
         materialRepository.completeText(
                 id,
@@ -59,6 +63,7 @@ public class MaterialTextExtractJobHandler implements IJobHandler, IPendingSweep
                 hasText ? text : null);
     }
 
+    /** Gọi khi job đã hết số lần thử lại: đánh FAILED để FE ngừng hiện "đang xử lý". */
     @Override
     public void onFailed(JobMessage message, String ignoredError) {
         materialRepository.completeText(
@@ -66,6 +71,7 @@ public class MaterialTextExtractJobHandler implements IJobHandler, IPendingSweep
                         message), readVersionNo(message), MaterialVersion.TextStatus.FAILED, null);
     }
 
+    /** Tìm phiên bản PENDING quá lâu (job bị mất, worker tắt giữa chừng) để U03 enqueue lại. */
     @Override
     public List<PendingJob> findStalePending(Instant olderThan) {
         return materialRepository.listStalePendingVersions(olderThan).stream()

@@ -37,7 +37,7 @@ const SET: GroupSetView = {
 describe("GroupImportDialog", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("previews new groups, needs a leader where the file marks none, then saves the whole set", async () => {
+  it("previews new and moved students, needs a leader where the file marks none, then saves the whole set", async () => {
     const bodies: unknown[] = [];
     vi.stubGlobal("fetch", vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
       bodies.push(JSON.parse(String(init?.body)));
@@ -54,7 +54,8 @@ describe("GroupImportDialog", () => {
       ["SE180005", "Em", "Nhóm Khác", "x"],
     ])] } });
 
-    expect(await screen.findByText(/SE180005 đã có nhóm/)).toBeInTheDocument();
+    expect(await screen.findByText("chuyển từ Nhóm 1")).toBeInTheDocument();
+    expect(screen.getByText("Các nhóm không còn ai sẽ bị xóa: Nhóm 1.")).toBeInTheDocument();
     expect(screen.getByText("File chưa đánh dấu trưởng nhóm.")).toBeInTheDocument();
     const save = screen.getByTestId("group-import-save");
     expect(save).toBeDisabled();
@@ -67,9 +68,35 @@ describe("GroupImportDialog", () => {
     expect(bodies[0]).toEqual({
       version: 7,
       groups: [
-        { key: "g1", id: "g1", name: "Nhóm 1", leaderId: "e", memberIds: ["e"] },
         { key: "import-1", id: null, name: "Nhóm Mới", leaderId: "b", memberIds: ["a", "b"] },
+        { key: "import-2", id: null, name: "Nhóm Khác", leaderId: "e", memberIds: ["e"] },
       ],
+    });
+  });
+
+  it("adds students to the existing group with the same name", async () => {
+    const bodies: unknown[] = [];
+    vi.stubGlobal("fetch", vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return Promise.resolve(new Response(JSON.stringify({ ...SET, version: 8 }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    }));
+    const onSaved = vi.fn();
+    render(<GroupImportDialog classId="c1" set={SET} people={people} onClose={vi.fn()} onSaved={onSaved} />);
+
+    fireEvent.change(screen.getByTestId("group-import-input"), { target: { files: [createFile([
+      ["MSSV", "Tên nhóm", "Trưởng nhóm"],
+      ["SE180005", "Nhóm 1", "x"],
+      ["SE180001", "nhóm 1", ""],
+    ])] } });
+
+    expect(await screen.findByText("Nhóm đang có")).toBeInTheDocument();
+    expect(screen.getByText("mới thêm")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("group-import-save"));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(bodies[0]).toEqual({
+      version: 7,
+      groups: [{ key: "g1", id: "g1", name: "Nhóm 1", leaderId: "e", memberIds: ["e", "a"] }],
     });
   });
 

@@ -28,6 +28,10 @@ public class MaterialAccessPolicy {
         this.classScope = classScope;
     }
 
+    /**
+     * Gọi unit khác (U01, U04, U05) khi kiểm quyền. Lỗi bất ngờ của chúng thành 503 thay vì cho qua
+     * hay báo 404: không kiểm được quyền thì từ chối, nhưng người dùng biết là lỗi tạm thời.
+     */
     private <T> T callDependency(Supplier<T> operation) {
         try {
             return operation.get();
@@ -113,6 +117,7 @@ public class MaterialAccessPolicy {
                         ResourceRef.courseClass(courseClass.classId()));
     }
 
+    /** Sinh viên chỉ đọc khi lớp đang OPEN và mình còn ghi danh ACTIVE trong lớp đó. */
     private boolean canStudentRead(Actor actor, ClassRef courseClass) {
         return actor != null
                 && actor.role() == Role.STUDENT
@@ -149,6 +154,12 @@ public class MaterialAccessPolicy {
                     "MATERIAL_SCOPE_READ_ONLY", "Môn hoặc lớp đã lưu trữ, học liệu chỉ đọc");
     }
 
+    /**
+     * Quyền đọc một học liệu. {@code classId} là lớp đang xem (có thể null). Admin không đọc học
+     * liệu. Sinh viên: học liệu ACTIVE, đang bật, thuộc một lớp OPEN mình học. Nhân sự: Chủ nhiệm
+     * của môn (học liệu môn), hoặc giảng viên của lớp chứa học liệu; không có classId thì thử
+     * lần lượt các lớp người đó dạy.
+     */
     public void requireReadAccess(Actor actor, Material material, UUID classId) {
         if (actor == null || actor.role() == null || actor.role() == Role.ADMIN) {
             denyAccess(actor, material.id());
@@ -194,6 +205,7 @@ public class MaterialAccessPolicy {
                         || material.classId().equals(courseClass.classId()));
     }
 
+    /** Trả 404 thay vì 403 để người không có quyền không biết học liệu/lớp/môn có tồn tại. */
     private void denyAccess(Actor actor, UUID id) {
         throw ApiException.createNotFound("MATERIAL_NOT_FOUND");
     }

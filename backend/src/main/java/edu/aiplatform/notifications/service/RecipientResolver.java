@@ -20,7 +20,14 @@ public class RecipientResolver {
         this.accountLookup = accountLookup;
     }
 
+    /**
+     * Từ một sự kiện ra danh sách (loại thông báo, người nhận, link, loại email). Switch bên dưới
+     * chọn người nhận thô theo từng loại; đoạn lọc cuối hàm kiểm lại với dữ liệu hiện tại (tài
+     * khoản ACTIVE, đúng role, sinh viên còn ghi danh lớp OPEN) vì sự kiện có thể đến muộn.
+     * emailType null nghĩa là loại này chỉ hiện ở chuông, không gửi email.
+     */
     public List<Resolved> resolveRecipients(DomainEvent event) {
+        // Bài mở cấp môn rơi vào nhiều lớp, mỗi lớp cần link riêng nên xử lý tách.
         if (EventTypes.ASSIGNMENT_OPENED.equals(event.eventType()))
             return resolveAssignmentGroups(event.payload());
         var payload = event.payload();
@@ -143,6 +150,8 @@ public class RecipientResolver {
             }
             default -> throw new IllegalArgumentException("Unsupported notification event");
         }
+        // Lọc cuối: mỗi loại thông báo chỉ dành cho một nhóm role. Người nhận là sinh viên thì
+        // còn phải ghi danh ACTIVE trong lớp OPEN của sự kiện (nếu sự kiện gắn với lớp).
         boolean teacher =
                 type == NotificationType.LEADER_CHANGE_REQUESTED
                         || type == NotificationType.GROUP_PROPOSAL_SUBMITTED
@@ -171,6 +180,10 @@ public class RecipientResolver {
         return List.of(new Resolved(type, recipients, link, email));
     }
 
+    /**
+     * Bài tập mới mở: một nhóm cho mỗi lớp OPEN (link chứa classId của lớp đó). Một sinh viên chỉ
+     * nhận một lần ({@code seen}) dù dữ liệu lỗi có ghi danh ở hai lớp cùng môn.
+     */
     private List<Resolved> resolveAssignmentGroups(Map<String, Object> payload) {
         UUID assignmentId = readId(payload, "assignmentId");
         List<ClassRef> targets;

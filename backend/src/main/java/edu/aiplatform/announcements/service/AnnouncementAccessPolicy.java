@@ -18,6 +18,11 @@ public class AnnouncementAccessPolicy {
         this.classAccess = classAccess;
     }
 
+    /**
+     * Quyền với thông báo của một lớp. Lớp phải OPEN, Admin không dùng chức năng này.
+     * {@code write}: chỉ giảng viên dạy lớp (đăng, sửa, xóa). Đọc: sinh viên ghi danh ACTIVE hoặc
+     * giảng viên lớp. Mọi trường hợp từ chối đều trả 404 (xem {@link #rejectAccess}).
+     */
     public ClassRef requireClassAccess(Actor actor, UUID id, boolean write) {
         if (actor == null || actor.role() == Role.ADMIN) throw rejectAccess(actor, id);
         var decision =
@@ -64,6 +69,7 @@ public class AnnouncementAccessPolicy {
                 .toList();
     }
 
+    /** 404 thay vì 403: người ngoài lớp không biết thông báo hay lớp đó có tồn tại. */
     public ApiException rejectAccess(Actor actor, UUID id) {
         return ApiException.createNotFound("ANNOUNCEMENT_NOT_FOUND");
     }

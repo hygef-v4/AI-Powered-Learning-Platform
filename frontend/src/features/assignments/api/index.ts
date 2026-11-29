@@ -16,6 +16,7 @@ import type {
   ImportPreview,
   Material,
   RubricDetail,
+  RubricImport,
   ScheduleInput,
   SubmissionMode,
 } from "../model/types";
@@ -89,6 +90,12 @@ export const assignmentsApi = {
     fetchApi<Material[]>(`${base}/assignments/${enc(id)}/selectable-materials`, { signal }),
   diagram: (id: string, blockId: string, signal?: AbortSignal) =>
     fetchApi<DiagramView>(`${base}/assignments/${enc(id)}/diagrams/${enc(blockId)}`, { signal }),
+  /** Đọc tệp rubric theo mẫu "Tải rubric"; chỉ trả mục chấm theo phần, không lưu (yêu cầu 2026-11-29). */
+  importRubric: (id: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return fetchApi<RubricImport>(`${base}/assignments/${enc(id)}/rubric:import-docx`, { method: "POST", body: form });
+  },
   importDocx: (id: string, file: File) => {
     const form = new FormData();
     form.append("file", file);

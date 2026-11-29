@@ -52,10 +52,6 @@ public final class AssignmentViews {
                          AssignmentStatus status, Instant opensAt, Instant closesAt, Instant lateUntil,
                          Integer maxAttempts, String retiredReason, Instant createdAt, Instant updatedAt, long version,
                          Permissions permissions, boolean groupSupported, List<ValidationIssue> warnings) {
-        @com.fasterxml.jackson.annotation.JsonProperty("maxAiGradingRubricItems")
-        public int maxAiGradingRubricItems() {
-            return edu.aiplatform.ai.contract.AiGradingLimits.MAX_RUBRIC_ITEMS;
-        }
     }
 
     public record Rubric(UUID rubricId, UUID assignmentId, String partId, String partTitle,
@@ -102,6 +98,20 @@ public final class AssignmentViews {
 
     public record ImportPreview(DocumentModel document, List<ValidationIssue> warnings, int headingCount,
                                 int imageCount, int diagramCount) {
+    }
+
+    /**
+     * Rubric đọc từ tệp DOCX (yêu cầu 2026-11-29), chưa lưu: {@code parts} là các phần khớp được tiêu đề trong tệp, mỗi phần
+     * một danh sách mục chấm thay cho rubric đang có; {@code warnings} báo phần không khớp, dòng thiếu điểm.
+     */
+    public record RubricImport(List<RubricImportPart> parts, List<RubricImportWarning> warnings) {
+    }
+
+    public record RubricImportPart(String partId, String title, List<edu.aiplatform.assignments.contract.RubricCriterion> criteria) {
+    }
+
+    /** {@code code}: UNMATCHED_SECTION, DUPLICATE_SECTION, MISSING_POINTS, INVALID_POINTS, MISSING_TEXT, NO_SECTIONS. */
+    public record RubricImportWarning(String code, String section, Integer row, String value) {
     }
 
     public record Material(UUID materialId, String title, boolean hasText) {

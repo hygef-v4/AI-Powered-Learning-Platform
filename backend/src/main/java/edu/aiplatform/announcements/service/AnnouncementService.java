@@ -42,6 +42,8 @@ public class AnnouncementService {
     public AnnouncementViews.Feed listAnnouncements(Actor actor, UUID classId, int page, int size) {
         if (page < 1 || page > 100000 || size < 1 || size > 50)
             throw ApiException.createBadRequest("PAGE_INVALID", "Trang phải từ1, tối đa50 mục");
+        // Luôn lấy mọi lớp đọc được: vừa để lọc thông báo, vừa trả danh sách lớp cho ô lọc và
+        // popup tạo thông báo. Lọc theo một lớp thì kiểm quyền lớp đó riêng (không có quyền → 404).
         var all = announcementAccessPolicy.listReadableClasses(actor, null);
         if (classId != null) announcementAccessPolicy.requireClassAccess(actor, classId, false);
         var allowed =
@@ -51,6 +53,7 @@ public class AnnouncementService {
         var rows =
                 announcementRepository.listAnnouncements(
                         allowed.stream().map(ClassRef::classId).toList(), page, size);
+        // Trang đầy thì đọc thử trang kế để biết còn trang sau không (không đếm tổng).
         boolean more =
                 rows.size() == size
                         && !announcementRepository
@@ -102,6 +105,8 @@ public class AnnouncementService {
                         input.sendEmail(),
                         clock.instant());
         announcementRepository.insertAnnouncement(announcement);
+        // Không tạo thông báo/email ngay trong request: phát sự kiện (gửi đi sau commit), worker
+        // của notifications nhận rồi tạo thông báo cho sinh viên của lớp.
         eventPublisher.publish(
                 new DomainEvent(
                         1,
@@ -135,6 +140,7 @@ public class AnnouncementService {
         return buildItemView(actor, announcement, courseClass);
     }
 
+    /** Xóa mềm (status DELETED, ghi người và thời điểm xóa); DB không cấp quyền DELETE bảng này. */
     public void deleteAnnouncement(Actor actor, UUID id, long version) {
         var announcement = loadAnnouncement(actor, id);
         announcementAccessPolicy.requireClassAccess(actor, announcement.classId, true);

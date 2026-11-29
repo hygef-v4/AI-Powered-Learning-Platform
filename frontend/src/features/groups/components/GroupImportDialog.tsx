@@ -4,9 +4,10 @@ import { useId, useRef, useState } from "react";
 import { Alert, Button, Dialog, Pill, Select, TableFrame, Td, Th, showToast } from "@/shared/ui";
 import { formatStudentLabel } from "@/shared/studentCode";
 import { saveGroups } from "../api";
-import { buildDraftsFrom, compareGroupName, formatPersonLabel, saveErrorText, type StudentRow } from "../model/groupDrafts";
+import { compareGroupName, formatPersonLabel, saveErrorText, type StudentRow } from "../model/groupDrafts";
 import {
   buildGroupImport,
+  buildTemplateRows,
   describeRowIssue,
   downloadGroupTemplate,
   readGroupWorkbook,
@@ -17,8 +18,8 @@ import type { Draft, GroupSetView } from "../model/types";
 import { msg } from "@/i18n/msg";
 
 /**
- * Popup Nhập từ Excel (BR-U12-99…103): tải mẫu điền sẵn sinh viên chưa có nhóm, chọn file, xem trước các nhóm mới kèm lỗi
- * từng dòng và cảnh báo, chọn trưởng nhóm còn thiếu, rồi lưu cả bộ nhóm một lần như chia ngẫu nhiên.
+ * Popup Nhập từ Excel (BR-U12-99…103): tải mẫu điền sẵn sinh viên của lớp cùng nhóm hiện tại, chọn file, xem trước các nhóm
+ * được tạo hoặc thêm/chuyển người kèm lỗi từng dòng và cảnh báo, chọn trưởng nhóm còn thiếu, rồi lưu cả bộ nhóm một lần.
  */
 export function GroupImportDialog({ classId, set, people, sizes, proposalOf, onClose, onSaved }: {
   classId: string;
@@ -37,17 +38,12 @@ export function GroupImportDialog({ classId, set, people, sizes, proposalOf, onC
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const drafts = buildDraftsFrom(set);
-  const grouped = new Set(drafts.flatMap((d) => d.memberIds));
-  const ungrouped = people
-    .filter((p) => !grouped.has(p.accountId))
-    .sort((a, b) => formatPersonLabel(a).localeCompare(formatPersonLabel(b), "vi"));
   const findPerson = (accountId: string) => people.find((p) => p.accountId === accountId);
 
   const downloadTemplate = async () => {
     setError(null);
     try {
-      await downloadGroupTemplate(ungrouped, msg("groups.components.GroupImportDialog.templateFileName"));
+      await downloadGroupTemplate(buildTemplateRows(set, people), msg("groups.components.GroupImportDialog.templateFileName"));
     } catch {
       setError(msg("groups.components.GroupImportDialog.couldNotCreateTemplate"));
     }
@@ -73,21 +69,21 @@ export function GroupImportDialog({ classId, set, people, sizes, proposalOf, onC
   };
 
   const leaderOf = (group: ImportGroup) => leaders[group.key] ?? group.leaderId;
-  const newGroups = [...(preview?.groups ?? [])].sort(compareGroupName);
-  const missingLeader = newGroups.some((g) => !leaderOf(g));
-  const memberCount = newGroups.reduce((sum, g) => sum + g.memberIds.length, 0);
+  const changedGroups = [...(preview?.groups ?? [])].sort(compareGroupName);
+  const createdCount = changedGroups.filter((g) => !g.id).length;
+  const placedCount = changedGroups.reduce((sum, g) => sum + g.added.length, 0);
+  const missingLeader = changedGroups.some((g) => !leaderOf(g));
+  const hasChanges = changedGroups.length > 0;
 
   const saveImport = async () => {
-    if (!preview || newGroups.length === 0 || missingLeader) return;
-    const next: Draft[] = [
-      ...drafts,
-      ...newGroups.map((g) => ({ key: g.key, id: null, name: g.name, leaderId: leaderOf(g), memberIds: g.memberIds })),
-    ];
+    if (!preview || !hasChanges || missingLeader) return;
+    const chosen = new Map(changedGroups.map((g) => [g.key, leaderOf(g)]));
+    const next: Draft[] = preview.drafts.map((d) => (chosen.has(d.key) ? { ...d, leaderId: chosen.get(d.key) ?? null } : d));
     setBusy(true);
     setError(null);
     try {
       onSaved(await saveGroups(classId, set.version, next));
-      showToast(msg("groups.components.GroupImportDialog.imported", { count: String(newGroups.length) }));
+      showToast(msg("groups.components.GroupImportDialog.imported", { count: String(changedGroups.length) }));
     } catch (cause) {
       setError(saveErrorText(cause, next));
     } finally {
@@ -102,9 +98,9 @@ export function GroupImportDialog({ classId, set, people, sizes, proposalOf, onC
           {preview ? msg("groups.components.GroupImportDialog.chooseAnotherFile") : msg("groups.components.GroupImportDialog.chooseFile")}
         </Button>
         {preview && (
-          <Button variant="primary" icon="save" disabled={busy || newGroups.length === 0 || missingLeader}
+          <Button variant="primary" icon="save" disabled={busy || !hasChanges || missingLeader}
             onClick={() => void saveImport()} data-testid="group-import-save">
-            {msg("groups.components.GroupImportDialog.saveGroups", { count: String(newGroups.length) })}
+            {msg("groups.components.GroupImportDialog.saveGroups", { count: String(changedGroups.length) })}
           </Button>
         )}
       </>}>
@@ -117,7 +113,7 @@ export function GroupImportDialog({ classId, set, people, sizes, proposalOf, onC
         <div className="flex flex-col gap-3 text-[13.5px] text-body">
           <p>{msg("groups.components.GroupImportDialog.intro")}</p>
           <ol className="flex list-decimal flex-col gap-1 pl-5">
-            <li>{msg("groups.components.GroupImportDialog.stepDownload", { count: String(ungrouped.length) })}</li>
+            <li>{msg("groups.components.GroupImportDialog.stepDownload", { count: String(people.length) })}</li>
             <li>{msg("groups.components.GroupImportDialog.stepFill")}</li>
             <li>{msg("groups.components.GroupImportDialog.stepUpload")}</li>
           </ol>
@@ -135,8 +131,9 @@ export function GroupImportDialog({ classId, set, people, sizes, proposalOf, onC
           <p className="text-[13px] text-muted">
             {msg("groups.components.GroupImportDialog.summary", {
               file: fileName,
-              groups: String(newGroups.length),
-              students: String(memberCount),
+              groups: String(changedGroups.length),
+              created: String(createdCount),
+              students: String(placedCount),
             })}
           </p>
           {preview.issues.length > 0 && (
@@ -147,7 +144,17 @@ export function GroupImportDialog({ classId, set, people, sizes, proposalOf, onC
               </ul>
             </Alert>
           )}
-          {newGroups.length === 0 ? (
+          {(preview.shrunk.length > 0 || preview.removed.length > 0) && (
+            <Alert tone="info" role="status">
+              {preview.shrunk.length > 0 && (
+                <p>{msg("groups.components.GroupImportDialog.shrunkGroups", { names: preview.shrunk.join(", ") })}</p>
+              )}
+              {preview.removed.length > 0 && (
+                <p>{msg("groups.components.GroupImportDialog.removedGroups", { names: preview.removed.join(", ") })}</p>
+              )}
+            </Alert>
+          )}
+          {!hasChanges ? (
             <p className="text-[13px] text-muted">{msg("groups.components.GroupImportDialog.noGroupsInFile")}</p>
           ) : (
             <div className="max-h-96 overflow-y-auto [scrollbar-color:var(--c-muted)_transparent]">
@@ -159,12 +166,15 @@ export function GroupImportDialog({ classId, set, people, sizes, proposalOf, onC
                   <Th>{msg("groups.components.GroupImportDialog.leader")}</Th>
                 </tr></thead>
                 <tbody>
-                  {newGroups.map((g) => {
+                  {changedGroups.map((g) => {
                     const leaderId = leaderOf(g);
                     return (
                       <tr key={g.key}>
                         <Td className="align-top">
                           <span className="block truncate font-semibold" title={g.name}>{g.name}</span>
+                          <Pill tone={g.id ? "neutral" : "success"}>
+                            {g.id ? msg("groups.components.GroupImportDialog.existingGroup") : msg("groups.components.GroupImportDialog.newGroup")}
+                          </Pill>
                           {g.sizeWarning && sizes && (
                             <Pill tone="warning">
                               {g.sizeWarning === "BELOW_MIN"
@@ -177,10 +187,16 @@ export function GroupImportDialog({ classId, set, people, sizes, proposalOf, onC
                           <ul className="flex flex-col gap-0.5">
                             {g.memberIds.map((id) => {
                               const proposal = g.inProposal.find((p) => p.accountId === id);
+                              const added = g.added.find((a) => a.accountId === id);
+                              // Nhóm mới thì ai cũng là người mới, chỉ ghi chú người chuyển từ nhóm khác.
+                              const note = added?.fromGroup
+                                ? msg("groups.components.GroupImportDialog.movedFrom", { name: added.fromGroup })
+                                : added && g.id ? msg("groups.components.GroupImportDialog.addedToGroup") : null;
                               return (
                                 <li key={id} className="flex flex-wrap items-center gap-1.5">
                                   <span>{formatStudentLabel(findPerson(id) ?? { name: null, email: null })}</span>
                                   {id === leaderId && <Pill tone="warning">{msg("groups.components.GroupImportDialog.leader")}</Pill>}
+                                  {note && <span className="text-xs text-muted">{note}</span>}
                                   {proposal && (
                                     <span className="text-xs text-muted">
                                       {msg("groups.components.GroupImportDialog.inProposal", { name: proposal.proposalName })}
@@ -202,7 +218,9 @@ export function GroupImportDialog({ classId, set, people, sizes, proposalOf, onC
                             <p className="mt-1 text-xs text-danger">
                               {g.leaderCount > 1
                                 ? msg("groups.components.GroupImportDialog.multipleLeaders")
-                                : msg("groups.components.GroupImportDialog.noLeader")}
+                                : g.id
+                                  ? msg("groups.components.GroupImportDialog.leaderMovedOut")
+                                  : msg("groups.components.GroupImportDialog.noLeader")}
                             </p>
                           )}
                         </Td>
@@ -213,7 +231,7 @@ export function GroupImportDialog({ classId, set, people, sizes, proposalOf, onC
               </TableFrame>
             </div>
           )}
-          {newGroups.some((g) => g.inProposal.length > 0) && (
+          {changedGroups.some((g) => g.inProposal.length > 0) && (
             <p className="text-xs text-muted">{msg("groups.components.GroupImportDialog.proposalNote")}</p>
           )}
         </div>

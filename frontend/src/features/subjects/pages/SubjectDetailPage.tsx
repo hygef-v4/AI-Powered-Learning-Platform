@@ -44,6 +44,7 @@ function SubjectDetailContent({ subjectId, searchManagers }: Props) {
   const load = useCallback(() => loadSubject(subjectId), [subjectId]);
   const subject = useSubjectRead(`subject:${subjectId}`, load);
   const loadClasses = useCallback(() => listSubjectClasses(subjectId), [subjectId]);
+  // Danh sách lớp (đọc từ U05) chỉ tải khi đã có môn và người dùng mở tab Lớp học.
   const classes = useSubjectRead(
     `classes:${subjectId}`,
     loadClasses,

@@ -52,6 +52,8 @@ public class NotificationService {
             String link,
             String emailType,
             Instant expiresAt) {
+        // Link chỉ được là đường dẫn nội bộ: "//host" hay "\" có thể bị trình duyệt hiểu là trang
+        // ngoài (open redirect). FE còn lọc lần nữa khi mở link.
         if (!link.startsWith("/")
                 || link.startsWith("//")
                 || link.contains("\\")
@@ -70,6 +72,8 @@ public class NotificationService {
             notification.summary = summary;
             notification.link = link;
             notification.createdAt = clock.instant();
+            // insert trả false khi đã có thông báo cùng (sự kiện, người nhận, loại): sự kiện được
+            // giao lại thì không tạo trùng, không gửi email lần hai.
             if (notificationRepository.insertNotification(notification)) {
                 emailDeliveryService.scheduleEmail(notification, emailType, expiresAt);
                 changed.add(recipient);

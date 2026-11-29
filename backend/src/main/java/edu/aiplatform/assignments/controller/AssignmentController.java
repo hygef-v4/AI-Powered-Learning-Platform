@@ -108,6 +108,13 @@ public class AssignmentController {
         return download(docxService.exportRubric(actor, id));
     }
 
+    /** Đọc tệp rubric theo mẫu tải xuống, trả mục chấm theo phần để trang soạn đưa vào thẻ rubric (yêu cầu 2026-11-29). */
+    @PostMapping(value = "/rubric:import-docx", consumes = "multipart/form-data")
+    public AssignmentViews.RubricImport importRubric(@AuthenticationPrincipal Actor actor, @PathVariable UUID id,
+                                                     @RequestPart("file") MultipartFile file) {
+        return docxService.importRubric(actor, id, readBytes(file));
+    }
+
     private static ResponseEntity<byte[]> download(DocxService.Export export) {
         return ResponseEntity.ok().contentType(DOCX).cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()

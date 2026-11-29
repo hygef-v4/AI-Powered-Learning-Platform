@@ -5,9 +5,16 @@ import org.springframework.amqp.core.*;
 import org.springframework.context.annotation.*;
 import java.util.*;
 
+/**
+ * Khai báo RabbitMQ cho U14. Queue jobs.notification nhận từ topic exchange platform.events các
+ * loại sự kiện trong NotificationEventService.SOURCES. Message bị reject đi vào notifications.failed.
+ * Retry không dùng requeue ngay (sẽ lặp lỗi liên tục) mà qua 5 queue chờ có TTL; hết TTL message
+ * dead-letter về platform.events và quay lại jobs.notification.
+ */
 @Configuration
 public class NotificationTopology {
     public static final String QUEUE = "jobs.notification";
+    /** Thời gian chờ mỗi tầng retry: 30 giây, 1, 2, 4, 8 phút. */
     public static final int[] RETRY_MS = {30000, 60000, 120000, 240000, 480000};
 
     @Bean

@@ -86,6 +86,7 @@ public class Announcement {
         return value;
     }
 
+    /** Tiêu đề hiện ở chuông, email, danh sách nên phải là chữ thuần: có thẻ HTML thì từ chối. */
     private static String cleanTitle(String title) {
         String value = requireTextLength(title, 200);
         if (!Jsoup.isValid(value, Safelist.none()))
@@ -104,6 +105,7 @@ public class Announcement {
                                 Safelist.none(),
                                 new Document.OutputSettings().prettyPrint(false))
                         .strip();
+        // Kiểm lại sau khi làm sạch: nội dung chỉ toàn thẻ HTML sẽ thành rỗng và bị từ chối.
         return requireTextLength(cleaned, 5000);
     }
 }

@@ -93,14 +93,31 @@ public class AssignmentCopyService {
     }
 
     /**
-     * F13 bước 1, copy vào lớp: đề mẫu của môn (nhóm đầu), rồi các lớp khác mình dạy (trừ lớp đích) và bài của lớp đó.
+     * F13 bước 1, copy vào lớp: đề mẫu của môn (nhóm đầu), rồi bài do chính giảng viên tạo ở lớp này và ở các lớp khác cùng
+     * môn mình dạy (lỗi 2026-11-30: trước đây bỏ lớp đích và lấy cả lớp khác môn, bài người khác tạo).
      */
     @Transactional(readOnly = true)
     public List<AssignmentViews.CopySource> copySources(Actor actor, UUID targetClassId) {
         ClassRef target = access.requireClassManager(actor, targetClassId, "ASSIGNMENT_COPY_SOURCES");
         List<AssignmentViews.CopySource> sources = new ArrayList<>();
         findSubjectSource(target.subjectId(), AssignmentCopyService::isSubjectTemplate).ifPresent(sources::add);
-        sources.addAll(listTaughtClassSources(actor, targetClassId));
+        List<UUID> classIds = new ArrayList<>();
+        classIds.add(targetClassId);
+        classScope.listTaughtClasses(actor.accountId()).stream().filter(id -> !id.equals(targetClassId))
+                .forEach(classIds::add);
+        for (UUID classId : classIds) {
+            ClassRef ref = classId.equals(targetClassId) ? target : access.loadClassRef(classId);
+            if (!target.subjectId().equals(ref.subjectId())) {
+                continue;
+            }
+            List<AssignmentViews.Row> rows = assignments.listOfClass(classId).stream()
+                    .filter(a -> actor.accountId().equals(a.createdBy()))
+                    .map(a -> support.buildRow(a, true)).toList();
+            if (!rows.isEmpty()) {
+                sources.add(new AssignmentViews.CopySource(classId, ref.code(), ref.name(), ref.status(), rows,
+                        "CLASS", ref.term()));
+            }
+        }
         return sources;
     }
 
@@ -211,9 +228,10 @@ public class AssignmentCopyService {
                 throw access.notFound();
             }
         } else {
+            // Bài của lớp này hoặc lớp khác cùng môn mình dạy (lỗi 2026-11-30: copy được cả bài của chính lớp này).
             access.requireClassManager(actor, source.classId(), "ASSIGNMENT_COPIED");
-            if (source.classId().equals(targetClassId)) {
-                throw ApiException.createBadRequest("COPY_SAME_CLASS", "Bài đã thuộc lớp này, hãy dùng Nhân bản");
+            if (!target.subjectId().equals(source.subjectId())) {
+                throw access.notFound();
             }
         }
         // Bài tạo ở lớp mang loại giảng viên đang chọn; đề mẫu không có loại thì mặc định Cá nhân, Graded.

@@ -488,6 +488,105 @@ describe("DocumentEditor", () => {
     expect(rows[0]).toHaveLength(4);
   });
 
+  it("chèn bảng khi con trỏ ở ô Bài làm còn trống của câu 1 thì bảng vào câu 1, không xuống câu cuối", () => {
+    const onChange = vi.fn();
+    const two: DocumentModel = { blocks: [
+      { id: "q1", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Câu 1" } },
+      { id: "q1p", origin: "TEACHER", type: "PARAGRAPH", content: { runs: [{ text: "Đề câu 1" }] } },
+      { id: "q2", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Câu 2" } },
+      { id: "q2a", origin: "STUDENT", type: "PARAGRAPH", content: { runs: [{ text: "Trả lời câu 2" }] } },
+    ] };
+    render(<DocumentEditor document={two} onChange={onChange} mode="student" diagramEnabled={false} answerGuidance />);
+    // Con trỏ vừa ở câu 2 rồi chuyển sang ô trống của câu 1.
+    fireEvent.focus(within(screen.getByTestId("block-q2a")).getByRole("textbox"));
+    fireEvent.focus(screen.getByTestId("write-part-q1"));
+    fireEvent.click(screen.getByLabelText("Chèn bảng"));
+    fireEvent.click(screen.getByLabelText("2 × 2"));
+    const blocks = (onChange.mock.calls.at(-1)![0] as DocumentModel).blocks;
+    expect(blocks.map((b) => b.type)).toEqual(["HEADING", "PARAGRAPH", "TABLE", "HEADING", "PARAGRAPH"]);
+    expect(blocks.findIndex((b) => b.type === "TABLE")).toBeLessThan(blocks.findIndex((b) => b.id === "q2"));
+  });
+
+  it("chèn ảnh: trang mất focus khi mở hộp chọn tệp thì ảnh vẫn vào câu đang viết, không xuống câu cuối", async () => {
+    const onChange = vi.fn();
+    const two: DocumentModel = { blocks: [
+      { id: "q1", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Câu 1" } },
+      { id: "q1a", origin: "STUDENT", type: "PARAGRAPH", content: { runs: [{ text: "" }] } },
+      { id: "q2", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Câu 2" } },
+      { id: "q2a", origin: "STUDENT", type: "PARAGRAPH", content: { runs: [{ text: "Trả lời câu 2" }] } },
+    ] };
+    render(<DocumentEditor document={two} onChange={onChange} mode="student" diagramEnabled={false} answerGuidance
+      uploadImage={async () => "file-ref"} />);
+    const line = within(screen.getByTestId("block-q1a")).getByRole("textbox");
+    act(() => line.focus());
+    // Hộp chọn tệp mở ra: ô chữ mất focus, trình soạn thảo xóa chỗ con trỏ.
+    act(() => line.blur());
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    fireEvent.change(screen.getByTestId("add-IMAGE"), { target: { files: [new File(["x"], "a.png", { type: "image/png" })] } });
+    const blocks = (onChange.mock.calls[0]![0] as DocumentModel).blocks;
+    expect(blocks.findIndex((b) => b.type === "IMAGE")).toBe(2);
+    expect(blocks.findIndex((b) => b.id === "q2")).toBeGreaterThan(2);
+  });
+
+  it("kéo chuột từ đoạn này sang đoạn khác trong ô bài làm thì chọn được nhiều đoạn rồi xóa một lần", () => {
+    const onChange = vi.fn();
+    const line = (id: string, text: string): DocumentBlock => ({ id, origin: "STUDENT", type: "PARAGRAPH", content: { runs: [{ text }] } });
+    const work: DocumentModel = { blocks: [
+      { id: "q1", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Câu 1" } },
+      { id: "q1t", origin: "TEACHER", type: "PARAGRAPH", content: { runs: [{ text: "Đề câu 1" }] } },
+      line("a1", "Dòng 1"), line("a2", "Dòng 2"), line("a3", "Dòng 3"),
+      { id: "q2", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Câu 2" } },
+      line("b1", "Câu 2 trả lời"),
+    ] };
+    render(<DocumentEditor document={work} onChange={onChange} mode="student" diagramEnabled={false} answerGuidance />);
+    const editable = (id: string) => within(screen.getByTestId(`block-${id}`)).getByRole("textbox");
+    const point = vi.fn(() => editable("a3"));
+    const original = document.elementFromPoint;
+    document.elementFromPoint = point as unknown as typeof document.elementFromPoint;
+    try {
+      fireEvent.mouseDown(editable("a1"), { button: 0 });
+      fireEvent.mouseMove(document, { buttons: 1, clientX: 10, clientY: 200 });
+      fireEvent.mouseUp(document);
+      // Đoạn đề của giảng viên và câu 2 không bị chọn.
+      expect(["a1", "a2", "a3"].map((id) => screen.getByTestId(`block-${id}`).className.includes("bg-primary-soft"))).toEqual([true, true, true]);
+      expect(screen.getByTestId("block-q1t").className).not.toContain("bg-primary-soft");
+      expect(screen.getByTestId("block-b1").className).not.toContain("bg-primary-soft");
+      fireEvent.keyDown(screen.getByTestId("document-paper"), { key: "Delete" });
+      const blocks = (onChange.mock.calls.at(-1)![0] as DocumentModel).blocks;
+      expect(blocks.map((b) => b.id).filter((id) => ["a1", "a2", "a3"].includes(id))).toEqual([]);
+      expect(blocks.map((b) => b.id)).toContain("b1");
+    } finally {
+      document.elementFromPoint = original;
+    }
+  });
+
+  it("Từng phần: chưa đặt con trỏ thì bảng chèn vào cuối trang đang xem, con trỏ còn ở trang khác cũng vậy", () => {
+    const onChange = vi.fn();
+    const two: DocumentModel = { blocks: [
+      { id: "q1", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Bài 1" } },
+      { id: "q1p", origin: "TEACHER", type: "PARAGRAPH", content: { runs: [{ text: "Đề bài 1" }] } },
+      { id: "q2", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Bài 2" } },
+      { id: "q2p", origin: "TEACHER", type: "PARAGRAPH", content: { runs: [{ text: "Đề bài 2" }] } },
+    ] };
+    const { rerender } = render(<DocumentEditor document={two} onChange={onChange} mode="author" diagramEnabled={false} initialView="step" />);
+    expect(screen.getByTestId("step-nav")).toHaveTextContent("1 / 2");
+    fireEvent.click(screen.getByLabelText("Chèn bảng"));
+    fireEvent.click(screen.getByLabelText("2 × 2"));
+    let blocks = (onChange.mock.calls.at(-1)![0] as DocumentModel).blocks;
+    expect(blocks.findIndex((b) => b.type === "TABLE")).toBe(2);
+
+    // Đặt con trỏ ở bài 2 rồi quay về bài 1: chèn vào bài 1.
+    onChange.mockClear();
+    rerender(<DocumentEditor document={two} onChange={onChange} mode="author" diagramEnabled={false} initialView="step" />);
+    fireEvent.click(within(screen.getByTestId("step-nav")).getByRole("button", { name: "Phần sau" }));
+    fireEvent.focus(within(screen.getByTestId("block-q2p")).getByRole("textbox"));
+    fireEvent.click(within(screen.getByTestId("step-nav")).getByRole("button", { name: "Phần trước" }));
+    fireEvent.click(screen.getByLabelText("Chèn bảng"));
+    fireEvent.click(screen.getByLabelText("2 × 2"));
+    blocks = (onChange.mock.calls.at(-1)![0] as DocumentModel).blocks;
+    expect(blocks.findIndex((b) => b.type === "TABLE")).toBe(2);
+  });
+
   it("dòng trống không có chữ gợi ý", () => {
     const blank: DocumentModel = { blocks: [
       { id: "h", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "" } },

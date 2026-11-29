@@ -201,15 +201,15 @@ describe("CreateAssignmentDialog", () => {
     await screen.findByRole("option", { name: "Bài m1" });
     // Chỉ liệt kê bài, không chia nhóm cùng môn / lớp; gõ để tìm.
     expect(screen.queryAllByRole("group")).toHaveLength(0);
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài m1", "Bài k1 · SE01 · SP27"]);
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài m1", "Bài k1"]);
     fireEvent.change(search, { target: { value: "k1" } });
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài k1 · SE01 · SP27"]);
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài k1"]);
     fireEvent.change(search, { target: { value: "" } });
     fireEvent.mouseDown(screen.getByRole("option", { name: "Bài m1" }));
     // Chỉ chọn một bài: bài đã chọn hiện dưới ô tìm, chọn bài khác thì thay.
     expect(screen.getByTestId("copy-source")).toHaveTextContent("Bài m1");
     fireEvent.focus(search);
-    fireEvent.mouseDown(screen.getByRole("option", { name: "Bài k1 · SE01 · SP27" }));
+    fireEvent.mouseDown(screen.getByRole("option", { name: "Bài k1" }));
     expect(screen.getByTestId("copy-source")).toHaveTextContent("Bài k1");
     fireEvent.click(screen.getByRole("button", { name: "Bỏ bài đã chọn" }));
     fireEvent.focus(search);
@@ -261,7 +261,7 @@ describe("CreateAssignmentDialog", () => {
     const search = screen.getByRole("combobox", { name: "Đề có sẵn" });
     fireEvent.focus(search);
     await screen.findByRole("option", { name: "Bài m2" });
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài m1", "Bài m2", "Bài k1 · SE01 · SP27"]);
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Bài m1", "Bài m2", "Bài k1"]);
     fireEvent.mouseDown(screen.getByRole("option", { name: "Bài m2" }));
     expect(screen.getByTestId("copy-source")).toHaveTextContent("Bài m2");
     expect(screen.getByTestId("create-assignment-title")).toHaveValue("Lab 1");
@@ -293,13 +293,31 @@ describe("CreateAssignmentDialog", () => {
     vi.restoreAllMocks();
   });
 
+  it("chọn bài nguồn của lớp có loại khác không đổi Loại giảng viên đang chọn", async () => {
+    const created = { id: "a5", version: 0 } as AssignmentDetail;
+    vi.spyOn(assignmentsApi, "copySources").mockResolvedValue([
+      { classId: "c1", code: "SE02", name: "Lớp này", status: "OPEN", kind: "CLASS", term: "FA26",
+        assignments: [{ id: "k9", title: "Bài nhóm cũ", gradingMode: "PRACTICE", submissionMode: "GROUP" }] as never },
+    ]);
+    const copy = vi.spyOn(assignmentsApi, "copy").mockResolvedValue(created);
+    render(<CreateAssignmentDialog target={{ kind: "class", classId: "c1", groupSupported: true }} onClose={vi.fn()} onCreated={vi.fn()} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Đề có sẵn" }));
+    fireEvent.change(screen.getByTestId("create-assignment-title"), { target: { value: "Lab 3" } });
+    fireEvent.focus(screen.getByRole("combobox", { name: "Đề có sẵn" }));
+    fireEvent.mouseDown(await screen.findByRole("option", { name: "Bài nhóm cũ" }));
+    expect(screen.getByRole("radio", { name: "Cá nhân" })).toBeChecked();
+    fireEvent.click(screen.getByTestId("create-assignment-submit"));
+    await waitFor(() => expect(copy).toHaveBeenCalledWith("c1", "k9", "Lab 3", { submissionMode: "INDIVIDUAL", gradingMode: "GRADED" }));
+    vi.restoreAllMocks();
+  });
+
   it.each([
-    { useTemplate: false, preservePoints: false, manualPoints: false, countConflict: false },
-    { useTemplate: true, preservePoints: false, manualPoints: true, countConflict: false },
-    { useTemplate: true, preservePoints: true, manualPoints: false, countConflict: false },
-    { useTemplate: false, preservePoints: false, manualPoints: false, countConflict: true },
+    { useTemplate: false, preservePoints: false, countConflict: false },
+    { useTemplate: true, preservePoints: false, countConflict: false },
+    { useTemplate: true, preservePoints: true, countConflict: false },
+    { useTemplate: false, preservePoints: false, countConflict: true },
   ])("Tạo từ AI và xem trước khi cần: $useTemplate / $preservePoints / $countConflict", async (
-    { useTemplate, preservePoints, manualPoints, countConflict },
+    { useTemplate, preservePoints, countConflict },
   ) => {
     const created = { id: "a8", version: 0, title: "Lab AI", gradingMode: "GRADED" } as AssignmentDetail;
     const applied = { id: "a8", version: 1 } as AssignmentDetail;
@@ -333,17 +351,15 @@ describe("CreateAssignmentDialog", () => {
     expect(screen.queryByTestId("create-docx")).toBeNull();
     expect(screen.getByLabelText("Ngôn ngữ")).toHaveValue("EN");
     fireEvent.change(screen.getByLabelText("Ngôn ngữ"), { target: { value: "VI" } });
-    const questionCount = screen.getByLabelText("Số câu hỏi");
-    expect(questionCount).toHaveValue(null);
-    if (countConflict) {
-      fireEvent.change(questionCount, { target: { value: "4" } });
-    }
+    // Không còn ô Số câu hỏi, Điểm từng câu và bộ đếm ký tự (yêu cầu 2026-11-30).
+    expect(screen.queryByLabelText("Số câu hỏi")).toBeNull();
+    expect(screen.queryByLabelText("Điểm từng câu (tùy chọn)")).toBeNull();
     expect(classMaterials).toHaveBeenCalledWith("c1");
-    // Mẫu đề như ô copy cũ: tìm đề mẫu của môn (không có bài của lớp khác), dòng cuối là tải DOCX lên.
+    // Mẫu đề cùng danh sách với Đề có sẵn: đề mẫu của môn rồi bài đã tạo, dòng cuối là tải DOCX lên.
     const template = screen.getByRole("combobox", { name: "Mẫu đề" });
     fireEvent.focus(template);
     await screen.findByRole("option", { name: "Đề mẫu cuối kỳ" });
-    expect(within(screen.getByRole("listbox")).getAllByRole("option").map((option) => option.textContent)).toEqual(["Đề mẫu cuối kỳ", "Tải đề mẫu lên"]);
+    expect(within(screen.getByRole("listbox")).getAllByRole("option").map((option) => option.textContent)).toEqual(["Đề mẫu cuối kỳ", "Bài k1", "Tải đề mẫu lên"]);
     if (useTemplate) {
       fireEvent.mouseDown(screen.getByRole("option", { name: "Đề mẫu cuối kỳ" }));
       expect(template).toHaveAttribute("placeholder", "Đề mẫu cuối kỳ");
@@ -351,16 +367,7 @@ describe("CreateAssignmentDialog", () => {
     }
     fireEvent.blur(template);
     if (preservePoints) {
-      fireEvent.change(questionCount, { target: { value: "7" } });
       fireEvent.click(screen.getByRole("checkbox", { name: "Giữ điểm từng câu của đề mẫu" }));
-      expect(screen.queryByLabelText("Số câu hỏi")).toBeNull();
-    }
-    if (manualPoints) {
-      fireEvent.change(questionCount, { target: { value: "7" } });
-      fireEvent.change(screen.getByLabelText("Điểm từng câu (tùy chọn)"), { target: { value: "0,50 9.50" } });
-      expect(questionCount).toBeDisabled();
-      expect(questionCount).toHaveValue(2);
-      expect(screen.getByText("2 câu · 10 điểm")).toBeInTheDocument();
     }
     const reference = screen.getByRole("combobox", { name: "Tài liệu tham khảo" });
     fireEvent.focus(reference);
@@ -384,9 +391,7 @@ describe("CreateAssignmentDialog", () => {
       request, materialIds: ["m1"], templateAssignmentId: useTemplate ? "t1" : undefined,
       source: "SHARED", provider: undefined,
       ...(preservePoints ? { preserveTemplateQuestionPoints: true } : {}),
-      options: { profile: "AUTO", language: "VI", targetPoints: preservePoints || manualPoints ? undefined : 10,
-        ...(countConflict ? { questionCount: 4 } : {}),
-        ...(manualPoints ? { questionPoints: [0.5, 9.5] } : {}) },
+      options: { profile: "AUTO", language: "VI", targetPoints: preservePoints ? undefined : 10 },
     }));
     if (useTemplate || countConflict) expect(apply).not.toHaveBeenCalled();
     else expect(apply).toHaveBeenCalledWith("a8", "d1", 0, true, false);
@@ -411,7 +416,7 @@ describe("CreateAssignmentDialog", () => {
     fireEvent.change(screen.getByTestId("create-assignment-title"), { target: { value: "Lab AI" } });
     const instruction = screen.getByLabelText("Yêu cầu");
     fireEvent.change(instruction, { target: { value: "a".repeat(10_001) } });
-    expect(instruction).toHaveAccessibleDescription(/rút ngắn 1 ký tự/);
+    expect(screen.queryByText(/\/\s*10[.,]?000/)).toBeNull();
     expect(instruction).toHaveValue("a".repeat(10_001));
     expect(screen.getByTestId("create-assignment-submit")).toBeDisabled();
     expect(create).not.toHaveBeenCalled();

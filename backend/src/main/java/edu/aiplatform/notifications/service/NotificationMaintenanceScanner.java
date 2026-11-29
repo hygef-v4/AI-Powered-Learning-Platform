@@ -22,6 +22,11 @@ public class NotificationMaintenanceScanner implements IScheduledScanner {
         return "u14-notification-maintenance";
     }
 
+    /**
+     * ScheduledScanRunner (U03, profile worker) gọi mỗi U03_SCAN_DELAY_MS (mặc định 15 giây).
+     * Thời gian giữ thông báo 180 ngày; mỗi lượt xóa tối đa 10.000 dòng, còn thì
+     * lượt sau xóa tiếp. Email của thông báo bị xóa theo nhờ FK ON DELETE CASCADE.
+     */
     @Transactional(timeout = 15)
     public void scan(Instant now) {
         emailDeliveryService.releaseDeferredEmails(now);
