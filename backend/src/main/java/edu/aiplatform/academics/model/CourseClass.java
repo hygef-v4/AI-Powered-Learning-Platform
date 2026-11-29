@@ -6,7 +6,11 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Snapshot bất biến. Quyền, role tài khoản và trạng thái môn phải được application xác minh trước. */
+/**
+ * Giữ trạng thái bất biến của lớp và áp dụng các quy tắc thay đổi lớp.
+ *
+ * Snapshot bất biến. Quyền, role tài khoản và trạng thái môn phải được application xác minh trước.
+ */
 public record CourseClass(UUID id, UUID subjectId, String code, String name, String description,
         LocalDate startsOn,
         ClassStatus status, UUID teacherId, boolean showGradeDistribution,

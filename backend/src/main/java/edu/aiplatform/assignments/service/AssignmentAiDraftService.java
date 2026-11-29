@@ -66,6 +66,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
+ * Điều phối đề xuất soạn bài từ AI hoặc MCP và việc áp dụng vào bài tập.
+ *
  * AI soạn bản nháp (F6; BR-U07-50…52; P5): đề xuất nằm riêng trong {@code assignment_ai_drafts}; chỉ lệnh Áp dụng kèm
  * {@code version} mới thay khung. Prompt chỉ có yêu cầu, cài đặt bài và chữ tài liệu đã chọn; không có dữ liệu người
  * học. Task gửi ngoài transaction; kết quả về theo {@code targetRef} của đề xuất.

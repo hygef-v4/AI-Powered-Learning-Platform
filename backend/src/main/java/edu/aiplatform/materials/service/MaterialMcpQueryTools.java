@@ -5,6 +5,7 @@ import edu.aiplatform.identity.contract.Actor;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
+/** Cung cấp tool MCP tìm học liệu theo lớp hoặc môn và xem trạng thái văn bản. */
 @Component
 public class MaterialMcpQueryTools implements IMcpToolProvider {
     private final MaterialQueryService materialQueryService;

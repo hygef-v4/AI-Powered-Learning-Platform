@@ -16430,3 +16430,51 @@ check xem còn case nào chưa được thực hiện hay còn failed không?" t
 **Context**: Release, đồng bộ main về staging trước khi đưa staging lên main.
 
 ---
+
+## Defect fix - KAN-255 (ST-WF06-009) log and fix
+**Timestamp**: 2026-11-27T17:50:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Tạo ticket Jira cho ST-WF06-009 và sửa code luôn"
+**AI Response**: "Created KAN-255 (Bug, Medium, labels system-test and wf06, unassigned): backup can be enabled without a daily run time, against BR-U03-88. Cause: commit 40a32b5a (27/10) removed requiresWhenTrue backup.dailyAt from BackupSettingDefinitions.backupEnabled, and the Settings page locks the time input until backup is on. Fixed on branch fix/kan-255-backup-time from origin/staging (not committed): restored the constraint; SettingValidator dependency errors now name the settings instead of their keys; Settings page lets Admin set the time first and disables the backup switch while it is off and no time is saved; SETTING_DEPENDENCY added to the shared error table with en/vi text; backup.enabled description says to set the time first. Tests: BackupSettingDefinitionsTest (new, 3), SettingValidatorTest 7/7, SettingsServiceTest, AdminDashboardBackupTest, BackupScheduleScannerTest, AiSettingsSectionsTest passed; frontend settings, errorMessages and locale tests 32/32, tsc and eslint clean. Existing data with backup on and no time is not changed; it still runs no backup until a time is set."
+**Context**: Construction - defect fix from Report 5.3 system test (FR), WF06
+
+---
+
+## Defect fix - KAN-255 commit and PR
+**Timestamp**: 2026-11-27T18:05:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Commit, mở PR"
+**AI Response**: "Committed the KAN-255 fix on fix/kan-255-backup-time (backend, frontend, tests, this audit entry; .claude/launch.json and docs/ left out), pushed the branch and opened a pull request into staging."
+**Context**: Construction - defect fix, commit and pull request at the user's request
+
+---
+
+## Defect fix - Sửa các lỗi trong báo cáo kiểm tra 2026-11-27/28
+**Timestamp**: 2026-11-28T03:30:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Sửa ngay"
+**AI Response**: "Sửa các lỗi trong docs/bug-report-2026-11-28.md (trên nhánh chi-cuongg/bug-report-fixes, cắt từ origin/staging): (1) EvaluationRepository.listGradebookEvaluations: parseEpochInstant nhận chuỗi rỗng, ISO có offset bất kỳ và ISO không offset (coi là UTC); dòng nào đường đọc nhanh không đọc được (DateTimeException, NumberFormatException) thì ghi log cảnh báo kèm id và đọc lại riêng dòng đó qua Jackson, thay vì làm cả bảng điểm lớp trả 500. (2) groupWorkbook: cột Trưởng nhóm không tính các giá trị phủ định rõ ràng (Không, K, No, N, 0, FALSE, -), cập nhật BR-U12-100; nhận sinh viên theo MSSV, chỉ dòng không có MSSV mới theo email, đúng BR-U12-101. (3) shared/theme.ts: gỡ listener matchMedia trên đúng đối tượng đã gắn. (4) FileDropZone báo toast khi tệp kéo thả sai loại. (5) Thẻ phần Practice không có nhận xét ghi 'AI chưa nhận xét phần này.'. (6) Bỏ state activePart và import không dùng ở AssignmentWorkspacePage, hết cảnh báo lint. (7) Câu dịch SETTING_DEPENDENCY đổi thành câu chung cho mọi cài đặt phụ thuộc (giao diện tiếng Việt vẫn dùng detail của server). (8) Nâng next và eslint-config-next lên 16.4.6; npm audit --omit=dev còn 0 lỗ hổng. Mục 2.6 của báo cáo (thông báo công thức) là báo sai, không sửa. Thêm test cho từng thay đổi."
+**Context**: Construction - defect fix từ báo cáo kiểm tra lỗi toàn dự án
+
+---
+
+## Defect fix - Tách nhánh, commit và mở PR cho các lỗi trong báo cáo kiểm tra
+**Timestamp**: 2026-11-28T03:45:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Tách nhánh riêng rồi commit, mở PR"
+**AI Response**: "Tạo nhánh chi-cuongg/bug-report-fixes từ origin/staging (đã có KAN-255), chuyển các thay đổi sửa lỗi sang đó, commit, push và mở pull request vào staging; .claude/launch.json và docs/ không đưa vào."
+**Context**: Construction - defect fix, commit và pull request theo yêu cầu người dùng
+
+---
+
+## Javadoc mục đích U05, U09, U15 và MCP
+**Timestamp**: 2026-11-28T16:45:39Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi comment tất cả class u05 u09 u15 và các class liên quan mcp comment ở đầu sau phần import là mục đích của class này là làm gì, comment ngắn gọn"
+**AI Response**: "Đối chiếu phạm vi với thiết kế hiện hành. Bổ sung một câu Javadoc mô tả mục đích ở đầu mỗi kiểu còn thiếu và giữ nội dung hướng dẫn hiện có."
+**Context**: AI-DLC, cập nhật tài liệu ngay trong mã nguồn Java.
+
+- [x] Xác định kiểu Java thuộc ba unit và các thành phần trực tiếp của MCP.
+- [x] Bổ sung và kiểm tra Javadoc theo phạm vi.
+
+---

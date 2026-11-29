@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * Khôi phục JSON của agent hoặc mô hình và chuẩn hóa dữ liệu theo schema.
+ *
  * Khôi phục JSON khi mô hình hoặc agent gửi đúng nội dung nhưng sai lớp bọc (yêu cầu 2026-11-27): khối {@code ```json},
  * chữ dẫn trước hoặc sau JSON, cả JSON bị mã hóa thành một chuỗi văn bản ở gốc, hay một trường object/array bị gửi dạng
  * chuỗi. Chỉ đổi kiểu khi schema chờ object/array và chuỗi đọc ra đúng kiểu đó; nội dung không phải JSON vẫn để bước

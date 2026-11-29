@@ -4,6 +4,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+/** Đọc và lưu cấu hình hiển thị phân bố điểm theo lớp và bài tập. */
 @Repository
 public class GradeDistributionVisibilityRepository {
     public record Visibility(boolean enabled, long version) {

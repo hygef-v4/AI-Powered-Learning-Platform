@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+/** Cung cấp API quản lý lớp và ghi danh theo vai trò của người dùng. */
 @RestController
 @RequestMapping("/api/v1")
 public class AcademicsController {

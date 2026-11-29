@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Đọc và lưu đề xuất chấm, hỗ trợ tra cứu yêu cầu đã xử lý. */
 @Repository
 public class GradingProposalRepository implements IGradingProposalRepository {
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;

@@ -18,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+ * Ghi nhận và tổng hợp lịch sử sử dụng AI, bao gồm các lời gọi tool MCP.
+ *
  * Ghi và đọc usage (F7). Không biết số token thì để rỗng với {@code UNAVAILABLE}, không ghi 0 (BR-U06-35); không có
  * prompt, key hay nội dung (BR-U06-40).
  */

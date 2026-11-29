@@ -8,6 +8,7 @@ import edu.aiplatform.shared.error.ApiException;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
+/** Kiểm tra quyền xem bài nộp và cấp token tải ảnh đính kèm. */
 @Service
 public class SubmissionImageService {
     private final SubmissionReviewService submissionReviewService;

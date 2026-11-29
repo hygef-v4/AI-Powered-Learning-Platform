@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/** Định nghĩa dữ liệu phản hồi cho bài nộp, chấm bài và sổ điểm. */
 public final class GradingViews {
     /** Prevents instantiation of this DTO container. */
     private GradingViews() {

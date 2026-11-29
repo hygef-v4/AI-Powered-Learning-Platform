@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+/** Chuyển đổi bản chụp bài nộp, rubric và tiêu chí chấm giữa JSON và kiểu Java. */
 final class GradingJson {
     /** Prevents instantiation of this JSON utility class. */
     private GradingJson() {

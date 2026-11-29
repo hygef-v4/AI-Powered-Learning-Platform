@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+/** Tính điểm theo rubric và đồng bộ điểm từng mục với các tiêu chí đã đánh dấu. */
 public final class RubricScoring {
     /** Prevents instantiation of this scoring utility. */
     private RubricScoring() {

@@ -10,6 +10,7 @@ import edu.aiplatform.shared.error.ApiException;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
+/** Kiểm tra quyền thao tác chấm và xem điểm trong phạm vi lớp học. */
 @Component
 public class GradingAccess {
     private final IAuthorization auth;

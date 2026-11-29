@@ -8,6 +8,7 @@ import edu.aiplatform.shared.error.ApiException;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
+/** Cung cấp tool MCP tạo bài tập nháp mới kèm đề xuất nội dung. */
 @Component
 public class AssignmentMcpAuthoringService implements IMcpToolProvider {
     private static final String TOOL_DESCRIPTION = "Đọc read_agent_workflow với "

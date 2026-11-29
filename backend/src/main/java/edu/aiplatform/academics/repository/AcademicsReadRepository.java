@@ -6,6 +6,7 @@ import java.util.*;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+/** Truy vấn lớp, sinh viên và số liệu ghi danh theo phạm vi được phép. */
 @Repository
 public class AcademicsReadRepository implements IAcademicsReadRepository {
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;

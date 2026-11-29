@@ -10,7 +10,11 @@ import java.util.Map;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
-/** Complete educator workflows ship with the backend, independent of the caller's local skills. */
+/**
+ * Cung cấp nội dung skill soạn bài tập và chấm theo rubric qua MCP.
+ *
+ * Complete educator workflows ship with the backend, independent of the caller's local skills.
+ */
 @Component
 public class McpAgentWorkflowTools implements IMcpToolProvider {
     private final Map<String,Map<String,Object>> workflows;

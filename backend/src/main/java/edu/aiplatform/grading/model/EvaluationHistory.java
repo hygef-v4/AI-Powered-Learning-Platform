@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
+/** Lưu người sửa, lý do và điểm trước sau mỗi lần thay đổi đánh giá. */
 public record EvaluationHistory(UUID actorId, Instant at, BigDecimal before, BigDecimal after,
         String reason, String previousChecks, String previousFeedback,
         Map<UUID, Map<UUID, BigDecimal>> previousItemScores,

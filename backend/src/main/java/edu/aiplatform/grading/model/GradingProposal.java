@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Instant;
 import java.util.UUID;
 
+/** Lưu đề xuất chấm cùng trạng thái và thông tin liên kết với bài đánh giá. */
 public class GradingProposal {
     public UUID id;
     public UUID evaluationId;

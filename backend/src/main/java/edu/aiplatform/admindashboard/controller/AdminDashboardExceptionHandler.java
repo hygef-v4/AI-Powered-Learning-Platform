@@ -7,6 +7,7 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/** Chuyển lỗi của trang tổng quan quản trị thành phản hồi HTTP. */
 @RestControllerAdvice(assignableTypes = AdminDashboardController.class)
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class AdminDashboardExceptionHandler {

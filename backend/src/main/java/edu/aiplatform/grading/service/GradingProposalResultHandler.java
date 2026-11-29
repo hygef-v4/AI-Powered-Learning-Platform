@@ -6,6 +6,7 @@ import edu.aiplatform.ai.contract.ApplyOutcome;
 import edu.aiplatform.ai.contract.IAiTaskResultHandler;
 import org.springframework.stereotype.Component;
 
+/** Chuyển kết quả hoặc lỗi của tác vụ AI sang quy trình xử lý đề xuất chấm. */
 @Component
 public class GradingProposalResultHandler implements IAiTaskResultHandler {
     private final GradingProposalTransactions gradingProposalTransactions;

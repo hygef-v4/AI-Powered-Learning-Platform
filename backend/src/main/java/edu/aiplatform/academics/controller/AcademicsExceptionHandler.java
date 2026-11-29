@@ -10,6 +10,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+/** Chuyển lỗi quản lý lớp và ghi danh thành phản hồi HTTP nhất quán. */
 @RestControllerAdvice(assignableTypes = AcademicsController.class)
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class AcademicsExceptionHandler {

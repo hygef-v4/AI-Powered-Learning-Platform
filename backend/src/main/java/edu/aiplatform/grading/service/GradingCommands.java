@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+/** Định nghĩa dữ liệu lệnh dùng trong quy trình chấm lẻ và chấm hàng loạt. */
 public final class GradingCommands {
     /** Prevents instantiation of this command and input type container. */
     private GradingCommands() {

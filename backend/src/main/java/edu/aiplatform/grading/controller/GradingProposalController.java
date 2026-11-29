@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Cung cấp API yêu cầu, tra cứu và ước tính token cho đề xuất chấm bằng AI. */
 @RestController
 @RequestMapping("/api/v1")
 public class GradingProposalController {

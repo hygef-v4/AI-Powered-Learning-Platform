@@ -9,6 +9,7 @@ import edu.aiplatform.shared.error.ApiException;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
+/** Cung cấp tool MCP đọc, tìm và lưu câu hỏi nháp trong ngân hàng của môn. */
 @Component
 public class QuestionBankMcpTools implements IMcpToolProvider {
     private final QuestionBankService questionBankService;

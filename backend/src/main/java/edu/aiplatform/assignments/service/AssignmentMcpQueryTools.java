@@ -6,6 +6,7 @@ import edu.aiplatform.identity.contract.Actor;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
+/** Cung cấp tool MCP tìm bài tập theo lớp hoặc môn được phép xem. */
 @Component
 public class AssignmentMcpQueryTools implements IMcpToolProvider {
     private final AssignmentAuthoringService assignmentAuthoringService;

@@ -13,6 +13,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Quản lý quyền sinh viên xem phân bố điểm của từng bài trong lớp. */
 @Service
 @Transactional(readOnly = true)
 public class GradeDistributionVisibilityService {

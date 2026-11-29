@@ -9,6 +9,7 @@ import java.util.*;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Cung cấp tool MCP tìm lớp được dạy và môn được phân công. */
 @Component
 public class AcademicsMcpTools implements IMcpToolProvider {
     private final IAcademicsReadRepository academicsReadRepository;

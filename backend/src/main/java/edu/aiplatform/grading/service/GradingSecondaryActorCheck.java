@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+/** Phát hiện tiêu chí tác nhân phụ được tính điểm dù bài nộp thiếu bằng chứng. */
 final class GradingSecondaryActorCheck {
     private static final String SECONDARY_ACTOR = "(?:secondary actors?|actor phụ|tác nhân phụ)";
     private static final Pattern ACTOR_FIELD = Pattern.compile(SECONDARY_ACTOR + "\\s*:?");

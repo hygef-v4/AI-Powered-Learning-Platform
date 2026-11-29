@@ -54,6 +54,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Tổng hợp điểm, phân bố điểm và dữ liệu xuất sổ điểm theo quyền người xem. */
 @Service
 @Transactional(readOnly = true)
 public class GradebookService {

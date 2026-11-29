@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Cung cấp API liệt kê bài nộp và xem tiến độ nộp bài của lớp. */
 @RestController
 @RequestMapping("/api/v1/classes/{classId}")
 public class SubmissionReviewController {

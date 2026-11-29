@@ -6,6 +6,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
+ * Lưu thông tin một lần sử dụng AI hoặc gọi tool MCP để thống kê.
+ *
  * Một dòng usage chỉ thêm (domain-entities U06 mục 4). Không biết số token thì để rỗng với {@code UNAVAILABLE},
  * không ghi 0 (BR-U06-35). Không có prompt, key hay nội dung.
  */

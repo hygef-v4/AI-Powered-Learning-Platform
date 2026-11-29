@@ -15,7 +15,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** A transaction-scoped PostgreSQL lock serializes retries, including the first insert. */
+/**
+ * Điều phối lời gọi ghi MCP để yêu cầu thử lại không tạo bản ghi trùng.
+ *
+ * A transaction-scoped PostgreSQL lock serializes retries, including the first insert.
+ */
 @Service
 public class McpWriteRequestService implements IMcpWriteRequest {
     /** Agents retry within minutes; a week keeps replays safe without growing the table forever. */

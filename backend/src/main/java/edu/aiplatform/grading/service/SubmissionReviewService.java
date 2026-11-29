@@ -45,6 +45,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Tổng hợp bài nộp, tiến độ và chi tiết bài cần chấm theo phạm vi giảng dạy. */
 @Service
 @Transactional(readOnly = true)
 public class SubmissionReviewService {

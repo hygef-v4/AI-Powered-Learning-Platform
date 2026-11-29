@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Cung cấp API xem và xuất sổ điểm, chi tiết điểm và phân bố điểm. */
 @RestController
 @RequestMapping("/api/v1/classes/{classId}")
 public class GradebookController {

@@ -9,7 +9,11 @@ import java.util.*;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.*;
 
-/** No batch-wide transaction: each proposal uses recordMcp's own transaction and idempotency checks. */
+/**
+ * Cung cấp tool đọc dữ liệu chấm và lưu đề xuất qua MCP theo lô.
+ *
+ * No batch-wide transaction: each proposal uses recordMcp's own transaction and idempotency checks.
+ */
 @Component
 public class GradingMcpBatchService implements IMcpToolProvider {
     static final int BATCH_CONTENT_BYTES = 180 * 1024;

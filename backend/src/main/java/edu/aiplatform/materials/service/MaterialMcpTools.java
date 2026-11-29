@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Cung cấp tool MCP đọc từng phần văn bản học liệu theo quyền và phiên bản. */
 @Component
 public class MaterialMcpTools implements IMcpToolProvider {
     private final MaterialQueryService materialQueryService;

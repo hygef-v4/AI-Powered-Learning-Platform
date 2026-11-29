@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/** Định nghĩa các thao tác lưu trữ, khóa và tra cứu bản đánh giá. */
 public interface IEvaluationRepository {
     /** Finds an evaluation by its identifier. */
     Optional<Evaluation> findById(UUID id);

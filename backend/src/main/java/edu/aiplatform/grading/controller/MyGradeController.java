@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Cung cấp cho sinh viên các API xem điểm của mình và phân bố điểm được phép xem. */
 @RestController
 @RequestMapping("/api/v1/me")
 public class MyGradeController {

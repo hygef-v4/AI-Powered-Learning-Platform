@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+/** Cung cấp API xem và cập nhật quyền hiển thị phân bố điểm. */
 @RestController
 @RequestMapping("/api/v1/classes/{classId}/assignments/{assignmentId}/grade-distribution-visibility")
 public class GradeDistributionVisibilityController {

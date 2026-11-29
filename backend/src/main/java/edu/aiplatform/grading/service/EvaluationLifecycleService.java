@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Tạo hoặc cập nhật bản đánh giá khi nhận bài nộp cá nhân hoặc nhóm. */
 @Service
 public class EvaluationLifecycleService implements ISubmissionListener, IGroupEvaluation {
     private final IClassAccess classAccess;

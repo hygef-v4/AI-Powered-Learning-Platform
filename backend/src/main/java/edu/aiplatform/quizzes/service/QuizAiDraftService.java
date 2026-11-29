@@ -50,6 +50,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionOperations;
 
 /**
+ * Quản lý đề xuất câu hỏi từ AI hoặc MCP cho quiz và ngân hàng câu hỏi.
+ *
  * AI soạn câu cho ngân hàng (F4) và cho Quiz (F8), đề xuất từ MCP (F13): mọi câu vào {@code quiz_ai_drafts} trước,
  * chỉ lệnh chấp nhận mới thêm câu (P4, BR-U10-41). Gửi task hai bước (H2): ghi đề xuất {@code PENDING} trong
  * transaction, gọi U06 ngoài transaction, rồi ghi {@code taskId}.

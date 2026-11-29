@@ -2,6 +2,7 @@ package edu.aiplatform.grading.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 
+/** Biểu diễn mức đóng góp của thành viên khi chấm bài nhóm. */
 public enum ContributionLevel {
     EXCEEDS_EXPECTATIONS,
     MEETS_EXPECTATIONS,
