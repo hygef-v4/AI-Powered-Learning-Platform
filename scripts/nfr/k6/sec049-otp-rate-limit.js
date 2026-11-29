@@ -6,15 +6,29 @@ import { sleep } from "k6";
 export const options = { vus: 1, iterations: 1 };
 const APP = __ENV.APP || "http://localhost:49088";
 const H = { headers: { "Content-Type": "application/json" } };
-const send = (email) => http.post(`${APP}/api/v1/auth/password-reset/request`, JSON.stringify({ email }), H);
+const send = (email) =>
+  http.post(`${APP}/api/v1/auth/password-reset/request`, JSON.stringify({ email }), H);
 export default function () {
-  const rows = [], t0 = Date.now();
-  const rec = (n, email, r) => rows.push({ n, email, status: r.status, ms: Math.round(r.timings.duration), atSec: ((Date.now() - t0) / 1000).toFixed(1) });
+  const rows = [],
+    t0 = Date.now();
+  const rec = (n, email, r) =>
+    rows.push({
+      n,
+      email,
+      status: r.status,
+      ms: Math.round(r.timings.duration),
+      atSec: ((Date.now() - t0) / 1000).toFixed(1),
+    });
   if (__ENV.PHASE === "email") {
     const plan = [0, 5, 62, 124, 186, 248, 310];
-    plan.forEach((at, i) => { const wait = at - (Date.now() - t0) / 1000; if (wait > 0) sleep(wait); rec(i + 1, __ENV.E1, send(__ENV.E1)); });
+    plan.forEach((at, i) => {
+      const wait = at - (Date.now() - t0) / 1000;
+      if (wait > 0) sleep(wait);
+      rec(i + 1, __ENV.E1, send(__ENV.E1));
+    });
   } else {
-    for (let i = 1; i <= 20; i++) rec(i, `nobody-sec049-${i}@fpt.edu.vn`, send(`nobody-sec049-${i}@fpt.edu.vn`));
+    for (let i = 1; i <= 20; i++)
+      rec(i, `nobody-sec049-${i}@fpt.edu.vn`, send(`nobody-sec049-${i}@fpt.edu.vn`));
     rec(21, __ENV.E2, send(__ENV.E2));
     rec(22, __ENV.E2, send(__ENV.E2));
   }

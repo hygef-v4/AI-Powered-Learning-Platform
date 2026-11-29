@@ -10,13 +10,20 @@ if (!out) throw new Error('Usage: node scripts/nfr/kan252-retest.mjs "<out dir>"
 fs.mkdirSync(out, { recursive: true });
 
 async function send(session, apiPath, contentType, body) {
-  const headers = { Accept: "application/json", Cookie: session.cookieHeader(apiPath), "Content-Type": contentType };
-  if (session.jar.has("XSRF-TOKEN")) headers["X-XSRF-TOKEN"] = decodeURIComponent(session.jar.get("XSRF-TOKEN"));
+  const headers = {
+    Accept: "application/json",
+    Cookie: session.cookieHeader(apiPath),
+    "Content-Type": contentType,
+  };
+  if (session.jar.has("XSRF-TOKEN"))
+    headers["X-XSRF-TOKEN"] = decodeURIComponent(session.jar.get("XSRF-TOKEN"));
   const started = Date.now();
   const res = await fetch(APP + apiPath, { method: "POST", headers, body, redirect: "manual" });
   const text = await res.text();
   let code = null;
-  try { code = JSON.parse(text).code ?? null; } catch {}
+  try {
+    code = JSON.parse(text).code ?? null;
+  } catch {}
   return { path: apiPath, contentType, status: res.status, code, ms: Date.now() - started };
 }
 
@@ -27,15 +34,26 @@ await manager.get("/api/v1/me/profile");
 const materials = `/api/v1/classes/${fx.classId}/materials`;
 const modules = `/api/v1/subjects/${fx.subjectId}/modules`;
 const checks = [];
-for (const [session, apiPath] of [[teacher, materials], [manager, modules]]) {
+for (const [session, apiPath] of [
+  [teacher, materials],
+  [manager, modules],
+]) {
   checks.push(await send(session, apiPath, "application/x-www-form-urlencoded", "a=b"));
   checks.push(await send(session, apiPath, "text/plain", "hello"));
   checks.push(await send(session, apiPath, "application/json", "{}"));
 }
 const nonJson = checks.filter((c) => c.contentType !== "application/json");
 const pass = nonJson.every((c) => c.status === 415) && checks.every((c) => c.status < 500);
-const result = { case: "KAN-252 retest (TC-SEC-053)", executedAt: new Date().toISOString(), checks, pass };
+const result = {
+  case: "KAN-252 retest (TC-SEC-053)",
+  executedAt: new Date().toISOString(),
+  checks,
+  pass,
+};
 fs.writeFileSync(path.join(out, "kan252-retest.json"), JSON.stringify(result, null, 2));
-for (const c of checks) console.log(`${c.status} ${c.code ?? "-"} ${c.contentType} ${c.path.replace(/[0-9a-f-]{36}/g, "{id}")}`);
+for (const c of checks)
+  console.log(
+    `${c.status} ${c.code ?? "-"} ${c.contentType} ${c.path.replace(/[0-9a-f-]{36}/g, "{id}")}`,
+  );
 console.log(pass ? "PASS: non-JSON bodies return 415, no 5xx" : "FAIL: see kan252-retest.json");
 process.exit(pass ? 0 : 1);

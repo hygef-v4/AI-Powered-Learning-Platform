@@ -8,7 +8,18 @@ import { api, sleep } from "./common.mjs";
 const out = path.join(process.argv[2], "TC-SEC-011_Refresh idle and max lifetime");
 fs.mkdirSync(out, { recursive: true });
 const steps = [];
-const note = (who, step, r, extra = {}) => { const e = { at: new Date().toISOString(), who, step, status: r?.status, code: r?.data?.code, ...extra }; steps.push(e); console.log(JSON.stringify(e)); };
+const note = (who, step, r, extra = {}) => {
+  const e = {
+    at: new Date().toISOString(),
+    who,
+    step,
+    status: r?.status,
+    code: r?.data?.code,
+    ...extra,
+  };
+  steps.push(e);
+  console.log(JSON.stringify(e));
+};
 
 async function idle() {
   const s = await api("load0998.systest@fpt.edu.vn");
@@ -16,7 +27,9 @@ async function idle() {
   note("a", "Signed in", { status: 200 });
   await sleep(130_000);
   const r = await s.post("/api/v1/auth/refresh", {});
-  note("a", "Refresh after 2 min 10 s idle", r, { secondsSinceSignIn: Math.round((Date.now() - t0) / 1000) });
+  note("a", "Refresh after 2 min 10 s idle", r, {
+    secondsSinceSignIn: Math.round((Date.now() - t0) / 1000),
+  });
   const me = await s.get("/api/v1/me/profile");
   note("a", "API call with the same cookies afterwards", me);
   return { refresh: r.status, api: me.status };
@@ -36,15 +49,27 @@ async function max() {
   }
   await sleep(25_000);
   const last = await s.post("/api/v1/auth/refresh", {});
-  note("b", "Refresh again after the limit", last, { secondsSinceSignIn: Math.round((Date.now() - t0) / 1000) });
+  note("b", "Refresh again after the limit", last, {
+    secondsSinceSignIn: Math.round((Date.now() - t0) / 1000),
+  });
   res.push({ i: "after", sec: Math.round((Date.now() - t0) / 1000), status: last.status });
   return res;
 }
 const [a, b] = await Promise.all([idle(), max()]);
 const okBefore = b.filter((x) => x.sec < 300 && x.i !== "after").every((x) => x.status === 200);
 const rejectedAfter = b.filter((x) => x.sec >= 300).every((x) => x.status === 401);
-const result = { case: "TC-SEC-011", executedAt: new Date().toISOString(), sut: "systest, commit be90c802, backend+worker with U01_REFRESH_IDLE_TTL=2m, U01_REFRESH_MAX_TTL=5m",
-  idle: a, maxLifetime: b, result: a.refresh === 401 && okBefore && rejectedAfter && b.some((x) => x.sec >= 300) ? "Pass" : "Check", steps };
+const result = {
+  case: "TC-SEC-011",
+  executedAt: new Date().toISOString(),
+  sut: "systest, commit be90c802, backend+worker with U01_REFRESH_IDLE_TTL=2m, U01_REFRESH_MAX_TTL=5m",
+  idle: a,
+  maxLifetime: b,
+  result:
+    a.refresh === 401 && okBefore && rejectedAfter && b.some((x) => x.sec >= 300)
+      ? "Pass"
+      : "Check",
+  steps,
+};
 fs.writeFileSync(path.join(out, "result.json"), JSON.stringify(result, null, 2));
 console.log(result.result);
 process.exit(0);
