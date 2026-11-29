@@ -16478,3 +16478,21 @@ check xem còn case nào chưa được thực hiện hay còn failed không?" t
 - [x] Bổ sung và kiểm tra Javadoc theo phạm vi.
 
 ---
+
+## Kiểm tra lỗi toàn dự án
+**Timestamp**: 2026-11-29T11:45:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "kiểm tra xem còn bug nào không và gửi tôi báo cáo"
+**AI Response**: "Chạy typecheck, lint, test frontend (1338/1338 pass), npm audit (0 lỗ hổng), test backend (2580 test, 0 failure, 7 error do thiếu Docker). Soát commit 4d4c171a và quét mẫu lỗi thường gặp. Tìm thấy 2 lỗi mức thấp ở nhãn MCP_TOKEN_REVEALED. Báo cáo: aidlc-docs/construction/build-and-test/2026-11-29/2026-11-29-project-bug-check.md. Không sửa mã nguồn."
+**Context**: Construction - Build and Test, kiểm tra lỗi theo yêu cầu người dùng, chỉ báo cáo.
+
+---
+
+## Sửa nhãn MCP_TOKEN_REVEALED trên dashboard
+**Timestamp**: 2026-11-29T12:05:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Sửa luôn"
+**AI Response**: "Bỏ nhãn viết cứng 'Xem token MCP' khỏi SECURITY_LABELS của AdminDashboardPage; sự kiện này chỉ lên dashboard khi bị từ chối nên dùng nhãn dự phòng đã dịch 'Bị từ chối: Xem token agent MCP'. Giữ nhãn ở audit/model/labels.ts vì dòng audit cũ vẫn phải đọc được (tính năng xem token đã gỡ ở 15563f3e). Thêm test; test admindashboard và audit (69/69), typecheck, lint đều qua. Chưa commit."
+**Context**: Construction - defect fix nhỏ theo báo cáo kiểm tra lỗi 2026-11-29.
+
+---

@@ -38,7 +38,6 @@ const SECURITY_LABELS: Record<string, string> = {
   AUTH_FAILED: msg("admindashboard.pages.AdminDashboardPage.authenticationFailed"),
   ACCOUNT_DISABLED: msg("admindashboard.pages.AdminDashboardPage.accountDisabled"),
   PASSWORD_RESET: msg("admindashboard.pages.AdminDashboardPage.passwordReset"),
-  MCP_TOKEN_REVEALED: "Xem token MCP",
 };
 
 /** Ngày yyyy-mm-dd theo giờ Việt Nam, lùi `back` ngày. */
