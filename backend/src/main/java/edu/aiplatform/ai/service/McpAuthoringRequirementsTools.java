@@ -73,7 +73,6 @@ public class McpAuthoringRequirementsTools implements IMcpToolProvider {
                     "kind", kind,
                     "proposalInputSchema", json.readTree(save.definition().parameterSchema()),
                     "createInputSchema", json.readTree(creation.definition().parameterSchema()),
-                    "maxAiGradingRubricItems", AiGradingLimits.MAX_RUBRIC_ITEMS,
                     "workflow", "ASSIGNMENT".equals(kind) ? ASSIGNMENT_WORKFLOW : QUIZ_WORKFLOW));
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Invalid registered MCP schema", e);

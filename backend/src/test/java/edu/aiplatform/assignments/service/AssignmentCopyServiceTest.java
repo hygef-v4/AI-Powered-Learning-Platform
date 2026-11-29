@@ -94,7 +94,53 @@ class AssignmentCopyServiceTest {
         AssignmentViews.Detail copy = f.copies.copyToClass(f.teacher, target, source.id(), null);
         assertThat(copy.classId()).isEqualTo(target);
         assertThat(copy.origin()).isEqualTo(AssignmentOrigin.CLASS_COPY);
-        assertThat(code(() -> f.copies.copyToClass(f.teacher, source.classId(), source.id(), null))).isEqualTo("COPY_SAME_CLASS");
+        AssignmentViews.Detail sameClass = f.copies.copyToClass(f.teacher, source.classId(), source.id(), "Lab 2",
+                edu.aiplatform.assignments.contract.SubmissionMode.INDIVIDUAL,
+                edu.aiplatform.assignments.contract.GradingMode.PRACTICE);
+        assertThat(sameClass.classId()).as("copy được bài của chính lớp này").isEqualTo(source.classId());
+        assertThat(sameClass.gradingMode()).isEqualTo(edu.aiplatform.assignments.contract.GradingMode.PRACTICE);
+    }
+
+    @Test
+    void copyRefusesAClassAssignmentOfAnotherSubject() {
+        Assignment source = f.put(AssignmentScope.CLASS, AssignmentStatus.CLOSED, new DocumentModel(List.of()), true);
+        UUID target = UUID.randomUUID();
+        when(f.classes.getClassRef(target)).thenReturn(java.util.Optional.of(new edu.aiplatform.academics.contract.ClassRef(
+                target, UUID.randomUUID(), "C9", "Lớp khác môn", edu.aiplatform.academics.contract.ClassStatus.OPEN,
+                f.teacher.accountId(), false)));
+        assertThat(code(() -> f.copies.copyToClass(f.teacher, target, source.id(), null))).isEqualTo("ASSIGNMENT_NOT_FOUND");
+    }
+
+    @Test
+    void classCopySourcesListOwnAssignmentsOfThisClassAndSameSubjectClassesOnly() {
+        UUID sameSubject = UUID.randomUUID();
+        UUID otherSubject = UUID.randomUUID();
+        when(f.classScope.listTaughtClasses(f.teacher.accountId())).thenReturn(List.of(sameSubject, f.classId, otherSubject));
+        when(f.classes.getClassRef(otherSubject)).thenReturn(java.util.Optional.of(new edu.aiplatform.academics.contract.ClassRef(
+                otherSubject, UUID.randomUUID(), "C9", "Lớp khác môn", edu.aiplatform.academics.contract.ClassStatus.OPEN,
+                f.teacher.accountId(), false)));
+        Assignment mine = f.put(AssignmentScope.CLASS, AssignmentStatus.DRAFT, new DocumentModel(List.of()), true);
+        Assignment byOther = f.put(AssignmentScope.CLASS, AssignmentStatus.DRAFT, new DocumentModel(List.of()), true);
+        f.store.put(byOther.id(), copyWithCreator(byOther, UUID.randomUUID()));
+        moveTo(f.put(AssignmentScope.CLASS, AssignmentStatus.CLOSED, new DocumentModel(List.of()), true), sameSubject);
+        moveTo(f.put(AssignmentScope.CLASS, AssignmentStatus.CLOSED, new DocumentModel(List.of()), true), otherSubject);
+
+        List<AssignmentViews.CopySource> sources = f.copies.copySources(f.teacher, f.classId);
+
+        assertThat(sources).extracting(AssignmentViews.CopySource::classId).as("lớp này trước, bỏ lớp khác môn")
+                .containsExactly(f.classId, sameSubject);
+        assertThat(sources.get(0).assignments()).extracting(AssignmentViews.Row::id).as("chỉ bài mình tạo")
+                .containsExactly(mine.id());
+    }
+
+    private void moveTo(Assignment a, UUID classId) {
+        f.store.put(a.id(), a.copyAsDraft(a.id(), classId, f.subjectId, a.origin(), a.versionNo(), a.title(),
+                a.referenceMaterialIds(), f.teacher.accountId(), a.createdAt()));
+    }
+
+    private static Assignment copyWithCreator(Assignment a, UUID creator) {
+        return a.copyAsDraft(a.id(), a.classId(), a.subjectId(), a.origin(), a.versionNo(), a.title(),
+                a.referenceMaterialIds(), creator, a.createdAt());
     }
 
     @Test

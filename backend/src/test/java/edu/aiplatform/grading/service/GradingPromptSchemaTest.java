@@ -12,7 +12,6 @@ import edu.aiplatform.assignments.contract.RubricItem;
 import edu.aiplatform.assignments.contract.RubricView;
 import edu.aiplatform.grading.model.Evaluation;
 import edu.aiplatform.grading.model.EvaluationKind;
-import edu.aiplatform.shared.error.ApiException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -121,13 +120,13 @@ class GradingPromptSchemaTest {
     }
 
     @Test
-    void realisticMaxSupportedRubricScalesOutputTokensAndRejectsOversizedRubric() throws Exception {
+    void outputTokensScaleWithRubricItemsWithoutAnItemLimit() throws Exception {
         var json = new ObjectMapper().findAndRegisterModules();
         var builder = new GradingPromptBuilder(mock(IDocumentModel.class), json);
         var assignmentId = UUID.randomUUID();
 
         var thirtyItems = new ArrayList<RubricItem>();
-        for (int i = 0; i < GradingPromptBuilder.MAX_AI_RUBRIC_ITEMS; i++) {
+        for (int i = 0; i < 30; i++) {
             thirtyItems.add(new RubricItem(UUID.randomUUID(), "Item " + i, BigDecimal.ONE));
         }
         var maxSupportedEval = new Evaluation();
@@ -137,7 +136,7 @@ class GradingPromptSchemaTest {
                 List.of(new RubricCriterion(UUID.randomUUID(), "C", "", CriterionKind.values()[0], thirtyItems)),
                 new BigDecimal("30"))));
         int tokens = builder.calculateMaxOutputTokens(maxSupportedEval);
-        assertThat(tokens).isEqualTo(8192);
+        assertThat(tokens).isEqualTo(10696);
         assertThat(new JsonSchemaChecker(json).isValidSchema(builder.buildOutputSchema(maxSupportedEval))).isTrue();
 
         var groupEval = new Evaluation();
@@ -149,7 +148,7 @@ class GradingPromptSchemaTest {
                 BigDecimal.TEN)));
         assertThat(builder.calculateMaxOutputTokens(groupEval)).isEqualTo(6296);
         groupEval.rubricSnapshot = maxSupportedEval.rubricSnapshot;
-        assertThat(builder.calculateMaxOutputTokens(groupEval)).isEqualTo(8192);
+        assertThat(builder.calculateMaxOutputTokens(groupEval)).isEqualTo(10696);
 
         var individualEval = new Evaluation();
         individualEval.kind = EvaluationKind.ATTEMPT;
@@ -160,16 +159,17 @@ class GradingPromptSchemaTest {
                 BigDecimal.valueOf(16))));
         assertThat(builder.calculateMaxOutputTokens(individualEval)).isEqualTo(7616);
 
-        var thirtyOneItems = new ArrayList<>(thirtyItems);
-        thirtyOneItems.add(new RubricItem(UUID.randomUUID(), "Item 30", BigDecimal.ONE));
-        var oversizedEval = new Evaluation();
-        oversizedEval.rubricSnapshot = json.writeValueAsString(List.of(new RubricView(
+        var manyItems = new ArrayList<RubricItem>();
+        for (int i = 0; i < 80; i++) {
+            manyItems.add(new RubricItem(UUID.randomUUID(), "Item " + i, BigDecimal.ONE));
+        }
+        var largeEval = new Evaluation();
+        largeEval.kind = EvaluationKind.ATTEMPT;
+        largeEval.rubricSnapshot = json.writeValueAsString(List.of(new RubricView(
                 UUID.randomUUID(), assignmentId, "q1",
-                List.of(new RubricCriterion(UUID.randomUUID(), "C", "", CriterionKind.values()[0], thirtyOneItems)),
-                new BigDecimal("31"))));
-        assertThatThrownBy(() -> builder.calculateMaxOutputTokens(oversizedEval))
-                .isInstanceOfSatisfying(ApiException.class, ex -> assertThat(ex.readCode()).isEqualTo("RUBRIC_TOO_LARGE_FOR_AI"));
-        assertThatThrownBy(() -> builder.buildOutputSchema(oversizedEval))
-                .isInstanceOfSatisfying(ApiException.class, ex -> assertThat(ex.readCode()).isEqualTo("RUBRIC_TOO_LARGE_FOR_AI"));
+                List.of(new RubricCriterion(UUID.randomUUID(), "C", "", CriterionKind.values()[0], manyItems)),
+                new BigDecimal("80"))));
+        assertThat(builder.calculateMaxOutputTokens(largeEval)).as("rubric nhiều mục vẫn chấm AI được").isEqualTo(16384);
+        assertThat(new JsonSchemaChecker(json).isValidSchema(builder.buildOutputSchema(largeEval))).isTrue();
     }
 }

@@ -659,7 +659,6 @@ export function AssignmentFormPage({ id }: { id: string }) {
   const editable = permissions.canEditContent && !preview;
   // Nhập đề thay khung nên chỉ khi bài chưa phát hành (BR-U07-87).
   const canImport = permissions.canEditContent && (detail.status === "DRAFT" || detail.status === "REVIEWED");
-  const rubricItemCount = Object.values(criteria).reduce((sum, list) => sum + list.reduce((partSum, criterion) => partSum + criterion.items.length, 0), 0);
   const active = parts.find((part) => part.partId === activePart);
   const titleMissing = issues.some((issue) => issue.code === "TITLE_REQUIRED");
   const saveText = !permissions.canEditContent ? msg("assignments.pages.AssignmentFormPage.viewOnly") : saving ? msg("assignments.pages.AssignmentFormPage.saving") : conflict ? msg("assignments.pages.AssignmentFormPage.notSaved3")
@@ -758,11 +757,6 @@ export function AssignmentFormPage({ id }: { id: string }) {
       {conflict && (
         <Alert tone="warning" role="alert" action={<Button size="sm" onClick={() => void reload()}>{msg("assignments.pages.AssignmentFormPage.reload")}</Button>}>
           {msg("assignments.pages.AssignmentFormPage.theAssignmentChangedElsewhereYour")}</Alert>
-      )}
-      {detail.gradingMode === "GRADED" && detail.maxAiGradingRubricItems !== undefined
-        && rubricItemCount > detail.maxAiGradingRubricItems && (
-        <Alert tone="warning" role="status">
-          {msg("assignments.pages.AssignmentFormPage.theRubricHas")}{rubricItemCount} {msg("assignments.pages.AssignmentFormPage.itemsOverTheLimitOf")}{detail.maxAiGradingRubricItems} {msg("assignments.pages.AssignmentFormPage.itemsForOneAiGrading")}</Alert>
       )}
       {rubricLoadError && !preview && <Alert tone="warning" role="alert" action={<Button size="sm" onClick={() => {
         setRubricLoadError(null);

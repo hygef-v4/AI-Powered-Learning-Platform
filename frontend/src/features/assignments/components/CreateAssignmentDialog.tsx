@@ -58,8 +58,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /**
  * t21b Tạo bài tập (F3, F13), một popup: Tiêu đề bắt buộc ở trên cùng, rồi Loại bài (Cá nhân, Nhóm, Luyện tập) dùng cho
  * cả ba cách tạo, rồi Cách tạo (yêu cầu 2026-11-10; 2026-11-12: Loại đứng trên Cách tạo; 2026-11-25: mặc định là Đề mới):
- * - Đề có sẵn: copy đề mẫu của môn hay bài ở lớp mình dạy; bài copy theo Loại đã chọn (chọn bài nguồn thì Loại nhảy theo
- *   bài đó, vẫn đổi được).
+ * - Đề có sẵn: copy đề mẫu của môn, hoặc bài mình tạo ở lớp này hay lớp khác cùng môn; bài copy luôn theo Loại đang chọn.
  * - Đề mới: Mẫu đề là tệp DOCX (nhập luôn vào khung), không copy.
  * - Tạo từ AI: Mẫu đề, Tài liệu tham khảo và Yêu cầu ngay trong popup này; xác nhận nguồn trước khi tạo.
  *   AI lỗi thì giữ bài đã tạo để thử lại; đóng popup thì bỏ bài.
@@ -106,13 +105,11 @@ export function CreateAssignmentDialog({ target, onClose, onCreated }: Props) {
   const existing = method === "EXISTING";
   const ai = method === "AI";
   const requestTooLong = request.length > MAX_AI_REQUEST_LENGTH;
-  // Đề có sẵn: đề mẫu của môn đứng đầu, rồi bài của các lớp mình dạy (thứ tự server trả). Bài của lớp ghi thêm `mã lớp · học kỳ`
-  // để phân biệt lớp cùng mã ở các học kỳ (D-U04-05). Ngày tạo hiện bên phải để phân biệt bài cùng tên (yêu cầu 2026-11-27).
+  // Đề có sẵn: đề mẫu của môn đứng đầu, rồi bài của các lớp mình dạy (thứ tự server trả). Mỗi dòng chỉ ghi tên đề
+  // (yêu cầu 2026-11-30: bỏ mã lớp, học kỳ, ngày tạo).
   const candidates = (sources ?? []).flatMap((source) => source.assignments);
-  const options = (sources ?? []).flatMap((source) => source.assignments.map((item) => ({
-    id: item.id, label: source.kind === "CLASS" && source.term ? `${item.title} · ${source.code} · ${source.term}` : item.title,
-    hint: item.createdAt ? formatDate(item.createdAt) : undefined,
-  }))).filter((option) => option.id !== sourceId);
+  const options = candidates.map((item) => ({ id: item.id, label: item.title }))
+    .filter((option) => option.id !== sourceId);
   const picked = candidates.find((item) => item.id === sourceId);
   const subjectTemplates = (sources ?? []).filter((source) => source.kind === "SUBJECT").flatMap((source) => source.assignments);
   const templateName = aiTemplateFile?.name ?? subjectTemplates.find((item) => item.id === aiTemplateId)?.title;
@@ -163,15 +160,10 @@ export function CreateAssignmentDialog({ target, onClose, onCreated }: Props) {
     if (next === "AI") loadAiInputs();
   }
 
-  /** Chọn bài nguồn: Loại nhảy theo bài đó (bài nhóm mà lớp chưa dùng được nhóm thì giữ loại đang chọn). */
+  /** Chọn bài nguồn: Loại giữ theo lựa chọn của giảng viên, không đổi theo bài nguồn (lỗi 2026-11-30). */
   function pickSource(id: string) {
     setSourceId(id);
     setError(null);
-    const source = candidates.find((item) => item.id === id);
-    // Đề mẫu không có loại: bài mới giữ loại giảng viên đang chọn (yêu cầu 2026-11-26).
-    if (!source || source.gradingMode === "TEMPLATE") return;
-    const next: Kind = source.gradingMode === "PRACTICE" ? "PRACTICE" : source.submissionMode === "GROUP" ? "GROUP" : "INDIVIDUAL";
-    if (next !== "GROUP" || groupAllowed) setKind(next);
   }
 
   function createInput(name: string): CreateInput {

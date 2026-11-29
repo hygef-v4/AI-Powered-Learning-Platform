@@ -11,7 +11,6 @@ import edu.aiplatform.assignments.contract.DocumentPart;
 import edu.aiplatform.assignments.contract.IDocumentModel;
 import edu.aiplatform.assignments.contract.RubricView;
 import edu.aiplatform.grading.model.Evaluation;
-import edu.aiplatform.shared.error.ApiException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,7 +21,6 @@ import org.springframework.stereotype.Component;
 /** Tạo prompt và schema đầu ra cho đề xuất chấm theo rubric. */
 @Component
 public class GradingPromptBuilder {
-    public static final int MAX_AI_RUBRIC_ITEMS = edu.aiplatform.ai.contract.AiGradingLimits.MAX_RUBRIC_ITEMS;
     public static final String SCHEMA = "{\"type\":\"object\",\"required\":[\"checks\",\"score\",\"structuredFeedback\"],\"additionalProperties\":false,\"prope"
             + "rties\":{\"checks\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"array\",\"items\""
             + ":{\"type\":\"string\",\"format\":\"uuid\"},\"uniqueItems\":true}},\"score\":{\"type\":\"string"
@@ -51,20 +49,13 @@ public class GradingPromptBuilder {
 
     // Tăng ngân sách theo số tiêu chí cần trả và giới hạn đầu ra ở 8.192 token.
     public int calculateMaxOutputTokens(List<RubricView> rubrics) {
-        int totalItems = requireValidRubricSize(rubrics);
-        return Math.min(8192, 4096 + totalItems * 220);
+        int totalItems = countRubricItems(rubrics);
+        // Không giới hạn số mục rubric (yêu cầu 2026-11-30); trần của từng provider vẫn cắt khi gửi.
+        return Math.min(OUTPUT_TOKEN_CEILING, 4096 + totalItems * 220);
     }
 
-    // Đếm mục rubric và từ chối chấm AI nếu vượt giới hạn đầu vào.
-    private int requireValidRubricSize(List<RubricView> rubrics) {
-        int totalItems = countRubricItems(rubrics);
-        if (totalItems > MAX_AI_RUBRIC_ITEMS) {
-            throw ApiException.createBadRequest("RUBRIC_TOO_LARGE_FOR_AI",
-                    "Rubric exceeds maximum item count (" + MAX_AI_RUBRIC_ITEMS
-                            + ") for a single AI grading request");
-        }
-        return totalItems;
-    }
+    /** Trần ngân sách đầu ra khi rubric nhiều mục. */
+    static final int OUTPUT_TOKEN_CEILING = 16384;
 
     /** Counts rubric items across all criteria. */
     private int countRubricItems(List<RubricView> rubrics) {
@@ -109,7 +100,7 @@ public class GradingPromptBuilder {
 
     // Dựng schema JSON giới hạn các trường được phép trong đề xuất.
     private ObjectNode buildSchema(List<RubricView> rubrics) {
-        int totalItems = requireValidRubricSize(rubrics);
+        int totalItems = countRubricItems(rubrics);
         var root = objectMapper.createObjectNode().put("type", "object")
                 .put("additionalProperties", false);
         root.putArray("required").add("checks").add("score").add("feedback").add("sections")
@@ -254,7 +245,6 @@ public class GradingPromptBuilder {
     /** Builds the AI prompt for active rubrics and non-empty submitted parts only. */
     public AiPrompt buildPrompt(Evaluation e, DocumentModel document,
             AssignmentContent assignment, List<RubricView> activeRubrics, Set<String> emptyPartIds) {
-        requireValidRubricSize(activeRubrics);
         var filteredDocument = filterDocumentForActiveParts(document, emptyPartIds);
         // Văn bản đã kèm tóm tắt sơ đồ, nên không gửi thêm XML sơ đồ lần nữa.
         var content = new ArrayList<String>();
