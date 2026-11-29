@@ -16497,11 +16497,38 @@ check xem còn case nào chưa được thực hiện hay còn failed không?" t
 
 ---
 
+## Main Business Flows — bản ngang
+**Timestamp**: 2026-11-27T12:50:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Vẽ BF ngang cho tôi"
+**AI Response**: "Vẽ 5 sơ đồ BF-01..BF-05 dạng làn ngang (làn là hàng, luồng từ trái sang phải) bằng cách chuyển vị bố cục dọc đã kiểm tra; giữ nguyên bước, số và nhãn. Xuất PNG 2× và file draw.io (riêng và gộp) vào D:\Download\ALAP-BF-horizontal; không đổi repo."
+**Context**: Inception, Main Business Flows (slides).
+
+---
+
+## Main Business Flows — đưa bản ngang vào repo
+**Timestamp**: 2026-11-29T12:30:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "bộ BF mới đã được commit lên chưa?" — sau đó: "Có, mở PR"
+**AI Response**: "Bản dọc đã merge (PR #147); bản ngang chưa có trong repo. Thêm aidlc-docs/inception/main-business-flows/horizontal/ (5 PNG, 5 drawio, 1 drawio gộp) và một đoạn trong README; mở PR vào staging từ nhánh riêng, không đụng các thay đổi chưa commit khác trên staging ở máy."
+**Context**: Inception, Main Business Flows (horizontal versions).
+
+---
+
 ## Auto-fix review PR #165: nhãn lý do UNKNOWN_EMAIL
 **Timestamp**: 2026-11-29T12:40:00Z
 **Requested by:** Đào Chí Cường
 **User Input**: "Bật Auto-fix"
 **AI Response**: "Xử lý nhận xét review PR #165 do Auto-fix chuyển tới: UNKNOWN_EMAIL: 'Sai email' viết cứng trong REASON_LABELS (audit/model/labels.ts) đổi sang msg('audit.model.labels.wrongEmail'), thêm khóa vi/en. Thêm test kiểm tra bản tiếng Anh cho wrongEmail và nhãn 'Rejected: View MCP agent token'. Cập nhật mục 4 báo cáo kiểm tra lỗi. Test admindashboard, audit, i18n (75/75), typecheck, lint đều qua."
 **Context**: Construction - defect fix theo nhận xét review trên PR đã merge vào staging.
+
+---
+
+## Merge PR #167 vào staging và #166 lên main
+**Timestamp**: 2026-11-29T13:10:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "merge #167 vào staging rồi merge #166 lên main"
+**AI Response**: "PR #167 xung đột với staging ở aidlc-docs/audit.md (PR #168 cũng ghi thêm mục cuối file). Merge origin/staging vào nhánh fix/dashboard-mcp-token-label, giữ cả hai phía theo thứ tự thời gian, push; sau đó merge #167 vào staging và #166 lên main khi CI đạt."
+**Context**: Construction - đưa bản sửa i18n từ staging lên main theo yêu cầu người dùng.
 
 ---
