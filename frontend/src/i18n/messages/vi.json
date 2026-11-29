@@ -1687,10 +1687,6 @@
         "noPublishedGradeYet": "Chưa có điểm công bố.",
         "totalPoints": "Tổng điểm",
         "viewGradingDetails": "Xem chi tiết chấm điểm"
-      },
-      "PracticeScoreText": {
-        "estimated": "ước tính",
-        "hint": "Điểm AI ước tính theo rubric, không phải điểm chính thức"
       }
     },
     "model": {

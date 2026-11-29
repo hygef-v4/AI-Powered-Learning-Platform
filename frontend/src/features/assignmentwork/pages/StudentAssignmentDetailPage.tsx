@@ -8,8 +8,7 @@ import { Alert, Button, ButtonLink, PageHeader, Pill, Section } from "@/shared/u
 import { PageLoadError, PageLoading } from "@/shared/ui/PageStatus";
 import { workApi } from "../api";
 import { describeError, formatDateTime, canOpenHistory } from "../model/format";
-import { ResultSummaryCard } from "../components/ResultSummaryCard";
-import { PracticeScoreText } from "../components/PracticeScoreText";
+import { PracticeResultCard, ResultSummaryCard } from "../components/ResultSummaryCard";
 import { assignmentMaterialSections, groupProgressSections, groupWorkEntries } from "../slots";
 import { myStatusLabels, myStatusTones, type AttemptSummary, type StudentDetail } from "../model/types";
 import { resolveRowStatus, useStudentAssignments } from "../hooks/useStudentAssignments";
@@ -91,6 +90,10 @@ export function StudentAssignmentDetailPage({ assignmentId }: { assignmentId: st
   // Thẻ Làm bài chỉ liệt kê bài đã nộp; bài đang làm dở mở bằng nút Tiếp tục làm bài.
   const submittedOnly = newestFirst?.filter((a) => a.status !== "IN_PROGRESS") ?? null;
   const latestSubmitted = latest && latest.status !== "IN_PROGRESS" ? latest : null;
+  // Luyện tập: thẻ Kết quả theo lượt nộp mới nhất đã có góp ý AI có điểm (yêu cầu 2026-11-30).
+  const scoredPractice = practice
+    ? newestFirst?.find((a) => a.status === "SUBMITTED" && a.practiceScore) ?? (latestSubmitted?.practiceScore ? latestSubmitted : null)
+    : null;
   const rowsOfAttempts = practice
     ? submittedOnly ?? (latestSubmitted ? [{ ...latestSubmitted, attemptNo: null }] : [])
     : (submittedOnly ? submittedOnly.slice(0, 1) : latestSubmitted ? [latestSubmitted] : []).map((a) => ({ ...a, attemptNo: null }));
@@ -119,6 +122,8 @@ export function StudentAssignmentDetailPage({ assignmentId }: { assignmentId: st
           <SlotOutlet slot={assignmentMaterialSections} props={{ classId, materialIds: detail.referenceMaterialIds }} />
           {detail.submissionMode !== "GROUP" && gradedAttempt && <ResultSummaryCard attemptId={gradedAttempt.attemptId}
             detailsHref={`${history}&attempt=${encodeURIComponent(gradedAttempt.attemptId)}`} />}
+          {scoredPractice && <PracticeResultCard attemptId={scoredPractice.attemptId}
+            detailsHref={`${history}&attempt=${encodeURIComponent(scoredPractice.attemptId)}`} />}
         </div>
         {/* Chỉ bài luyện tập có bộ đếm lượt; bài cá nhân, nhóm không đếm số lần nộp (yêu cầu 2026-11-10). */}
         <Section title={msg("assignmentwork.pages.StudentAssignmentDetailPage.doAssignment")} actions={practice
@@ -137,10 +142,7 @@ export function StudentAssignmentDetailPage({ assignmentId }: { assignmentId: st
                         {practice && a.attemptNo !== null && <span className="font-semibold text-ink">{msg("assignmentwork.pages.StudentAssignmentDetailPage.attempt")}{a.attemptNo}</span>}
                         <span className="font-mono text-xs text-muted">{formatDateTime(a.submittedAt ?? a.lastSavedAt ?? a.startedAt)}</span>
                       </span>
-                      <span className="flex shrink-0 items-center gap-2">
-                        {practice && a.status !== "IN_PROGRESS" && a.practiceScore && <PracticeScoreText score={a.practiceScore} />}
-                        <Pill tone={myStatusTones[key]}>{myStatusLabels[key]}</Pill>
-                      </span>
+                      <Pill tone={myStatusTones[key]}>{myStatusLabels[key]}</Pill>
                     </Link>
                   </li>
                 );
