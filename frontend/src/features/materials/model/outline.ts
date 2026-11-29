@@ -34,6 +34,7 @@ export type OutlineItem =
   | { kind: "quiz"; quiz: ModuleQuiz };
 export type OutlineModule = { module: MaterialModule; items: OutlineItem[] };
 
+/** Còn học liệu đang trích chữ (job nền) thì danh sách tự đọc lại mỗi 5 giây tới khi xong. */
 function describePending(materials: Material[]) {
   return materials.some((m) => m.status === "ACTIVE" && m.current.textStatus === "PENDING");
 }

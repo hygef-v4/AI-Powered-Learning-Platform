@@ -20,6 +20,10 @@ export const notificationsApi = {
       body: JSON.stringify(values),
     }),
 };
+/**
+ * Chỉ mở link nội bộ dạng "/...": chặn "//host", dấu "\" và ký tự điều khiển/khoảng trắng mà trình
+ * duyệt có thể hiểu thành trang ngoài. Backend đã kiểm, đây là lớp chặn thứ hai.
+ */
 export function sanitizeNotificationLink(link: string) {
   return /^\/(?!\/)/.test(link) && !/[\\\u0000-\u0020]/.test(link) ? link : null;
 }

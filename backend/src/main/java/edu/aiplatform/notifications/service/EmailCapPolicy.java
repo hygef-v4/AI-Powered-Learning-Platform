@@ -6,9 +6,14 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+/**
+ * Hạn mức email mỗi ngày (U14_EMAIL_DAILY_CAP, mặc định 300) để không vượt giới hạn của nhà cung
+ * cấp SMTP. "Ngày" tính theo giờ Việt Nam.
+ */
 @Component
 public class EmailCapPolicy {
     public static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    /** Số lớn gửi trước khi xả hàng DEFERRED (hết hạn mức): cảnh báo hệ thống, nhắc hạn trước. */
     public static final Map<String, Integer> PRIORITY =
             Map.of(
                     "BACKUP_FAILED",
@@ -40,6 +45,10 @@ public class EmailCapPolicy {
         this.cap = cap;
     }
 
+    /**
+     * Đếm email PENDING + SENT của hôm nay dưới advisory lock, để hai worker không cùng thấy còn
+     * chỗ rồi cùng vượt hạn mức. Khóa giữ tới hết transaction của caller.
+     */
     public boolean hasCapacity(Instant now) {
         notificationRepository.lockEmailBudget();
         Instant from = now.atZone(ZONE).toLocalDate().atStartOfDay(ZONE).toInstant();

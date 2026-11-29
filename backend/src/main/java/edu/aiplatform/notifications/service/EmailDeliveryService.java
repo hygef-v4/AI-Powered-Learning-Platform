@@ -50,6 +50,12 @@ public class EmailDeliveryService {
         this.baseUrl = baseUrl.replaceAll("/+$", "");
     }
 
+    /**
+     * Tạo bản ghi email cho một thông báo, chưa gửi. Thứ tự quyết định trạng thái: người nhận tắt
+     * loại này (trừ BACKUP_FAILED) → SKIPPED; đã quá hạn → SKIPPED; còn hạn mức ngày → PENDING
+     * và đưa job gửi; hết hạn mức → DEFERRED tới 0 giờ hôm sau. Bản ghi SKIPPED vẫn lưu để biết
+     * vì sao không có email.
+     */
     public void scheduleEmail(Notification notification, String type, Instant expiresAt) {
         if (type == null) return;
         Instant now = clock.instant();
@@ -77,6 +83,12 @@ public class EmailDeliveryService {
         if (delivery.status == EmailDelivery.Status.PENDING) enqueueEmail(delivery);
     }
 
+    /**
+     * Job gửi một email. Khóa ngân sách ngày trước rồi mới khóa dòng email (mọi đường đi cùng thứ
+     * tự để không deadlock), bỏ qua nếu dòng không còn PENDING (job chạy lặp). Mọi điều kiện
+     * (tài khoản, loại email theo role, hạn bài) được kiểm lại lúc gửi vì có thể đã đổi từ lúc
+     * lên lịch.
+     */
     @Transactional(timeout = 30, noRollbackFor = RetryableJobException.class)
     public void sendEmail(UUID id) {
         notificationRepository.lockEmailBudget();

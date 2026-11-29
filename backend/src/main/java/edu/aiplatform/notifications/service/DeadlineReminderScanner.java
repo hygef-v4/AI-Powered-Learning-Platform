@@ -91,6 +91,7 @@ public class DeadlineReminderScanner implements IScheduledScanner {
         }
     }
 
+    /** Bài đang OPEN, chưa tới hạn và đã vào khoảng 24 giờ cuối trước hạn. */
     public static boolean isEligible(AssignmentView assignment, Instant now) {
         if (assignment.status() != AssignmentStatus.OPEN
                 || assignment.opensAt() == null
@@ -99,6 +100,10 @@ public class DeadlineReminderScanner implements IScheduledScanner {
         return !now.isBefore(assignment.closesAt().minus(Duration.ofHours(24)));
     }
 
+    /**
+     * Nhắc một lớp cho một bài, trong transaction riêng. Đọc lại bài và lớp vì có thể đã đổi từ
+     * lúc quét (hạn bị dời thì bỏ, lượt quét sau xử lý với hạn mới).
+     */
     private void remindStudents(AssignmentView candidate, ClassRef courseClass, Instant now) {
         var assignment = assignmentQuery.loadAssignment(candidate.assignmentId()).orElse(null);
         var currentClass = classAccess.getClassRef(courseClass.classId()).orElse(null);
@@ -107,6 +112,8 @@ public class DeadlineReminderScanner implements IScheduledScanner {
                 || !isEligible(assignment, now)
                 || currentClass == null
                 || currentClass.status() != ClassStatus.OPEN) return;
+        // late: bài mở khi đã còn dưới 24 giờ, sinh viên vừa nhận thông báo bài mới nên không nhắc.
+        // insertReminder là "khóa một lần" theo (bài, lớp, hạn): trả false nếu đã xử lý rồi.
         boolean late =
                 assignment.opensAt().isAfter(assignment.closesAt().minus(Duration.ofHours(24)));
         if (!notificationRepository.insertReminder(
@@ -125,6 +132,8 @@ public class DeadlineReminderScanner implements IScheduledScanner {
                         .filter(active::contains)
                         .distinct()
                         .toList();
+        // Không có sự kiện gốc nên tự sinh eventId tất định từ (bài, lớp, hạn): chạy lại vẫn ra
+        // cùng id, unique của bảng notifications chặn thông báo trùng.
         UUID event =
                 UUID.nameUUIDFromBytes(
                         (assignment.assignmentId()

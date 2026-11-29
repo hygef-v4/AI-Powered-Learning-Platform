@@ -60,10 +60,14 @@ public class SubjectCommandService {
                         command.description(),
                         command.managerId(),
                         clock.instant());
+        // Kiểm trước để báo lỗi rõ cho trường hợp thường gặp; hai request cùng mã chạy song song
+        // vẫn có thể cùng qua bước này, khi đó unique constraint của DB ở catch bên dưới chặn.
         if (subjectRepository.hasSubjectWithCode(subject.code())) {
             throw ApiException.createConflict(
                     "SUBJECT_CODE_DUPLICATE", "Mã môn đã tồn tại, hãy dùng mã khác");
         }
+        // Khóa tài khoản tới hết transaction: U01 không đổi role/vô hiệu hóa người này giữa lúc
+        // kiểm và lúc lưu môn (BR-U04-03).
         if (subject.managerId() != null) {
             requireEligibleManager(subject.managerId(), lockManagerAccount(subject.managerId()));
         }
@@ -90,6 +94,8 @@ public class SubjectCommandService {
         before.requireVersion(version);
         Subject after =
                 before.updateInformation(command.name(), command.description(), clock.instant());
+        // Không có gì đổi: trả bản hiện tại, không tăng version. Không khóa dòng vì CAS trong
+        // saveSubject đã bảo đảm không ghi đè bản mới hơn (lệch version thì 409).
         if (after == before) {
             return before;
         }
@@ -103,6 +109,8 @@ public class SubjectCommandService {
                 actor, Actions.SUBJECT_MANAGER_CHANGE, ResourceRef.subject(subjectId));
         requireCommand(command);
         long version = requireVersion(command.version());
+        // Đọc nhanh không khóa để loại sớm request cũ/no-op/môn đã lưu trữ trước khi khóa tài
+        // khoản; các điều kiện được kiểm lại trên bản đã khóa bên dưới.
         Subject preliminary = requireSubject(subjectId);
         preliminary.requireVersion(version);
         if (Objects.equals(preliminary.managerId(), command.managerId())) {
