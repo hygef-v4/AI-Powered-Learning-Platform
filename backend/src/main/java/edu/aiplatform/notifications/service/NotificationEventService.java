@@ -8,6 +8,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class NotificationEventService {
+    /**
+     * Loại sự kiện U14 xử lý → unit duy nhất được phát loại đó. Sự kiện ghi sourceUnit khác bị
+     * coi là giả/sai và bị từ chối. NotificationTopology cũng bind queue theo đúng các key này.
+     */
     public static final Map<String, String> SOURCES =
             Map.ofEntries(
                     Map.entry(EventTypes.ENROLLMENT_ACTIVATED, "U05"),
@@ -36,6 +40,11 @@ public class NotificationEventService {
         this.notificationService = notificationService;
     }
 
+    /**
+     * Một transaction cho cả sự kiện: lỗi giữa chừng thì rollback hết và listener cho retry; lần
+     * chạy lại không tạo trùng nhờ unique (source_event_id, recipient_id, type).
+     * IllegalArgumentException = dữ liệu sai, listener reject vào dead-letter, không retry.
+     */
     @Transactional(timeout = 15)
     public void handleEvent(DomainEvent event) {
         if (event == null

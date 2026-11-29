@@ -40,12 +40,15 @@ public class NotificationEventListener {
                     || event.schemaVersion() != 1
                     || event.eventType() == null
                     || !NotificationEventService.SOURCES.containsKey(event.eventType())) {
+                // Sự kiện U14 không cần (hoặc schema khác): ack để bỏ, không phải lỗi.
                 channel.basicAck(tag, false);
                 return;
             }
             if (!event.eventType().equals(message.getMessageProperties().getReceivedRoutingKey()))
                 throw new IllegalArgumentException("Event routing mismatch");
         } catch (IOException | IllegalArgumentException malformed) {
+            // Message hỏng thì thử lại cũng hỏng: reject không requeue, RabbitMQ chuyển nó vào
+            // dead-letter notifications.failed để kiểm tra tay.
             channel.basicReject(tag, false);
             return;
         }
@@ -55,6 +58,10 @@ public class NotificationEventListener {
         } catch (IllegalArgumentException malformed) {
             channel.basicReject(tag, false);
         } catch (RuntimeException unavailable) {
+            // Lỗi tạm (DB, unit khác chưa trả lời): gửi bản sao sang hàng chờ retry kế tiếp (TTL
+            // tăng dần, hết TTL tự quay về platform.events). Header u14-attempt đếm số lần; hết 5
+            // tầng thì reject vào dead-letter. Chỉ ack bản gốc sau khi broker xác nhận đã nhận bản
+            // sao; gửi lỗi thì nack có requeue để không mất sự kiện.
             Object header = message.getMessageProperties().getHeaders().get("u14-attempt");
             int attempt = header instanceof Number number ? number.intValue() : 0;
             if (attempt < 0 || attempt >= NotificationTopology.RETRY_MS.length) {

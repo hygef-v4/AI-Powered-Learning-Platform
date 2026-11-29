@@ -46,6 +46,10 @@ public class SubjectStatusService {
 
     public record ChangeStatus(SubjectStatus status, Long version) {}
 
+    /**
+     * Timeout 1 giây: Admin không phải chờ lâu khi dòng môn đang bị U05 khóa; quá hạn trả 503 để
+     * thử lại. READ_COMMITTED là điều kiện repository dùng khi đặt lock_timeout theo ngân sách.
+     */
     @Transactional(isolation = Isolation.READ_COMMITTED, timeout = 1)
     public Subject changeStatus(Actor actor, UUID subjectId, ChangeStatus command) {
         subjectAdminAccess.requireAccess(
@@ -56,6 +60,8 @@ public class SubjectStatusService {
         if (command.version() == null || command.version() < 1) {
             throw ApiException.createBadRequest("SUBJECT_VERSION_REQUIRED", "Cần version môn từ 1");
         }
+        // Mỗi lần calculateRemaining() ném lỗi nếu đã hết 1 giây, nên các bước sau không chạy tiếp
+        // khi đã quá hạn.
         SubjectLifecycleBudget budget = new SubjectLifecycleBudget(Duration.ofSeconds(1));
         Subject before;
         try {

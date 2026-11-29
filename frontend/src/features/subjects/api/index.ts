@@ -39,6 +39,7 @@ export function createSubject(request: CreateSubjectRequest): Promise<SubjectDet
   });
 }
 
+/** `version` là version client đang thấy; môn đã bị người khác sửa thì backend trả 409. */
 export function updateSubject(id: string, request: UpdateSubjectRequest): Promise<SubjectDetail> {
   const { name, description, version } = request;
   return fetchApi<SubjectDetail>(buildSubjectPath(id), {

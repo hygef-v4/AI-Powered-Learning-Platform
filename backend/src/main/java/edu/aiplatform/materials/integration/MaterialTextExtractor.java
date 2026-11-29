@@ -50,6 +50,12 @@ public class MaterialTextExtractor {
         }
     }
 
+    /**
+     * Trích chữ từ tệp PDF/Office trong một JVM con (MaterialParserMain) có heap giới hạn, để tệp
+     * hỏng hoặc độc (zip bomb, PDF dị dạng) không làm treo hay tràn bộ nhớ server chính. Tối đa 2
+     * lần chạy cùng lúc (SynchronousQueue: không xếp hàng, đầy thì BusyException); quá hạn thì
+     * hủy task, kill tiến trình con và đóng stream đang đọc.
+     */
     public Result extractText(String fileId) {
         AtomicReference<InputStream> activeStream = new AtomicReference<>();
         AtomicReference<Process> activeProcess = new AtomicReference<>();

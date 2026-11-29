@@ -9,6 +9,11 @@ type ResourceOptions<T> = {
   pollPaused?: boolean;
 };
 
+/**
+ * Đọc một URL học liệu/module. `key` = url + revision: gọi reload() tăng revision để đọc lại;
+ * request cũ bị abort nên response về muộn không ghi đè dữ liệu mới. Lỗi khi tải lại vẫn giữ dữ
+ * liệu cũ của cùng URL. `pollWhile` cho phép tự đọc lại định kỳ (ví dụ còn tệp đang trích chữ).
+ */
 export function useMaterialResource<T>(
   url: string | null,
   { pollWhile, pollIntervalMs = 5000, pollPaused = false }: ResourceOptions<T> = {},

@@ -9,6 +9,8 @@ import { msg } from "@/i18n/msg";
 const FALLBACK_POLL_MS = 30000;
 export function NotificationBell() {
   const session = useSession();
+  // key theo tài khoản và role: đăng nhập tài khoản khác thì dựng lại chuông, đóng luồng SSE cũ,
+  // không giữ số đếm của người trước.
   return session.status === "authenticated" ? (
     <Bell key={`${session.profile.accountId}:${session.profile.role}`} />
   ) : null;
@@ -20,6 +22,8 @@ function Bell() {
   const [revision, setRevision] = useState(0);
   const host = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  // Mọi nguồn báo thay đổi (SSE, poll, mở popup, đánh dấu đã đọc) chỉ tăng revision; effect bên
+  // dưới và popup đọc lại theo revision.
   const handleRefresh = useCallback(() => setRevision((r) => r + 1), []);
   useEffect(() => {
     const controller = new AbortController();
@@ -59,6 +63,8 @@ function Bell() {
       stream.onmessage = syncPermission;
       stream.addEventListener("notification-changed", syncPermission);
       stream.onerror = () => {
+        // Tự đóng và nối lại với thời gian chờ tăng dần 1, 2, 4… tối đa 30 giây, để server đang
+        // lỗi không bị mọi tab gọi dồn dập.
         stream?.close();
         connected = false;
         reconnecting = true;

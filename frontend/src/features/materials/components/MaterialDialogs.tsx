@@ -150,6 +150,8 @@ export function ModuleItemDialog({
     setError("");
     try {
       if (material) {
+        // Sửa học liệu là hai request: đổi tệp/link thì tạo phiên bản mới trước, rồi PATCH tên/mô
+        // tả bằng version vừa trả về (mỗi request tăng version, dùng version cũ sẽ bị 409).
         let current: Material = material;
         const newUrl =
           content === "YOUTUBE_LINK" && url.trim() !== (material.current.videoUrl ?? "");

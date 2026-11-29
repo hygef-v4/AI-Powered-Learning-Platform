@@ -65,9 +65,12 @@ public class MaterialService {
                         clock.instant(),
                         clock.instant(),
                         0).changePresentation(enabled, input.descriptionDocument());
+        // Kiểm quyền trên đối tượng vừa dựng: cùng luật như sửa (đúng người quản lý, môn/lớp
+        // chưa lưu trữ), nên không cần một nhánh kiểm riêng cho tạo mới.
         materialAccessPolicy.requireWriteAccess(actor, material);
         MaterialVersion version = buildVersion(actor, material, 1, input.source());
         materialRepository.insertMaterial(material, version);
+        // Trích văn bản chạy nền (job), tệp lớn không làm chậm request; FE poll tới khi hết PENDING.
         enqueueTextExtraction(version);
         return material;
     }
@@ -79,6 +82,9 @@ public class MaterialService {
                         ? m
                         : m.moveToModule(requireModule(input.moduleId(), m.subjectId()));
         boolean enabled = input.enabled() == null ? m.enabled() : input.enabled();
+        // Mô tả có hai dạng: chữ thuần (description) và bản định dạng (descriptionDocument).
+        // Client không gửi bản định dạng mà chữ thuần không đổi thì giữ bản cũ; chữ đổi thì bỏ bản
+        // cũ để hai dạng không lệch nội dung.
         boolean sameDescription =
                 Objects.toString(m.description(), "")
                         .strip()
@@ -100,6 +106,10 @@ public class MaterialService {
         return next;
     }
 
+    /**
+     * Thay tệp/link tạo phiên bản mới (số tăng dần), không ghi đè phiên bản cũ: người quản lý vẫn
+     * xem lại được, sinh viên chỉ thấy phiên bản hiện hành.
+     */
     public Material replaceMaterialVersion(Actor actor, UUID id, MaterialCommands.Replace input) {
         Material m = requireWritableMaterial(actor, id, input.version());
         MaterialVersion version = buildVersion(actor, m, m.currentVersionNo() + 1, input.source());
@@ -189,6 +199,7 @@ public class MaterialService {
         }
     }
 
+    /** Bước chung của mọi thao tác ghi: tìm, kiểm quyền ghi, rồi so version client đang thấy. */
     private Material requireWritableMaterial(Actor actor, UUID id, long expected) {
         Material m =
                 materialRepository
@@ -250,6 +261,8 @@ public class MaterialService {
         }
         if (input.videoUrl() != null || input.fileRef() == null || input.fileRef().isBlank())
             throw ApiException.createBadRequest("MATERIAL_SOURCE_INVALID", "Chọn tệp đã tải lên");
+        // Tệp đã được tải lên U03 trước (fileRef). attach gắn tệp vào mục đích MATERIAL; kiểm
+        // thêm chủ sở hữu để không ai dùng fileRef của người khác làm học liệu của mình.
         StoredFileInfo file =
                 artifact.attach(new FileRef(input.fileRef()), actor, ArtifactPurpose.MATERIAL);
         if (file == null

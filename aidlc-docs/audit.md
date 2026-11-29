@@ -17148,3 +17148,48 @@ backup_replicator|t"
 **Context**: Construction - đồng bộ nhánh sau khi phát hành lên main.
 
 ---
+
+## Ôn bảo vệ: đọc code U04, U13, U14
+**Timestamp**: 2026-11-29T14:40:00Z
+**Requested by:** Hải Nam
+**User Input**: "xem các code frontend, backend của 3 unit u04, u13, u14. Giúp tôi làm chủ các phần code trước khi bảo vệ"
+**AI Response**: "Đọc backend (subjects, materials, announcements, notifications) và frontend tương ứng; viết tài liệu ôn aidlc-docs/defense/u04-u13-u14-code-walkthrough.md (pattern chung, luồng từng unit, câu hỏi hội đồng, giới hạn). Ghi nhận BR-U04-12 nói ghi audit SUBJECT_MANAGER_CHANGED nhưng code và BR-U04-52 không ghi. Không sửa code."
+**Context**: Hỏi đáp - ôn bảo vệ, chỉ đọc code và viết tài liệu.
+
+---
+
+## Hỏi đáp: shared/api/client.ts
+**Timestamp**: 2026-11-29T15:00:00Z
+**Requested by:** Hải Nam
+**User Input**: "shared/api/client.ts tôi có cần phải hiểu file này không?"
+**AI Response**: "Giải thích mức cần nắm: fetchApi gửi cookie phiên và header CSRF, tự refresh khi 401, đổi ProblemDetail thành ApiError có status/code mà U04/U13/U14 dùng để báo lỗi; downloadApi dùng cho xem tệp học liệu. Phần refresh nhiều tab thuộc U01."
+**Context**: Hỏi đáp - ôn bảo vệ.
+
+---
+
+## Hỏi đáp: dọn notifications sau 180 ngày
+**Timestamp**: 2026-11-29T15:15:00Z
+**Requested by:** Hải Nam
+**User Input**: "cài đặt dọn sau 180 ngày của bảng notifications được đặt ở đâu?"
+**AI Response**: "Chỉ ra 180 ngày viết cứng tại NotificationMaintenanceScanner (Duration.ofDays(180)); SQL xóa tối đa 10.000 dòng mỗi lượt ở NotificationRepositoryAdapter.deleteOldNotifications; lịch quét ScheduledScanRunner mỗi U03_SCAN_DELAY_MS (mặc định 15 giây, profile worker); quyền GRANT DELETE trong migration notifications."
+**Context**: Hỏi đáp - ôn bảo vệ.
+
+---
+
+## Thêm comment giải thích code U04, U13, U14
+**Timestamp**: 2026-11-29T15:25:49Z
+**Requested by:** Hải Nam
+**User Input**: "giúp tôi thêm các comment để dễ hiểu code 3 unit 4, 13, 14"
+**AI Response**: "Thêm comment tiếng Việt vào backend và frontend của U04 (subjects), U13 (materials), U14 (announcements, notifications) theo code-conventions mục 6: chỉ ghi lý do, luật nghiệp vụ, giới hạn và thứ tự bước khó thấy từ code; không đổi hành vi, tên, API hay SQL. Kiểm tra bằng biên dịch backend và typecheck/lint frontend."
+**Context**: Construction - thay đổi chỉ comment, độ sâu tối thiểu (adaptive), không đổi hành vi.
+
+---
+
+## Commit comment U04, U13, U14
+**Timestamp**: 2026-11-29T15:37:40Z
+**Requested by:** Hải Nam
+**User Input**: "Commit các thay đổi trong cây làm việc với thông điệp hợp lý."
+**AI Response**: "Tạo nhánh docs/u04-u13-u14-comments từ staging, commit comment giải thích code U04/U13/U14 (backend, frontend), tài liệu ôn aidlc-docs/defense/u04-u13-u14-code-walkthrough.md và các mục audit; không push."
+**Context**: Construction - commit thay đổi chỉ comment và tài liệu.
+
+---

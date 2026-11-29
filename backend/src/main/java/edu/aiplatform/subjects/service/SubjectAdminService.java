@@ -53,7 +53,10 @@ public class SubjectAdminService {
         List<Subject> subjects =
                 subjectRepository.findSubjectPage(search, status, pageNumber, pageSize);
         long total = subjectRepository.countSubjects(search, status);
+        // Số môn theo từng trạng thái (cùng từ khóa) để hiện trên các tab Tất cả/Đang dùng/Lưu trữ.
         Map<SubjectStatus, Long> statusCounts = subjectRepository.countSubjectsByStatus(search);
+        // Tên, email Chủ nhiệm (U01) và số lớp (U05) chỉ để hiển thị; lỗi thì để trống, không
+        // làm hỏng cả danh sách.
         Map<UUID, SubjectAdminViews.Manager> managers = loadManagers(subjects);
         Map<UUID, Integer> counts =
                 subjectClassesReader.countClasses(subjects.stream().map(Subject::id).toList());

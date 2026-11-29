@@ -59,6 +59,12 @@ public class SubjectRepositoryAdapter implements ISubjectRepository {
         return lockSubject(subjectId);
     }
 
+    /**
+     * Khóa dòng môn nhưng chờ khóa không quá {@code timeout}. Các bước: đọc timeout hiện có của
+     * transaction, đặt lock_timeout/statement_timeout bằng phần thời gian còn lại (không nới rộng
+     * giá trị caller đã đặt nhỏ hơn), chạy SELECT ... FOR NO KEY UPDATE, rồi trả timeout cũ.
+     * Chờ quá hạn thì PostgreSQL hủy câu lệnh và service đổi lỗi đó thành 503.
+     */
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<Subject> findByIdForUpdate(UUID subjectId, java.time.Duration timeout) {
@@ -255,6 +261,10 @@ public class SubjectRepositoryAdapter implements ISubjectRepository {
                 Math.addExact(row.getLong("version"), 1));
     }
 
+    /**
+     * Từ khóa tìm được coi là chữ thường, không phải wildcard: thoát {@code ! % _} bằng ký tự
+     * {@code !} (khớp {@code escape '!'} trong SEARCH_FILTER), nên gõ "CS_1" không khớp "CSX1".
+     */
     private static String buildLikePattern(String query) {
         String literal = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         return "%" + literal.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";

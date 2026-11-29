@@ -42,6 +42,8 @@ export function CreateAnnouncementDialog({
       important,
       sendEmail: important && email,
     };
+    // Đăng nhiều lớp = mỗi lớp một request, lần lượt; không nguyên tử. Lớp lỗi được giữ lại trong
+    // ô chọn để người dùng thử lại, lớp đã đăng thì không gửi lại.
     const failed: string[] = [];
     let message = "";
     for (const classId of chosen) {
