@@ -1687,6 +1687,10 @@
         "noPublishedGradeYet": "No published grade yet.",
         "totalPoints": "Total points",
         "viewGradingDetails": "View grading details"
+      },
+      "PracticeScoreText": {
+        "estimated": "estimate",
+        "hint": "AI estimate against the rubric, not an official grade"
       }
     },
     "model": {

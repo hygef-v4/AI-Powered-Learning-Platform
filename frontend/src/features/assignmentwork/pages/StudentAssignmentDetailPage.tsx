@@ -9,6 +9,7 @@ import { PageLoadError, PageLoading } from "@/shared/ui/PageStatus";
 import { workApi } from "../api";
 import { describeError, formatDateTime, canOpenHistory } from "../model/format";
 import { ResultSummaryCard } from "../components/ResultSummaryCard";
+import { PracticeScoreText } from "../components/PracticeScoreText";
 import { assignmentMaterialSections, groupProgressSections, groupWorkEntries } from "../slots";
 import { myStatusLabels, myStatusTones, type AttemptSummary, type StudentDetail } from "../model/types";
 import { resolveRowStatus, useStudentAssignments } from "../hooks/useStudentAssignments";
@@ -136,7 +137,10 @@ export function StudentAssignmentDetailPage({ assignmentId }: { assignmentId: st
                         {practice && a.attemptNo !== null && <span className="font-semibold text-ink">{msg("assignmentwork.pages.StudentAssignmentDetailPage.attempt")}{a.attemptNo}</span>}
                         <span className="font-mono text-xs text-muted">{formatDateTime(a.submittedAt ?? a.lastSavedAt ?? a.startedAt)}</span>
                       </span>
-                      <Pill tone={myStatusTones[key]}>{myStatusLabels[key]}</Pill>
+                      <span className="flex shrink-0 items-center gap-2">
+                        {practice && a.status !== "IN_PROGRESS" && a.practiceScore && <PracticeScoreText score={a.practiceScore} />}
+                        <Pill tone={myStatusTones[key]}>{myStatusLabels[key]}</Pill>
+                      </span>
                     </Link>
                   </li>
                 );

@@ -87,6 +87,25 @@ public class PracticeFeedbackRepository {
                 .stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+    /**
+     * Điểm ước tính của góp ý READY gần nhất có tổng điểm, theo lượt (yêu cầu 2026-11-30); lượt chưa có góp ý có điểm thì
+     * không có trong kết quả.
+     */
+    public Map<UUID, edu.aiplatform.assignmentwork.dto.WorkViews.PracticeScore> findLatestScores(Collection<UUID> attemptIds) {
+        if (attemptIds.isEmpty()) {
+            return Map.of();
+        }
+        return jdbc.sql("select distinct on (attempt_id) attempt_id, feedback->>'score' as score, "
+                        + "feedback->>'maxScore' as max_score from practice_feedback where attempt_id in (:ids) "
+                        + "and status = 'READY' and feedback->>'score' is not null and feedback->>'maxScore' is not null "
+                        + "order by attempt_id, completed_at desc nulls last, created_at desc")
+                .param("ids", attemptIds)
+                .query((rs, row) -> Map.entry(rs.getObject("attempt_id", UUID.class),
+                        new edu.aiplatform.assignmentwork.dto.WorkViews.PracticeScore(
+                                new java.math.BigDecimal(rs.getString("score")), new java.math.BigDecimal(rs.getString("max_score")))))
+                .list().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
     public int attachTask(UUID id, UUID taskId, JsonNode provenance) {
         return jdbc.sql("update practice_feedback set task_id = :taskId, provenance = cast(:provenance as jsonb) "
                         + "where id = :id and task_id is null")

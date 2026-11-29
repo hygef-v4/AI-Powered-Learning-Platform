@@ -12,6 +12,7 @@ import { studentAssignmentResults } from "../slots";
 import type { StudentRow } from "../model/types";
 import { isDoing, isClosedUnsubmitted, resolveRowStatus, isUpcoming, useStudentAssignments } from "../hooks/useStudentAssignments";
 import { msg } from "@/i18n/msg";
+import { PracticeScoreText } from "../components/PracticeScoreText";
 
 type Tab = "upcoming" | "doing" | "submitted" | "closed";
 
@@ -149,7 +150,8 @@ export function StudentAssignmentsPage() {
                 <Td label={msg("assignmentwork.pages.StudentAssignmentsPage.status")}><Pill tone={resolveRowStatus(row).tone}>{resolveRowStatus(row).label}</Pill></Td>
                 {tab === "submitted" && (
                   <Td label={msg("assignmentwork.pages.StudentAssignmentsPage.score")}>
-                    {row.gradingMode === "GRADED" ? <SlotOutlet slot={studentAssignmentResults} props={{ assignmentId: row.assignmentId, classId: row.classId }} /> : <span className="text-muted">—</span>}
+                    {row.gradingMode === "GRADED" ? <SlotOutlet slot={studentAssignmentResults} props={{ assignmentId: row.assignmentId, classId: row.classId }} />
+                      : row.gradingMode === "PRACTICE" ? <PracticeScoreText score={row.practiceScore} /> : <span className="text-muted">—</span>}
                   </Td>
                 )}
                 <Td hideWhenStacked className="text-faint"><Icon name="chevron_right" size={18} /></Td>
