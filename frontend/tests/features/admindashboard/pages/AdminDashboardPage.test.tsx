@@ -84,6 +84,16 @@ it("hoạt động đáng ngờ: sự việc dễ đọc, tài khoản không r�
   expect(within(card).getByRole("link", {name: "Mở Nhật ký"})).toHaveAttribute("href", "/admin/audit");
 });
 
+it("dòng audit cũ MCP_TOKEN_REVEALED bị từ chối hiện nhãn đã dịch, không viết cứng", async () => {
+  const activity = {...activityFixture(), securityEvents: available([
+    {occurredAt: "2026-10-20T02:30:00Z", action: "MCP_TOKEN_REVEALED", result: "DENIED", account: "gv03@fpt.edu.vn", reason: "ROLE_DENIED"},
+  ])};
+  vi.stubGlobal("fetch", routes({activity}));
+  render(<AdminDashboardPage/>);
+  const card = await screen.findByTestId("dashboard-security");
+  expect(within(card).getByText("Bị từ chối: Xem token agent MCP")).toBeInTheDocument();
+});
+
 it("tự cập nhật định kỳ; lần cập nhật lỗi thì giữ số cũ và báo mất kết nối", async () => {
   vi.useFakeTimers({shouldAdvanceTime: true});
   let failing = false;
