@@ -2,6 +2,7 @@
 // Run scripts from the repo root after: . scripts/nfr/systest/e2e-env.ps1
 import { statePath } from "./state.mjs";
 import fs from "node:fs";
+import crypto from "node:crypto";
 // Without e2e-env.ps1, load the same few variables from the stack env file (values are never printed).
 if (!process.env.TEST_ACCOUNT_PASSWORD) {
   for (const line of fs.readFileSync(statePath("stack.env"), "utf8").split(/\r?\n/)) {
@@ -19,6 +20,10 @@ export const PW = process.env.TEST_ACCOUNT_PASSWORD;
 export const ADMIN = process.env.U01_BOOTSTRAP_ADMIN_EMAIL;
 export const fx = JSON.parse(fs.readFileSync(statePath("fixtures.json"), "utf8"));
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Mật khẩu hợp lệ dùng một lần cho tài khoản test vừa tạo trên systest; sinh lúc chạy, không ghi vào bằng chứng. */
+export const throwawayPassword = () => `Aa1${crypto.randomBytes(6).toString("hex")}`;
+/** Giá trị sai cố ý cho các case đăng nhập thất bại. */
+export const wrongPassword = () => `wrong-${crypto.randomBytes(4).toString("hex")}`;
 export const email = (role) => role === "admin" ? ADMIN : role.includes("@") ? role : `${role}.systest@fpt.edu.vn`;
 export const NAMES = { admin: "System Test Admin", sm1: "Subject Manager One", t1: "Teacher One", t2: "Teacher Two",
   sv1: "Student One", sv2: "Student Two", sv3: "Student Three", sv4: "Student Four", sv5: "Student Five", sv6: "Student Six" };

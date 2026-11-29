@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { api, PW, sleep } from "./common.mjs";
+import { api, PW, sleep, throwawayPassword, wrongPassword } from "./common.mjs";
 import { Session, latestOtp } from "../e2e/lib.mjs";
 
 const ROUND = process.argv[2];
@@ -14,7 +14,7 @@ const SUT = "systest stack (http://localhost:49088), branch system-test-nfr, com
 const RUN = Date.now().toString(36).slice(-4);
 const sql = (q) => execFileSync("docker", ["exec", "systest-postgres-1", "psql", "-U", "postgres", "-d", "platform", "-t", "-A", "-F", "|", "-c", q], { encoding: "utf8" }).trim();
 const redis = (cmd) => execFileSync("docker", ["exec", "systest-redis-1", "sh", "-c", `redis-cli --no-auth-warning -a "$REDIS_PASSWORD" ${cmd}`], { encoding: "utf8" }).trim();
-const short = (d) => { const s = typeof d === "string" ? d : JSON.stringify(d); return s && s.length > 300 ? s.slice(0, 300) + "â€¦" : s; };
+const short = (d) => { const s = typeof d === "string" ? d : JSON.stringify(d); return s && s.length > 300 ? s.slice(0, 300) + "…" : s; };
 const secrets = new Set([PW]);
 let admin;
 // Test set-up on systest only: clear the OTP rate-limit counters so one case does not inherit the previous case's count.
@@ -60,19 +60,20 @@ def("TC-SEC-002", "Password policy", async (ev) => {
     ["contains the e-mail name", `9${local}`], ["73-byte UTF-8 value", "Aa1" + "x".repeat(70)]];
   ev.attempts = [];
   for (const [what, pw] of weak) { const r = await s.post("/api/v1/auth/activation/complete", { otpTicket: ticket, newPassword: pw }); ev.attempts.push({ what, length: [...pw].length, bytes: Buffer.byteLength(pw), status: r.status, code: r.data?.code, violations: r.data?.violations ?? r.data?.errors ?? null, message: r.data?.detail }); }
-  const ok1 = await s.post("/api/v1/auth/activation/complete", { otpTicket: ticket, newPassword: "Alap2026x" });
-  ev.strong = { password: "Alap2026x", status: ok1.status };
+  const strong = throwawayPassword();
+  const ok1 = await s.post("/api/v1/auth/activation/complete", { otpTicket: ticket, newPassword: strong });
+  ev.strong = { length: strong.length, status: ok1.status };
   ev.statusAfter = sql(`select status from accounts where school_email='${a.email}'`);
-  const signIn = await new Session("x").post("/api/v1/auth/login", { email: a.email, password: "Alap2026x" });
+  const signIn = await new Session("x").post("/api/v1/auth/login", { email: a.email, password: strong });
   ev.signInWithNewPassword = signIn.status;
   const pass = ev.attempts.every((x) => x.status === 400 && x.code === "PASSWORD_POLICY") && ok1.status < 300 && signIn.status === 200;
-  return { pass, actual: `Weak values rejected: ${ev.attempts.map((x) => `${x.what} â†’ ${x.status} ${x.code} ${JSON.stringify(x.violations)}`).join("; ")}. "Alap2026x" accepted (${ok1.status}); account ${ev.statusAfter}; sign-in works` };
+  return { pass, actual: `Weak values rejected: ${ev.attempts.map((x) => `${x.what} → ${x.status} ${x.code} ${JSON.stringify(x.violations)}`).join("; ")}. A strong value accepted (${ok1.status}); account ${ev.statusAfter}; sign-in works` };
 });
 
 def("TC-SEC-003", "Lockout after 5 failures", async (ev) => {
   const a = await activeAccount("sec003", "TEACHER");
   ev.account = a.email; ev.attempts = [];
-  for (let i = 1; i <= 5; i++) { const r = await new Session("x").post("/api/v1/auth/login", { email: a.email, password: "Wrong-pass-1" }); ev.attempts.push({ n: i, password: "wrong", status: r.status, code: r.data?.code }); }
+  for (let i = 1; i <= 5; i++) { const r = await new Session("x").post("/api/v1/auth/login", { email: a.email, password: wrongPassword() }); ev.attempts.push({ n: i, password: "wrong", status: r.status, code: r.data?.code }); }
   const sixth = await new Session("x").post("/api/v1/auth/login", { email: a.email, password: PW });
   ev.attempts.push({ n: 6, password: "correct", status: sixth.status, code: sixth.data?.code, message: sixth.data?.detail });
   ev.lockedUntil = sql(`select locked_until - now() from accounts where school_email='${a.email}'`);
@@ -82,7 +83,7 @@ def("TC-SEC-003", "Lockout after 5 failures", async (ev) => {
   ev.audit = sql(`select action||' '||result||' '||to_char(occurred_at,'HH24:MI:SS') from audit_logs where object_id='${a.id}' and action ~ 'LOGIN|LOCK' order by occurred_at`).split("\n");
   ev.productionDefault = "backend application.yml line 99: login-lock-duration: ${U01_LOGIN_LOCK_DURATION:15m}; systest uses 2m to keep the run short";
   const pass = ev.attempts.slice(0, 5).every((x) => x.status === 401) && sixth.status !== 200 && after.status === 200 && ev.audit.filter((x) => x.startsWith("LOGIN_FAILED")).length === 5;
-  return { pass, actual: `5 wrong passwords â†’ 401; 6th attempt with the correct password â†’ ${sixth.status} ${sixth.data?.code} (locked, remaining ${ev.lockedUntil}); after the 2-minute systest lock â†’ ${after.status}; Audit Log: ${ev.audit.map((x) => x.split(" ")[0]).join(", ")}` };
+  return { pass, actual: `5 wrong passwords → 401; 6th attempt with the correct password → ${sixth.status} ${sixth.data?.code} (locked, remaining ${ev.lockedUntil}); after the 2-minute systest lock → ${after.status}; Audit Log: ${ev.audit.map((x) => x.split(" ")[0]).join(", ")}` };
 });
 
 def("TC-SEC-005", "OTP format and single use", async (ev) => {
@@ -96,7 +97,7 @@ def("TC-SEC-005", "OTP format and single use", async (ev) => {
   ev.firstUse = { status: v1.status, ticketIssued: !!v1.data?.otpTicket }; ev.secondUse = { status: v2.status, code: v2.data?.code };
   ev.expiryPart = "Part (b), use after 10 minutes, runs in sec-timers.mjs";
   const pass = otp.length === 6 && /^\d{6}$/.test(otp) && v1.status === 200 && v2.status >= 400;
-  return { pass, actual: `OTP in the e-mail has 6 digits; first use â†’ 200 with a reset ticket; second use of the same OTP â†’ ${v2.status} ${v2.data?.code}` };
+  return { pass, actual: `OTP in the e-mail has 6 digits; first use → 200 with a reset ticket; second use of the same OTP → ${v2.status} ${v2.data?.code}` };
 });
 
 def("TC-SEC-006", "OTP guess limit", async (ev) => {
@@ -110,7 +111,7 @@ def("TC-SEC-006", "OTP guess limit", async (ev) => {
   const right = await s.post("/api/v1/auth/password-reset/verify", { email: a.email, otp });
   ev.attempts.push({ n: 6, code: "correct", status: right.status, error: right.data?.code });
   const pass = ev.attempts.slice(0, 5).every((x) => x.status >= 400) && right.status >= 400;
-  return { pass, actual: `5 wrong codes â†’ ${ev.attempts.slice(0, 5).map((x) => x.status).join(", ")}; then the correct code â†’ ${right.status} ${right.data?.code}; a new OTP must be requested` };
+  return { pass, actual: `5 wrong codes → ${ev.attempts.slice(0, 5).map((x) => x.status).join(", ")}; then the correct code → ${right.status} ${right.data?.code}; a new OTP must be requested` };
 });
 
 def("TC-SEC-007", "OTP stored hashed", async (ev) => {
@@ -185,7 +186,7 @@ def("TC-SEC-014", "Role and status change revoke sessions", async (ev) => {
   const s2 = (await login(a.email)).s;
   const st = await admin.put(`/api/v1/admin/accounts/${a.id}/status`, { status: "DISABLED", version: ver() });
   const afterStatus = await s2.get("/api/v1/me/profile"); const loginInactive = await login(a.email);
-  ev.steps = [{ step: "Teacher GET profile", status: before.status }, { step: "Admin changes role TEACHERâ†’SUBJECT_MANAGER", status: role.status },
+  ev.steps = [{ step: "Teacher GET profile", status: before.status }, { step: "Admin changes role TEACHER→SUBJECT_MANAGER", status: role.status },
     { step: "old session GET profile", status: afterRole.status }, { step: "old session refresh", status: afterRoleRefresh.status },
     { step: "Admin deactivates the account", status: st.status, body: st.status >= 300 ? short(st.data) : undefined }, { step: "new session GET profile", status: afterStatus.status }, { step: "sign-in while inactive", status: loginInactive.status }];
   ev.audit = sql(`select action||' '||result from audit_logs where object_id='${a.id}' and action !~ 'LOGIN|OTP|ACTIVAT' order by occurred_at`).split("\n");
@@ -202,7 +203,7 @@ def("TC-SEC-037", "Audit of privileged actions", async (ev) => {
   const sv = await admin.get(`/api/v1/admin/settings/${key}`);
   const s1 = await admin.patch(`/api/v1/admin/settings/${key}`, { value: 1, version: sv.data.version });
   const s2 = await admin.patch(`/api/v1/admin/settings/${key}`, { value: sv.data.value, version: s1.data.version });
-  for (let i = 0; i < 2; i++) await new Session("x").post("/api/v1/auth/login", { email: a.email, password: "Wrong-pass-1" });
+  for (let i = 0; i < 2; i++) await new Session("x").post("/api/v1/auth/login", { email: a.email, password: wrongPassword() });
   const since = new Date(Date.now() - 10 * 60_000).toISOString();
   const r = await admin.get(`/api/v1/admin/audit-logs?from=${encodeURIComponent(since)}&size=100`);
   const items = r.data?.items || r.data?.content || [];

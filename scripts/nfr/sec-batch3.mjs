@@ -9,7 +9,7 @@ const ROUND = process.argv[2];
 const ONLY = new Set(process.argv.slice(3));
 const SUT = "systest stack (http://localhost:49088), branch system-test-nfr, commit be90c802";
 const sql = (q) => execFileSync("docker", ["exec", "systest-postgres-1", "psql", "-U", "postgres", "-d", "platform", "-t", "-A", "-F", "|", "-c", q], { encoding: "utf8" }).trim();
-const short = (d) => { const s = typeof d === "string" ? d : JSON.stringify(d); return s && s.length > 400 ? s.slice(0, 400) + "â€¦" : s; };
+const short = (d) => { const s = typeof d === "string" ? d : JSON.stringify(d); return s && s.length > 400 ? s.slice(0, 400) + "…" : s; };
 const tokens = new Set();
 const sessions = {};
 const as = async (r) => (sessions[r] ??= await api(r));
@@ -63,7 +63,7 @@ def("TC-SEC-023", "File type and size", async (ev) => {
     { file: "3 MB PDF, limit files.assignmentSource.maxSizeMb = 2", purpose: "ASSIGNMENT_SOURCE", status: r2.status, response: short(r2.data) },
     { file: "valid 0.4 KB PDF", purpose: "MATERIAL", status: r3.status, response: short(r3.data) }];
   const pass = r1.status >= 400 && r1.status < 500 && r2.status >= 400 && r2.status < 500 && r3.status === 201;
-  return { pass, actual: `Upload .exe renamed .pdf â†’ ${r1.status} ${r1.data?.code ?? ""}; 3 MB file over the 2 MB Setting â†’ ${r2.status} ${r2.data?.code ?? ""}; valid PDF â†’ ${r3.status} (stored)` };
+  return { pass, actual: `Upload .exe renamed .pdf → ${r1.status} ${r1.data?.code ?? ""}; 3 MB file over the 2 MB Setting → ${r2.status} ${r2.data?.code ?? ""}; valid PDF → ${r3.status} (stored)` };
 });
 
 def("TC-SEC-024", "XML Draw.io guard", async (ev) => {
@@ -83,7 +83,7 @@ def("TC-SEC-024", "XML Draw.io guard", async (ev) => {
   const after = sql(`select version||'|'||skeleton::text from assignments where id='${id}'`);
   ev.skeletonUnchanged = before === after; ev.serverResponsiveAfter = health.status;
   const pass = ev.attempts.every((a) => a.status === 400 && !a.containsPasswdContent && a.ms < 3000) && ev.skeletonUnchanged && health.status === 200;
-  return { pass, actual: `Saving a Draw.io block with ${ev.attempts.map((a) => `${a.what} â†’ ${a.status} ${a.code ?? ""} in ${a.ms} ms`).join("; ")}; no file content returned; skeleton unchanged; server responsive (${health.status})` };
+  return { pass, actual: `Saving a Draw.io block with ${ev.attempts.map((a) => `${a.what} → ${a.status} ${a.code ?? ""} in ${a.ms} ms`).join("; ")}; no file content returned; skeleton unchanged; server responsive (${health.status})` };
 });
 
 def("TC-SEC-025", "CSV formula escaping", async (ev) => {
@@ -160,7 +160,7 @@ def("TC-SEC-050", "Stale writes rejected with 409", async (ev) => {
   ev.steps = [{ step: "tab 1 save (version " + v + ")", status: tab1.status }, { step: "tab 2 save with the same old version", status: tab2.status, code: tab2.data?.code, message: tab2.data?.detail },
     { step: "stored after both saves", value: kept }, { step: "audit entries", value: audit }, { step: "edit skeleton of an OPEN (published) assignment", status: pub.status, code: pub.data?.code }];
   const pass = tab1.status === 200 && tab2.status === 409 && kept.includes("tab 1") && audit.length > 0 && pub.status >= 400;
-  return { pass, actual: `Tab 1 save â†’ ${tab1.status}; tab 2 save with the stale version â†’ ${tab2.status} ${tab2.data?.code ?? ""} "${tab2.data?.detail ?? ""}"; tab 1 content kept; audited (${audit.join(", ")}); editing an OPEN assignment â†’ ${pub.status} ${pub.data?.code ?? ""}` };
+  return { pass, actual: `Tab 1 save → ${tab1.status}; tab 2 save with the stale version → ${tab2.status} ${tab2.data?.code ?? ""} "${tab2.data?.detail ?? ""}"; tab 1 content kept; audited (${audit.join(", ")}); editing an OPEN assignment → ${pub.status} ${pub.data?.code ?? ""}` };
 });
 
 const results = [];

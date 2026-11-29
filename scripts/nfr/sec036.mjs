@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { api, fx, PW, APP, sleep, hms, newAssignment, publishAssignment, closeAssignment, must } from "./common.mjs";
+import { api, fx, PW, APP, sleep, hms, newAssignment, publishAssignment, closeAssignment, must, throwawayPassword } from "./common.mjs";
 import { Session, latestOtp } from "../e2e/lib.mjs";
 
 const out = path.join(process.argv[2], "TC-SEC-036_Secrets not in logs");
@@ -44,7 +44,7 @@ await x.post("/api/v1/auth/password-reset/request", { email });
 secrets.otpReset = await latestOtp(email, t);
 const v2 = await x.post("/api/v1/auth/password-reset/verify", { email, otp: secrets.otpReset });
 secrets.otpTicketReset = v2.data?.otpTicket;
-secrets.newPassword = `Sec036${crypto.randomBytes(4).toString("hex")}`;
+secrets.newPassword = throwawayPassword();
 const c2 = await x.post("/api/v1/auth/password-reset/complete", { otpTicket: v2.data?.otpTicket, newPassword: secrets.newPassword });
 step("Password recovery by OTP with a new password", c2.status, { verify: v2.status });
 const wrong = await new Session("w").post("/api/v1/auth/login", { email, password: secrets.password + "x" });
