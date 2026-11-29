@@ -1492,6 +1492,24 @@
         "uploadTemplate": "Upload đề mẫu",
         "files": " tệp",
         "removeFile": "Bỏ tệp"
+      },
+      "RubricImportDialog": {
+        "title": "Nhập rubric từ tệp",
+        "intro": "Dùng tệp theo mẫu \"Tải rubric (DOCX)\": mỗi phần một dòng tên phần rồi bảng Mục chấm | Điểm. Tối đa 20 MB; tệp chỉ đọc, không lưu.",
+        "replaceNote": "Rubric của các phần có trong tệp sẽ được thay bằng nội dung trong tệp; bảng để trống nghĩa là phần đó không có mục chấm. Phần không có trong tệp và rubric đã khóa giữ nguyên.",
+        "nothingMatched": "Không có phần nào trong tệp khớp với đề.",
+        "locked": "Đã khóa, bỏ qua",
+        "empty": "Không có mục chấm",
+        "itemsAndPoints": "{items} mục · {points} điểm",
+        "warnUnmatched": "Bỏ qua \"{section}\": không khớp với phần nào trong đề.",
+        "warnDuplicate": "Bỏ qua \"{section}\": phần này đã có ở trước trong tệp.",
+        "warnMissingPoints": "{section}, dòng {row}: chưa có điểm.",
+        "warnInvalidPoints": "{section}, dòng {row}: điểm \"{value}\" không phải số.",
+        "warnMissingText": "{section}, dòng {row}: có điểm nhưng thiếu nội dung mục chấm, đã bỏ qua.",
+        "warnNoSections": "Tệp không có bảng rubric nào.",
+        "partsLabel": "Phần sẽ nhập",
+        "itemsLabel": "Mục chấm",
+        "pointsLabel": "Tổng điểm"
       }
     },
     "hooks": {
@@ -1595,7 +1613,9 @@
         "withdrawAssignment": "Ngưng giao bài",
         "areYouSureYouWant2": "Bạn có chắc muốn ngưng giao bài này không?",
         "reason": "Lý do",
-        "template": "Đề mẫu"
+        "template": "Đề mẫu",
+        "importRubricDocx": "Nhập rubric (DOCX)",
+        "rubricImported": "Đã nhập rubric cho {count} phần"
       },
       "SubjectAssignmentListPage": {
         "assignmentTemplates": "Đề mẫu bài tập",

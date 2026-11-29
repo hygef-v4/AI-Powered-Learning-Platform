@@ -100,6 +100,18 @@ export type AssignmentDetail = {
   warnings: ValidationIssue[];
 };
 
+/** Rubric đọc từ tệp DOCX theo mẫu tải xuống, chưa lưu (yêu cầu 2026-11-29). */
+export type RubricImportWarning = {
+  code: "UNMATCHED_SECTION" | "DUPLICATE_SECTION" | "MISSING_POINTS" | "INVALID_POINTS" | "MISSING_TEXT" | "NO_SECTIONS";
+  section: string | null;
+  row: number | null;
+  value: string | null;
+};
+export type RubricImport = {
+  parts: { partId: string; title: string; criteria: RubricCriterion[] }[];
+  warnings: RubricImportWarning[];
+};
+
 export type RubricDetail = {
   rubricId: string;
   assignmentId: string;

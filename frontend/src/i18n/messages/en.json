@@ -1492,6 +1492,24 @@
         "uploadTemplate": "Upload template",
         "files": " files",
         "removeFile": "Remove file"
+      },
+      "RubricImportDialog": {
+        "title": "Import rubric from file",
+        "intro": "Use a file in the \"Download rubric (DOCX)\" format: for each part, a line with the part name, then an Item | Points table. Up to 20 MB; the file is only read, not stored.",
+        "replaceNote": "The rubric of each part found in the file is replaced by the file; an empty table means that part has no items. Parts missing from the file and locked rubrics stay as they are.",
+        "nothingMatched": "No part in the file matches the assignment.",
+        "locked": "Locked, skipped",
+        "empty": "No items",
+        "itemsAndPoints": "{items, plural, one {# item} other {# items}} · {points} points",
+        "warnUnmatched": "Skipped \"{section}\": it matches no part of the assignment.",
+        "warnDuplicate": "Skipped \"{section}\": this part already appears earlier in the file.",
+        "warnMissingPoints": "{section}, row {row}: no points.",
+        "warnInvalidPoints": "{section}, row {row}: \"{value}\" is not a number.",
+        "warnMissingText": "{section}, row {row}: points without an item description, skipped.",
+        "warnNoSections": "The file has no rubric table.",
+        "partsLabel": "Parts to import",
+        "itemsLabel": "Items",
+        "pointsLabel": "Total points"
       }
     },
     "hooks": {
@@ -1595,7 +1613,9 @@
         "withdrawAssignment": "Withdraw assignment",
         "areYouSureYouWant2": "Are you sure you want to withdraw this assignment?",
         "reason": "Reason",
-        "template": "Template"
+        "template": "Template",
+        "importRubricDocx": "Import rubric (DOCX)",
+        "rubricImported": "Imported the rubric for {count, plural, one {# part} other {# parts}}"
       },
       "SubjectAssignmentListPage": {
         "assignmentTemplates": "Assignment templates",

@@ -24,6 +24,7 @@ import { Alert, Button, Dialog, Field, Menu, MenuItem, Pill, showErrorToast, sho
 import { AiDraftDialog } from "../components/AiDraftDialog";
 import { AiReviseChat } from "../components/AiReviseChat";
 import { ExamImportDialog } from "../components/ExamImportDialog";
+import { RubricImportDialog } from "../components/RubricImportDialog";
 import { clearPendingImport, peekPendingImport } from "../model/pendingImports";
 import { assignmentsApi, downloadDocx, buildImageUrl } from "../api";
 import { AssignmentSettingsPanel, readSettings, type Settings } from "../components/AssignmentSettingsPanel";
@@ -197,7 +198,7 @@ export function AssignmentFormPage({ id }: { id: string }) {
   const [issues, setIssues] = useState<ValidationIssue[]>([]);
   const [activePart, setActivePart] = useState<string | null>(null);
   const proposalId = params.get("proposalId") ?? undefined;
-  const [dialog, setDialog] = useState<"ai" | "import" | "retire" | "close" | "delete" | "settings" | "schedule" | null>(null);
+  const [dialog, setDialog] = useState<"ai" | "import" | "rubricImport" | "retire" | "close" | "delete" | "settings" | "schedule" | null>(null);
   const [closing, setClosing] = useState(false);
   /** Tệp đề cũ chọn ở popup tạo bài: mở popup nhập đề và chuyển đổi ngay khi trang tải xong (BR-U07-87). */
   const [importFiles, setImportFiles] = useState<File[] | undefined>(() => {
@@ -726,6 +727,9 @@ export function AssignmentFormPage({ id }: { id: string }) {
             )}
             <MenuItem icon="download" onClick={() => void exportDocx("skeleton")}>{msg("assignments.pages.AssignmentFormPage.downloadAssignmentDocx")}</MenuItem>
             <MenuItem icon="download" onClick={() => void exportDocx("rubric")}>{msg("assignments.pages.AssignmentFormPage.downloadRubricDocx")}</MenuItem>
+            {editable && (
+              <MenuItem icon="upload_file" onClick={() => setDialog("rubricImport")}>{msg("assignments.pages.AssignmentFormPage.importRubricDocx")}</MenuItem>
+            )}
             {permissions.canCreateVersion && (
               <MenuItem icon="history" onClick={() => void runAction(async () => {
                 const copy = await assignmentsApi.newVersion(id);
@@ -823,6 +827,20 @@ export function AssignmentFormPage({ id }: { id: string }) {
           onClose={() => setDialog(null)} onApplied={async () => {
             setDialog(null);
             await showAiResult(msg("assignments.pages.AssignmentFormPage.theAiAssignmentWasWritten"));
+          }} />
+      )}
+      {dialog === "rubricImport" && editable && (
+        <RubricImportDialog assignmentId={id} prepare={saveForAi} onClose={() => setDialog(null)}
+          targets={cardParts.map((part) => ({ partId: part.partId,
+            title: part.partId === WHOLE_PART.partId ? part.title : resolveRubricTitle(part),
+            criteria: criteria[part.partId] ?? [], locked: !!rubrics[part.partId]?.locked }))}
+          onApply={(imported) => {
+            for (const { partId, criteria: list } of imported) {
+              const part = cardParts.find((candidate) => candidate.partId === partId);
+              if (part) editRubric(part, list);
+            }
+            setDialog(null);
+            notify(msg("assignments.pages.AssignmentFormPage.rubricImported", { count: String(imported.length) }), "success");
           }} />
       )}
       {dialog === "import" && canImport && (

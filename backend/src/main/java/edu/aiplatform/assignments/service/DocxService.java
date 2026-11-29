@@ -4,6 +4,9 @@ import edu.aiplatform.assignments.dto.AssignmentViews;
 
 import edu.aiplatform.assignments.contract.BlockOrigin;
 import edu.aiplatform.assignments.contract.BlockType;
+import edu.aiplatform.assignments.contract.CriterionKind;
+import edu.aiplatform.assignments.contract.RubricCriterion;
+import edu.aiplatform.assignments.contract.RubricItem;
 import edu.aiplatform.assignments.contract.DocumentBlock;
 import edu.aiplatform.assignments.contract.DocumentModel;
 import edu.aiplatform.assignments.contract.DocumentPart;
@@ -90,21 +93,118 @@ public class DocxService implements IDocx {
         Assignment assignment = support.loadReadable(actor, id, "ASSIGNMENT_RUBRIC_EXPORTED");
         Map<String, AssignmentRubric> byPart = rubricService.listRubricModels(assignment.id()).stream()
                 .collect(Collectors.toMap(AssignmentRubric::partId, r -> r, (a, b) -> a));
+        // Mọi chỗ có thể có rubric đều có mục (yêu cầu 2026-11-29): phần chưa có mục chấm thì bảng một dòng trống, để tệp
+        // tải về dùng làm mẫu nhập rubric.
         List<DocxExporter.RubricSection> sections = new ArrayList<>();
-        AssignmentRubric whole = byPart.get(RubricService.WHOLE);
-        if (whole != null && RubricService.hasWhole(assignment.parts()) && !whole.criteria().isEmpty()) {
-            sections.add(new DocxExporter.RubricSection(RubricService.WHOLE_TITLE, whole.criteria(), whole.totalPoints()));
-        }
-        Map<UUID, String> numbered = numberHeadings(assignment);
-        for (DocumentPart part : assignment.parts() == null ? List.<DocumentPart>of() : assignment.parts()) {
-            AssignmentRubric rubric = byPart.get(part.partId());
-            if (rubric != null && rubric.criteria() != null && !rubric.criteria().isEmpty()) {
-                sections.add(new DocxExporter.RubricSection(numbered.getOrDefault(part.headingBlockId(), part.title()),
-                        rubric.criteria(), rubric.totalPoints()));
-            }
+        for (RubricTarget target : listRubricTargets(assignment)) {
+            AssignmentRubric rubric = byPart.get(target.partId());
+            List<RubricCriterion> criteria = rubric == null || rubric.criteria() == null ? List.of() : rubric.criteria();
+            sections.add(new DocxExporter.RubricSection(target.title(), criteria,
+                    criteria.isEmpty() ? null : rubric.totalPoints()));
         }
         String title = assignment.title() == null ? "" : assignment.title();
         return new Export(buildFileName("Rubric - " + title), exporter.exportRubric(title, sections));
+    }
+
+    /** Một chỗ có thể có rubric: Toàn bài (khi đề có câu hỏi) rồi từng phần theo thứ tự, tiêu đề như trong tệp rubric. */
+    private record RubricTarget(String partId, String title, List<String> aliases) {
+    }
+
+    private static List<RubricTarget> listRubricTargets(Assignment assignment) {
+        List<RubricTarget> out = new ArrayList<>();
+        List<DocumentPart> parts = assignment.parts() == null ? List.of() : assignment.parts();
+        if (RubricService.hasWhole(parts)) {
+            out.add(new RubricTarget(RubricService.WHOLE, RubricService.WHOLE_TITLE, List.of("Whole assignment")));
+        }
+        Map<UUID, String> numbered = numberHeadings(assignment);
+        for (DocumentPart part : parts) {
+            String title = part.title() == null ? "" : part.title();
+            String last = title.contains(" › ") ? title.substring(title.lastIndexOf(" › ") + 3) : title;
+            out.add(new RubricTarget(part.partId(), numbered.getOrDefault(part.headingBlockId(), title),
+                    List.of(title, last)));
+        }
+        return out;
+    }
+
+    /**
+     * Nhập rubric từ tệp theo mẫu tải xuống (yêu cầu 2026-11-29): chỉ đọc, không lưu; trang soạn đưa mục chấm vào thẻ rubric
+     * của từng phần rồi tự lưu như khi sửa tay (rubric đã khóa vẫn bị chặn khi lưu). Phần khớp theo tiêu đề có số (I.1. Tên),
+     * tên phần, rồi theo số đầu tiêu đề khi tên đã đổi.
+     */
+    @Transactional(readOnly = true)
+    public AssignmentViews.RubricImport importRubric(Actor actor, UUID id, byte[] docx) {
+        Assignment assignment = support.loadManageable(actor, id, "ASSIGNMENT_RUBRIC_IMPORTED");
+        access.requireOwnerWritable(assignment);
+        List<RubricTarget> targets = listRubricTargets(assignment);
+        List<AssignmentViews.RubricImportWarning> warnings = new ArrayList<>();
+        Map<String, AssignmentViews.RubricImportPart> matched = new java.util.LinkedHashMap<>();
+        List<RubricDocxReader.Section> sections = RubricDocxReader.read(docx);
+        if (sections.isEmpty()) {
+            warnings.add(new AssignmentViews.RubricImportWarning("NO_SECTIONS", null, null, null));
+        }
+        for (RubricDocxReader.Section section : sections) {
+            RubricTarget target = matchTarget(targets, section.title());
+            if (target == null) {
+                warnings.add(new AssignmentViews.RubricImportWarning("UNMATCHED_SECTION", section.title(), null, null));
+                continue;
+            }
+            if (matched.containsKey(target.partId())) {
+                warnings.add(new AssignmentViews.RubricImportWarning("DUPLICATE_SECTION", section.title(), null, null));
+                continue;
+            }
+            List<RubricCriterion> criteria = new ArrayList<>();
+            for (RubricDocxReader.Row row : section.rows()) {
+                if (row.text().isEmpty()) {
+                    warnings.add(new AssignmentViews.RubricImportWarning("MISSING_TEXT", target.title(), row.rowNo(), row.rawPoints()));
+                    continue;
+                }
+                if (row.points() == null) {
+                    warnings.add(new AssignmentViews.RubricImportWarning(row.rawPoints().isEmpty() ? "MISSING_POINTS" : "INVALID_POINTS",
+                            target.title(), row.rowNo(), row.rawPoints()));
+                }
+                String text = row.text();
+                criteria.add(new RubricCriterion(UUID.randomUUID(), text.length() > 200 ? text.substring(0, 200) : text, "",
+                        CriterionKind.TEXT, List.of(new RubricItem(UUID.randomUUID(), text, row.points()))));
+            }
+            matched.put(target.partId(), new AssignmentViews.RubricImportPart(target.partId(), target.title(), List.copyOf(criteria)));
+        }
+        return new AssignmentViews.RubricImport(List.copyOf(matched.values()), List.copyOf(warnings));
+    }
+
+    private static RubricTarget matchTarget(List<RubricTarget> targets, String title) {
+        String wanted = RubricDocxReader.normalize(title);
+        if (wanted.isEmpty()) {
+            return null;
+        }
+        for (RubricTarget target : targets) {
+            if (RubricDocxReader.normalize(target.title()).equals(wanted)) {
+                return target;
+            }
+        }
+        for (RubricTarget target : targets) {
+            for (String alias : target.aliases()) {
+                if (RubricDocxReader.normalize(alias).equals(wanted)) {
+                    return target;
+                }
+            }
+        }
+        // Tên câu đã đổi: khớp theo số đầu tiêu đề (I., I.1., 1.2.a.).
+        String number = leadingNumber(wanted);
+        if (number != null) {
+            for (RubricTarget target : targets) {
+                if (number.equals(leadingNumber(RubricDocxReader.normalize(target.title())))) {
+                    return target;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String leadingNumber(String normalized) {
+        int space = normalized.indexOf(' ');
+        String token = space < 0 ? normalized : normalized.substring(0, space);
+        return token.matches("([0-9]+|[ivxlcdm]+|[a-z]{1,2})(\\.([0-9]+|[ivxlcdm]+|[a-z]{1,2}))*\\.?") && token.endsWith(".")
+                ? token : null;
     }
 
     /** Tiêu đề từng câu hỏi kèm số như trong tệp đề (I., I.1.); câu chưa đặt tên chỉ có số. */
