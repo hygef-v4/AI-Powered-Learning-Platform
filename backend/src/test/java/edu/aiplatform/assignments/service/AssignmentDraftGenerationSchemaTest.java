@@ -54,6 +54,22 @@ class AssignmentDraftGenerationSchemaTest {
     }
 
     @Test
+    void generationKeepsALongRubricListedByTheInstructor() throws Exception {
+        ObjectMapper json = new ObjectMapper();
+        String schema = AssignmentDraftGenerationSchema.buildSchema(
+                new AssignmentCommands.DraftOptions("AUTO", "EN", null, new BigDecimal("3.5")), GradingMode.GRADED);
+        ObjectNode proposal = (ObjectNode) json.readTree("""
+                {"schemaVersion":2,"title":"LibraryHub","businessContext":"A library.","instructions":"",
+                 "sections":[{"level":1,"title":"Class Diagram","guidance":"Draw it.","rubric":[{"title":"Items","items":[]}]}]}
+                """);
+        var items = (com.fasterxml.jackson.databind.node.ArrayNode) proposal.path("sections").get(0).path("rubric").get(0).path("items");
+        for (int i = 0; i < 14; i++) {
+            items.addObject().put("text", "Item " + i).put("points", 0.25);
+        }
+        assertThat(checker.validateValue(schema, proposal)).as("14 mục trong một tiêu chí không bị cắt còn 6").isEmpty();
+    }
+
+    @Test
     void appliedContextKeepsParagraphsWithoutAddingGradedParts() {
         var proposal = new ObjectMapper().createObjectNode();
         proposal.put("businessContext", "Actors and rules.\n\nException flows.");
