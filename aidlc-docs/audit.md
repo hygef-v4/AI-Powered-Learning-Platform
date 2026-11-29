@@ -16317,6 +16317,21 @@ check xem còn case nào chưa được thực hiện hay còn failed không?" t
 
 ---
 
+## Sửa lỗi chấm điểm — Không lưu được điểm khi đồng thời viết nhận xét mới cho mục rubric (400 INVALID_REVIEW_METADATA)
+**Timestamp**: 2026-11-27T16:01:21Z
+**Requested by:** max2min
+**User Input**: "Khắc phục lỗi hệ thống từ chối lưu bản chấm khi giảng viên sửa điểm sau khi công bố, đồng thời gỡ bỏ phần ghi log tạm thời đã bổ sung để chẩn đoán."
+**AI Response**: "Nguyên nhân: khi trong cùng một lần lưu, giảng viên vừa thay đổi điểm của một mục rubric vừa viết nhận xét đầu tiên cho mục đó, phương thức GradingService.computeReviewMetadata chỉ công nhận nhận xét là đã giải thích cho điểm mới nếu mục đó đã có nhận xét từ trước (điều kiện editedText && baseItem != null). Nhận xét mới vì vậy bị xử lý như trường hợp điểm thay đổi nhưng chưa xác nhận lại giải thích, và yêu cầu bị từ chối với mã 400 INVALID_REVIEW_METADATA. Lỗi xảy ra ở cả bản chấm nháp lẫn bản chấm đã công bố; nguyên nhân được xác định qua log yêu cầu ghi nhận trên môi trường local. Biện pháp: nhận xét mới được xử lý tương tự nhận xét vừa chỉnh sửa, điểm đã xem xét được lấy theo điểm hiện tại; trạng thái xác nhận chỉ được giữ lại đối với nhận xét đã tồn tại trước đó. Bổ sung kiểm thử GradingServiceTest.newItemFeedbackWrittenWithAScoreChangeExplainsTheNewScore cho cả bản nháp và bản đã công bố, mô phỏng đúng yêu cầu đã ghi nhận. Phần ghi log tạm thời trong EvaluationController.saveEvaluation đã được gỡ bỏ hoàn toàn. Kết quả kiểm thử: kiểm thử mới thất bại trên mã nguồn cũ và đạt sau khi sửa; 300 kiểm thử của phân hệ chấm điểm đạt (1 kiểm thử bỏ qua sẵn có); backend và worker trên môi trường local đã được build lại và hoạt động ổn định."
+**Context**: Construction — sửa lỗi phân hệ chấm điểm (backend).
+
+---
+
+## Sửa lỗi chấm điểm — Xung đột phiên bản khi lưu bản chấm ngay sau khi công bố (409 GRADE_VERSION_CONFLICT)
+**Timestamp**: 2026-11-27T16:07:35Z
+**Requested by:** max2min
+**User Input**: "Khắc phục lỗi hệ thống báo xung đột phiên bản khi giảng viên lưu thay đổi bản chấm ngay sau khi công bố điểm, trong trường hợp việc tải lại dữ liệu tự động sau khi công bố không thành công."
+**AI Response**: "Nguyên nhân: thao tác công bố điểm làm tăng phiên bản (version) của bản chấm, trong khi giao diện chỉ cập nhật phiên bản mới thông qua lần tải lại tự động sau khi công bố. Khi lần tải lại này thất bại, thao tác lưu tiếp theo vẫn gửi phiên bản cũ và bị backend từ chối với mã 409 GRADE_VERSION_CONFLICT. Biện pháp: BatchActionDialog truyền kết quả của lượt thực hiện cho onDone; useGradingWorkspace bổ sung hàm applyPublishResult, cập nhật ngay phiên bản mới (newVersion) và trạng thái PUBLISHED từ kết quả công bố, chỉ áp dụng khi bản chấm đang mở được công bố thành công và phiên bản không bị lùi, đồng thời giữ nguyên các chỉnh sửa trên biểu mẫu; GradingWorkspacePage gọi applyPublishResult trước khi tải lại dữ liệu. Bổ sung hai kiểm thử trong preserve-grading.test.tsx: thao tác lưu sử dụng phiên bản sau công bố khi việc tải lại thất bại; kết quả không liên quan đến bản chấm đang mở bị bỏ qua. Kết quả kiểm thử: 245 kiểm thử giao diện của phân hệ chấm điểm đạt; kiểm tra kiểu (tsc) và eslint không phát sinh lỗi; frontend trên môi trường local đã được build lại."
+**Context**: Construction — sửa lỗi phân hệ chấm điểm (frontend).
 ## Construction - Sửa lỗi bảng điểm production (Gradebook 500)
 **Timestamp**: 2026-11-27T06:10:00Z
 **Requested by:** Đào Chí Cường
@@ -17068,5 +17083,59 @@ backup_replicator|t"
 **User Input**: "làm hướng dẫn tương tự với các tầng unit test, integration test, system test fr, mỗi test level 1 file md."
 **AI Response**: "Khôi phục nfr-system-test-presentation-guide.md (bị mất sau khi chuyển nhánh) từ nội dung đã viết. Tạo 3 file trong aidlc-docs/construction/build-and-test/: unit-test-presentation-guide.md (Report 5.1: 354 case, 346/8 vòng 1, KAN-155, KAN-234…240), integration-test-presentation-guide.md (Report 5.2: 173 case, 164/7/2, KAN-215, KAN-216, 5 case sửa kịch bản), system-test-fr-presentation-guide.md (Report 5.3: 72 case, 60/12 vòng 1, Jira theo workflow, ST-WF06-009 đã có bản sửa KAN-255 PR #161 nhưng chưa retest). Mỗi file có tóm tắt, phạm vi, công cụ, kết quả, lỗi, chuẩn bị, kịch bản demo, lệnh, câu hỏi, hạn chế, xử lý sự cố, bằng chứng. Đã chạy thử lệnh demo: AuthServiceTest 29/0, GradingServiceTest 41/0, retest KAN-235 1/0, AcademicsServiceTest KAN-155 1/0, GradingPromptBuilderTest 19/0, ArchitectureTest 3/0, SessionStoreIntegrationTest 24/0 (31 s), PlatformWorkflowIntegrationTest 39/0 (150 s), Vitest toàn bộ Pass (~7 phút), scripts/e2e/auth.mjs 25/25 và auth-otp.mjs 16/16 trên systest. Không sửa sheet. Chưa commit."
 **Context**: Construction - Build and Test, chuẩn bị bảo vệ
+
+---
+
+## Kiểm tra lỗi toàn dự án
+**Timestamp**: 2026-11-29T11:45:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "kiểm tra xem còn bug nào không và gửi tôi báo cáo"
+**AI Response**: "Chạy typecheck, lint, test frontend (1338/1338 pass), npm audit (0 lỗ hổng), test backend (2580 test, 0 failure, 7 error do thiếu Docker). Soát commit 4d4c171a và quét mẫu lỗi thường gặp. Tìm thấy 2 lỗi mức thấp ở nhãn MCP_TOKEN_REVEALED. Báo cáo: aidlc-docs/construction/build-and-test/2026-11-29/2026-11-29-project-bug-check.md. Không sửa mã nguồn."
+**Context**: Construction - Build and Test, kiểm tra lỗi theo yêu cầu người dùng, chỉ báo cáo.
+
+---
+
+## Sửa nhãn MCP_TOKEN_REVEALED trên dashboard
+**Timestamp**: 2026-11-29T12:05:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Sửa luôn"
+**AI Response**: "Bỏ nhãn viết cứng 'Xem token MCP' khỏi SECURITY_LABELS của AdminDashboardPage; sự kiện này chỉ lên dashboard khi bị từ chối nên dùng nhãn dự phòng đã dịch 'Bị từ chối: Xem token agent MCP'. Giữ nhãn ở audit/model/labels.ts vì dòng audit cũ vẫn phải đọc được (tính năng xem token đã gỡ ở 15563f3e). Thêm test; test admindashboard và audit (69/69), typecheck, lint đều qua. Chưa commit."
+**Context**: Construction - defect fix nhỏ theo báo cáo kiểm tra lỗi 2026-11-29.
+
+---
+
+## Main Business Flows — bản ngang
+**Timestamp**: 2026-11-27T12:50:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Vẽ BF ngang cho tôi"
+**AI Response**: "Vẽ 5 sơ đồ BF-01..BF-05 dạng làn ngang (làn là hàng, luồng từ trái sang phải) bằng cách chuyển vị bố cục dọc đã kiểm tra; giữ nguyên bước, số và nhãn. Xuất PNG 2× và file draw.io (riêng và gộp) vào D:\Download\ALAP-BF-horizontal; không đổi repo."
+**Context**: Inception, Main Business Flows (slides).
+
+---
+
+## Main Business Flows — đưa bản ngang vào repo
+**Timestamp**: 2026-11-29T12:30:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "bộ BF mới đã được commit lên chưa?" — sau đó: "Có, mở PR"
+**AI Response**: "Bản dọc đã merge (PR #147); bản ngang chưa có trong repo. Thêm aidlc-docs/inception/main-business-flows/horizontal/ (5 PNG, 5 drawio, 1 drawio gộp) và một đoạn trong README; mở PR vào staging từ nhánh riêng, không đụng các thay đổi chưa commit khác trên staging ở máy."
+**Context**: Inception, Main Business Flows (horizontal versions).
+
+---
+
+## Auto-fix review PR #165: nhãn lý do UNKNOWN_EMAIL
+**Timestamp**: 2026-11-29T12:40:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Bật Auto-fix"
+**AI Response**: "Xử lý nhận xét review PR #165 do Auto-fix chuyển tới: UNKNOWN_EMAIL: 'Sai email' viết cứng trong REASON_LABELS (audit/model/labels.ts) đổi sang msg('audit.model.labels.wrongEmail'), thêm khóa vi/en. Thêm test kiểm tra bản tiếng Anh cho wrongEmail và nhãn 'Rejected: View MCP agent token'. Cập nhật mục 4 báo cáo kiểm tra lỗi. Test admindashboard, audit, i18n (75/75), typecheck, lint đều qua."
+**Context**: Construction - defect fix theo nhận xét review trên PR đã merge vào staging.
+
+---
+
+## Merge PR #167 vào staging và #166 lên main
+**Timestamp**: 2026-11-29T13:10:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "merge #167 vào staging rồi merge #166 lên main"
+**AI Response**: "PR #167 xung đột với staging ở aidlc-docs/audit.md (PR #168 cũng ghi thêm mục cuối file). Merge origin/staging vào nhánh fix/dashboard-mcp-token-label, giữ cả hai phía theo thứ tự thời gian, push; sau đó merge #167 vào staging và #166 lên main khi CI đạt."
+**Context**: Construction - đưa bản sửa i18n từ staging lên main theo yêu cầu người dùng.
 
 ---

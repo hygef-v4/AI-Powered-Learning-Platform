@@ -287,7 +287,7 @@ export function buildQuery(form: AuditFilterForm, actorId: string | undefined, p
 /** Lý do từ chối hay gặp, ghi gọn 2–3 chữ. */
 const REASON_LABELS: Record<string, string> = {
   ROLE_DENIED: msg("audit.model.labels.wrongRole"),
-  UNKNOWN_EMAIL: "Sai email",
+  UNKNOWN_EMAIL: msg("audit.model.labels.wrongEmail"),
   BAD_PASSWORD: msg("audit.model.labels.wrongPassword"),
   LOCKED: msg("audit.model.labels.accountLocked"),
   ACCOUNT_INACTIVE: msg("audit.model.labels.accountLocked"),

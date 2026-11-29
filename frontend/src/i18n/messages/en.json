@@ -1994,6 +1994,7 @@
         "attempt": "Attempt",
         "wrongRole": "Wrong role",
         "wrongPassword": "Wrong password",
+        "wrongEmail": "Unknown email",
         "accountLocked": "Account locked",
         "tooManyAttempts": "Too many attempts",
         "overLimit": "Over limit",

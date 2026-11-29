@@ -1,7 +1,28 @@
-import { describe, expect, it } from "vitest";
-import { ACTION_LABELS, describeAction, describeObjectType, OBJECT_TYPE_LABELS } from "@/features/audit/model/labels";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { buildTranslator } from "@/i18n/msg";
+import { ACTION_LABELS, describeAction, describeObjectType, OBJECT_TYPE_LABELS, shortenReason } from "@/features/audit/model/labels";
 
 describe("nhãn nhật ký", () => {
+  afterEach(() => {
+    document.cookie = "locale=vi; path=/";
+    vi.resetModules();
+  });
+
+  it("lý do UNKNOWN_EMAIL có nhãn tiếng Việt", () => {
+    expect(shortenReason("UNKNOWN_EMAIL")).toBe("Sai email");
+  });
+
+  it("giao diện tiếng Anh: lý do UNKNOWN_EMAIL và nhãn MCP_TOKEN_REVEALED bị từ chối không còn chữ tiếng Việt", async () => {
+    // `LOCALE` đọc cookie lúc nạp module, nên đặt cookie rồi nạp lại module nhãn.
+    document.cookie = "locale=en; path=/";
+    vi.resetModules();
+    const labels = await import("@/features/audit/model/labels");
+    expect(labels.shortenReason("UNKNOWN_EMAIL")).toBe("Unknown email");
+    const en = buildTranslator("en");
+    expect(en("admindashboard.pages.AdminDashboardPage.rejected", { value: labels.describeAction("MCP_TOKEN_REVEALED") }))
+      .toBe("Rejected: View MCP agent token");
+  });
+
   it.each(["QUIZ_PUBLISHED", "GROUP_DOC_IMPORTED", "GROUP_ASSIGNMENT_LOCKED", "GROUP_ASSIGNMENT_UNLOCKED", "LOGIN_FAILED", "CLASS_CREATED", "MATERIAL_MODULE_CREATED"])(
     "hành động %s có nhãn tiếng Việt", (code) => {
       expect(describeAction(code)).not.toBe(code);
