@@ -3,8 +3,25 @@
 // Chạy lại nhiều lần được (on conflict do nothing). Usage (repo root): node scripts/nfr/seed-load-accounts.mjs
 import { execFileSync } from "node:child_process";
 
-const psql = (q) => execFileSync("docker", ["exec", "systest-postgres-1", "psql", "-U", "postgres", "-d", "platform", "-At", "-v", "ON_ERROR_STOP=1", "-c", q],
-  { encoding: "utf8" }).trim();
+const psql = (q) =>
+  execFileSync(
+    "docker",
+    [
+      "exec",
+      "systest-postgres-1",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "platform",
+      "-At",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-c",
+      q,
+    ],
+    { encoding: "utf8" },
+  ).trim();
 
 if (psql("select count(*) from accounts where school_email = 'sv1.systest@fpt.edu.vn'") !== "1") {
   console.error("Chưa có sv1.systest@fpt.edu.vn: chạy setup-fixtures.mjs trước.");
@@ -15,4 +32,7 @@ select gen_random_uuid(), 'load' || lpad(g::text, 4, '0') || '.systest@fpt.edu.v
   (select password_hash from accounts where school_email = 'sv1.systest@fpt.edu.vn'), now(),
   'Load Student ' || lpad(g::text, 4, '0'), 'LD' || lpad(g::text, 6, '0')
 from generate_series(1, 1000) g on conflict do nothing`);
-console.log("load accounts:", psql("select count(*) from accounts where school_email like 'load%.systest@fpt.edu.vn'"));
+console.log(
+  "load accounts:",
+  psql("select count(*) from accounts where school_email like 'load%.systest@fpt.edu.vn'"),
+);
