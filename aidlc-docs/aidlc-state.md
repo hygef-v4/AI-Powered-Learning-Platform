@@ -1,5 +1,40 @@
 # AI-DLC State Tracking
 
+## U09: Prompt chấm kèm quy chuẩn sơ đồ UML · 2026-11-30
+
+Người dùng: "đề xuất giúp tôi sửa prompt của gradingpromptbuilder, bạn có thể tạo 1 file skill chấm điểm uml sau ai đọc file đó để chấm điểm, sử dụng dữ liệu mà bạn tổng hợp được vừa nãy".
+
+- [x] Tài nguyên mới `backend/src/main/resources/grading/uml-grading-guide.md` (v0.1.0, bản nháp chưa giảng viên duyệt, tiếng Anh, khoảng 17,5 nghìn ký tự ≈ 5 nghìn token):
+  - cách dùng: rubric quyết định điểm; thứ tự nguồn; mức MUST/MAY/COURSE/TASK/REVIEW; trích mã luật; không trừ trùng; thiếu bằng chứng thì review;
+  - cách đọc bản tóm tắt sơ đồ của `DiagramXml`;
+  - luật theo từng loại sơ đồ của SWR302/SWD392, có trích OMG UML 2.5.1, Gomaa 2011, Wiegers & Beatty 3e.
+
+  Rút gọn từ `SKILL.md` và `drawio-xml-cho-cham.md` (ngoài repo); không chép văn bản hay hình của sách.
+- [x] `GradingPromptBuilder`: nạp guide một lần từ classpath (thiếu file thì lỗi khi khởi tạo) và nối vào cuối `buildGradingInstructions()`, kèm câu dặn guide không thêm tiêu chí và phải trích mã luật. Prompt chấm thường và policy/fingerprint của MCP đều nhận guide.
+- [x] Test `gradingInstructionsCarryTheUmlGradingGuide`. Maven offline `assignments`, `assignmentwork`, `grading`, `ArchitectureTest`: 584 chạy, 583 đạt, 25 bỏ qua, 1 lỗi môi trường (`PracticeFeedbackConcurrencyIntegrationTest` cần Docker).
+- [ ] Chưa đo trước/sau với model thật; chưa có giảng viên duyệt nội dung guide. Chưa commit.
+- [x] 2026-12-01, người dùng: "prompt cũ bạn có thể xóa bớt vì sau tôi sẽ test lại bộ eval, tôi muốn chấm uml theo kí pháp đúng".
+  - Viết lại hướng dẫn thành hằng `GRADING_INSTRUCTIONS` (text block, 15 mục: chấm điểm, sơ đồ, bằng chứng và review, đầu ra), khoảng 8.100 → 5.200 ký tự.
+  - Bỏ các ví dụ vá riêng ca eval: đặt sân theo giờ, luồng định kỳ, Payment Gateway, phản hồi từ chối trong sequence, kiểm lại trigger.
+  - Thêm mục 10 chấm ký pháp nghiêm theo guide (MUST vẽ sai thì không đạt mục; MAY/REVIEW không trừ).
+  - Giữ các ràng buộc mà code/frontend dựa vào: tiền tố `Gợi ý thêm (không trừ điểm): `, `nextSteps` rỗng, `evidenceBlockId`, `requiresReview`.
+  - Test: thay 3 test kiểm câu chữ cũ bằng 2 test mới, gồm kiểm các ví dụ vá riêng đã bị bỏ. Maven offline `ai`, `assignments`, `assignmentwork`, `grading`, `ArchitectureTest`: 852 chạy, 0 failure, 36 bỏ qua, 1 lỗi môi trường (Docker).
+  - Cần chạy lại bộ eval. Các ca dựa vào câu đã bỏ (`03-one-normal-flow`, `08-wrong-actors`, trigger) có thể đổi điểm.
+
+## U07/U09: Tóm tắt sơ đồ đọc ký hiệu đầu đường nối · 2026-11-30
+
+Người dùng: "sửa parser DiagramXml theo đề xuất trong file md" (đề xuất mục 11 của `drawio-xml-cho-cham.md`, việc GR-10/GR-11 trong kế hoạch chấm UML; căn cứ đọc mã nguồn draw.io `dev@44dc33f`).
+
+- [x] `assignments/service/DiagramXml.compactXml`:
+  - mỗi đường nối ghi nét liền/đứt và ký hiệu ở **từng đầu** đọc từ `startArrow`/`endArrow`/`startFill`/`endFill`, áp mặc định Draw.io (`endArrow=classic`, tô đặc khi thiếu fill), không suy hướng từ nguồn → đích;
+  - nhãn con của đường (multiplicity, role) gắn vào đầu theo `x` tương đối (≤ −0,6 đầu nguồn, ≥ 0,6 đầu đích), không in thành hình riêng;
+  - đầu không gắn hình ghi "(không gắn hình)"; đầu gắn vào hình con không nhãn (thanh kích hoạt) lấy nhãn lifeline cha;
+  - nhãn tối đa 1000 ký tự, cắt thì ghi "…(nhãn bị cắt)"; `<hr>` của lớp vẽ trong một ô thành ` | `.
+- [x] `grading/service/GradingPromptBuilder.buildGradingInstructions`: thay câu "đọc đường nối từ trái sang phải" bằng hướng dẫn đọc ký hiệu từng đầu, "không gắn hình", "nhãn bị cắt"; giữ câu về include/extend nét liền.
+- [x] Test: sửa 3 assertion định dạng cũ (`DocumentModelServiceTest`, `GradingEvalHarnessTest`); thêm 3 test (ký hiệu theo marker gồm thoi ở `startArrow`/`endArrow`, `block` thiếu `endFill`, nhãn hai đầu; đầu hở và thanh kích hoạt; lớp HTML và nhãn bị cắt). Maven offline: package `assignments`, `grading` và `ArchitectureTest` 523 test đạt, 25 bỏ qua (Testcontainers cần Docker, `GradingAiEvaluationTest` cần `ai.eval.mode`).
+- Ảnh hưởng: prompt góp ý luyện tập (U08) và MCP dùng `toPlainText` cũng nhận định dạng mới. Không đổi API, schema, contract `IDocumentModel`.
+- [ ] Chưa chạy chấm thật hay replay với model; chưa đo trước/sau trên tập có nhãn giảng viên. Chưa commit (đang ở nhánh `refactor/backend-unused-cleanup`).
+
 ## U12: Nhập nhóm từ Excel · 2026-11-27
 
 Người dùng: "tôi muốn phần sinh viên tự chia nhóm sẽ thêm tính năng import danh sách từ file excel …", trả lời "Theo khuyến nghị", rồi "bỏ tính năng google sheets, cho dùng import excel".

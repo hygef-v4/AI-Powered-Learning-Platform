@@ -17229,3 +17229,398 @@ backup_replicator|t"
 **Context**: Construction, bàn giao dọn code.
 
 ---
+
+## Khảo sát và lập kế hoạch cải tiến chấm sơ đồ UML (SWR302/SWD392)
+**Timestamp**: 2026-11-30T14:42:04Z
+**Requested by:** Quang Hung
+**User Input**: "Bạn là kỹ sư phần mềm phụ trách lập kế hoạch cải tiến một hệ thống chấm sơ đồ UML/draw.io đang được phát triển, đồng thời có chuyên môn về UML và đánh giá bài tập mô hình hóa.
+
+Hãy đọc hiện trạng dự án, hai bộ slide môn học và các nguồn tham khảo bên dưới, rồi xây dựng kế hoạch phù hợp với codebase, tiến độ và nguồn lực thực tế.
+
+Mục tiêu là nâng độ chính xác, tính nhất quán và khả năng giải trình của kết quả chấm, để nhóm có căn cứ kỹ thuật và học thuật khi trình bày với giảng viên/nhà trường.
+
+## 1. Đầu vào và cách làm việc
+
+Tôi cung cấp hoặc cho phép bạn truy cập:
+
+- Repository/source code hiện tại, tài liệu dự án, cấu hình mẫu, schema dữ liệu, test và các mẫu đầu vào/đầu ra nếu có.
+- **1_SWR302.zip:** giáo trình Software Requirements.
+- **1_SWD392.zip:** giáo trình Software Design.
+- **Bo_nguon_cham_UML.zip** nếu được đính kèm, gồm:
+  - Bao_cao_nguon_cham_UML.pdf.
+  - nguon_tham_chieu.json: danh mục 16 nguồn ngoài.
+  - doi_chieu_giao_trinh.json: đối chiếu nguồn với giáo trình.
+  - quy_tac_khoi_dau.json: 24 quy tắc ứng viên.
+  - mau_ban_ghi_gan_nhan.json: mẫu schema gán nhãn.
+  - HUONG_DAN.txt.
+
+Các tài liệu tổng hợp và 24 quy tắc là bản nghiên cứu ban đầu do AI hỗ trợ soạn, chưa được giảng viên phê duyệt. Hãy kiểm tra lại những nhận định ảnh hưởng đến kế hoạch; không xem chúng là đáp án hoặc rubric chính thức.
+
+Nhiệm vụ ở lượt này là **khảo sát và lập kế hoạch**. Chưa sửa source code, migration, cấu hình vận hành hay tài liệu nguồn; chưa commit, push hoặc deploy. Nếu chạy kiểm tra, chỉ thực hiện các kiểm tra cần thiết, không làm thay đổi dữ liệu nghiệp vụ. Làm việc bằng một agent.
+
+Đọc những đầu vào sẵn có trước khi hỏi. Nếu thiếu quyền truy cập repo hoặc một tài liệu, ghi rõ giới hạn, hoàn thành phần phân tích có căn cứ và đặt tối đa 5 câu hỏi quan trọng ở cuối. Phân biệt **“đã xác minh”, “đề xuất” và “chưa đủ thông tin”**. Không suy đoán rằng bạn đã đọc được file, chạy được test hoặc xác nhận được tính năng.
+
+## 2. Khảo sát dự án hiện tại trước khi đề xuất kiến trúc
+
+Xác định từ code và tài liệu:
+
+- Stack, cấu trúc module và luồng xử lý chính.
+- Những loại diagram, định dạng tệp và mức mô hình đang hỗ trợ.
+- Cách nhận .drawio/XML/ảnh/PDF, đọc cấu trúc, render, OCR hoặc dùng vision.
+- Cách gọi AI, tạo prompt, truy xuất kiến thức và lựa chọn model nếu đã có.
+- Cách định nghĩa rubric, tính điểm, tổng hợp lỗi, lưu kết quả và cho phép giảng viên sửa điểm.
+- Cấu trúc dữ liệu liên quan đến bài tập, bài nộp, requirement, phần tử diagram, feedback và phiên bản lần chấm.
+- Test, dữ liệu đánh giá, log và các lỗi đã biết.
+- Các ràng buộc đã được ghi nhận về chi phí, độ trễ, dữ liệu, deadline và nhân lực.
+
+Dẫn đường dẫn file/module hoặc tài liệu thực tế cho từng kết luận quan trọng. Không tìm thấy tính năng thì ghi “chưa tìm thấy bằng chứng” trước khi kết luận nó chưa tồn tại.
+
+Tóm tắt luồng hiện tại từ lúc nhận bài đến lúc trả điểm. Xác định phần có thể tái sử dụng, khoảng trống và nguyên nhân có thể gây chấm sai. Ưu tiên thay đổi từng bước trên kiến trúc hiện có; mọi đề xuất thay stack hoặc thêm hạ tầng phải có lý do và phương án đơn giản hơn để so sánh.
+
+## 3. Đối chiếu phạm vi hai môn
+
+Kiểm kê tài liệu và đọc sâu các chương liên quan. Với slide chứa sơ đồ dạng ảnh, xem hình khi cần xác định ký pháp; không chỉ dựa vào chữ trích xuất.
+
+Các vị trí gợi ý cần xác minh:
+
+**SWR302:**
+
+- Ch05: Context Diagram, Ecosystem Map, Feature Tree.
+- Ch08: Use Case Diagram và Use Case Specification.
+- Ch12: DFD/context diagram, swimlane, state-transition diagram, state table; phần tự học có dialog map, decision tree/table và event-response table.
+- Ch13: ERD hoặc class diagram, data dictionary, CRUD matrix.
+- Ch17: validation, consistency, traceability và acceptance criteria.
+
+**SWD392:**
+
+- Ch01, slide 6: nhắc UML 2.5.1.
+- Ch02: tổng quan UML, gồm use case, class/object, communication, sequence, state machine, package, concurrent communication và deployment.
+- Ch06: use case và activity.
+- Ch07–08: static modeling, class/entity/context models, object/class structuring.
+- Ch09–11: sequence, communication, state machine.
+- Ch13: integrated communication và thiết kế phân hệ.
+- Ch17: component, interface, port, connector và deployment.
+- Các case study, bộ Design Patterns, bộ GenAI và tài liệu RDS bổ sung ví dụ áp dụng.
+
+**Phạm vi ứng viên để cân nhắc:**
+
+- UML cốt lõi: Use Case, Class, Activity, Sequence, Communication, State Machine.
+- UML mở rộng: Package, Component, Deployment.
+- Mô hình requirements khác: Context Diagram, DFD, ERD, swimlane/flowchart; các loại còn lại tùy yêu cầu môn.
+- Object diagram, structured-class/composite-component view và các bảng/đặc tả chỉ đưa thành hạng mục riêng nếu có nhu cầu thực tế.
+
+Đây là danh sách ứng viên, không phải yêu cầu triển khai toàn bộ ngay. Hãy quyết định MVP theo bài tập thực tế, khả năng hiện có và nguồn lực.
+
+Phân biệt:
+
+- Loại diagram, họ ký pháp và mức phân tích/thiết kế.
+- Domain/analysis class model với detailed design class model.
+- Context bằng DFD với context bằng UML class.
+- Swimlane flowchart với UML Activity có partition.
+- Communication thông thường với các góc nhìn integrated/concurrent trong giáo trình.
+- Diagram với các bảng hoặc đặc tả văn bản.
+
+Không dùng việc một loại xuất hiện trong slide tổng quan làm bằng chứng rằng môn bắt buộc kiểm tra loại đó.
+
+## 4. Nguồn tham khảo và nguyên tắc sử dụng
+
+Đọc danh mục nguồn trong gói đính kèm nếu có. Những đầu mối chính:
+
+**1. OMG UML 2.5.1 — baseline đề xuất cho ký pháp, ngữ nghĩa và ràng buộc**
+
+- https://www.omg.org/spec/UML/2.5.1
+- PDF: https://www.omg.org/spec/UML/2.5.1/PDF
+
+Trang này cũng liệt kê UML.xmi, PrimitiveTypes.xmi, StandardProfile.xmi và UMLDI.xmi.
+
+**2. ISO/IEC 19505-1:2012 và ISO/IEC 19505-2:2012**
+
+- https://www.iso.org/standard/32624.html
+- https://www.iso.org/standard/52854.html
+- Quan hệ với UML 2.4.1 và liên kết phát hành: https://www.omg.org/spec/UML/2.4.1
+
+Phân biệt các bản ISO này với OMG UML 2.5.1; không suy ra hệ thống đã được chứng nhận ISO.
+
+**3. OMG OCL 2.4 và XMI 2.5.1**
+
+- https://www.omg.org/spec/OCL/2.4
+- https://www.omg.org/spec/XMI/2.5.1
+
+Cân nhắc khi cần biểu diễn constraint hoặc trao đổi mô hình. Không mặc định phải triển khai toàn bộ OCL/XMI.
+
+**4. IEEE SWEBOK Guide và ISO/IEC/IEEE 29148:2018**
+
+- https://www.computer.org/education/bodies-of-knowledge/software-engineering
+- https://www.computer.org/education/bodies-of-knowledge/software-engineering/topics
+- https://www.iso.org/standard/72089.html
+
+Dùng để bổ trợ chất lượng requirements/design, completeness, correctness, consistency và traceability; không thay đặc tả ký pháp UML.
+
+**5. Tài liệu định dạng draw.io**
+
+- https://www.drawio.com/docs/reference/file-format/
+
+Dùng cho parser và truy vết phần tử. XML draw.io không tự đồng nghĩa với mô hình UML/XMI có kiểu ngữ nghĩa.
+
+**6. Các sách bổ trợ**
+
+- Hassan Gomaa, *Software Modeling and Design*, Cambridge University Press, 2011:  
+  https://assets.cambridge.org/97805217/64148/frontmatter/9780521764148_frontmatter.pdf
+- Karl Wiegers và Joy Beatty, *Software Requirements*, 3rd edition:  
+  https://www.microsoftpressstore.com/store/software-requirements-9780735679610
+- Martin Fowler, *UML Distilled*, 3rd edition:  
+  https://martinfowler.com/books/uml.html
+
+Phân biệt mục lục/preview với toàn văn; mối liên hệ với slide cần được xác nhận.
+
+**7. Dữ liệu nghiên cứu**
+
+- Golden UML ModelSet: https://zenodo.org/records/16985873
+- ModelSet: https://modelset.github.io/
+- Repository ModelSet: https://github.com/modelset/modelset-dataset
+
+Không mặc định các mô hình công khai là đáp án chuẩn của trường. Golden UML có class diagram kèm mô tả; nhãn category của ModelSet không phải điểm chất lượng.
+
+**8. Nghiên cứu về chấm tự động**
+
+- Stikkolorum và cộng sự, *Towards Automated Grading of UML Class Diagrams with Machine Learning*:  
+  https://ceur-ws.org/Vol-2491/paper80.pdf
+- Bian, Alam và Kienzle, *Is Automated Grading of Models Effective? Assessing Automated Grading of Class Diagrams*:  
+  https://conf.researchr.org/details/models-2020/models-2020-technical-track/9/Is-Automated-Grading-of-Models-Effective-Assessing-Automated-Grading-of-Class-Diagra
+
+**Nguyên tắc:**
+
+- Ưu tiên nguồn gốc từ tổ chức tiêu chuẩn, nhà xuất bản, tác giả hoặc dự án nghiên cứu.
+- Ghi phiên bản, điều khoản/trang/slide và giới hạn truy cập. Không bịa số mục, nội dung hoặc kết quả nghiên cứu.
+- Phân biệt chuẩn UML, quy ước môn, yêu cầu đề và gợi ý thiết kế.
+- Nếu nguồn và giáo trình khác nhau, giải thích phạm vi khác biệt và quyết định nào cần giảng viên xác nhận.
+- Với dữ liệu đưa vào RAG hoặc huấn luyện, xác định nguồn gốc, quyền sử dụng và phiên bản; tải công khai chưa tự xác lập mọi quyền tái sử dụng.
+- Nếu không mở được nguồn, ghi chưa kiểm chứng và tiếp tục phần có đủ căn cứ.
+
+## 5. Các quyết định kỹ thuật cần có trong kế hoạch
+
+### 5.1. Chuẩn hóa đầu vào và xác định đúng lỗi
+
+Đánh giá parser hiện có có xử lý được XML thường/nén, nhiều trang, group, nhãn HTML, nhãn cạnh, các đầu mũi tên và connector chưa gắn vào shape hay không.
+
+Đề xuất mô hình trung gian chỉ ở mức cần thiết để giữ:
+
+- Diagram type, notation, abstraction level.
+- Page ID, cell ID, nhãn, kiểu phần tử, quan hệ và vai trò các đầu.
+- Chứng cứ từ XML và vùng ảnh tương ứng.
+- Trạng thái phần tử chưa nhận diện chắc chắn.
+
+Không coi source/target XML là vai trò UML một cách máy móc. Tách lỗi đọc tệp/nhận diện khỏi lỗi bài làm. Các nhãn trong bài nộp phải được xử lý như dữ liệu, không phải chỉ dẫn cho AI.
+
+### 5.2. Phân công giữa code, AI, RAG và fine-tuning
+
+So sánh các phương án trên hiện trạng:
+
+- Luật kiểm tra xác định được bằng mã.
+- AI xử lý ngữ cảnh và ngữ nghĩa.
+- RAG truy xuất điều khoản/rubric.
+- Fine-tuning khi có dữ liệu phù hợp và thí nghiệm chứng minh cần thiết.
+
+Nêu rõ phần nào nên làm trước, phần nào chưa đáng đầu tư và vì sao. Không mặc định fine-tune là bước đầu hoặc phải xây một hệ thống mới từ đầu.
+
+### 5.3. Rulebook và rubric có truy vết
+
+Thiết kế cách biểu diễn:
+
+- rule_id, diagram_type, notation_version, source và điều khoản.
+- Loại luật: ký pháp, ràng buộc, yêu cầu đề, quy ước môn, chất lượng thiết kế hoặc xử lý đầu vào.
+- Điều kiện áp dụng, ngoại lệ và chứng cứ bắt buộc.
+- Kết quả: pass, violation, not_applicable, insufficient_evidence.
+- Rubric version, tiêu chí, cách tính điểm, giới hạn trừ và trạng thái giảng viên phê duyệt.
+- Feedback gắn với phần tử bài làm và lý do có thể kiểm tra.
+
+Kiểm tra lại bộ 24 luật nếu có. Không kích hoạt điểm trừ từ luật chưa được duyệt. Đề xuất ít nhất 3 rule card minh họa: một luật ký pháp, một trường hợp ngăn chấm oan và một tiêu chí ngữ nghĩa theo đề.
+
+Cần xem xét các trường hợp dễ chấm oan:
+
+- Association không hiển thị multiplicity.
+- Class ẩn compartment thuộc tính hoặc operation.
+- Activity có nhiều initial node, khác với giới hạn initial theo Region của StateMachine.
+- Actor hoặc reply message dùng một cách hiển thị hợp lệ khác ví dụ quen thuộc.
+- Một lời giải khác đáp án mẫu nhưng vẫn đáp ứng yêu cầu.
+- Không đủ ngữ cảnh xác định vai trò hai đầu include/extend.
+
+Đối chiếu các trường hợp này với nguồn gốc trước khi dùng làm luật.
+
+### 5.4. Chấm theo môn và hỗ trợ giảng viên
+
+Đề xuất cấu hình rubric cho SWR/SWD và các mức mô hình đang được dự án hỗ trợ. Thang điểm nên kế thừa thiết kế hiện có nếu phù hợp.
+
+Bao gồm cách:
+
+- Kiểm tra yêu cầu và tính nhất quán giữa các sơ đồ khi đề cần.
+- Chấp nhận cách đặt tên/lời giải tương đương.
+- Tránh trừ trùng nhiều lần cho cùng nguyên nhân.
+- Hiển thị vị trí lỗi, điều khoản, điểm theo tiêu chí và gợi ý sửa.
+- Chuyển trường hợp chưa đủ chứng cứ cho giảng viên.
+- Lưu điều chỉnh của giảng viên, phiên bản rubric/model/prompt và thông tin cần để tái hiện lần chấm.
+
+Phân biệt rõ trọng số đề xuất với rubric đã được trường duyệt.
+
+## 6. Kế hoạch dữ liệu và kiểm định
+
+Tách ba tập:
+
+1. Kho kiến thức chuẩn/rubric phục vụ tra cứu.
+2. Dữ liệu phát triển hoặc huấn luyện có nhãn.
+3. Tập kiểm định giữ riêng.
+
+Đề xuất cách lấy bài thật được phép sử dụng, gán nhãn độc lập bởi giảng viên, phân xử bất đồng và ghi lại điểm theo từng tiêu chí.
+
+Tạo ví dụ đúng, sai và thiếu chứng cứ; có biến thể đổi bố cục nhưng giữ nghĩa, đổi tên tương đương và lỗi ngữ nghĩa dù hình vẽ đẹp.
+
+Tách tập theo họ đề, mô hình gốc và các biến thể để giảm rò rỉ dữ liệu. Không dùng tập test để chỉnh prompt, luật hoặc ngưỡng. Khai báo rõ mỗi cấu hình được sử dụng những thông tin tham chiếu nào khi chấm.
+
+So sánh baseline hiện có với phương án cải tiến trên cùng điều kiện. Đề xuất các chỉ số cần thiết:
+
+- Chất lượng đọc/nhận diện phần tử và quan hệ.
+- Precision/recall theo loại lỗi và loại diagram.
+- Sai lệch điểm, mức đồng thuận và ảnh hưởng tại ngưỡng quan trọng của môn.
+- Độ đúng của nguồn viện dẫn và vị trí lỗi.
+- Tỷ lệ chuyển review, thời gian giảng viên sửa, độ trễ và chi phí.
+- Thử nghiệm loại bỏ từng thành phần nếu cần để biết cải thiện đến từ đâu.
+
+Phân biệt mục tiêu thử nghiệm với kết quả đã đo. Không tự khẳng định độ chính xác hoặc chọn ngưỡng nghiệm thu tùy ý rồi gọi đó là tiêu chuẩn.
+
+## 7. Đầu ra cần trả
+
+Viết bằng tiếng Việt, dùng tên kỹ thuật tiếng Anh khi cần. Trả một kế hoạch thống nhất với các phần:
+
+### A. Tóm tắt hiện trạng và hướng cải tiến ưu tiên
+
+Những gì đã xác minh, điểm nghẽn, phần tái sử dụng và quyết định cần chốt.
+
+### B. Bảng khoảng trống
+
+Hạng mục | Bằng chứng trong repo | Hiện trạng | Nhu cầu từ môn/chuẩn | Khoảng trống | Ưu tiên.
+
+### C. Ma trận phạm vi diagram
+
+Loại/mức mô hình | Nguồn chương/slide | Đã hỗ trợ đến đâu | MVP hay giai đoạn sau | Lý do.
+
+Nêu rõ phạm vi chưa đủ bằng chứng để quyết định.
+
+### D. Kiến trúc cải tiến
+
+- Thể hiện luồng hiện tại và phần thay đổi.
+- Chỉ rõ trách nhiệm của parser, mô hình trung gian, bộ luật, AI/RAG, scoring và review.
+- Giải thích trade-off về độ chính xác, độ phức tạp, chi phí và khả năng tích hợp.
+
+### E. Roadmap và backlog có thể triển khai
+
+Mỗi đầu việc cần:
+
+- ID, mục tiêu và vấn đề được giải quyết.
+- Module/file hiện có liên quan; đường dẫn mới phải ghi rõ là đề xuất.
+- Thay đổi dự kiến, phụ thuộc, thứ tự ưu tiên.
+- Công sức tương đối hoặc khoảng ước lượng kèm giả định.
+- Tiêu chí nghiệm thu có thể kiểm tra và cách kiểm tra.
+- Rủi ro triển khai thực tế nếu có.
+
+Chia giai đoạn theo hiện trạng, có đầu ra và điều kiện hoàn thành cho từng giai đoạn. Chưa biết nhân lực/deadline thì dùng công sức tương đối và nêu thông tin còn thiếu.
+
+### F. Kế hoạch nguồn tri thức, dữ liệu và đánh giá
+
+- Nguồn nào dùng cho việc gì.
+- Schema rule/nhãn cần bổ sung.
+- Cách thẩm định và versioning.
+- Thiết kế thử nghiệm chứng minh tác dụng của thay đổi.
+
+### G. Căn cứ để trình bày với nhà trường
+
+- Nhận định nào được hỗ trợ bởi chuẩn/tài liệu.
+- Nhận định nào cần thử nghiệm của chính dự án.
+- Bộ minh chứng cần chuẩn bị: rulebook được duyệt, bài đối chứng, kết quả đo và mẫu giải trình lỗi.
+
+### H. Các quyết định còn thiếu
+
+- Tối đa 5 câu hỏi ảnh hưởng lớn nhất.
+- Nêu quyết định nào có thể làm ngay và quyết định nào phải chờ thông tin.
+
+**Bắt đầu bằng việc kiểm tra đầu vào thực sự truy cập được và khảo sát codebase. Sau đó mới chốt kế hoạch. Kế hoạch cuối cùng phải chỉ ra cách phát triển từ trạng thái hiện tại của dự án, với dẫn chứng và đầu việc cụ thể.**@"C:\Users\Quang Hung\Downloads\1_SWR302.zip" @"C:\Users\Quang Hung\Downloads\1_SWD392.zip" đây là 2 bộ slide 2 môn , ở ngoài desktop có 2 folder swr, swd là tổng hợp các đề cũ, hãy xem xết các đề PE là các đề thực hành để đánh giá xem có những dạng bài nào, sau đó đi tìm kiếm nguồn chuẩn uml dựa trên 2 cái slide swr, swd kia và đưa cho tôi plan để điều chỉnh phần chấm điểm assignment có tính xác thực cao với tài liệu chính thống"
+**AI Response**: "Khảo sát chỉ đọc: mã grading/assignments/ai, eval harness, 2 bộ slide (trích chữ + xem hình), OCR 25 thư mục đề PE (5 SWD392, 20 SWR302), tra trực tiếp PDF OMG UML 2.5.1. Không tìm thấy Bo_nguon_cham_UML.zip. Xuất bản kế hoạch A–H (artifact riêng tư https://claude.ai/artifact/2eQMrdCP2CBms4grci8ZkL): ưu tiên sửa tóm tắt sơ đồ DiagramXml (giữ marker, nhãn cạnh, cảnh báo đầu vào), ghi phiên bản chính sách chấm, rulebook có nguồn do giảng viên duyệt, dữ liệu LECTURER_VERIFIED và baseline; hoãn vector RAG/fine-tuning. Không sửa mã, migration, cấu hình; không commit."
+**Context**: Inception, khảo sát và lập kế hoạch (chưa vào Requirements Analysis chính thức); chờ trả lời 5 câu hỏi về phạm vi MVP, ký pháp, người duyệt, dữ liệu và nguồn lực.
+
+---
+
+## Rulebook nháp từ OMG UML 2.5.1 kết hợp slide SWR302/SWD392
+**Timestamp**: 2026-11-30T15:09:49Z
+**Requested by:** Quang Hung
+**User Input**: "https://drive.google.com/file/d/1HWmEy0CFimEJItf_CVryMkZDyx-CltQS/view
+
+giúp tôi dựa vào nguồn này thử xem, đây là nguồn uml chuẩn mà nhóm hướng đến sử dựng cho chấm điểm,  kết hợp với các slide swr swd"
+**AI Response**: "File Drive là OMG UML 2.5.1 formal/2017-12-05, cùng dung lượng byte với bản omg.org đã dùng. Lập rulebook v0.1 nháp 55 luật (39 dẫn điều khoản UML có trang, 16 dựa slide/đề/draw.io; 34 kiểm bằng mã sau GR-10), đối chiếu chỗ slide lệch UML (state và swimlane SWR kiểu Wiegers, stereotype COMET, khung hệ thống, ERD ngoài phạm vi UML). Thêm mục Rulebook v0.1 vào artifact kế hoạch (phiên bản 2). Không sửa mã, không commit."
+**Context**: Inception, lập kế hoạch; rulebook ở trạng thái DRAFT chờ giảng viên duyệt.
+
+---
+
+## Chốt bộ nguồn căn cứ chấm UML
+**Timestamp**: 2026-11-30T15:15:58Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] b đề xuất 1 vài bộ nguồn thôi tôi nghĩ omg thì dùng bảng 2.5.1"
+**AI Response**: "Đề xuất 4 nguồn làm căn cứ luật: OMG UML 2.5.1; Gomaa 2011 (Main Material trong syllabus SWD392, số chương slide trùng mục lục sách); Wiegers & Beatty 3e cho SWR302 (chờ syllabus SWR302); slide và đề/barem bộ môn. Thứ tự áp dụng: đề/rubric > slide và giáo trình chính > OMG 2.5.1 cho hợp lệ ký pháp UML. Không dùng làm căn cứ luật: Fowler, GoF (ký pháp OMT), link Blackboard, ISO, OCL/XMI, dataset, bài báo. Cập nhật mục F của artifact kế hoạch (phiên bản 3)."
+**Context**: Inception, lập kế hoạch; chốt nguồn cho rulebook.
+
+---
+
+## Đánh giá thư mục nguồn UML có đủ để train AI
+**Timestamp**: 2026-11-30T15:32:53Z
+**Requested by:** Quang Hung
+**User Input**: "C:\Users\Quang Hung\Downloads\nguồn uml
+xem trong nguồn này đã đủ tài liệu để train cho ai chưa"
+**AI Response**: "Thư mục có 5 tệp: 2 zip slide và PDF OMG UML 2.5.1 trùng checksum bản đã dùng; sách Gomaa 2011 (578 trang) và Wiegers & Beatty 3e (673 trang) đầy đủ, có lớp chữ. Kết luận: đủ phần tri thức để viết rulebook/prompt; chưa có dữ liệu để fine-tune (0 bài có điểm giảng viên); không khuyến nghị RAG toàn văn sách vì bản quyền và kích thước. Dùng sách điền trang cho ERD-01 (Chen hoặc crow foot, tr.246-247), CTX-01 (tr.93, 227), SM-08 (tr.232), AC-04 (tr.230), thêm UC-12 (tr.148), CL-15 và SQ-05 (Gomaa tr.24-25, 136). Rulebook v0.2 56 luật; artifact phiên bản 4."
+**Context**: Inception, lập kế hoạch; rulebook vẫn DRAFT.
+
+---
+
+## Tổng hợp quy chuẩn sơ đồ thành SKILL.md có trích dẫn và hình
+**Timestamp**: 2026-11-30T15:53:36Z
+**Requested by:** Quang Hung
+**User Input**: "bạn đọc toàn bộ nguồn tài liệu tôi đưa C:\Users\Quang Hung\Downloads\nguồn uml và tổng hợp thành 1 file md như 1 bộ skill, quy chuẩn các diagram uml như usecase diagram, context diagram,... mỗi diagram thì gồm những quy định vẽ hình như thế nào để phục vụ công việc chấm ai
+nhớ reference rõ ràng
+có thể trích xuất ảnh ra cho từng diagram cùng với mô tả"
+**AI Response**: "Đọc các chương liên quan tới sơ đồ: Gomaa ch.2, 6-13, 17 (trích câu ký pháp), Wiegers ch.5, 8, 12, 13; tra OMG UML 2.5.1 theo điều khoản; slide SWR302/SWD392. Viết C:\Users\Quang Hung\Downloads\nguồn uml\uml-grading-skill\SKILL.md (19 loại sơ đồ/mô hình, mỗi quy định có mã và trích dẫn [OMG §/tr], [GOM tr], [WIE tr], [SWD/SWR slide]; phần nhất quán liên sơ đồ, nhận diện draw.io, điểm cần giảng viên chốt) và 54 hình trong images/ kèm mô tả. Phát hiện thêm: hình pattern trong slide SWD392 là ký pháp OMT của GoF, chấm đen 'nhiều' khác nghĩa với dot ownership của UML (§11.5.4 tr.202). Không sửa mã repo, không commit."
+**Context**: Inception, tài liệu tham chiếu chấm; bản nháp chờ giảng viên duyệt.
+
+---
+
+## Nghiên cứu cấu trúc XML draw.io phục vụ chấm
+**Timestamp**: 2026-11-30T16:10:56Z
+**Requested by:** Quang Hung
+**User Input**: "thử research tìm hiểu cấu trúc xml của drawio để biết lại các nét nó có thể vẽ những nét nào để dựa vào đấy mà chấm, sau khi tìm hiểu thì viết 1 file md riêng cho tôi"
+**AI Response**: "Tải mã nguồn jgraph/drawio (dev @44dc33f, mxClient 32.7.7) và jgraph/mxgraph; xác minh: endArrow mặc định classic (default.xml), đầu mũi tên tô đặc khi endFill khác 0 (thiếu endFill = đặc), danh sách marker trong menu Format, style cạnh mẫu của thư viện UML/UML 2.5/ER/DFD, nhãn cạnh x từ -1 (nguồn) tới 1 (đích), cạnh hở dùng sourcePoint/targetPoint. Thống kê 32 file drawio (tài liệu nhóm, bộ eval, một bài PE sinh viên). Viết C:\Users\Quang Hung\Downloads\nguồn uml\uml-grading-skill\drawio-xml-cho-cham.md gồm cấu trúc tệp, style, hình, giải phẫu cạnh, nét, marker, cạnh mẫu, bảng giải nghĩa cho chấm, 15 bẫy, số liệu và đề xuất bản ghi chuẩn hóa cho parser. Không sửa mã repo, không commit."
+**Context**: Inception, tài liệu kỹ thuật cho GR-10/GR-11 (parser sơ đồ).
+
+---
+
+## Sửa parser DiagramXml đọc ký hiệu đầu đường nối
+**Timestamp**: 2026-11-30T16:48:17Z
+**Requested by:** Quang Hung
+**User Input**: "sửa parser DiagramXml theo đề xuất trong file md"
+**AI Response**: "Sửa DiagramXml.compactXml: ghi nét liền/đứt và ký hiệu từng đầu từ startArrow/endArrow/startFill/endFill với mặc định Draw.io (endArrow=classic, tô đặc khi thiếu fill); gắn nhãn con của đường vào đầu theo x tương đối; ghi '(không gắn hình)' cho đầu hở; đầu gắn thanh kích hoạt lấy nhãn lifeline cha; nhãn tối đa 1000 ký tự kèm '…(nhãn bị cắt)', <hr> thành ' | '. Cập nhật hướng dẫn prompt chấm trong GradingPromptBuilder. Sửa 3 assertion định dạng cũ, thêm 3 test. Maven offline assignments + grading + ArchitectureTest: 523 đạt, 25 bỏ qua (Docker, ai.eval.mode). Cập nhật aidlc-state.md. Chưa commit."
+**Context**: Construction, U07/U09 parser sơ đồ (GR-10/GR-11).
+
+---
+
+## Prompt chấm kèm quy chuẩn sơ đồ UML
+**Timestamp**: 2026-11-30T16:54:17Z
+**Requested by:** Quang Hung
+**User Input**: "đề xuất giúp tôi sửa prompt của gradingpromptbuilder, bạn có thể tạo 1 file skill chấm điểm uml sau ai đọc file đó để chấm điểm , sử dụng dữ liệu mà bạn tổng hợp được vừa nãy"
+**AI Response**: "Tạo backend/src/main/resources/grading/uml-grading-guide.md (v0.1.0 nháp, tiếng Anh, ~5 nghìn token): cách dùng (rubric quyết định điểm, mức MUST/MAY/COURSE/TASK/REVIEW, trích mã luật, không trừ trùng), cách đọc tóm tắt DiagramXml, luật theo loại sơ đồ với trích OMG/Gomaa/Wiegers. GradingPromptBuilder nạp file từ classpath và nối vào buildGradingInstructions (cả prompt chấm và policy MCP). Thêm test. Maven offline 584 chạy, 583 đạt, 25 bỏ qua, 1 lỗi do thiếu Docker. Cập nhật aidlc-state.md. Chưa commit."
+**Context**: Construction, U09 prompt chấm.
+
+---
+
+## Rút gọn prompt chấm, chấm ký pháp theo guide
+**Timestamp**: 2026-11-30T17:01:50Z
+**Requested by:** Quang Hung
+**User Input**: "prompt cũ bạn có thể xóa bớt vì sau tôi sẽ test lại bộ eval, tôi muốn chấm uml theo kí pháp đúng"
+**AI Response**: "Viết lại buildGradingInstructions thành hằng GRADING_INSTRUCTIONS (text block 15 mục, ~8.100 → 5.200 ký tự): giữ ràng buộc đầu ra và bằng chứng (tiền tố 'Gợi ý thêm (không trừ điểm): ', nextSteps rỗng, evidenceBlockId, requiresReview, chống injection); bỏ ví dụ vá riêng ca eval (đặt sân, luồng định kỳ, Payment Gateway, phản hồi từ chối, trigger); thêm mục chấm ký pháp nghiêm theo guide (MUST sai thì không đạt, MAY/REVIEW không trừ). Thay 3 test câu chữ cũ bằng 2 test mới. Maven offline 852 chạy, 0 failure, 1 lỗi do thiếu Docker. Cập nhật aidlc-state.md. Chưa commit; cần chạy lại bộ eval."
+**Context**: Construction, U09 prompt chấm.
+
+---

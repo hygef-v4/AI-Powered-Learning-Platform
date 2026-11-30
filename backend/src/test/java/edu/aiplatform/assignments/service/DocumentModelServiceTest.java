@@ -378,7 +378,7 @@ class DocumentModelServiceTest {
         String packed = "<mxfile><diagram id=\"p\" name=\"Lớp\">" + deflate(model) + "</diagram></mxfile>";
         String compact = service.compactDiagramXml(packed);
         assertThat(compact).contains("Trang 1 \"Lớp\"", "hình a (chữ nhật): Order",
-                "nối \"Order\" [a] -> \"Item\" [b]: has");
+                "nối \"Order\" [a] — \"Item\" [b] (nét liền; đầu \"Item\" [b]: mũi tên nhọn đặc): has");
         assertThat(DiagramXml.countCells(packed)).isEqualTo(3);
     }
 
@@ -415,9 +415,74 @@ class DocumentModelServiceTest {
                 + " style=\"endArrow=open;html=1;\" edge=\"1\" source=\"c\" target=\"b\" parent=\"1\"/>"
                 + "</root></mxGraphModel>";
         String compact = service.compactDiagramXml(model);
-        assertThat(compact).contains("nối \"Book\" [a] -> \"Pay\" [b] (nét đứt): <<include>>",
-                "nối \"Cancel\" [c] -> \"Pay\" [b] (nét liền): <<extend>>");
+        assertThat(compact).contains(
+                "nối \"Book\" [a] — \"Pay\" [b] (nét đứt; đầu \"Pay\" [b]: mũi tên mở): <<include>>",
+                "nối \"Cancel\" [c] — \"Pay\" [b] (nét liền; đầu \"Pay\" [b]: mũi tên mở): <<extend>>");
         assertThat(DiagramXml.clean("<b>Đặt</b> sân<br/>&lt;i&gt;")).isEqualTo("Đặt sân <i>");
+    }
+
+    @Test
+    void compactDiagramXmlDescribesEdgeEndsFromMarkersNotDrawingOrder() {
+        // Thoi aggregation ở startArrow (thư viện UML 2.5) và ở endArrow (thư viện UML chung) đều phải ra đúng đầu whole.
+        String model = "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>"
+                + "<mxCell id=\"o\" value=\"Order\" vertex=\"1\" parent=\"1\"/>"
+                + "<mxCell id=\"i\" value=\"Item\" vertex=\"1\" parent=\"1\"/>"
+                + "<mxCell id=\"s\" value=\"Shape\" vertex=\"1\" parent=\"1\"/>"
+                + "<mxCell id=\"agg\" style=\"endArrow=open;startArrow=diamondThin;startFill=0;\" edge=\"1\""
+                + " source=\"o\" target=\"i\" parent=\"1\"><mxGeometry relative=\"1\" as=\"geometry\"/></mxCell>"
+                + "<mxCell id=\"m1\" value=\"1\" style=\"edgeLabel;\" vertex=\"1\" connectable=\"0\" parent=\"agg\">"
+                + "<mxGeometry x=\"-1\" relative=\"1\" as=\"geometry\"/></mxCell>"
+                + "<mxCell id=\"m2\" value=\"0..*\" style=\"edgeLabel;\" vertex=\"1\" connectable=\"0\" parent=\"agg\">"
+                + "<mxGeometry x=\"1\" relative=\"1\" as=\"geometry\"/></mxCell>"
+                + "<mxCell id=\"m3\" value=\"contains\" style=\"edgeLabel;\" vertex=\"1\" parent=\"agg\">"
+                + "<mxGeometry x=\"0.1\" relative=\"1\" as=\"geometry\"/></mxCell>"
+                + "<mxCell id=\"comp\" style=\"endArrow=diamondThin;endFill=1;\" edge=\"1\""
+                + " source=\"i\" target=\"o\" parent=\"1\"/>"
+                + "<mxCell id=\"gen\" style=\"endArrow=block;endFill=0;\" edge=\"1\" source=\"i\" target=\"s\" parent=\"1\"/>"
+                + "<mxCell id=\"filled\" style=\"endArrow=block;\" edge=\"1\" source=\"o\" target=\"s\" parent=\"1\"/>"
+                + "<mxCell id=\"plain\" style=\"endArrow=none;\" edge=\"1\" source=\"o\" target=\"s\" parent=\"1\"/>"
+                + "</root></mxGraphModel>";
+
+        String compact = service.compactDiagramXml(model);
+
+        assertThat(compact).contains(
+                "nối \"Order\" [o] — \"Item\" [i] (nét liền; đầu \"Order\" [o]: thoi rỗng, nhãn 1;"
+                        + " đầu \"Item\" [i]: mũi tên mở, nhãn 0..*): contains",
+                "nối \"Item\" [i] — \"Order\" [o] (nét liền; đầu \"Order\" [o]: thoi đặc)",
+                "nối \"Item\" [i] — \"Shape\" [s] (nét liền; đầu \"Shape\" [s]: tam giác rỗng)",
+                // Draw.io tô đặc khi thiếu endFill nên block không ghi endFill=0 không phải generalization.
+                "nối \"Order\" [o] — \"Shape\" [s] (nét liền; đầu \"Shape\" [s]: tam giác đặc)",
+                "nối \"Order\" [o] — \"Shape\" [s] (nét liền; không đầu nào có ký hiệu)");
+        assertThat(compact).doesNotContain("hình m1", "hình m2", "hình m3");
+    }
+
+    @Test
+    void compactDiagramXmlFlagsDetachedEndsAndNamesActivationBarsByTheirLifeline() {
+        String model = "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>"
+                + "<mxCell id=\"ui\" value=\":UI\" style=\"shape=umlLifeline;container=1;\" vertex=\"1\" parent=\"1\"/>"
+                + "<mxCell id=\"svc\" value=\":Service\" style=\"shape=umlLifeline;container=1;\" vertex=\"1\" parent=\"1\"/>"
+                + "<mxCell id=\"bar\" value=\"\" style=\"html=1;\" vertex=\"1\" parent=\"svc\"/>"
+                + "<mxCell id=\"call\" value=\"book()\" style=\"endArrow=block;\" edge=\"1\" source=\"ui\" target=\"bar\""
+                + " parent=\"1\"/>"
+                + "<mxCell id=\"loose\" value=\"&lt;&lt;include&gt;&gt;\" style=\"endArrow=open;dashed=1;\" edge=\"1\""
+                + " source=\"ui\" parent=\"1\"><mxGeometry relative=\"1\" as=\"geometry\">"
+                + "<mxPoint x=\"300\" y=\"40\" as=\"targetPoint\"/></mxGeometry></mxCell>"
+                + "</root></mxGraphModel>";
+
+        String compact = service.compactDiagramXml(model);
+
+        assertThat(compact).contains(
+                "nối \":UI\" [ui] — \":Service\" [svc] qua hình con bar (nét liền;"
+                        + " đầu \":Service\" [svc] qua hình con bar: tam giác đặc): book()",
+                "nối \":UI\" [ui] — (không gắn hình) (nét đứt; đầu (không gắn hình): mũi tên mở): <<include>>");
+    }
+
+    @Test
+    void cleanKeepsHtmlClassCompartmentsAndMarksTruncatedLabels() {
+        assertThat(DiagramXml.clean("<p><b>Order</b></p><hr size=\"1\"/><p>+ id: UUID</p><hr/><p>+ pay(): void</p>"))
+                .isEqualTo("Order | + id: UUID | + pay(): void");
+        assertThat(DiagramXml.clean("a".repeat(1001))).endsWith("…(nhãn bị cắt)").startsWith("a".repeat(1000));
+        assertThat(DiagramXml.clean("a".repeat(1000))).doesNotContain("nhãn bị cắt");
     }
 
     @Test

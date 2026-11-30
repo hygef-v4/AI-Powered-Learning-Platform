@@ -28,8 +28,30 @@ final class DiagramXml {
     static final int MAX_XML_BYTES = 2 * 1024 * 1024;
     private static final int MAX_INFLATED_BYTES = 10 * 1024 * 1024;
     private static final int MAX_PAGES = 100;
-    private static final int MAX_LABEL = 200;
+    // Lớp vẽ trong một ô HTML chứa cả thuộc tính lẫn operation nên cần dài hơn nhãn thường.
+    private static final int MAX_LABEL = 1000;
     private static final int MAX_CONTAINMENT_SHAPES = 500;
+    private static final int MAX_PARENT_DEPTH = 20;
+    /** Nhãn con có x tương đối (−1 đầu nguồn … 1 đầu đích) vượt ngưỡng này thì thuộc về đầu đó. */
+    private static final double EDGE_END_THRESHOLD = 0.6;
+    /** Tên ký hiệu đầu đường nối theo marker Draw.io (Format.js, Sidebar-ER.js); marker lạ in nguyên tên. */
+    private static final Map<String, String> MARKER_NAMES = Map.ofEntries(
+            Map.entry("classic", "mũi tên nhọn"), Map.entry("classicThin", "mũi tên nhọn"),
+            Map.entry("block", "tam giác"), Map.entry("blockThin", "tam giác"),
+            Map.entry("open", "mũi tên mở"), Map.entry("openThin", "mũi tên mở"),
+            Map.entry("openAsync", "nửa mũi tên mở"), Map.entry("async", "nửa mũi tên"),
+            Map.entry("oval", "chấm tròn"), Map.entry("circle", "vòng tròn"),
+            Map.entry("diamond", "thoi"), Map.entry("diamondThin", "thoi"),
+            Map.entry("doubleBlock", "hai tam giác"), Map.entry("halfCircle", "nửa vòng tròn"),
+            Map.entry("cross", "dấu X"), Map.entry("sysMLx", "dấu X"),
+            Map.entry("circlePlus", "vòng tròn có dấu +"), Map.entry("box", "ô vuông"),
+            Map.entry("dash", "gạch ngang"), Map.entry("baseDash", "gạch ở gốc"),
+            Map.entry("ERone", "ER một"), Map.entry("ERmandOne", "ER bắt buộc một"),
+            Map.entry("ERmany", "ER nhiều"), Map.entry("ERoneToMany", "ER một hoặc nhiều"),
+            Map.entry("ERzeroToOne", "ER không hoặc một"), Map.entry("ERzeroToMany", "ER không hoặc nhiều"));
+    /** Marker có dạng đặc và rỗng; Draw.io chỉ vẽ rỗng khi startFill/endFill bằng 0. */
+    private static final Set<String> FILLABLE_MARKERS = Set.of("classic", "classicThin", "block", "blockThin",
+            "async", "oval", "circle", "diamond", "diamondThin", "doubleBlock");
 
     private DiagramXml() {
     }
@@ -128,7 +150,10 @@ final class DiagramXml {
         return DiagramType.OTHER;
     }
 
-    /** Dạng chữ ngắn gọn: mỗi trang liệt kê hình (nhãn, kiểu) và đường nối (nguồn → đích, nét đứt, nhãn). */
+    /**
+     * Dạng chữ ngắn gọn: mỗi trang liệt kê hình (nhãn, kiểu, hình chứa) và đường nối. Đường nối ghi nét liền/đứt và
+     * ký hiệu ở từng đầu, vì hướng ngữ nghĩa nằm ở đầu mũi tên chứ không ở thứ tự nguồn → đích lúc kéo chuột.
+     */
     static String compactXml(String xml, int maxChars) {
         StringBuilder out = new StringBuilder();
         try {
@@ -147,24 +172,28 @@ final class DiagramXml {
                 }
                 out.append(":\n");
                 List<Cell> cells = listCells(models.get(i));
-                Map<String, String> containers = mapContainers(cells);
-                Map<String, String> labels = new HashMap<>();
-                for (Cell cell : cells) {
-                    if (!cell.edge() && !cell.label().isBlank()) {
-                        labels.putIfAbsent(cell.id(), cell.label());
-                    }
-                }
+                Set<String> edgeIds = new HashSet<>();
+                cells.stream().filter(Cell::edge).forEach(c -> edgeIds.add(c.id()));
+                // Nhãn đầu đường nối (multiplicity, role) là hình con có parent là đường nối: gắn vào đường, không in riêng.
+                Map<String, List<Cell>> edgeLabels = new HashMap<>();
+                List<Cell> shapes = new ArrayList<>();
+                Map<String, Cell> vertices = new HashMap<>();
                 for (Cell cell : cells) {
                     if (cell.edge()) {
-                        out.append("- nối ").append(formatEndpoint(cell.source(), labels))
-                                .append(" -> ").append(formatEndpoint(cell.target(), labels));
-                        if (cell.dashed()) {
-                            out.append(" (nét đứt)");
-                        } else if (cell.label().contains("<<")) {
-                            // Stereotype như <<include>>/<<extend>> phải vẽ nét đứt: ghi rõ nét liền để AI không mặc định là đúng (G2).
-                            out.append(" (nét liền)");
-                        }
-                    } else {
+                        continue;
+                    }
+                    if (edgeIds.contains(cell.parent())) {
+                        edgeLabels.computeIfAbsent(cell.parent(), k -> new ArrayList<>()).add(cell);
+                        continue;
+                    }
+                    shapes.add(cell);
+                    vertices.putIfAbsent(cell.id(), cell);
+                }
+                Map<String, String> containers = mapContainers(shapes);
+                for (Cell cell : cells) {
+                    if (cell.edge()) {
+                        appendEdge(out, cell, vertices, edgeLabels.getOrDefault(cell.id(), List.of()));
+                    } else if (vertices.get(cell.id()) == cell) {
                         // Hình không có shape trong style là hình chữ nhật mặc định của Draw.io (thường là system boundary).
                         out.append("- hình ").append(cell.id())
                                 .append(" (").append(cell.shape().isEmpty() ? "chữ nhật" : cell.shape()).append(')');
@@ -172,9 +201,11 @@ final class DiagramXml {
                         if (container != null) {
                             out.append(" trong ").append(container);
                         }
-                    }
-                    if (!cell.label().isEmpty()) {
-                        out.append(": ").append(cell.label());
+                        if (!cell.label().isEmpty()) {
+                            out.append(": ").append(cell.label());
+                        }
+                    } else {
+                        continue;
                     }
                     out.append('\n');
                     if (out.length() > maxChars) {
@@ -189,9 +220,86 @@ final class DiagramXml {
         return out.toString().strip();
     }
 
-    private static String formatEndpoint(String id, Map<String, String> labels) {
-        String label = labels.get(id);
-        return label == null ? id : '"' + label.replace("\"", "\\\"") + "\" [" + id + "]";
+    /**
+     * Một dòng đường nối, ví dụ {@code - nối "Order" [a] — "Item" [b] (nét liền; đầu "Order" [a]: thoi rỗng, nhãn 1;
+     * đầu "Item" [b]: mũi tên mở, nhãn 0..*): contains}. Nhãn con x ≤ −0,6 thuộc đầu nguồn, x ≥ 0,6 thuộc đầu đích,
+     * còn lại ghép với nhãn giữa.
+     */
+    private static void appendEdge(StringBuilder out, Cell edge, Map<String, Cell> vertices, List<Cell> labels) {
+        List<String> sourceLabels = new ArrayList<>();
+        List<String> targetLabels = new ArrayList<>();
+        List<String> middleLabels = new ArrayList<>();
+        if (!edge.label().isEmpty()) {
+            middleLabels.add(edge.label());
+        }
+        for (Cell label : labels) {
+            if (label.label().isEmpty()) {
+                continue;
+            }
+            if (label.relativeX() <= -EDGE_END_THRESHOLD) {
+                sourceLabels.add(label.label());
+            } else if (label.relativeX() >= EDGE_END_THRESHOLD) {
+                targetLabels.add(label.label());
+            } else {
+                middleLabels.add(label.label());
+            }
+        }
+        String source = formatEndpoint(edge.source(), vertices);
+        String target = formatEndpoint(edge.target(), vertices);
+        out.append("- nối ").append(source).append(" — ").append(target)
+                .append(" (").append(edge.isDashed() ? "nét đứt" : "nét liền");
+        boolean sourceShown = appendEdgeEnd(out, source, describeMarker(edge.style(), true), sourceLabels);
+        boolean targetShown = appendEdgeEnd(out, target, describeMarker(edge.style(), false), targetLabels);
+        if (!sourceShown && !targetShown) {
+            out.append("; không đầu nào có ký hiệu");
+        }
+        out.append(')');
+        if (!middleLabels.isEmpty()) {
+            out.append(": ").append(String.join(" | ", middleLabels));
+        }
+    }
+
+    private static boolean appendEdgeEnd(StringBuilder out, String endpoint, String marker, List<String> labels) {
+        if (marker.isEmpty() && labels.isEmpty()) {
+            return false;
+        }
+        out.append("; đầu ").append(endpoint).append(": ").append(marker.isEmpty() ? "không ký hiệu" : marker);
+        if (!labels.isEmpty()) {
+            out.append(", nhãn ").append(String.join(" ", labels));
+        }
+        return true;
+    }
+
+    /** Ký hiệu ở một đầu. Draw.io mặc định endArrow=classic, startArrow=none và tô đặc trừ khi fill bằng 0. */
+    private static String describeMarker(Map<String, String> style, boolean start) {
+        String marker = style.getOrDefault(start ? "startArrow" : "endArrow", start ? "none" : "classic");
+        if (marker.isEmpty() || "none".equals(marker)) {
+            return "";
+        }
+        String name = MARKER_NAMES.getOrDefault(marker, "ký hiệu " + marker);
+        if (!FILLABLE_MARKERS.contains(marker)) {
+            return name;
+        }
+        return name + ("0".equals(style.get(start ? "startFill" : "endFill")) ? " rỗng" : " đặc");
+    }
+
+    /**
+     * Tên một đầu đường nối. Đầu không gắn hình ghi rõ; đầu gắn vào hình con không nhãn (như thanh kích hoạt trong
+     * lifeline) lấy nhãn của hình cha gần nhất có nhãn.
+     */
+    private static String formatEndpoint(String id, Map<String, Cell> vertices) {
+        if (id == null || id.isBlank()) {
+            return "(không gắn hình)";
+        }
+        Cell named = vertices.get(id);
+        for (int depth = 0; named != null && named.label().isEmpty() && depth < MAX_PARENT_DEPTH; depth++) {
+            named = vertices.get(named.parent());
+        }
+        if (named == null || named.label().isEmpty()) {
+            return id;
+        }
+        String text = '"' + named.label().replace("\"", "\\\"") + "\" [" + named.id() + "]";
+        return named.id().equals(id) ? text : text + " qua hình con " + id;
     }
 
     /** Các {@code mxGraphModel}: gốc là model, hoặc mỗi {@code diagram} của {@code mxfile} (giải nén nếu cần). */
@@ -295,10 +403,37 @@ final class DiagramXml {
             }
             String style = element.getAttribute("style");
             cells.add(new Cell(id, edge, element.getAttribute("source"), element.getAttribute("target"),
-                    clean(label), resolveShape(style), style.contains("dashed=1"), element.getAttribute("parent"),
-                    vertex ? readBounds(element) : null));
+                    clean(label), resolveShape(style), parseStyle(style), element.getAttribute("parent"),
+                    vertex ? readBounds(element) : null, vertex ? readRelativeX(element) : 0));
         }
         return cells;
+    }
+
+    /** Cặp {@code key=value} của style; token không có dấu bằng (tên shape) do {@link #resolveShape} đọc. */
+    private static Map<String, String> parseStyle(String style) {
+        Map<String, String> values = new HashMap<>();
+        for (String token : style.split(";")) {
+            int separator = token.indexOf('=');
+            if (separator > 0) {
+                values.put(token.substring(0, separator).strip(), token.substring(separator + 1).strip());
+            }
+        }
+        return values;
+    }
+
+    /** x của geometry tương đối; với nhãn đường nối là vị trí dọc đường từ −1 (nguồn) tới 1 (đích). */
+    private static double readRelativeX(Element cell) {
+        for (Element geometry : listChildren(cell, "mxGeometry")) {
+            if (!"1".equals(geometry.getAttribute("relative"))) {
+                return 0;
+            }
+            try {
+                return readCoordinate(geometry, "x");
+            } catch (NumberFormatException e) {
+                return 0;
+            }
+        }
+        return 0;
     }
 
     /**
@@ -377,18 +512,22 @@ final class DiagramXml {
         return first.contains("=") ? "" : first;
     }
 
-    /** Bỏ thẻ HTML trong nhãn, giữ stereotype {@code <<include>>}, gộp khoảng trắng, cắt ngắn. */
+    /**
+     * Bỏ thẻ HTML trong nhãn, giữ stereotype {@code <<include>>}, vạch {@code <hr>} của lớp vẽ trong một ô thành
+     * {@code |}, gộp khoảng trắng; nhãn quá dài bị cắt và ghi rõ để AI biết thiếu.
+     */
     static String clean(String label) {
         if (label == null) {
             return "";
         }
         // Nhãn không HTML được trình phân tích XML giải sẵn thành <<include>>; tạm đổi sang « » để không bị xóa như thẻ.
         String text = label.replaceAll("<<([^<>]{1,80})>>", "«$1»")
+                .replaceAll("(?i)<hr[^>]*>", " | ")
                 .replaceAll("(?i)<br\\s*/?>", " ").replaceAll("<[^>]*>", " ")
                 .replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
                 .replace("«", "<<").replace("»", ">>")
                 .replaceAll("\\s+", " ").strip();
-        return text.length() > MAX_LABEL ? text.substring(0, MAX_LABEL) + "…" : text;
+        return text.length() > MAX_LABEL ? text.substring(0, MAX_LABEL) + "…(nhãn bị cắt)" : text;
     }
 
     static String readNodeName(Node node) {
@@ -407,6 +546,10 @@ final class DiagramXml {
     }
 
     private record Cell(String id, boolean edge, String source, String target, String label, String shape,
-                boolean dashed, String parent, double[] bounds) {
+                Map<String, String> style, String parent, double[] bounds, double relativeX) {
+
+        boolean isDashed() {
+            return "1".equals(style.get("dashed")) || "true".equals(style.get("dashed"));
+        }
     }
 }
