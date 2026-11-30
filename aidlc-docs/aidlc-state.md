@@ -1693,3 +1693,9 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 - [x] KAN-254 đóng, không phải lỗi: trang chấm chỉ tính rời trang của lượt đang chấm; đã sửa ca ST-WF01-008. Expected result ST-WF02-002, 004 sửa theo BR-U12-10, BR-U02-10.
 - [x] KAN-251 đã sửa trong staging từ PR #149 (ca987290): danh sách chấm giữ sinh viên đã rời lớp có lượt làm, nhãn "Left class" (BR-U05-25, U09 business logic). Ca ST-WF06-005 giữ expected result này.
 - [x] Dựng lại systest ở staging 557628aa và chạy hồi quy: ST-WF01-002, ST-WF01-008 (bước sửa), ST-WF06-005 (Round 3) đạt; KAN-252 trả 415. KAN-252, 253 đóng. Các ô Round 2 còn Pending (WF03-003, 006; WF04-003, 007, 008) không chạy lại vì Round 1 đã đạt và có ảnh.
+
+## 2026-11-30 — Dọn code không dùng sau BR-U02-10
+
+- [x] Rà cảnh báo VS Code bằng trình biên dịch Eclipse: 0 lỗi; cảnh báo MCP là phần sót lại khi bỏ audit ở commit c964df45.
+- [x] Bỏ biến, field, tham số constructor, import và hàm private không dùng ở McpCredentialService, McpServer, AssignmentImportService, AssignmentScheduleScanner, QuizRepository và 5 service thông báo, học liệu. Không đổi hành vi.
+- [x] Maven test 2491 test, 0 failure. 7 lỗi do không có Docker cho Testcontainers. Commit và mở PR lên staging.

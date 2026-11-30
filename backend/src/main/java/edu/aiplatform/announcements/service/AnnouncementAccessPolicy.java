@@ -1,7 +1,6 @@
 package edu.aiplatform.announcements.service;
 
 import edu.aiplatform.academics.contract.*;
-import edu.aiplatform.audit.contract.*;
 import edu.aiplatform.identity.contract.*;
 import edu.aiplatform.shared.error.ApiException;
 import java.util.*;

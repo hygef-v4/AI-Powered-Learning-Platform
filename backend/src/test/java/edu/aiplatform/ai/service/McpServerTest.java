@@ -65,7 +65,7 @@ class McpServerTest {
         when(providers.orderedStream()).thenAnswer(i -> Stream.of(provider));
         AiUsageService usage = new AiUsageService(usageRepository,
                 new AiAccess(mock(IAuthorization.class), audit, clock), clock);
-        server = new McpServer(new McpToolRegistry(providers), limiter, new JsonSchemaChecker(json), usage, json, clock);
+        server = new McpServer(new McpToolRegistry(providers), limiter, new JsonSchemaChecker(json), usage, json);
         when(limiter.tryAcquire(any())).thenReturn(true);
     }
 
