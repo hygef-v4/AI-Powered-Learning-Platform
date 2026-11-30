@@ -203,7 +203,9 @@ class GradingPromptBuilderTest {
                         "Never paste '[block <id>]' lines or raw diagram-summary lines as evidence",
                         "'[block <id>]' line directly above the cited text",
                         "Set requiresReview=true only when the available evidence is insufficient",
-                        "another part of the submission",
+                        "another part of the submission when the item does not compare parts",
+                        "Blocks listed in templateBlockIds", "award no points from them",
+                        "set evidenceBlockId to a block of the item's own part",
                         "Keep summary.nextSteps empty ([])",
                         "'Gợi ý thêm (không trừ điểm): '");
     }

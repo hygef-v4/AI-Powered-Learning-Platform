@@ -265,6 +265,8 @@ public class GradingMcpQueryService implements IMcpToolProvider {
         assignmentContext.put("instructions", assignment.instructions());
         assignmentContext.put("skeleton", assignment.skeleton());
         assignmentContext.put("requiredDiagrams", assignment.requiredDiagrams());
+        assignmentContext.put("templateBlockIds",
+                GradingPromptParts.findTemplateBlockIds(detail.document(), assignment.skeleton()));
         String policy = gradingPromptBuilder.buildGradingInstructions();
         String fingerprint = McpFingerprint.of(objectMapper,
                 Map.of("hash", e.submissionHash, "version", e.version, "rubric", e.rubricSnapshot,

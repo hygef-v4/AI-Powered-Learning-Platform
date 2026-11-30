@@ -85,10 +85,15 @@ public class GradingPromptBuilder {
             12. Provide one structuredFeedback item per rubric item. Evidence is your own observation compared with \
             the item (for example: actor named 'Người dùng' instead of 'Khách hàng'), given even for zero points. \
             Never paste '[block <id>]' lines or raw diagram-summary lines as evidence. Set evidenceBlockId to the id \
-            in the '[block <id>]' line directly above the cited text, or the rubric partId, or null when unsure.
+            in the '[block <id>]' line directly above the cited text, or the rubric partId, or null when unsure. \
+            Blocks listed in templateBlockIds are diagrams or tables the assignment provides and the student left \
+            unchanged: they show what the task gives, not student work, so award no points from them. When the \
+            rubric item itself compares parts (the guide's X rules), set evidenceBlockId to a block of the item's \
+            own part and name the compared element of the other part in evidence.
             13. Set requiresReview=true only when the available evidence is insufficient to assess the criterion or \
             support the proposed score, for example an unreadable image, a truncated or detached diagram element the \
-            item depends on, or evidence that can only be found in another part of the submission. Explain the \
+            item depends on, or evidence that can only be found in another part of the submission when the item does \
+            not compare parts. Explain the \
             specific gap in reviewReason. Use requiresReview=false for scores supported by clear evidence, including \
             confirmed missing requirements and valid alternative designs. Never leave evidence blank when \
             requiresReview=false, and never fabricate evidence.
@@ -339,6 +344,8 @@ public class GradingPromptBuilder {
         userPayload.put("skeleton", assignment.skeleton());
         userPayload.put("rubrics", activeRubrics);
         userPayload.put("blockIds", blockIds);
+        userPayload.put("templateBlockIds",
+                GradingPromptParts.findTemplateBlockIds(filteredDocument, assignment.skeleton()));
         userPayload.put("submission", content);
         return new AiPrompt(UntrustedPrompt.secureSystem(buildGradingInstructions()
                 + " Do not return checks or score; the system derives checklist selections and computes the exact "

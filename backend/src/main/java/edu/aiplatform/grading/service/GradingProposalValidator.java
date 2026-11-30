@@ -30,6 +30,8 @@ public class GradingProposalValidator {
     private static final int MAX_PAYLOAD_LENGTH = 262144;
     private static final String OTHER_PART_REVIEW_REASON =
             "Bằng chứng nằm ở phần khác với phần được chấm theo rubric.";
+    private static final String TEMPLATE_REVIEW_REASON =
+            "Mục được cộng điểm dựa trên sơ đồ hoặc bảng mẫu của đề mà người học chưa sửa.";
     private static final String SECONDARY_ACTOR_REVIEW_REASON =
             "Mục được đề xuất điểm tối đa dù ô actor phụ trong bảng đặc tả chưa khớp tên actor rubric yêu cầu. "
                     + "Cần rà soát tên tương đương và điểm thành phần.";
@@ -90,10 +92,11 @@ public class GradingProposalValidator {
 
     /** Flags evidence mismatches for review while retaining the proposed scores and anchors. */
     public JsonNode flagProposalEvidenceForReview(JsonNode payload, List<RubricView> rubrics,
-            DocumentModel document, List<DocumentPart> parts) {
+            DocumentModel document, DocumentModel skeleton, List<DocumentPart> parts) {
         if (payload == null || document == null || parts == null || parts.isEmpty()) {
             return payload;
         }
+        var templateBlockIds = GradingPromptParts.findTemplateBlockIds(document, skeleton);
         var partByBlock = new HashMap<String, String>();
         var blocksByPart = GradingPromptParts.groupBlocksByPart(document, parts);
         blocksByPart.forEach((partId, blocks) -> {
@@ -127,9 +130,14 @@ public class GradingProposalValidator {
                 String rubricId = feedback.path("rubricId").asText().toLowerCase(Locale.ROOT);
                 String itemId = feedback.path("itemId").asText().toLowerCase(Locale.ROOT);
                 String rubricPart = partByRubric.get(rubricId);
-                String evidencePart = partByBlock.get(feedback.path("evidenceBlockId").asText());
+                String evidenceBlockId = feedback.path("evidenceBlockId").asText();
+                String evidencePart = partByBlock.get(evidenceBlockId);
                 String reviewReason = null;
-                if (rubricPart != null && evidencePart != null && !rubricPart.equals(evidencePart)) {
+                if (templateBlockIds.contains(evidenceBlockId) && reviewed.path("itemScoresByRubric")
+                        .path(feedback.path("rubricId").asText()).path(feedback.path("itemId").asText())
+                        .asDouble() > 0) {
+                    reviewReason = TEMPLATE_REVIEW_REASON;
+                } else if (rubricPart != null && evidencePart != null && !rubricPart.equals(evidencePart)) {
                     reviewReason = OTHER_PART_REVIEW_REASON;
                 } else if (actorMismatchesByRubric.getOrDefault(rubricId, Set.of()).contains(itemId)) {
                     reviewReason = SECONDARY_ACTOR_REVIEW_REASON;

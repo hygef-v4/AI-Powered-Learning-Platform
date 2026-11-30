@@ -49,7 +49,8 @@ public class DocumentModelService implements IDocumentModel {
     static final int COMPACT_MAX_CHARS = 60_000;
     static final Set<String> HEADING_STYLES = Set.of("TITLE", "SUBTITLE", "H1", "H2", "H3", "H4", "H5", "H6");
     /** Danh sách (không phải Set.of, thứ tự lặp của Set.of đổi theo mỗi lần chạy JVM): khóa của run luôn ra cùng thứ tự. */
-    private static final List<String> RUN_FLAGS = List.of("bold", "italic", "underline", "strike", "code");
+    private static final Set<String> STATE_OR_ACTIVITY = Set.of(DiagramType.STATE.name(), DiagramType.ACTIVITY.name());
+    private static final List<String> RUN_FLAGS =List.of("bold", "italic", "underline", "strike", "code");
     /** Màu chữ, màu tô nền của đoạn chữ: mã hex 6 chữ số. */
     private static final List<String> RUN_COLORS = List.of("color", "highlight");
     private static final java.util.regex.Pattern HEX = java.util.regex.Pattern.compile("^#[0-9a-fA-F]{6}$");
@@ -203,6 +204,9 @@ public class DocumentModelService implements IDocumentModel {
             // chính OTHER, được tính bù cho loại còn thiếu.
             Integer otherMinimum = requiredDiagrams.get(DiagramType.OTHER);
             int spare = Math.max(0, counts.getOrDefault(DiagramType.OTHER, 0) - (otherMinimum == null ? 0 : otherMinimum));
+            // Loại đoán từ hình không tách chắc statechart có choice với activity: phần dư loại này bù loại kia.
+            shiftDiagramSurplus(counts, requiredDiagrams, DiagramType.ACTIVITY, DiagramType.STATE);
+            shiftDiagramSurplus(counts, requiredDiagrams, DiagramType.STATE, DiagramType.ACTIVITY);
             for (DiagramType type : DiagramType.values()) {
                 Integer minimum = requiredDiagrams.get(type);
                 if (minimum == null) {
@@ -224,6 +228,16 @@ public class DocumentModelService implements IDocumentModel {
             addIssue(errors, "SUBMISSION_EMPTY", null, "Bài làm chưa có nội dung của bạn");
         }
         return new ValidationResult(List.copyOf(errors), List.of());
+    }
+
+    private static void shiftDiagramSurplus(Map<DiagramType, Integer> counts, Map<DiagramType, Integer> required,
+                                            DiagramType from, DiagramType to) {
+        int surplus = counts.getOrDefault(from, 0) - required.getOrDefault(from, 0);
+        int moved = Math.min(surplus, required.getOrDefault(to, 0) - counts.getOrDefault(to, 0));
+        if (moved > 0) {
+            counts.merge(from, -moved, Integer::sum);
+            counts.merge(to, moved, Integer::sum);
+        }
     }
 
     @Override
@@ -680,7 +694,10 @@ public class DocumentModelService implements IDocumentModel {
                 // thì giữ loại gửi lên.
                 DiagramType detected = c.path("xml").isTextual() ? DiagramXml.detectType(c.path("xml").asText())
                         : DiagramType.OTHER;
-                if (detected == DiagramType.OTHER) {
+                // Hình thoi choice làm statechart trông như activity: người dùng đã chọn một trong hai thì giữ lựa chọn.
+                boolean stateOrActivity = STATE_OR_ACTIVITY.contains(detected.name())
+                        && STATE_OR_ACTIVITY.contains(c.path("diagramType").asText());
+                if (detected == DiagramType.OTHER || stateOrActivity) {
                     copy(c, out, "diagramType");
                 } else {
                     out.put("diagramType", detected.name());

@@ -129,11 +129,16 @@ final class AssignmentDraftPromptBuilder {
             case "SWR" -> "Create a Software Requirements exam from the case: elicit and specify requirements, "
                     + "define system scope and actors, and use suitable context/use-case or data models. Include "
                     + "measurable non-functional requirements and testable acceptance criteria when they fit the case. "
+                    + "A question asking for a context, state or swimlane diagram names its requirements-model "
+                    + "notation (for example a Wiegers context diagram: one circle for the system), because grading "
+                    + "reads the notation only from the question. "
                     + "Do not turn the exam into source-code implementation.";
             case "SWD" -> "Create a Software Design exam from the case: keep the architecture consistent and use "
                     + "appropriate design artifacts such as Class Diagram, Sequence Diagram, State Diagram, or "
                     + "Component Diagram. Make service/repository responsibilities and UML relationships explicit "
-                    + "when relevant. Do not turn the exam into source-code implementation.";
+                    + "when relevant. A diagram question names UML 2.5.1/COMET notation where another notation could "
+                    + "apply, because grading reads the notation only from the question. "
+                    + "Do not turn the exam into source-code implementation.";
             default -> "Follow the instructor's case and requested learning outcomes; make each requirement "
                     + "specific, answerable, and assessable.";
         };

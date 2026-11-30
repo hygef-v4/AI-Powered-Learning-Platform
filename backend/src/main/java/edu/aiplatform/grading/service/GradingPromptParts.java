@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -168,6 +169,34 @@ final class GradingPromptParts {
             }
         }
         return false;
+    }
+
+    // Sơ đồ và bảng của đề mà người học chưa sửa: ngữ cảnh đề cho, không phải bài làm để cộng điểm.
+    static Set<String> findTemplateBlockIds(DocumentModel document, DocumentModel skeleton) {
+        Set<String> templateIds = new LinkedHashSet<>();
+        if (document == null || document.blocks() == null) {
+            return templateIds;
+        }
+        Map<UUID, String> skeletonXml = new HashMap<>();
+        Map<UUID, JsonNode> skeletonRows = new HashMap<>();
+        indexSkeletonBlocks(skeleton, skeletonXml, skeletonRows);
+        for (DocumentBlock block : document.blocks()) {
+            if (block.origin() != BlockOrigin.TEACHER || block.id() == null) {
+                continue;
+            }
+            boolean unchanged = switch (block.type()) {
+                case DIAGRAM -> block.content().path("xml").asText("")
+                        .equals(skeletonXml.getOrDefault(block.id(), ""));
+                case TABLE -> skeletonRows.containsKey(block.id())
+                        ? block.content().path("rows").equals(skeletonRows.get(block.id()))
+                        : !hasTableText(block.content().path("rows"));
+                default -> false;
+            };
+            if (unchanged) {
+                templateIds.add(block.id().toString());
+            }
+        }
+        return templateIds;
     }
 
     // Lập chỉ mục XML sơ đồ và hàng bảng gốc theo ID để so sánh với bài nộp.

@@ -264,3 +264,4 @@ Wiegers & Beatty, Software Requirements 3rd ed., 2013 ("WIE p."), course slides.
 - X-08: sequence lifelines and operations match the design class diagram.
 - X-09: statechart states belong to the entity the assignment names.
 - Accept equivalent names across diagrams. Deduct only for an element that is missing or a clear contradiction.
+- Anchor the evidence in the graded item's own part and name the element it was compared with in the other part.

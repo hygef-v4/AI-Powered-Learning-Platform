@@ -1734,3 +1734,8 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 - [x] Rà cảnh báo VS Code bằng trình biên dịch Eclipse: 0 lỗi; cảnh báo MCP là phần sót lại khi bỏ audit ở commit c964df45.
 - [x] Bỏ biến, field, tham số constructor, import và hàm private không dùng ở McpCredentialService, McpServer, AssignmentImportService, AssignmentScheduleScanner, QuizRepository và 5 service thông báo, học liệu. Không đổi hành vi.
 - [x] Maven test 2491 test, 0 failure. 7 lỗi do không có Docker cho Testcontainers. Commit và mở PR lên staging.
+
+## 2026-12-01 — U09 sửa 4 phát hiện recheck luồng chấm UML
+
+- [x] Statechart có choice không còn bị chặn nộp; khối mẫu chưa sửa không làm bằng chứng cộng điểm (prompt, MCP, validator); đối chiếu liên phần neo bằng chứng vào phần đang chấm; prompt soạn đề SWR/SWD ghi ký pháp trong câu hỏi sơ đồ.
+- [x] Maven offline gói grading và assignments 526 test, 0 failure. Nhánh `fix/uml-grading-recheck`, chưa commit, chưa chạy eval.

@@ -197,6 +197,25 @@ class DocumentModelServiceTest {
                 .as("sơ đồ đã nhận ra loại không tính cho loại khác").contains("REQUIRED_DIAGRAMS_MISSING");
     }
 
+    @Test
+    void statechartsWithAChoiceStillCountAsStateDiagrams() {
+        // Hình thoi choice làm statechart bị đoán là ACTIVITY nên bài bị chặn nộp (recheck 2026-12-01).
+        String statechart = drawing("ellipse;shape=startState;", "rounded=1;arcSize=40;", "rhombus;");
+        DocumentBlock chosen = new DocumentBlock(UUID.randomUUID(), BlockOrigin.STUDENT, BlockType.DIAGRAM,
+                JsonNodeFactory.instance.objectNode().put("diagramType", "STATE").put("xml", statechart));
+        assertThat(service.sanitize(new DocumentModel(List.of(chosen))).blocks().get(0).content()
+                .path("diagramType").asText()).as("giữ STATE đã chọn").isEqualTo("STATE");
+        DocumentBlock teacher = paragraph(BlockOrigin.TEACHER, "Đề");
+        DocumentModel skeleton = new DocumentModel(List.of(teacher));
+        DocumentBlock guessed = new DocumentBlock(UUID.randomUUID(), BlockOrigin.STUDENT, BlockType.DIAGRAM,
+                JsonNodeFactory.instance.objectNode().put("diagramType", "ACTIVITY").put("xml", statechart));
+        DocumentModel work = new DocumentModel(List.of(teacher, guessed));
+        assertThat(service.validateForSubmit(skeleton, work, Map.of(DiagramType.STATE, 1)).ok()).isTrue();
+        assertThat(codes(service.validateForSubmit(skeleton, work,
+                Map.of(DiagramType.STATE, 1, DiagramType.ACTIVITY, 1)).errors()))
+                .as("một sơ đồ không đủ cho cả hai loại").contains("REQUIRED_DIAGRAMS_MISSING");
+    }
+
     /** Bảng thử: ô bắt đầu bằng "+" là ô người học thêm (cờ {@code added}). */
     private static DocumentBlock table(UUID id, boolean headerRow, String[]... rows) {
         ObjectNode content = JsonNodeFactory.instance.objectNode().put("headerRow", headerRow);

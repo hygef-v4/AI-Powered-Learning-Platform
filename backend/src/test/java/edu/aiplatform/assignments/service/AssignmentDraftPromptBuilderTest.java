@@ -77,4 +77,19 @@ class AssignmentDraftPromptBuilderTest {
                 .doesNotContain("QUESTION_COUNT_CONFLICT");
         assertThat(prompt.user()).contains("outputLanguage=English");
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"SWR, Wiegers context diagram", "SWD, UML 2.5.1/COMET notation"})
+    void courseProfilesWriteTheExpectedNotationIntoDiagramQuestions(String profile, String notation) {
+        // Hồ sơ SWR/SWD không lưu cùng đề, bộ chấm chỉ biết ký pháp qua câu hỏi (recheck 2026-12-01).
+        Assignment assignment = new Assignment(UUID.randomUUID(), AssignmentScope.CLASS, UUID.randomUUID(),
+                UUID.randomUUID(), null, AssignmentOrigin.MANUAL, 1, SubmissionMode.INDIVIDUAL, true, GradingMode.GRADED,
+                "Draft", "", new DocumentModel(List.of()), List.of(), Map.of(), List.of(), false, null,
+                AssignmentStatus.DRAFT, null, null, null, null, null, UUID.randomUUID(), Instant.now(), Instant.now(), 0);
+        var options = new AssignmentCommands.DraftOptions(profile, "EN", 2, null);
+
+        var prompt = AssignmentDraftPromptBuilder.buildPrompt(assignment, "Create an exam.", List.of(), options);
+
+        assertThat(prompt.user()).contains(notation, "grading reads the notation only from the question");
+    }
 }

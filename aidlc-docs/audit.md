@@ -17624,3 +17624,21 @@ có thể trích xuất ảnh ra cho từng diagram cùng với mô tả"
 **Context**: Construction, U09 prompt chấm.
 
 ---
+
+## Sửa 4 phát hiện recheck luồng chấm UML
+**Timestamp**: 2026-11-30T19:07:23Z
+**Requested by:** Quang Hung
+**User Input**: "Giúp tôi sửa theo đề xuất /pstack:poteto-mode /ponytail:ponytail"
+**AI Response**: "Nhánh fix/uml-grading-recheck tách từ audit-staging (49ee9ba3), không đụng checkout Codex. (1) Statechart có choice: giữ loại STATE/ACTIVITY người dùng chọn khi hình vẽ bị đoán sang loại kia; khi đếm sơ đồ bắt buộc, phần dư STATE/ACTIVITY bù cho loại kia. (2) Khối mẫu: GradingPromptParts.findTemplateBlockIds (sơ đồ/bảng của đề chưa sửa) đưa vào payload web (templateBlockIds), assignmentContext MCP và validator; điểm dương có evidenceBlockId là khối mẫu chuyển review. (3) Prompt mục 12–13 và guide X: bằng chứng đối chiếu liên phần neo vào khối của phần đang chấm, không tự review. (4) Prompt soạn đề SWR/SWD yêu cầu ghi ký pháp trong câu hỏi sơ đồ; bỏ qua cảnh báo lệch requiredDiagrams. Maven offline gói grading và assignments 526 test, 0 failure. Chưa commit, chưa chạy eval."
+**Context**: Construction, U09 chấm UML, sửa lỗi sau recheck.
+
+---
+
+## Tóm tắt phần đã sửa và việc còn lại
+**Timestamp**: 2026-11-30T19:10:55Z
+**Requested by:** Quang Hung
+**User Input**: "Tóm tắt những gì đã sửa, còn j phải làm"
+**AI Response**: "Tóm tắt 4 mục đã sửa trên nhánh fix/uml-grading-recheck và liệt kê việc còn lại: chạy lại eval, commit/PR khi được yêu cầu, gộp với thay đổi Codex, kiểm applyRevision và nhập DOCX, cân nhắc lưu hồ sơ SWR/SWD và cảnh báo requiredDiagrams."
+**Context**: Construction, U09 chấm UML, trả lời câu hỏi.
+
+---
