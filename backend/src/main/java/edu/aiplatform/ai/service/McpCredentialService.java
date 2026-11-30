@@ -130,9 +130,8 @@ public class McpCredentialService {
     @Transactional
     public void revoke(Actor actor, UUID id) {
         access.require(actor, Actions.MCP_SELF);
-        McpCredential credential = repository.findOwn(actor.accountId(), id).orElseThrow(AiAccess::createNotFoundError);
-        if (repository.revoke(id, clock.instant()) == 1) {
-        }
+        repository.findOwn(actor.accountId(), id).orElseThrow(AiAccess::createNotFoundError);
+        repository.revoke(id, clock.instant());
     }
 
     /**

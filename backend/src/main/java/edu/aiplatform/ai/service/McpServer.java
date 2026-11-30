@@ -12,7 +12,6 @@ import edu.aiplatform.ai.contract.McpToolKind;
 import edu.aiplatform.ai.contract.McpToolResult;
 import edu.aiplatform.shared.error.ApiException;
 import java.nio.charset.StandardCharsets;
-import java.time.Clock;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -49,17 +48,15 @@ public class McpServer {
     private final JsonSchemaChecker schemas;
     private final AiUsageService aiUsageService;
     private final ObjectMapper json;
-    private final Clock clock;
 
     // Kết nối registry, giới hạn lượt gọi, kiểm schema và ghi nhận sử dụng cho máy chủ JSON-RPC.
     public McpServer(McpToolRegistry registry, IMcpRateLimiter rateLimiter, JsonSchemaChecker schemas,
-                     AiUsageService aiUsageService, ObjectMapper json, Clock clock) {
+                     AiUsageService aiUsageService, ObjectMapper json) {
         this.registry = registry;
         this.rateLimiter = rateLimiter;
         this.schemas = schemas;
         this.aiUsageService = aiUsageService;
         this.json = json;
-        this.clock = clock;
     }
 
     // Kiểm phiên bản giao thức có trong tập phiên bản triển khai.

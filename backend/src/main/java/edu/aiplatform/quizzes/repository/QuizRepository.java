@@ -1,7 +1,6 @@
 package edu.aiplatform.quizzes.repository;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.aiplatform.quizzes.contract.QuizScope;
 import edu.aiplatform.quizzes.contract.QuizSettings;
@@ -292,14 +291,6 @@ public class QuizRepository implements IQuizRepository {
     }
 
     private <T> T readJson(String value, Class<T> type) {
-        try {
-            return json.readValue(value, type);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException("JSON của quiz trong DB không hợp lệ", e);
-        }
-    }
-
-    private <T> T readJson(String value, TypeReference<T> type) {
         try {
             return json.readValue(value, type);
         } catch (JsonProcessingException e) {

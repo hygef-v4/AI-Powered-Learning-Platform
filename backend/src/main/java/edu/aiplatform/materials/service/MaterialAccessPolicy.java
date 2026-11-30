@@ -1,7 +1,6 @@
 package edu.aiplatform.materials.service;
 
 import edu.aiplatform.academics.contract.*;
-import edu.aiplatform.audit.contract.*;
 import edu.aiplatform.identity.contract.*;
 import edu.aiplatform.materials.model.Material;
 import edu.aiplatform.shared.error.ApiException;

@@ -69,7 +69,7 @@ class AssignmentImportServiceTest {
     void setUp() {
         wireDrafts();
         wirePages();
-        service = new AssignmentImportService(f.assignments, f.drafts, pageRepository, f.support, f.access,
+        service = new AssignmentImportService(f.drafts, pageRepository, f.support, f.access,
                 f.aiTasks, new ImportFileReader(f.artifacts), new ImportPageNormalizer(),
                 new FigureCropper(f.artifacts), f.authoring, f.documents, f.json, f.transactions, f.clock);
         f.aiDrafts.setAssignmentImportService(service);

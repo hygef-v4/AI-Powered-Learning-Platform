@@ -26,7 +26,6 @@ import edu.aiplatform.assignments.model.Assignment;
 import edu.aiplatform.assignments.model.AssignmentAiDraft;
 import edu.aiplatform.assignments.model.ImportPage;
 import edu.aiplatform.assignments.repository.AiDraftRepository;
-import edu.aiplatform.assignments.repository.AssignmentRepository;
 import edu.aiplatform.assignments.repository.ImportPageRepository;
 import edu.aiplatform.assignments.service.ImportFileReader.CheckedFiles;
 import edu.aiplatform.assignments.service.ImportFileReader.ImportFile;
@@ -62,7 +61,6 @@ public class AssignmentImportService {
     static final int MAX_REQUEST_REF = 100;
     static final String VISION_UNAVAILABLE = "Chưa có model AI đọc được ảnh; hãy cấu hình hoặc chọn model khác";
 
-    private final AssignmentRepository assignments;
     private final AiDraftRepository drafts;
     private final ImportPageRepository importPages;
     private final AssignmentSupport support;
@@ -77,14 +75,13 @@ public class AssignmentImportService {
     private final TransactionTemplate transaction;
     private final Clock clock;
 
-    public AssignmentImportService(AssignmentRepository assignments, AiDraftRepository drafts,
+    public AssignmentImportService(AiDraftRepository drafts,
                                    ImportPageRepository importPages, AssignmentSupport support,
                                    AssignmentAccess access, IAiTask aiTasks,
                                    ImportFileReader importFileReader, ImportPageNormalizer importPageNormalizer,
                                    FigureCropper figureCropper, AssignmentAuthoringService assignmentAuthoringService,
                                    DocumentModelService documentModelService, ObjectMapper json,
                                    PlatformTransactionManager transactions, Clock clock) {
-        this.assignments = assignments;
         this.drafts = drafts;
         this.importPages = importPages;
         this.support = support;

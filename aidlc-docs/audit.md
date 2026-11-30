@@ -17193,3 +17193,39 @@ backup_replicator|t"
 **Context**: Construction - commit thay đổi chỉ comment và tài liệu.
 
 ---
+
+## Rà soát cảnh báo Problems của VS Code
+**Timestamp**: 2026-11-30T13:05:00Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] gió tôi check các problem trong src code , mấy cái file mcp sao lại báo đỏ mặc dù test pass"
+**AI Response**: "Icon đỏ là icon file Java, các mục là cảnh báo, không phải lỗi, nên test vẫn pass. Chạy trình biên dịch Eclipse trên backend/src/main: 0 lỗi."
+**Context**: Rà soát mã nguồn, không sửa code.
+
+---
+
+## Đề xuất sửa cảnh báo
+**Timestamp**: 2026-11-30T13:20:00Z
+**Requested by:** Quang Hung
+**User Input**: "đề xuất sửa cho tôi"
+**AI Response**: "Cảnh báo MCP là phần sót lại khi commit c964df45 bỏ audit theo BR-U02-10. Đề xuất nhóm 1: dọn biến, field, import và hàm không dùng. Nhóm 2: thay JsonNode.fields() đã lỗi thời. Không sửa serialVersionUID và cảnh báo null báo nhầm."
+**Context**: Rà soát mã nguồn, chờ người dùng chọn.
+
+---
+
+## Dọn code không dùng sau BR-U02-10
+**Timestamp**: 2026-11-30T13:41:29Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi làm nhóm 1 /ponytail:ponytail"
+**AI Response**: "Bỏ biến credential và khối if rỗng trong McpCredentialService.revoke, giữ kiểm tra chủ sở hữu. Bỏ field clock của McpServer và field assignments của AssignmentImportService cùng tham số constructor; sửa 5 test gọi constructor. Bỏ import audit.contract.* ở 5 service thông báo và học liệu, import List ở AssignmentScheduleScanner, hàm readJson không dùng ở QuizRepository. Maven test: 2491 test, 0 failure; 7 lỗi do không có Docker cho Testcontainers. Trình biên dịch Eclipse không còn cảnh báo code không dùng. Chưa commit."
+**Context**: Construction, dọn code U06, U07, U10, U13 và thông báo; không đổi hành vi.
+
+---
+
+## Commit và PR dọn code không dùng
+**Timestamp**: 2026-11-30T13:43:44Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit và tạo pr lên staging"
+**AI Response**: "Tạo nhánh refactor/backend-unused-cleanup, commit, rebase lên origin/staging, chạy lại test và mở PR vào staging."
+**Context**: Construction, bàn giao dọn code.
+
+---
