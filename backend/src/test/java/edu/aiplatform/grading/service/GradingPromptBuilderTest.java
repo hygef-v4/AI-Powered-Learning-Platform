@@ -35,23 +35,27 @@ class GradingPromptBuilderTest {
                 List.of(new RubricCriterion(UUID.randomUUID(), "Empty", "", CriterionKind.TEXT,
                         List.of(new RubricItem(UUID.randomUUID(), "Unanswered", BigDecimal.ONE)))), BigDecimal.ONE);
         var builder = new GradingPromptBuilder(json);
-        String schema = builder.buildProviderSchema(List.of(active));
+        String schema = builder.buildProviderSchema(List.of(active), List.of(active, empty));
         assertThat(json.readTree(schema).path("properties").has("checks")).isFalse();
         assertThat(json.readTree(schema).path("properties").has("score")).isFalse();
+        assertThat(json.readTree(schema).path("properties").has("itemScoresByRubric")).as("điểm nằm trong từng mục").isFalse();
         assertThat(json.readTree(builder.buildOutputSchema(List.of(active))).path("properties").has("checks")).isTrue();
         assertThat(json.readTree(builder.buildOutputSchema(List.of(active))).path("properties").has("score")).isTrue();
-        var payload = GradingPromptBuilder.createZeroProposal(List.of(active), json);
-        payload.remove("checks");
-        payload.remove("score");
-        ((com.fasterxml.jackson.databind.node.ObjectNode) payload.path("itemScoresByRubric").path(rubricId.toString()))
-                .put(partialItem.toString(), new BigDecimal("0.25")).put(fullItem.toString(), BigDecimal.ONE);
+        // Đầu ra provider dùng mã ngắn và points; backend đổi về UUID và bảng điểm như trước.
+        String item = """
+                {"rubricId":"R1","itemId":"%s","points":%s,"evidence":"e","reason":"r","suggestion":null,"evidenceBlockId":null,"requiresReview":false,"reviewReason":null}""";
+        String output = """
+                {"feedback":"ok","sections":[{"partId":"P1","feedback":"s"}],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[%s,%s,%s]}}
+                """.formatted(item.formatted("R1.1", "0"), item.formatted("R1.2", "0.25"), item.formatted("R1.3", "1"));
         var checker = new edu.aiplatform.ai.service.JsonSchemaChecker(json);
-        assertThat(checker.validateValue(schema, payload)).isEmpty();
-        var wrongTotal = payload.deepCopy().put("score", "9.50");
+        assertThat(checker.validateValue(schema, json.readTree(output))).isEmpty();
+        var wrongTotal = ((com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(output)).put("score", "9.50");
         assertThat(checker.validateValue(schema, wrongTotal)).isPresent();
+        var payload = (com.fasterxml.jackson.databind.node.ObjectNode) GradingPromptBuilder.decodeShortIds(
+                json.readTree(output), List.of(active, empty), null);
+        assertThat(payload.at("/sections/0/partId").asText()).isEqualTo("active");
         var contradictory = payload.deepCopy();
         contradictory.putObject("checks").putArray(rubricId.toString()).add(zeroItem.toString());
-        assertThat(checker.validateValue(schema, contradictory)).isPresent();
         contradictory.put("score", "1.25");
         assertThatThrownBy(() -> new GradingProposalValidator(json).validateProposal(
                 contradictory, List.of(active), Set.of("active")))
@@ -392,7 +396,7 @@ class GradingPromptBuilderTest {
                 second, item.formatted(rubricId, "bad-1"), item.formatted(rubricId, "bad-2"))), rubrics, Set.of(), json);
         assertThat(ambiguous.at("/structuredFeedback/items/0/itemId").asText()).isEqualTo("bad-1");
         // Schema gửi provider không còn ép enum itemId; schema MCP vẫn giữ.
-        assertThat(json.readTree(new GradingPromptBuilder(json).buildProviderSchema(rubrics))
+        assertThat(json.readTree(new GradingPromptBuilder(json).buildProviderSchema(rubrics, rubrics))
                 .at("/properties/structuredFeedback/properties/items/items/properties/itemId").has("enum")).isFalse();
         assertThat(json.readTree(new GradingPromptBuilder(json).buildOutputSchema(rubrics))
                 .at("/properties/structuredFeedback/properties/items/items/properties/itemId").has("enum")).isTrue();
