@@ -1,0 +1,16 @@
+Tài liệu nguồn cho bộ chấm UML (lưu trên Google Drive, không đưa vào repo vì có bản quyền và dung lượng lớn).
+Thư mục: https://drive.google.com/drive/u/0/folders/1VqMw4FWBzyq6xhn6QnI2JWAH-ssZGLNn
+
+[OMG]  OMG - UML 2.5.1.pdf
+       https://drive.google.com/file/d/1BVwsMUEQ2WNcSh0IKDRegbdAKS8zPg2m/view
+[GOM]  Software Modeling and Design UML, Use Cases, Patterns, and Software Architectures by Hassan Gomaa.pdf
+       https://drive.google.com/file/d/1B58CJDeZX4FuSZxccOJ2u-AJ1DHU6JV5/view
+[WIE]  Software Requirements 3, 3rd Edition.pdf (Wiegers & Beatty)
+       https://drive.google.com/file/d/1BJB9whdsLNceFD-ZIR4wPQ6RKN61doS7/view
+Slide SWR302: 1_SWR302.zip
+       https://drive.google.com/file/d/1iHgfh-BLKKSsBFeK7WuUgkqZJ0CeecYZ/view
+Slide SWD392: 1_SWD392.zip
+       https://drive.google.com/file/d/132OO22R0S2kGMTznvFYcEOnll71-DW04/view
+
+Các mã [OMG], [GOM], [WIE] khớp với trích dẫn trong backend/src/main/resources/grading/uml-grading-guide.md.
+Tải về đặt cạnh file này nếu cần đọc cục bộ; .gitignore đã bỏ qua *.pdf và *.zip trong thư mục này.

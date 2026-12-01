@@ -17741,3 +17741,22 @@ có thể trích xuất ảnh ra cho từng diagram cùng với mô tả"
 **Context**: Construction, U09, commit.
 
 ---
+
+## Thay file nguồn UML bằng link Drive
+**Timestamp**: 2026-12-01T03:19:19Z
+**Requested by:** Quang Hung
+**User Input**: "https://drive.google.com/drive/u/0/folders/1VqMw4FWBzyq6xhn6QnI2JWAH-ssZGLNn
+tôi để hết nên đây r bạn có thay để 1 file txt chứa link để reference"
+**AI Response**: "Kiểm thư mục Drive có đủ 5 file (UML 2.5.1, Gomaa, Wiegers, slide SWR302, SWD392). Tạo uml-grading-reference/SOURCES.txt chứa link thư mục và từng file, gắn mã [OMG]/[GOM]/[WIE] như guide; thêm .gitignore cho *.pdf và *.zip trong thư mục đó. Chưa commit."
+**Context**: Construction, U09, tài liệu nguồn.
+
+---
+
+## Commit link nguồn UML
+**Timestamp**: 2026-12-01T03:20:17Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôicommit"
+**AI Response**: "Commit SOURCES.txt, .gitignore và audit.md lên audit-staging, chưa push."
+**Context**: Construction, U09, commit.
+
+---
