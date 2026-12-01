@@ -56,6 +56,26 @@ class GradingPromptSchemaTest {
     }
 
     @Test
+    void promptShortIdsFollowTheLockedRubricSnapshot() throws Exception {
+        // Re-review PR #176: prompt, schema và giải mã cùng dựng mã từ rubricSnapshot của evaluation.
+        var mapper = new ObjectMapper().findAndRegisterModules();
+        var first = GradingShortIdsTest.rubric(UUID.randomUUID(), "DOCUMENT", UUID.randomUUID());
+        var second = GradingShortIdsTest.rubric(UUID.randomUUID(), "DOCUMENT", UUID.randomUUID());
+        var model = mock(IDocumentModel.class);
+        var document = new DocumentModel(List.of());
+        when(model.toPlainTextWithBlockIds(any())).thenReturn("");
+        var evaluation = new Evaluation();
+        evaluation.rubricSnapshot = mapper.writeValueAsString(List.of(second, first));
+        var assignment = new AssignmentContent(UUID.randomUUID(), 1, "", document, List.of(), Map.of(),
+                List.of(first, second));
+
+        var prompt = new GradingPromptBuilder(model, mapper).buildPrompt(evaluation, document, assignment,
+                List.of(first), java.util.Set.of());
+
+        assertThat(mapper.readTree(prompt.user()).at("/rubrics/0/id").asText()).isEqualTo("R2");
+    }
+
+    @Test
     void generatedSchemaDeclaresRubricKeysSectionPropertiesAndStructuredFeedback() throws Exception {
         var json = new ObjectMapper().findAndRegisterModules();
         var rubricId = UUID.randomUUID().toString();

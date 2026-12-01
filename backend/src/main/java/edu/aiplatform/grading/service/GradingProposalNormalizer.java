@@ -224,13 +224,14 @@ final class GradingProposalNormalizer {
             return payload;
         }
         ObjectNode merged = (ObjectNode) payload;
+        // Sửa mã mục chép sai trước, để làm tròn điểm và dựng checks đọc đúng khóa.
+        restoreMistypedItemIds(merged, rubrics);
         normalizeScoresAndSyncOmittedChecks(merged, rubrics);
         normalizeExistingChecks(merged);
         normalizeTopLevelScore(merged, rubrics);
         trimTextField(merged, "feedback");
         trimSections(merged);
         trimStructuredFeedback(merged, validBlockIds);
-        restoreMistypedItemIds(merged, rubrics);
         return merged;
     }
 
@@ -264,7 +265,14 @@ final class GradingProposalNormalizer {
                 }
             }
             if (!duplicated && missing.size() == 1 && unknown.size() == 1) {
-                unknown.get(0).put("itemId", missing.iterator().next());
+                String wrongId = unknown.get(0).path("itemId").asText();
+                String itemId = missing.iterator().next();
+                unknown.get(0).put("itemId", itemId);
+                // Điểm đọc từ points (mã ngắn) nằm dưới mã sai: chuyển sang mã đúng nếu mục đó chưa có điểm.
+                if (merged.path("itemScoresByRubric").path(rubric.rubricId().toString()) instanceof ObjectNode scores
+                        && scores.has(wrongId) && !scores.has(itemId)) {
+                    scores.set(itemId, scores.remove(wrongId));
+                }
             }
         }
     }

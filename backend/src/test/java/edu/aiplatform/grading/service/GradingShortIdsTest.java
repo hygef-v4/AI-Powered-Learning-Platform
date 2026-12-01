@@ -71,6 +71,27 @@ class GradingShortIdsTest {
     }
 
     @Test
+    void aMistypedShortItemCodeIsRestoredTogetherWithItsScore() throws Exception {
+        // Re-review PR #176: model gõ R1.9 thay R1.2; sửa itemId phải sửa luôn khóa điểm, nếu không validator vẫn từ chối.
+        String item = """
+                {"rubricId":"R1","itemId":"%s","points":%s,"evidence":"e","reason":"r","suggestion":null,"evidenceBlockId":null,"requiresReview":false,"reviewReason":null}""";
+        JsonNode output = json.readTree("""
+                {"feedback":"ok","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[%s,%s]}}
+                """.formatted(item.formatted("R1.1", "1"), item.formatted("R1.9", "0.5")));
+        var rubric = List.of(rubrics.get(0));
+
+        JsonNode normalized = GradingPromptBuilder.sanitizeAndNormalizeProposal(
+                GradingPromptBuilder.decodeShortIds(output, rubric, document), rubric, java.util.Set.of(), json);
+
+        assertThat(normalized.at("/structuredFeedback/items/1/itemId").asText()).isEqualTo(i12.toString());
+        assertThat(normalized.path("itemScoresByRubric").path(r1.toString()).path(i12.toString()).decimalValue())
+                .isEqualByComparingTo("0.5");
+        assertThat(normalized.path("itemScoresByRubric").path(r1.toString()).has("R1.9")).isFalse();
+        var validated = new GradingProposalValidator(json).validateProposal(normalized, rubric, java.util.Set.of());
+        assertThat(validated.score()).isEqualByComparingTo("1.5");
+    }
+
+    @Test
     void outputInTheOldUuidShapePassesThroughUnchanged() throws Exception {
         // Task tạo trước khi deploy vẫn trả UUID và itemScoresByRubric.
         JsonNode old = json.readTree("""

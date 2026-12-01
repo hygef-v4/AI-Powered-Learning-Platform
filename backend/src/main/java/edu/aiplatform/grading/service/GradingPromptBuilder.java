@@ -346,7 +346,9 @@ public class GradingPromptBuilder {
     public AiPrompt buildPrompt(Evaluation e, DocumentModel document,
             AssignmentContent assignment, List<RubricView> activeRubrics, Set<String> emptyPartIds) {
         var filteredDocument = filterDocumentForActiveParts(document, emptyPartIds);
-        var ids = new GradingShortIds(assignment.rubrics(), document);
+        // Cùng nguồn rubric với buildProviderSchema và decodeShortIds: bản đã khóa của evaluation.
+        var ids = new GradingShortIds(e.rubricSnapshot == null ? assignment.rubrics()
+                : GradingJson.readRubrics(objectMapper, e.rubricSnapshot), document);
         // Văn bản đã kèm tóm tắt sơ đồ, nên không gửi thêm XML sơ đồ lần nữa.
         String submission = documentModel.toPlainTextWithBlockIds(filteredDocument);
         var blockIds = new ArrayList<String>();

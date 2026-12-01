@@ -18175,3 +18175,30 @@ tôi để hết nên đây r bạn có thay để 1 file txt chứa link để 
 **Context**: Construction, commit và push.
 
 ---
+
+## Hỏi: schema đổi gì, có phải chạy lại backend không
+**Timestamp**: 2026-12-01T07:41:36Z
+**Requested by:** Quang Hung
+**User Input**: "schema b đã thay đổi gì có phải chạy lại backend ko"
+**AI Response**: "Chỉ đổi JSON schema đầu ra gửi provider khi chấm web (không có migration database, không đổi schema MCP hay dữ liệu lưu). Backend local đã được khởi động lại lúc đo nên đang chạy code mới; staging/production cần deploy lại sau khi merge như mọi thay đổi Java; task tạo trước deploy vẫn được nhận."
+**Context**: Construction, trả lời câu hỏi.
+
+---
+
+## Sửa theo re-review PR #176
+**Timestamp**: 2026-12-01T07:51:10Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] (re-review PR #176: restoreMistypedItemIds không sửa khóa điểm trên luồng mã ngắn; bảng mã có thể lệch giữa buildPrompt và schema/decode)"
+**AI Response**: "(1) Đúng: restoreMistypedItemIds chạy đầu tiên trong sanitizeAndNormalizeProposal và chuyển luôn khóa điểm mã sai sang mã đúng; test đi trọn decode → chuẩn hóa → validate lỗi trước, đạt sau. (2) Đúng một phần: RUBRIC_CHANGED đã chặn lệch lúc gửi; vẫn cho buildPrompt dựng mã từ rubricSnapshot (cùng nguồn schema và decode), dùng assignment.rubrics() khi không có snapshot; test thứ tự snapshot khác. 72 test liên quan, 318 test grading đạt. Chưa commit."
+**Context**: Construction, sửa theo review PR.
+
+---
+
+## Commit và push sửa re-review lên PR #176
+**Timestamp**: 2026-12-01T07:52:12Z
+**Requested by:** Quang Hung
+**User Input**: "commit và push lên pr"
+**AI Response**: "Commit sửa theo re-review (khóa điểm khi gán lại mã, bảng mã theo rubricSnapshot) cùng audit.md; push audit-staging lên PR #176."
+**Context**: Construction, commit và push.
+
+---
