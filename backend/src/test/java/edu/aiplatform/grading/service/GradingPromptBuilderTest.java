@@ -207,7 +207,10 @@ class GradingPromptBuilderTest {
                         "Blocks listed in templateBlockIds", "award no points from them",
                         "set evidenceBlockId to a block of the item's own part",
                         "Keep summary.nextSteps empty ([])",
-                        "'Gợi ý thêm (không trừ điểm): '");
+                        "'Gợi ý thêm (không trừ điểm): '",
+                        // Thời gian chấm theo độ dài đầu ra (đo 2026-12-01): giữ chữ ngắn.
+                        "evidence is one sentence", "does not repeat the item reasons",
+                        "leave suggestion null unless the advice is specific");
     }
 
     @Test

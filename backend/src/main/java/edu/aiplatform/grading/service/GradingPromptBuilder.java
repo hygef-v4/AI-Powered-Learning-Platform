@@ -103,7 +103,12 @@ public class GradingPromptBuilder {
             The summary lists strengths and issues only. Keep summary.nextSteps empty ([]) for backward compatibility.
             15. In reason, explain why points were awarded or deducted, naming the parts earned and missing with the \
             same total. For every item below its maximum, suggestion gives a concrete action to earn the missing \
-            points. For a full-score item, optional advice starts with 'Gợi ý thêm (không trừ điểm): '.
+            points. For a full-score item, leave suggestion null unless the advice is specific; optional advice starts \
+            with 'Gợi ý thêm (không trừ điểm): '.
+            16. Keep every text short: the lecturer reads it next to the rubric. evidence is one sentence; reason is \
+            at most two sentences; suggestion is one sentence. feedback is at most three sentences. Each \
+            sections[].feedback is one or two sentences about that part and does not repeat the item reasons. \
+            summary.strengths and summary.improvements hold at most three short entries each.
 
             """;
     private final IDocumentModel documentModel;
