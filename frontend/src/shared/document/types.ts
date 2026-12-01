@@ -6,6 +6,9 @@ export type BlockOrigin = "TEACHER" | "STUDENT";
 export type BlockType = "HEADING" | "PARAGRAPH" | "LIST" | "TABLE" | "IMAGE" | "DIAGRAM";
 export type HeadingStyle = "TITLE" | "SUBTITLE" | "H1" | "H2" | "H3" | "H4" | "H5" | "H6";
 export type DiagramType = "USE_CASE" | "CLASS" | "SEQUENCE" | "ACTIVITY" | "ER" | "COMPONENT" | "STATE" | "OTHER";
+/** Mẫu trong menu chèn sơ đồ: các loại sơ đồ của hệ thống và vài mẫu thêm theo quy chuẩn chấm SWR302/SWD392. */
+export type DiagramTemplate = Exclude<DiagramType, "OTHER"> | "CONTEXT" | "DFD" | "CONTEXT_CLASS" | "COMMUNICATION"
+  | "SWIMLANE" | "PACKAGE" | "DEPLOYMENT";
 
 export type Align = "LEFT" | "CENTER" | "RIGHT" | "JUSTIFY";
 /** Định dạng áp cho cả đoạn: đậm, nghiêng, gạch chân, gạch ngang, mã; màu chữ, màu tô nền (hex). */
@@ -157,6 +160,15 @@ export const headingLabels: Record<HeadingStyle, string> = {
 export const diagramTypeLabels: Record<DiagramType, string> = {
   USE_CASE: "Use case", CLASS: msg("shared.document.types.classDiagram"), SEQUENCE: msg("shared.document.types.sequenceDiagram"), ACTIVITY: msg("shared.document.types.activityDiagram"),
   ER: msg("shared.document.types.erDiagram"), COMPONENT: msg("shared.document.types.componentDiagram"), STATE: msg("shared.document.types.stateDiagram"), OTHER: msg("shared.document.types.other"),
+};
+
+export const diagramTemplateLabels: Record<DiagramTemplate, string> = {
+  USE_CASE: diagramTypeLabels.USE_CASE, CLASS: diagramTypeLabels.CLASS, SEQUENCE: diagramTypeLabels.SEQUENCE,
+  ACTIVITY: diagramTypeLabels.ACTIVITY, ER: diagramTypeLabels.ER, COMPONENT: diagramTypeLabels.COMPONENT, STATE: diagramTypeLabels.STATE,
+  CONTEXT: msg("shared.document.types.contextDiagram"), DFD: msg("shared.document.types.dataFlowDiagram"),
+  CONTEXT_CLASS: msg("shared.document.types.contextClassDiagram"), COMMUNICATION: msg("shared.document.types.communicationDiagram"),
+  SWIMLANE: msg("shared.document.types.swimlaneDiagram"), PACKAGE: msg("shared.document.types.packageDiagram"),
+  DEPLOYMENT: msg("shared.document.types.deploymentDiagram"),
 };
 
 export const blockTypeLabels: Record<BlockType, string> = {

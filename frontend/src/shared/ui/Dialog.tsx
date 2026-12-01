@@ -15,7 +15,7 @@ type Props = {
   tone?: Tone;
   onClose: () => void;
   dismissible?: boolean;
-  size?: "md" | "lg" | "xl";
+  size?: "md" | "lg" | "xl" | "full";
   footer?: ReactNode;
   /** Bỏ trống với popup xác nhận chỉ cần tiêu đề và nút. */
   children?: ReactNode;
@@ -24,7 +24,7 @@ type Props = {
 /** Các popup đang mở theo thứ tự mở; chỉ popup trên cùng xử lý Esc, Tab và giữ focus. */
 const openPanels: HTMLElement[] = [];
 
-const WIDTH = { md: "w-[440px]", lg: "w-[560px]", xl: "w-[960px]" };
+const WIDTH = { md: "w-[440px]", lg: "w-[560px]", xl: "w-[960px]", full: "w-full h-full" };
 
 /** Popup giữa màn hình, nền mờ; Esc, nút X hoặc bấm ra ngoài để đóng, nên footer không cần nút Hủy. */
 export function Dialog({ open, title, onClose, dismissible = true, size = "md", footer, children }: Props) {
@@ -127,7 +127,7 @@ export function Dialog({ open, title, onClose, dismissible = true, size = "md", 
           </button>
         </div>
         {children ? (
-          <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-3 pb-5 text-[13.5px] leading-relaxed text-body">{children}</div>
+          <div className={cx("flex min-h-0 flex-col gap-4 overflow-y-auto px-6 pt-3 pb-5 text-[13.5px] leading-relaxed text-body", size === "full" && "flex-1")}>{children}</div>
         ) : (
           <div className="h-4" />
         )}

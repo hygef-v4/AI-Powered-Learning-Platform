@@ -117,7 +117,8 @@
   }
 }
 
-:root {
+/* [data-theme="light"] lồng trong trang tối (vd. khung sơ đồ) dùng lại bảng màu sáng. */
+:root, [data-theme="light"] {
   color-scheme: light;
   --c-bg: #fafafa;
   --c-surface: #ffffff;
