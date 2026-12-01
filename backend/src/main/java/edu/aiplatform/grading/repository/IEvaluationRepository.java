@@ -21,6 +21,8 @@ public interface IEvaluationRepository {
     /** Lists evaluations for an assignment in a class. */
     List<Evaluation> findForAssignmentAndClass(UUID assignmentId, UUID classId);
 
+    Optional<String> findPublishedMemberReceipt(UUID classId, UUID assignmentId, UUID accountId);
+
     /** Lists evaluations in a class. */
     List<Evaluation> findForClass(UUID classId);
 

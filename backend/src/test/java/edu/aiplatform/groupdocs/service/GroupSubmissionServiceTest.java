@@ -263,7 +263,8 @@ class GroupSubmissionServiceTest {
         assertThat(saved.getValue().submittedDocument()).isEqualTo(submitted.submittedDocument());
         assertThat(saved.getValue().receiptHash()).isEqualTo(receipt.receiptHash());
         assertThat(saved.getValue().submitMode()).isEqualTo(GroupDocument.SubmitMode.MANUAL);
-        verifyNoInteractions(evaluation, events);
+        verify(evaluation).onGroupSubmitted(document.id(), receipt.receiptHash(), assignmentId, classId, group.memberIds());
+        verifyNoInteractions(events);
     }
 
     @Test
@@ -337,7 +338,8 @@ class GroupSubmissionServiceTest {
         assertThat(saved.getValue().submittedDocument()).isEqualTo(submitted.submittedDocument());
         assertThat(saved.getValue().receiptHash()).isEqualTo(receipt.receiptHash());
         assertThat(saved.getValue().submitMode()).isEqualTo(GroupDocument.SubmitMode.MANUAL);
-        verifyNoInteractions(evaluation, events);
+        verify(evaluation).onGroupSubmitted(document.id(), receipt.receiptHash(), assignmentId, classId, group.memberIds());
+        verifyNoInteractions(events);
         verify(sse).publish(eq(GroupSectionService.buildChannel(document.id())),
                 eq(java.util.Map.of("type", "document.closed", "documentId", document.id().toString())));
     }

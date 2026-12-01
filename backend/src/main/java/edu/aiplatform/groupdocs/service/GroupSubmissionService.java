@@ -120,6 +120,11 @@ public class GroupSubmissionService {
         boolean finalized = closeSections(documentId, now);
         if (document.hasSubmitted() || (!finalized && !document.hasChangedSinceSubmit())) {
             if (documents.updateDocument(document.markClosed())) {
+                if (document.hasSubmitted()) {
+                    groups.findGroup(document.groupId()).ifPresent(group ->
+                            evaluation.onGroupSubmitted(document.id(), document.receiptHash(),
+                                    document.assignmentId(), document.classId(), group.memberIds()));
+                }
                 push(document, "document.closed", null);
             }
             return Optional.empty();
