@@ -1,5 +1,8 @@
 package edu.aiplatform.shared.error;
 
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import org.springframework.http.MediaType;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.QueryTimeoutException;
 import org.springframework.dao.PessimisticLockingFailureException;
@@ -42,6 +45,18 @@ public class GlobalExceptionHandler {
             PessimisticLockingFailureException.class, TransactionTimedOutException.class, RedisSystemException.class})
     ProblemDetail handleUnavailable(RuntimeException e) {
         return buildProblem(HttpStatus.SERVICE_UNAVAILABLE, "SYSTEM_BUSY", "Hệ thống tạm bận, vui lòng thử lại sau");
+    }
+
+    /**
+     * Trình duyệt đóng luồng SSE: SseChannels đã bỏ người nhận, không còn response để ghi nên không phải lỗi máy chủ.
+     * Lỗi I/O của response khác vẫn ném tiếp như cũ.
+     */
+    @ExceptionHandler(IOException.class)
+    void handleClosedStream(IOException e, HttpServletResponse response) throws IOException {
+        String type = response.getContentType();
+        if (type == null || !type.startsWith(MediaType.TEXT_EVENT_STREAM_VALUE)) {
+            throw e;
+        }
     }
 
     /** PostgreSQL lock_not_available/query_canceled may remain unclassified by JDBC's default translator. */
