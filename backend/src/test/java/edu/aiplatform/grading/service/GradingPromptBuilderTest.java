@@ -250,6 +250,16 @@ class GradingPromptBuilderTest {
     }
 
     @Test
+    void guidePromptTextDropsIndentedFiguresAndKeepsLinesAroundInlineComments() {
+        // Review PR #175: chú thích cuối dòng không được nuốt xuống dòng; ảnh thụt lề trong bullet cũng bị bỏ.
+        String markdown = "- UC-01 MUST — rule <!-- note -->\n- UC-02 MAY — next\n  ![Fig](images/a.png)\n"
+                + "<!-- whole line -->\nEnd";
+
+        assertThat(edu.aiplatform.grading.contract.UmlGradingGuide.extractPromptText(markdown))
+                .isEqualTo("- UC-01 MUST — rule\n- UC-02 MAY — next\nEnd");
+    }
+
+    @Test
     void gradingInstructionsCarryTheUmlGradingGuide() {
         String instructions = new GradingPromptBuilder(json).buildGradingInstructions();
 

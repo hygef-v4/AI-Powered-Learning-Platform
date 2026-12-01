@@ -18031,3 +18031,21 @@ tôi để hết nên đây r bạn có thay để 1 file txt chứa link để 
 **Context**: Construction, commit và PR.
 
 ---
+
+## Đánh giá và sửa theo review PR #175
+**Timestamp**: 2026-12-01T06:05:15Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] (review PR #175: regex chú thích cuối dòng nuốt xuống dòng, ảnh thụt lề không lọc; Javadoc còn 'bản nháp chưa giảng viên duyệt'; chờ CI)"
+**AI Response**: "CI PR #175 đã đạt (backend, frontend, deploy-script, GitGuardian). Sửa: tách UmlGradingGuide.extractPromptText; bỏ cả dòng với ảnh/chú thích đứng riêng (kể cả thụt lề), chú thích cuối dòng chỉ bỏ phần chú thích, giữ xuống dòng; bỏ cụm 'bản nháp' trong Javadoc; test mới cho các ca biên. GradingPromptBuilderTest 21 ca đạt. Chưa commit."
+**Context**: Construction, sửa theo review PR.
+
+---
+
+## Commit và push sửa review lên PR #175
+**Timestamp**: 2026-12-01T06:13:52Z
+**Requested by:** Quang Hung
+**User Input**: "commit và push lên PR"
+**AI Response**: "Commit UmlGradingGuide.extractPromptText, Javadoc, test và audit.md; push audit-staging để cập nhật PR #175."
+**Context**: Construction, commit và push.
+
+---
