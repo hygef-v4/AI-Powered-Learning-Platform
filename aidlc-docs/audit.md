@@ -17760,3 +17760,57 @@ tôi để hết nên đây r bạn có thay để 1 file txt chứa link để 
 **Context**: Construction, U09, commit.
 
 ---
+
+## Rà soát toàn bộ prompt AI
+**Timestamp**: 2026-12-01T03:43:48Z
+**Requested by:** Quang Hung
+**User Input**: "check lại tất cả các prompt dùng ai trong hệ thống còn phần nào cần bổ sung, làm rõ nữa ko"
+**AI Response**: "Rà 6 prompt server (chấm, soạn đề, sửa đề, nhập đề từ ảnh, góp ý luyện tập, soạn quiz) và 2 workflow MCP. Đề xuất: góp ý luyện tập thiếu guide UML, coi sơ đồ mẫu đã vẽ là của đề và cắt bài không báo; prompt soạn đề mâu thuẫn giữa 'chỉ ghi ký pháp khi giảng viên yêu cầu' và câu hồ sơ SWR/SWD, requiredDiagramCounts không giải thích; nhập đề không dùng secureSystem và chặn dữ liệu bằng <<< >>>; quiz cố định tiếng Việt, thiếu quy tắc chất lượng phương án; MCP chấm đọc XML thô nhưng guide viết cho bản tóm tắt; MCP soạn đề thiếu chỉ dẫn ký pháp. Chỉ rà, chưa sửa."
+**Context**: Construction, U09/U06/U10, rà soát prompt.
+
+---
+
+## Đề xuất sửa prompt: MCP, soạn đề, luyện tập, nhập đề, sửa đề
+**Timestamp**: 2026-12-01T03:48:43Z
+**Requested by:** Quang Hung
+**User Input**: "tôi muốn tập trung vào mcp, soạn đề bằng AI, bài luyện tập mẫu, Nhập đề từ ảnh/PDF , Sửa đề bằng AI bạn có đề xuất sửa gì giúp tôi"
+**AI Response**: "Đề xuất theo 5 nhóm: MCP chấm thêm bản tóm tắt sơ đồ cạnh XML thô, MCP soạn đề thêm ký pháp và requiredDiagrams; soạn đề gỡ mâu thuẫn ký pháp và giải thích requiredDiagramCounts; luyện tập sửa renderPlainText cho sơ đồ mẫu đã vẽ, kèm guide khi có sơ đồ, đánh dấu cắt, không đưa lời giải; nhập đề dùng secureSystem và wrap phần chữ PDF; sửa đề giữ tổng điểm và nhắc ký pháp/requiredDiagrams. Chưa sửa."
+**Context**: Construction, đề xuất sửa prompt.
+
+---
+
+## Đề xuất sửa prompt giới hạn: không đổi giao diện
+**Timestamp**: 2026-12-01T03:52:51Z
+**Requested by:** Quang Hung
+**User Input**: "tôi k muốn thay đổi giao diện hiện tại, ko cần thêm require cái gifm, c hỉ cần đổi prompt hay các xử lý ngầm thôi, hành vi ui vẫn giuwd nguyên, đề xuất cho tôi"
+**AI Response**: "Lọc đề xuất chỉ còn prompt và xử lý ngầm: bỏ trường diagramSummary mới của MCP, thay bằng bảng ánh xạ style Draw.io trong guide; renderPlainText chỉ dùng cho prompt AI và MCP (đã kiểm 8 nơi gọi) nên không đổi UI; các câu prompt chỉ hướng dẫn AI, không thêm kiểm tra hay bắt buộc nào với người dùng. Chưa sửa."
+**Context**: Construction, đề xuất sửa prompt.
+
+---
+
+## Hỏi: MCP đọc bản tóm tắt sơ đồ như web
+**Timestamp**: 2026-12-01T03:57:03Z
+**Requested by:** Quang Hung
+**User Input**: "h đổi mcp đọc xml tóm tắt như trên web thì có được ko, đỡ phải sửa nhiều"
+**AI Response**: "Được và nên làm: trong read_grading_context, block DIAGRAM gửi bản tóm tắt (cùng hàm compactDiagramXml của web) thay cho xml, svgPreview, pngPreview; không client nào trong repo đọc content.xml; fingerprint, số block, phân trang giữ nguyên; bỏ được bảng ánh xạ style trong guide; đi ngược ghi chú kế hoạch U09 'MCP giữ XML gốc'. Chưa sửa."
+**Context**: Construction, MCP chấm.
+
+---
+
+## Sửa 5 nhóm prompt và xử lý ngầm, không đổi giao diện
+**Timestamp**: 2026-12-01T04:06:32Z
+**Requested by:** Quang Hung
+**User Input**: "ok tôi duyệt , giúp tôi sửa lại theo 5 đề xuất trên /pstack:poteto-mode /ponytail:ponytail"
+**AI Response**: "MCP: read_grading_context gửi content.summary (cùng bản tóm tắt web) thay xml/svgPreview/pngPreview qua GradingPromptBuilder.summarizeDiagramBlock; hướng dẫn chấm MCP đọc summary và bỏ khối templateBlockIds; hướng dẫn soạn đề MCP khớp requiredDiagrams và ghi ký pháp. Soạn đề: gỡ mâu thuẫn ký pháp với hồ sơ SWR/SWD, giải thích requiredDiagramCounts. Luyện tập: renderPlainText coi sơ đồ mẫu studentEdited là bài làm; prompt kèm guide UML khi có sơ đồ (guide chuyển sang grading.contract.UmlGradingGuide dùng chung), cấm lời giải mẫu, dấu cắt bài; sửa phần dư thẻ bọc khiến prompt vượt giới hạn 4 ký tự. Nhập đề: secureSystem, lớp chữ PDF bọc source_material. Sửa đề: giữ tổng điểm, giữ ký pháp và câu sơ đồ bắt buộc, gửi requiredDiagramCounts. Test mới cho từng nhóm; 610 test gói grading/assignments/assignmentwork/MCP đạt. Chưa commit."
+**Context**: Construction, sửa prompt AI.
+
+---
+
+## Commit sửa prompt AI
+**Timestamp**: 2026-12-01T04:19:56Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit, chưa push"
+**AI Response**: "Commit toàn bộ thay đổi sửa prompt (MCP, soạn đề, luyện tập, nhập đề, sửa đề) và tài liệu aidlc lên audit-staging, chưa push. Toàn bộ backend 2.802 test đạt trước khi commit."
+**Context**: Construction, commit.
+
+---

@@ -591,6 +591,16 @@ class DocumentModelServiceTest {
     }
 
     @Test
+    void plainTextTreatsATemplateDiagramTheStudentDrewOnAsWork() {
+        // Sơ đồ mẫu học viên đã vẽ lên không bị đánh dấu là chữ của đề trong prompt AI (2026-12-01).
+        DocumentBlock drawn = new DocumentBlock(UUID.randomUUID(), BlockOrigin.TEACHER, BlockType.DIAGRAM,
+                JsonNodeFactory.instance.objectNode().put("diagramType", "STATE").put("xml", DIAGRAM)
+                        .put("studentEdited", true));
+        String text = service.toPlainText(new DocumentModel(List.of(paragraph(BlockOrigin.TEACHER, "Đề"), drawn)));
+        assertThat(text).startsWith("> Đề\n\n[Sơ đồ").doesNotContain("> [Sơ đồ");
+    }
+
+    @Test
     void plainTextWithBlockIdsLabelsEveryBlockAndKeepsTeacherMarks() {
         DocumentBlock teacher = paragraph(BlockOrigin.TEACHER, "Đề");
         DocumentBlock student = paragraph(BlockOrigin.STUDENT, "Bài làm");

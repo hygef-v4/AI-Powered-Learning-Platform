@@ -6,15 +6,14 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import edu.aiplatform.ai.contract.AiPrompt;
 import edu.aiplatform.ai.contract.UntrustedPrompt;
 import edu.aiplatform.assignments.contract.AssignmentContent;
+import edu.aiplatform.assignments.contract.BlockType;
+import edu.aiplatform.assignments.contract.DocumentBlock;
 import edu.aiplatform.assignments.contract.DocumentModel;
 import edu.aiplatform.assignments.contract.DocumentPart;
 import edu.aiplatform.assignments.contract.IDocumentModel;
 import edu.aiplatform.assignments.contract.RubricView;
+import edu.aiplatform.grading.contract.UmlGradingGuide;
 import edu.aiplatform.grading.model.Evaluation;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,12 +29,7 @@ public class GradingPromptBuilder {
             + ":{\"type\":\"string\",\"format\":\"uuid\"},\"uniqueItems\":true}},\"score\":{\"type\":\"string"
             + "\"},\"feedback\":{\"type\":[\"string\",\"null\"],\"maxLength\":10000},\"sections\":{\"type\":\""
             + "array\",\"items\":{\"type\":\"object\",\"required\":[\"partId\",\"feedback\"]}},\"structuredFeedback\":{\"type\":\"object\"}}}";
-    /**
-     * Quy chuẩn chấm sơ đồ SWR302/SWD392 (bản nháp chưa giảng viên duyệt), nạp một lần từ classpath và gửi kèm hướng
-     * dẫn chấm; đổi file thì fingerprint chính sách MCP cũng đổi.
-     */
-    static final String UML_GRADING_GUIDE = loadUmlGradingGuide();
-    /** Hướng dẫn chấm theo rubric; ký pháp sơ đồ nằm trong {@link #UML_GRADING_GUIDE} nối ngay sau. */
+    /** Hướng dẫn chấm theo rubric; ký pháp sơ đồ nằm trong {@link UmlGradingGuide#TEXT} nối ngay sau. */
     static final String GRADING_INSTRUCTIONS = """
             You propose a grade for one submission using only the locked rubric checklist. A lecturer finalizes it: \
             never finalize grades, and do not assess personal group contributions. Return JSON matching the schema. \
@@ -410,19 +404,26 @@ public class GradingPromptBuilder {
                 payload, rubrics, validBlockIds, objectMapper);
     }
 
-    /** Returns the instructions governing rubric scoring and structured feedback output. */
-    public String buildGradingInstructions() {
-        return GRADING_INSTRUCTIONS + UML_GRADING_GUIDE;
+    /**
+     * Khối sơ đồ gửi agent MCP: bản tóm tắt như prompt chấm web ({@code summary}) thay cho XML và ảnh xem trước;
+     * khối khác giữ nguyên.
+     */
+    public DocumentBlock summarizeDiagramBlock(DocumentBlock block) {
+        if (block.type() != BlockType.DIAGRAM) {
+            return block;
+        }
+        ObjectNode content = objectMapper.createObjectNode();
+        content.set("diagramType", block.content().path("diagramType"));
+        content.set("alt", block.content().path("alt"));
+        if (block.content().path("studentEdited").asBoolean(false)) {
+            content.put("studentEdited", true);
+        }
+        content.put("summary", documentModel.compactDiagramXml(block.content().path("xml").asText("")));
+        return new DocumentBlock(block.id(), block.origin(), block.type(), content);
     }
 
-    private static String loadUmlGradingGuide() {
-        try (InputStream in = GradingPromptBuilder.class.getResourceAsStream("/grading/uml-grading-guide.md")) {
-            if (in == null) {
-                throw new IllegalStateException("Missing classpath resource grading/uml-grading-guide.md");
-            }
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8).strip();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+    /** Returns the instructions governing rubric scoring and structured feedback output. */
+    public String buildGradingInstructions() {
+        return GRADING_INSTRUCTIONS + UmlGradingGuide.TEXT;
     }
 }

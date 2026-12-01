@@ -259,14 +259,14 @@ public class DocumentModelService implements IDocumentModel {
         if (document == null || document.blocks() == null) {
             return "";
         }
-        boolean mixed = document.blocks().stream().anyMatch(b -> b.origin() == BlockOrigin.STUDENT);
+        boolean mixed = document.blocks().stream().anyMatch(DocumentModelService::isStudentWork);
         StringBuilder out = new StringBuilder();
         for (DocumentBlock block : document.blocks()) {
             String text = blockText(block);
             if (text.isBlank()) {
                 continue;
             }
-            if (mixed && block.origin() == BlockOrigin.TEACHER && block.type() != BlockType.HEADING) {
+            if (mixed && !isStudentWork(block) && block.type() != BlockType.HEADING) {
                 text = "> " + text.replace("\n", "\n> ");
             }
             if (withBlockIds && block.id() != null) {
@@ -275,6 +275,12 @@ public class DocumentModelService implements IDocumentModel {
             out.append(text).append("\n\n");
         }
         return out.toString().strip();
+    }
+
+    /** Khối người học viết, kể cả sơ đồ mẫu của đề người học đã vẽ lên ({@code studentEdited}). */
+    private static boolean isStudentWork(DocumentBlock block) {
+        return block.origin() == BlockOrigin.STUDENT
+                || block.type() == BlockType.DIAGRAM && block.content().path("studentEdited").asBoolean(false);
     }
 
     @Override

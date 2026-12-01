@@ -1753,3 +1753,8 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 - [x] Worker Codex chạy hybrid localhost, Gemini/OpenAI soạn đề và chấm; luồng tạo đề → nộp statechart có choice → AI đề xuất → sửa, công bố 5,5/10 → học viên xem điểm đạt. Báo cáo `.tmp/u09-local/report*.md`.
 - [x] Sửa: nhãn "chưa làm" dưới sơ đồ mẫu đã vẽ (DocumentEditor), biên nhận đếm sơ đồ mẫu đã vẽ (AttemptService), log ERROR khi client đóng SSE (GlobalExceptionHandler), SSE qua Next dev bị gzip giữ sự kiện và Cache-Control lặp (NotificationController, GroupDocController).
 - [x] Backend 2.797 test, frontend 1.358 test, typecheck, lint đạt. Chưa commit.
+
+## 2026-12-01 — Sửa prompt AI: MCP, soạn đề, luyện tập, nhập đề, sửa đề
+
+- [x] Chỉ đổi prompt và xử lý ngầm, giao diện và luật lưu/nộp giữ nguyên. MCP chấm đọc bản tóm tắt sơ đồ như web; guide UML dùng chung qua `grading.contract.UmlGradingGuide`.
+- [x] 610 test gói liên quan đạt. Chưa commit, chưa chạy eval với model thật.

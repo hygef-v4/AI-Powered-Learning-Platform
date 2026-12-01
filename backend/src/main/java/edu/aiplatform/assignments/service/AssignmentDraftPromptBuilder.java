@@ -63,7 +63,8 @@ final class AssignmentDraftPromptBuilder {
                 + "before writing rubric items. If confirmedQuestionPointsInOrder is present, question i must use the "
                 + "i-th confirmed amount exactly. Before returning, add the numeric points in each rubric and add the question "
                 + "totals. If either sum differs from its allocation, fix the numeric item points. Heading text does not count. "
-                + "Use diagram notation only when the instructor requires it. Keep actors, entities and use case names "
+                + "Name a diagram notation only when the instructor requires it; choosing the SWR or SWD profile counts "
+                + "as that requirement. Keep actors, entities and use case names "
                 + "consistent across questions. Check the required question count and all deliverables before returning. ";
         system += "Use the format template for section order, numbering, headings and question count when applicable. "
                 + "The confirmed instructor settings take priority over the request, template and references, in that order. "
@@ -99,7 +100,9 @@ final class AssignmentDraftPromptBuilder {
                     .append(questionPoints.stream().map(BigDecimal::toPlainString).toList());
         }
         if (!assignment.requiredDiagrams().isEmpty()) {
-            user.append("\nrequiredDiagramCounts=").append(assignment.requiredDiagrams());
+            user.append("\nrequiredDiagramCounts=").append(assignment.requiredDiagrams())
+                    .append(" (students cannot submit until they hand in at least these diagrams per type, so "
+                            + "include a question asking for each required type)");
         } else {
             user.append("\nDiagram types may be used only when the instructor's request calls for them; do not add a tool mandate.");
         }

@@ -84,12 +84,15 @@ class AssignmentDraftPromptBuilderTest {
         // Hồ sơ SWR/SWD không lưu cùng đề, bộ chấm chỉ biết ký pháp qua câu hỏi (recheck 2026-12-01).
         Assignment assignment = new Assignment(UUID.randomUUID(), AssignmentScope.CLASS, UUID.randomUUID(),
                 UUID.randomUUID(), null, AssignmentOrigin.MANUAL, 1, SubmissionMode.INDIVIDUAL, true, GradingMode.GRADED,
-                "Draft", "", new DocumentModel(List.of()), List.of(), Map.of(), List.of(), false, null,
+                "Draft", "", new DocumentModel(List.of()), List.of(),
+                Map.of(edu.aiplatform.assignments.contract.DiagramType.STATE, 1), List.of(), false, null,
                 AssignmentStatus.DRAFT, null, null, null, null, null, UUID.randomUUID(), Instant.now(), Instant.now(), 0);
         var options = new AssignmentCommands.DraftOptions(profile, "EN", 2, null);
 
         var prompt = AssignmentDraftPromptBuilder.buildPrompt(assignment, "Create an exam.", List.of(), options);
 
-        assertThat(prompt.user()).contains(notation, "grading reads the notation only from the question");
+        assertThat(prompt.user()).contains(notation, "grading reads the notation only from the question",
+                "include a question asking for each required type");
+        assertThat(prompt.system()).contains("choosing the SWR or SWD profile counts as that requirement");
     }
 }

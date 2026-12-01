@@ -211,16 +211,40 @@ class GradingPromptBuilderTest {
     }
 
     @Test
+    void mcpDiagramBlocksCarryTheWebSummaryInsteadOfRawXml() throws Exception {
+        // MCP đọc cùng bản tóm tắt sơ đồ với prompt chấm web (2026-12-01).
+        var documents = org.mockito.Mockito.mock(edu.aiplatform.assignments.contract.IDocumentModel.class);
+        org.mockito.Mockito.when(documents.compactDiagramXml("<mxGraphModel/>")).thenReturn("Trang 1:\n- hình a");
+        var builder = new GradingPromptBuilder(documents, json);
+        var diagram = new edu.aiplatform.assignments.contract.DocumentBlock(UUID.randomUUID(),
+                edu.aiplatform.assignments.contract.BlockOrigin.TEACHER,
+                edu.aiplatform.assignments.contract.BlockType.DIAGRAM, (com.fasterxml.jackson.databind.node.ObjectNode)
+                json.readTree("{\"diagramType\":\"STATE\",\"alt\":\"Sơ đồ\",\"xml\":\"<mxGraphModel/>\","
+                        + "\"svgPreview\":\"<svg/>\",\"studentEdited\":true}"));
+
+        JsonNode served = builder.summarizeDiagramBlock(diagram).content();
+
+        assertThat(served.path("summary").asText()).isEqualTo("Trang 1:\n- hình a");
+        assertThat(served.path("diagramType").asText()).isEqualTo("STATE");
+        assertThat(served.path("studentEdited").asBoolean()).isTrue();
+        assertThat(served.has("xml") || served.has("svgPreview")).isFalse();
+        var paragraph = new edu.aiplatform.assignments.contract.DocumentBlock(UUID.randomUUID(),
+                edu.aiplatform.assignments.contract.BlockOrigin.STUDENT,
+                edu.aiplatform.assignments.contract.BlockType.PARAGRAPH, json.createObjectNode());
+        assertThat(builder.summarizeDiagramBlock(paragraph)).isSameAs(paragraph);
+    }
+
+    @Test
     void gradingInstructionsCarryTheUmlGradingGuide() {
         String instructions = new GradingPromptBuilder(json).buildGradingInstructions();
 
-        assertThat(GradingPromptBuilder.UML_GRADING_GUIDE)
+        assertThat(edu.aiplatform.grading.contract.UmlGradingGuide.TEXT)
                 .startsWith("# UML and requirements diagram grading guide v")
                 .contains("UC-05 MUST", "CL-12 MAY", "CTX-01 COURSE", "STD-05 MAY", "'nối A — B (...)'");
         assertThat(instructions).contains("Cite the rule ID in reason",
-                GradingPromptBuilder.UML_GRADING_GUIDE);
+                edu.aiplatform.grading.contract.UmlGradingGuide.TEXT);
         // Hướng dẫn là dữ liệu tin cậy trong system prompt: không được chứa thẻ dành cho dữ liệu không tin cậy.
-        assertThat(GradingPromptBuilder.UML_GRADING_GUIDE)
+        assertThat(edu.aiplatform.grading.contract.UmlGradingGuide.TEXT)
                 .doesNotContainIgnoringCase("<student_submission", "<user_request", "<source_material", "<system");
     }
 
