@@ -7,15 +7,23 @@ import { useMyGroupDoc } from "../hooks/useMyGroupDoc";
 import { msg } from "@/i18n/msg";
 
 /** Nội dung thẻ Làm bài của bài nhóm, như bài cá nhân: dòng bản nộp của nhóm (nếu đã nộp) và nút mở tài liệu nhóm. */
-export function OpenGroupWorkButton({ assignmentId }: { assignmentId: string; classId: string }) {
+export function OpenGroupWorkButton({ assignmentId, publishedGroupReceipt }: {
+  assignmentId: string; classId: string; publishedGroupReceipt?: string | null;
+}) {
   const { view, message } = useMyGroupDoc(assignmentId);
 
-  if (message) return <p className="text-[13px] text-muted">{message}</p>;
-  if (!view) return null;
+  const submission = view?.lastSubmission;
+  const priorReceipt = publishedGroupReceipt && publishedGroupReceipt !== submission?.receiptHash
+    ? <dl className="space-y-1 text-[13px]">
+      <dt>{msg("groupdocs.components.OpenGroupWorkButton.submissionReceipt")}</dt>
+      <dd className="break-all font-mono text-xs text-muted">{publishedGroupReceipt}</dd>
+    </dl>
+    : null;
+  if (!view) return priorReceipt ?? (message ? <p className="text-[13px] text-muted">{message}</p> : null);
   const href = `/group-docs/${encodeURIComponent(view.documentId)}`;
-  const submission = view.lastSubmission;
   return (
     <>
+      {priorReceipt}
       {submission && (
         <ul aria-label={msg("groupdocs.components.OpenGroupWorkButton.submission")} className="-mx-2 flex flex-col">
           <li>

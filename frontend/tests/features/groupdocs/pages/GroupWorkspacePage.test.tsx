@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AssignmentNav } from "@/features/assignments/components/AssignmentNav";
 import { GroupWorkspacePage } from "@/features/groupdocs/pages/GroupWorkspacePage";
 import { Toaster } from "@/shared/ui";
 import type { SectionView, WorkspaceView } from "@/features/groupdocs/model/types";
@@ -312,17 +313,19 @@ describe("GroupWorkspacePage", () => {
     const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
     const base = fetchMock.getMockImplementation() as (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
     fetchMock.mockImplementation((input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith("/submit")
-      ? json({ status: 422, code: "SUBMIT_INVALID", detail: "Bài chưa hợp lệ", issues: [{ code: "EMPTY", message: "Phần trống", blockId: "s3" }] }, 422)
+      ? json({ status: 400, code: "GROUP_DOC_SUBMIT_INVALID", issues: [
+          { code: "DIAGRAM_EMPTY", message: "Sơ đồ cần được vẽ", blockId: "b1" },
+        ] }, 400)
       : base(input, init));
     render(<><Toaster /><GroupWorkspacePage documentId="doc1" /></>);
     fireEvent.click(await screen.findByRole("button", { name: /Nộp tài liệu/ }));
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Vẫn nộp" }));
 
-    expect(await screen.findByText("Chưa nộp được vì còn mục chưa xong.")).toBeInTheDocument();
+    expect(await screen.findByText("Một sơ đồ trong bản nộp đang trống.")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Mục s3" })).toHaveAttribute("data-invalid", "true");
     expect(screen.getByRole("region", { name: "Mục s2" })).toHaveAttribute("data-invalid", "true");
-    expect(screen.getByRole("region", { name: "Mục s1" })).not.toHaveAttribute("data-invalid");
+    expect(screen.getByRole("region", { name: "Mục s1" })).toHaveAttribute("data-invalid", "true");
     expect(within(screen.getByRole("region", { name: "Mục s3" })).getByText("Mục này chưa xong.")).toBeInTheDocument();
 
     // Nhả mục s2 (trưởng nhóm) thì mục đó hết đỏ, mục khác vẫn đỏ.
@@ -457,4 +460,32 @@ describe("GroupWorkspacePage", () => {
     expect(screen.queryByRole("button", { name: /Nộp tài liệu/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Nhận mục/ })).not.toBeInTheDocument();
   });
+});
+
+it("ends sidebar loading and returns to the class dashboard on a missing group document", async () => {
+  vi.stubGlobal("fetch", vi.fn(() => json({ code: "GROUP_DOC_NOT_FOUND" }, 404)));
+  try {
+    render(<><AssignmentNav /><GroupWorkspacePage documentId="missing" /></>);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không tìm thấy tài liệu nhóm");
+    expect(screen.getByRole("link", { name: "Về danh sách lớp" })).toHaveAttribute("href", "/classes");
+    expect(screen.queryByText("Đang tải…")).not.toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("disables partial submission when every section is unfinished", async () => {
+  const calls = backend(workspace(LEADER, { sections: [section("s1", "CLAIMED", MEMBER)] }));
+  try {
+    render(<GroupWorkspacePage documentId="doc1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Nộp tài liệu" }));
+    const dialog = screen.getByRole("dialog");
+    const submit = within(dialog).getByRole("button", { name: "Vẫn nộp" });
+    expect(submit).toBeDisabled();
+    expect(dialog).toHaveTextContent("Hãy hoàn thành một phần có nội dung bài làm trước khi nộp.");
+    fireEvent.click(submit);
+    expect(calls.some((call) => call.url.endsWith("/submit"))).toBe(false);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

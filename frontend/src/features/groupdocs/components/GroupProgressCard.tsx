@@ -11,9 +11,13 @@ import { msg } from "@/i18n/msg";
  * Thẻ Tiến độ trên Assignment Detail bài nhóm, cùng dáng thẻ Kết quả: số mục Xong / tổng, từng mục với người nhận và trạng
  * thái; mục của mình tô nền. Nhóm đã nộp (chưa sửa gì sau đó) thì thay bằng thẻ Kết quả (U09) nếu đã có điểm công bố.
  */
-export function GroupProgressCard({ assignmentId, classId }: { assignmentId: string; classId: string }) {
+export function GroupProgressCard({ assignmentId, classId, publishedGroupReceipt }: {
+  assignmentId: string; classId: string; publishedGroupReceipt?: string | null;
+}) {
   const { view } = useMyGroupDoc(assignmentId);
-  if (!view) return null;
+  if (!view) return publishedGroupReceipt
+    ? <SlotOutlet slot={studentAssignmentFeedback} props={{ assignmentId, classId }} />
+    : null;
   const partTitles = Object.fromEntries(view.sections.map((s) => [s.partId, s.title]));
   const result = view.lastSubmission && <SlotOutlet slot={studentAssignmentFeedback} props={{ assignmentId, classId, partTitles }} />;
   // Đã nộp và chưa sửa gì sau đó: chỉ còn thẻ Kết quả; sửa sau khi nộp thì bài lại Đang làm, hiện lại Tiến độ.
