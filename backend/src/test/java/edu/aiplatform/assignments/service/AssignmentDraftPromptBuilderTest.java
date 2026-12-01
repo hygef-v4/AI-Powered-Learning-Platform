@@ -93,6 +93,7 @@ class AssignmentDraftPromptBuilderTest {
 
         assertThat(prompt.user()).contains(notation, "grading reads the notation only from the question",
                 "include a question asking for each required type");
-        assertThat(prompt.system()).contains("choosing the SWR or SWD profile counts as that requirement");
+        assertThat(prompt.system()).contains("choosing the SWR or SWD profile counts as that requirement",
+                "in steps of 0.1", "never 0.77");
     }
 }
