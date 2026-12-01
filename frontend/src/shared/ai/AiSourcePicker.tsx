@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { fetchApi } from "@/shared/api/client";
 import { Alert, Button, Dialog, Pill, cx } from "@/shared/ui";
-import { PROVIDER_LABEL, formatTokens, maskHint } from "./format";
+import { PROVIDER_LABEL, describeSourceReason, formatTokens, maskHint } from "./format";
 import type { SourceChoice, SourceOption } from "./types";
 import { msg } from "@/i18n/msg";
 
@@ -117,7 +117,7 @@ export function AiSourcePicker({
       )}
       {preferred && !preferred.available && (
         <Alert tone="warning" role="status">
-          {msg("shared.ai.AiSourcePicker.defaultSource")}{label(preferred)} {msg("shared.ai.AiSourcePicker.isNotUsable")}{preferred.reason ? `: ${preferred.reason}` : ""}{msg("shared.ai.AiSourcePicker.chooseAnotherSourceForThis")}</Alert>
+          {msg("shared.ai.AiSourcePicker.defaultSource")}{label(preferred)} {msg("shared.ai.AiSourcePicker.isNotUsable")}{preferred.reason ? `: ${describeSourceReason(preferred.reason)}` : ""}{msg("shared.ai.AiSourcePicker.chooseAnotherSourceForThis")}</Alert>
       )}
       {error && (
         <Alert tone="danger" role="alert">
@@ -198,7 +198,7 @@ function SourceRow({
         {!shared && option.available && msg("shared.ai.AiSourcePicker.notLimitedByTheSchool")}
         {option.available && estimatedTokens !== undefined && msg("shared.ai.AiSourcePicker.aboutTokens", { value: String(formatTokens(estimatedTokens)) })}
       </span>
-      {!option.available && option.reason && <span className="text-xs text-warning">{option.reason}</span>}
+      {!option.available && option.reason && <span className="text-xs text-warning">{describeSourceReason(option.reason)}</span>}
     </button>
   );
 }

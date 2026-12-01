@@ -1,5 +1,22 @@
 import type { AiProvider } from "./types";
 import { formatNumber } from "@/i18n/number";
+import { msg } from "@/i18n/msg";
+
+// Backend trả lý do nguồn AI bằng câu tiếng Việt cố định, không có code: dịch theo câu đó.
+const SOURCE_REASON_KEYS: Record<string, string> = {
+  "Chưa lưu khóa API cho nhà cung cấp này": "shared.ai.AiSourcePicker.noPersonalKey",
+  "API của trường chưa được bật": "shared.ai.AiSourcePicker.schoolApiOff",
+  "API của trường chưa được cấu hình hạn mức": "shared.ai.AiSourcePicker.schoolQuotaMissing",
+  "Bạn không được dùng API của trường": "shared.ai.AiSourcePicker.schoolApiNotAllowed",
+  "Đã hết hạn mức hôm nay": "shared.ai.AiSourcePicker.quotaUsedUp",
+};
+
+/** Lý do một nguồn AI không dùng được, theo ngôn ngữ giao diện. */
+export function describeSourceReason(reason: string | null | undefined): string | null {
+  if (!reason) return null;
+  const key = SOURCE_REASON_KEYS[reason];
+  return key ? msg(key) : msg("shared.ai.AiSourcePicker.sourceUnavailable");
+}
 
 export const PROVIDERS: AiProvider[] = ["GEMINI", "OPENAI", "CLAUDE"];
 

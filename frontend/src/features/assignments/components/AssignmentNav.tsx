@@ -54,7 +54,7 @@ export function AssignmentNav() {
       </div>
       <nav aria-label={msg("assignments.components.assignmentNav.assignmentParts")} className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
         {!outline && <span className={cx("px-2.5 py-2 text-[13px] text-muted", FADE_LABEL)}>{msg("assignments.components.assignmentNav.loading")}</span>}
-        {outline && (
+        {outline?.entries && (
           <Card padding="none" className="flex flex-col p-1 shadow-xs">
           <div className={cx(WHEN_OPEN, "flex items-center justify-between gap-2 border-b border-line py-1 pr-1 pl-2.5")}>
             <span className="text-xs font-semibold tracking-[.04em] text-muted uppercase">{msg("assignments.components.assignmentNav.questions")}</span>

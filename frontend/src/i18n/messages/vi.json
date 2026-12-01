@@ -521,6 +521,8 @@
         "noMatchingClasses": "Không có lớp phù hợp."
       },
       "ClassRoutes": {
+        "backToMyClasses": "Về lớp của tôi",
+        "classUnavailable": "Không tìm thấy lớp hoặc bạn không có quyền truy cập.",
         "theDataHasChangedThe": "Dữ liệu đã thay đổi. Đã tải lại thông tin mới nhất; vui lòng kiểm tra trước khi tiếp tục.",
         "youHaveNotBeenAssigned": "Bạn chưa được giao quản lý môn"
       },
@@ -1172,6 +1174,7 @@
         "references3Files2Mb": "Tham khảo: 3 tệp, 2 MB/tệp. Mẫu đề: 1 DOCX, 20 MB."
       },
       "AiDraftDialog": {
+        "cancelBeforeSending": "Bạn có thể hủy soạn đề trong biểu mẫu này trước khi gửi yêu cầu.",
         "reviewTemplateDraft": "Đề được tạo từ mẫu. Kiểm tra câu hỏi và rubric trước khi áp dụng.",
         "draftFailed": "Tạo bản nháp thất bại",
         "linkedDraftStale": "Đề đã thay đổi sau khi agent lưu đề xuất. Hãy yêu cầu agent đọc phiên bản mới và tạo lại đề xuất.",
@@ -1444,6 +1447,10 @@
         "penaltyOnlyHint": "Tiêu chí chỉ nêu trường hợp bị trừ. Hãy ghi rõ bài phải có gì để được điểm, ví dụ “Có ít nhất một quan hệ include/extend, vẽ nét đứt”; nếu không, AI có thể cho điểm cả khi bài không có phần này."
       },
       "ScheduleForm": {
+        "classWithoutGroup": "Lớp chưa có nhóm. Hãy tạo nhóm trong mục Nhóm của lớp trước khi công bố.",
+        "groupWithoutLeader": "Hãy chỉ định trưởng nhóm cho từng nhóm trước khi công bố.",
+        "groupWithoutMember": "Hãy thêm thành viên vào từng nhóm trước khi công bố.",
+        "groupsNotReady": "Hãy kiểm tra các nhóm của lớp trước khi công bố.",
         "date": "{label} (ngày)",
         "time": "{label} (giờ)",
         "missingDeadline": "Thiếu hạn nộp",
@@ -1493,6 +1500,7 @@
         "removeFile": "Bỏ tệp"
       },
       "RubricImportDialog": {
+        "invalidDocx": "Tệp DOCX bị hỏng hoặc sai cấu trúc. Hãy chọn tệp Word (.docx) hợp lệ.",
         "title": "Nhập rubric từ tệp",
         "intro": "Dùng tệp theo mẫu \"Tải rubric (DOCX)\": mỗi phần một dòng tên phần rồi bảng Mục chấm | Điểm. Tối đa 20 MB; tệp chỉ đọc, không lưu.",
         "replaceNote": "Rubric của các phần có trong tệp sẽ được thay bằng nội dung trong tệp; bảng để trống nghĩa là phần đó không có mục chấm. Phần không có trong tệp và rubric đã khóa giữ nguyên.",
@@ -1547,6 +1555,7 @@
     },
     "pages": {
       "AssignmentFormPage": {
+        "sessionSaveBlocked": "Không xác thực được phiên làm việc. Hãy sao chép nội dung chưa lưu trước khi tải lại trang, rồi đăng nhập nếu được yêu cầu.",
         "pointsPerItemCanHave": "Điểm mỗi mục tối đa 2 chữ số thập phân",
         "wholeAssignment": "Toàn bài",
         "theRubricsTotalPointsMust": "Tổng điểm của rubric phải lớn hơn 0",
@@ -1717,7 +1726,7 @@
     },
     "pages": {
       "AssignmentWorkspacePage": {
-        "theWorkIsOpenElsewhere": "Bài đang mở ở nơi khác, bản đang sửa chưa lưu",
+        "theWorkIsOpenElsewhere": "Một tab khác đã lưu bản mới hơn. Bạn có thể sao chép phần đã sửa ở tab này trước khi mở bản mới nhất.",
         "connectionLostNotSaved": "Mất kết nối, chưa lưu",
         "notSaved": "Chưa lưu: {value}",
         "assignment": "Bài tập",
@@ -1735,7 +1744,8 @@
         "downloadDocx": "Tải DOCX",
         "importDocx": "Nhập DOCX",
         "submit": "Nộp bài",
-        "reload": "Tải lại",
+        "discardAndLoadLatest": "Bỏ chỉnh sửa ở tab này và mở bản mới nhất",
+        "emptySubmission": "Bạn chưa nhập câu trả lời. Nếu xác nhận, bài nộp sẽ trống.",
         "submittedAt": "Đã nộp lúc ",
         "viewOnly": " · chỉ xem",
         "pastDeadline": "Đã quá hạn",
@@ -1748,6 +1758,7 @@
         "restoredTheUnsavedVersionOn": "Đã khôi phục bản chưa lưu trên thiết bị này"
       },
       "StudentAssignmentDetailPage": {
+        "submissionClosed": "Bài tập đã hết thời gian nhận bài.",
         "practice": "Luyện tập",
         "group": "Nhóm",
         "individual": "Cá nhân",
@@ -2266,6 +2277,9 @@
         "notAvailableYet": "Chưa khả dụng",
         "personalApi": "API cá nhân",
         "schoolApi": "API trường",
+        "agent": "Tác nhân",
+        "noAiTask": "Không gửi yêu cầu AI",
+        "sourceUnavailable": "Không xác định được nguồn AI",
         "run": "Lần {versionNo} · {value}",
         "createdAt": "Tạo lúc ",
         "previousProposals": "Đề xuất trước đó",
@@ -2453,6 +2467,7 @@
         "close": "Đóng"
       },
       "MemberContributionPanel": {
+        "next": "Sau",
         "memberScores": "Điểm thành viên",
         "groupScore": "Điểm nhóm: ",
         "notGraded": "Chưa chấm",
@@ -2594,6 +2609,8 @@
         "didNotCompleteTheAssigned": "Không hoàn thành phần được giao hoặc không có đóng góp được xác nhận."
       },
       "format": {
+        "assignmentOpen": "Bài còn nhận bài nộp. Chỉ được chấm và công bố điểm sau khi đóng nhận bài.",
+        "assignmentReadOnly": "Bài tập này chỉ cho phép xem bài nộp.",
         "enterAReasonWhenAdding": "Nhập lý do khi cộng hoặc trừ điểm.",
         "theClassIsArchivedOr": "Lớp đã lưu trữ hoặc chưa mở. Bạn chỉ có thể xem điểm; nội dung đang sửa vẫn được giữ.",
         "theSubmissionHasChangedOpen": "Bài nộp đã thay đổi. Mở bài nộp hiện tại để kiểm tra trước khi chấm tiếp; nội dung bạn đang sửa vẫn được giữ.",
@@ -2711,6 +2728,7 @@
   "groupdocs": {
     "components": {
       "groupDocNav": {
+        "backToClasses": "Về danh sách lớp",
         "assignmentParts": "Các phần của bài"
       },
       "GroupProgressCard": {
@@ -2719,12 +2737,14 @@
         "sections": "Các mục"
       },
       "OpenGroupWorkButton": {
+        "submissionReceipt": "Biên nhận nộp bài",
         "submission": "Bài nộp",
         "submittedLate": "Nộp trễ",
         "submitted": "Đã nộp",
         "openGroupDocument": "Mở tài liệu nhóm"
       },
       "SectionDialogs": {
+        "unfinishedSectionsOmitted": "Các phần chưa hoàn thành sẽ không có trong bản nộp.",
         "theDataJustChangedPlease": "Dữ liệu vừa thay đổi, hãy tải lại.",
         "couldNotAssignTheSection": "Không giao được mục.",
         "assignSection": "Giao mục",
@@ -2734,7 +2754,6 @@
         "deselectMember": "Bỏ chọn thành viên",
         "assigningItToSomeoneElse": "Giao phần này cho người khác sẽ thu hồi quyền giữ phần và xóa bản nháp chưa hoàn tất của người đang giữ.",
         "unclaimed": "Chưa ai nhận",
-        "cannotSubmitYetBecauseSome": "Chưa nộp được vì còn mục chưa xong.",
         "couldNotSubmitPleaseTry": "Không nộp được, thử lại sau.",
         "submitGroupDocument": "Nộp tài liệu nhóm?",
         "back": "Quay lại",
@@ -2773,6 +2792,7 @@
       "status": {
         "notStarted": "Chưa làm",
         "inProgress": "Đang làm",
+        "done": "Xong",
         "unclaimed": "Chưa ai nhận",
         "you": "Bạn",
         "member": "Thành viên"
@@ -2780,6 +2800,7 @@
     },
     "pages": {
       "GroupSectionEditorPage": {
+        "completeSection": "Xong",
         "theDataJustChangedPlease": "Dữ liệu vừa thay đổi, hãy tải lại.",
         "youNoLongerHoldSection": "Bạn không còn giữ mục {value} (đã được nhả hoặc giao cho người khác); phần chưa lưu không được giữ.",
         "groupDocumentNotFound": "Không tìm thấy tài liệu nhóm.",
@@ -2803,6 +2824,7 @@
         "importDocxIntoSection": "Nhập DOCX vào mục “{title}”"
       },
       "GroupWorkspacePage": {
+        "reviewSection": "Kiểm tra phần này trước khi nộp.",
         "groupDocumentNotFound": "Không tìm thấy tài liệu nhóm.",
         "couldNotLoadTheGroup": "Không tải được tài liệu nhóm.",
         "assignment": "Bài tập",
@@ -3861,6 +3883,8 @@
         "onlyStudentsTakeQuizPractice": "Chỉ sinh viên làm Quiz Practice.",
         "thisAttemptHasNoSuggested": "Lượt này không có mức trừ gợi ý.",
         "theDeductionMustBeGreater": "Điểm trừ phải lớn hơn 0, không quá điểm gốc, tối đa 2 chữ số thập phân.",
+        "classArchived": "Lớp đã lưu trữ. Bạn chỉ có thể xem kết quả quiz.",
+        "answerInvalid": "Có lựa chọn không hợp lệ. Với câu hỏi chọn một, chỉ chọn một phương án.",
         "min": "{minutes} phút",
         "attemptsUnlimited": "{used} lượt · không giới hạn",
         "attempts": "{used} / {max} lượt",
@@ -4179,6 +4203,26 @@
         "explanationOptional": "Giải thích (tùy chọn)"
       },
       "QuestionImportDialog": {
+        "rowErrors": {
+          "type": "Chọn MCQ_SINGLE hoặc MCQ_MULTI làm loại câu hỏi.",
+          "difficulty": "Chọn EASY, MEDIUM hoặc HARD làm độ khó.",
+          "points": "Nhập điểm lớn hơn 0 và không quá 9.999,99, với tối đa hai chữ số thập phân.",
+          "duplicateQuestion": "Câu hỏi trùng với một câu khác trong tệp hoặc trong ngân hàng câu hỏi.",
+          "stemRequired": "Nhập nội dung câu hỏi.",
+          "optionCount": "Cần 2–6 lựa chọn.",
+          "optionIdInvalid": "Mã lựa chọn không hợp lệ.",
+          "optionIdDuplicate": "Mã lựa chọn không được trùng.",
+          "optionEmpty": "Nhập nội dung cho từng lựa chọn.",
+          "optionDuplicate": "Nội dung các lựa chọn không được trùng.",
+          "answerUnknown": "Đáp án đúng phải là một lựa chọn của câu.",
+          "answerCount": "Nhập đúng một đáp án cho câu một đáp án, hoặc ít nhất một đáp án cho câu nhiều đáp án.",
+          "tagCount": "Dùng tối đa 10 thẻ.",
+          "tagLength": "Mỗi thẻ tối đa 50 ký tự.",
+          "stemLength": "Nội dung câu hỏi tối đa 20.000 ký tự.",
+          "explanationLength": "Giải thích tối đa 20.000 ký tự.",
+          "optionLength": "Mỗi lựa chọn tối đa 20.000 ký tự.",
+          "invalid": "Hãy kiểm tra dữ liệu trong dòng này."
+        },
         "filesCanBeAtMost": "Tệp tối đa 5 MB.",
         "importQuestionsFromExcel": "Nhập câu hỏi từ Excel",
         "import": "Nhập ",
@@ -4292,6 +4336,7 @@
     },
     "model": {
       "labels": {
+        "quizQuestionsLockedByAttempts": "Quiz này đã có lượt làm. Hãy tạo phiên bản mới để sửa câu hỏi.",
         "singleAnswer": "Một đáp án",
         "multipleAnswers": "Nhiều đáp án",
         "easy": "Dễ",
@@ -4444,6 +4489,7 @@
         "importedQuestionsAsDraft": "Đã nhập {created} câu ở trạng thái Nháp."
       },
       "QuizDetailPage": {
+        "addDrawRuleBeforePublishing": "Hãy thêm ít nhất một quy tắc sinh đề trước khi phát hành.",
         "theConfigurationIsInvalid": "Cấu hình chưa hợp lệ.",
         "pointsPerQuestionMustBe": "Điểm mỗi câu phải lớn hơn 0, tối đa 2 chữ số thập phân.",
         "changesSaved": "Đã lưu thay đổi",
@@ -4785,6 +4831,12 @@
     },
     "ai": {
       "AiSourcePicker": {
+        "noPersonalKey": "Chưa lưu khóa API cho nhà cung cấp này",
+        "schoolApiOff": "API của trường chưa được bật",
+        "schoolQuotaMissing": "API của trường chưa được cấu hình hạn mức",
+        "schoolApiNotAllowed": "Bạn không được dùng API của trường",
+        "quotaUsedUp": "Đã hết hạn mức hôm nay",
+        "sourceUnavailable": "Nguồn này hiện không dùng được",
         "couldNotLoadTheAi": "Không tải được danh sách nguồn AI, thử lại sau.",
         "chooseAiSource": "Chọn nguồn AI",
         "cancel": "Hủy",
@@ -4829,12 +4881,17 @@
     },
     "api": {
       "client": {
+        "networkRequestFailed": "Không thể kết nối. Hãy kiểm tra mạng và thử lại.",
         "theSystemIsBusyPlease": "Hệ thống tạm bận, vui lòng thử lại sau"
       },
       "messages": {
         "couldNotLoadDataPlease": "Không thể tải dữ liệu. Vui lòng thử lại."
       },
       "errorMessages": {
+        "fileEmpty": "Tệp rỗng. Hãy chọn tệp có nội dung.",
+        "submissionEmpty": "Hãy hoàn thành một phần có nội dung bài làm trước khi nộp.",
+        "requiredDiagramsMissing": "Bản nộp còn thiếu sơ đồ bắt buộc.",
+        "diagramEmpty": "Một sơ đồ trong bản nộp đang trống.",
         "notFound": "Không tìm thấy hoặc bạn không có quyền truy cập.",
         "invalidRequest": "Yêu cầu không hợp lệ. Kiểm tra thông tin rồi thử lại.",
         "settingDependency": "Cài đặt này phụ thuộc vào cài đặt khác. Hãy đặt mục cần thiết trước khi bật, và tắt mục đang bật trước khi xóa mục nó cần.",
@@ -5192,6 +5249,8 @@
         "reloadPage": "Tải lại trang"
       },
       "Pagination": {
+        "page": "Trang {page}",
+        "nextPage": "Trang sau",
         "records": "bản ghi",
         "no": "Không có {itemLabel}",
         "showingOf": "Hiển thị {value}–{value2} trong {value3} {itemLabel}",

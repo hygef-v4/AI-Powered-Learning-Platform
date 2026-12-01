@@ -99,7 +99,14 @@ async function sendRequest(path: string, init: RequestInit): Promise<Response> {
   if (!SAFE_METHODS.has(method) && csrf && !headers.has(CSRF_HEADER)) {
     headers.set(CSRF_HEADER, csrf);
   }
-  return fetch(path, { ...init, headers, credentials: "include" });
+  try {
+    return await fetch(path, { ...init, headers, credentials: "include" });
+  } catch (error) {
+    if (error instanceof TypeError && !init.signal?.aborted) {
+      throw new TypeError(msg("shared.api.client.networkRequestFailed"), { cause: error });
+    }
+    throw error;
+  }
 }
 
 async function fetchResponse(path: string, init: RequestInit = {}): Promise<Response> {

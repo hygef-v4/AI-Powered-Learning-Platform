@@ -79,7 +79,7 @@ export function Pagination({ page, pageSize, total, onPageChange, itemLabel = ms
               <button
                 key={item}
                 type="button"
-                aria-label={`Trang ${item + 1}`}
+                aria-label={msg("shared.ui.Pagination.page", { page: NUMBER.format(item + 1) })}
                 aria-current={item === page ? "page" : undefined}
                 onClick={() => onPageChange(item)}
                 className={cx(BOX, item === page ? "bg-primary-soft font-mono text-ink" : "font-mono text-muted hover:bg-sunken hover:text-ink")}
@@ -91,7 +91,7 @@ export function Pagination({ page, pageSize, total, onPageChange, itemLabel = ms
           )}
           <button
             type="button"
-            aria-label="Trang sau"
+            aria-label={msg("shared.ui.Pagination.nextPage")}
             disabled={page >= count - 1}
             onClick={() => onPageChange(page + 1)}
             className={cx(BOX, "text-body hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-35")}
