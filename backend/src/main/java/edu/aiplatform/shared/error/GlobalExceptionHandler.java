@@ -15,6 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 
 /** Đổi lỗi thành Problem Detail kèm {@code code}; không lộ stack trace hay chi tiết nội bộ. */
 @RestControllerAdvice
@@ -39,6 +40,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ProblemDetail handleUploadSize(MaxUploadSizeExceededException e) {
         return buildProblem(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "Tệp vượt dung lượng cho phép");
+    }
+
+    /** Multipart không đọc được (ví dụ tên tệp có ký tự NUL) là lỗi của request, không phải lỗi máy chủ. */
+    @ExceptionHandler(MultipartException.class)
+    ProblemDetail handleMultipart(MultipartException e) {
+        return buildProblem(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Dữ liệu yêu cầu không hợp lệ");
     }
 
     /** Redis hoặc database không khả dụng: trả "hệ thống tạm bận", không lộ chi tiết (BR-U01-94, 95; NFR-U01-40, 41). */
