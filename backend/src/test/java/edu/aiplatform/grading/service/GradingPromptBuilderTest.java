@@ -233,7 +233,9 @@ class GradingPromptBuilderTest {
                         "never add notation criteria the rubric does not state",
                         "Grade notation strictly with the guide below",
                         "a solid <<include>> or <<extend>> edge does not satisfy a dashed-line requirement",
-                        "Differences the guide marks MAY or REVIEW never lose points",
+                        "A MAY difference loses no points unless the rubric explicitly requires that notation",
+                        "Do not deduct based on a REVIEW rule",
+                        "cite the source when the guide gives the rule no ID",
                         "'hình X trong Y' means shape X lies inside shape Y", "'…(đã cắt)' it is incomplete")
                 .doesNotContain("Payment Gateway", "date and time slot", "recurring flow",
                         "Read an edge from left to right",

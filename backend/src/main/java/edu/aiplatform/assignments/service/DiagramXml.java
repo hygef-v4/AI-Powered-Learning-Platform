@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 import org.w3c.dom.Document;
@@ -53,6 +54,15 @@ final class DiagramXml {
     private static final Set<String> FILLABLE_MARKERS = Set.of("classic", "classicThin", "block", "blockThin",
             "async", "oval", "circle", "diamond", "diamondThin", "doubleBlock");
 
+    private static final Pattern MULTIPLICITY = Pattern.compile("(?:\\d+|\\*|[mMnN])(?:\\s*\\.\\.\\s*(?:\\d+|\\*))?");
+    private static final Pattern LABEL_ITALICS = Pattern.compile(
+            "<(?:i|em)(?:\\s|>)|font-style\\s*:\\s*italic", Pattern.CASE_INSENSITIVE);
+    private static final Pattern LABEL_UNDERLINE = Pattern.compile(
+            "<u(?:\\s|>)|text-decoration\\s*:[^;<\"]*underline", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MESSAGE_FRAME = Pattern.compile(
+            "^(?:alt|opt|loop|break|par|ref|critical|strict|seq|neg|assert|ignore|consider)(?:\\b|$)",
+            Pattern.CASE_INSENSITIVE);
+
     private DiagramXml() {
     }
 
@@ -77,7 +87,13 @@ final class DiagramXml {
         try {
             int count = 0;
             for (Element model : listGraphModels(xml)) {
-                count += listCells(model).size();
+                NodeList cells = model.getElementsByTagNameNS("*", "mxCell");
+                for (int index = 0; index < cells.getLength(); index++) {
+                    Element cell = (Element) cells.item(index);
+                    if ("1".equals(cell.getAttribute("vertex")) || "1".equals(cell.getAttribute("edge"))) {
+                        count++;
+                    }
+                }
             }
             return count;
         } catch (IllegalArgumentException e) {
@@ -171,7 +187,12 @@ final class DiagramXml {
                     out.append(" \"").append(clean(page)).append('"');
                 }
                 out.append(":\n");
-                List<Cell> cells = listCells(models.get(i));
+                var model = models.get(i);
+                List<Cell> parsed = listCells(model);
+                List<Cell> cells = visibleCells(model, parsed);
+                if (cells.size() < parsed.size()) {
+                    out.append("(có phần tử ẩn hoặc chưa xác định được khả năng hiển thị)\n");
+                }
                 Set<String> edgeIds = new HashSet<>();
                 cells.stream().filter(Cell::edge).forEach(c -> edgeIds.add(c.id()));
                 // Nhãn đầu đường nối (multiplicity, role) là hình con có parent là đường nối: gắn vào đường, không in riêng.
@@ -190,9 +211,13 @@ final class DiagramXml {
                     vertices.putIfAbsent(cell.id(), cell);
                 }
                 Map<String, String> containers = mapContainers(shapes);
+                List<Cell> frames = shapes.stream().filter(DiagramXml::isMessageFrame).toList();
                 for (Cell cell : cells) {
+                    int lineStart = out.length();
                     if (cell.edge()) {
-                        appendEdge(out, cell, vertices, edgeLabels.getOrDefault(cell.id(), List.of()));
+                        appendEdge(out, cell, vertices, edgeIds, edgeLabels.getOrDefault(cell.id(), List.of()));
+                        out.append(" [cạnh ").append(clean(cell.id())).append(']');
+                        appendMessageEvidence(out, cell, vertices, frames);
                     } else if (vertices.get(cell.id()) == cell) {
                         // Hình không có shape trong style là hình chữ nhật mặc định của Draw.io (thường là system boundary).
                         out.append("- hình ").append(cell.id())
@@ -204,12 +229,13 @@ final class DiagramXml {
                         if (!cell.label().isEmpty()) {
                             out.append(": ").append(cell.label());
                         }
+                        appendShapeEvidence(out, cell, vertices);
                     } else {
                         continue;
                     }
                     out.append('\n');
                     if (out.length() > maxChars) {
-                        out.setLength(maxChars);
+                        out.setLength(Math.min(maxChars, lineStart));
                         return out.append("\n…(đã cắt)").toString();
                     }
                 }
@@ -225,7 +251,8 @@ final class DiagramXml {
      * đầu "Item" [b]: mũi tên mở, nhãn 0..*): contains}. Nhãn con x ≤ −0,6 thuộc đầu nguồn, x ≥ 0,6 thuộc đầu đích,
      * còn lại ghép với nhãn giữa.
      */
-    private static void appendEdge(StringBuilder out, Cell edge, Map<String, Cell> vertices, List<Cell> labels) {
+    private static void appendEdge(StringBuilder out, Cell edge, Map<String, Cell> vertices, Set<String> edgeIds,
+            List<Cell> labels) {
         List<String> sourceLabels = new ArrayList<>();
         List<String> targetLabels = new ArrayList<>();
         List<String> middleLabels = new ArrayList<>();
@@ -244,8 +271,8 @@ final class DiagramXml {
                 middleLabels.add(label.label());
             }
         }
-        String source = formatEndpoint(edge.source(), vertices);
-        String target = formatEndpoint(edge.target(), vertices);
+        String source = formatEndpoint(edge.source(), vertices, edgeIds);
+        String target = formatEndpoint(edge.target(), vertices, edgeIds);
         out.append("- nối ").append(source).append(" — ").append(target)
                 .append(" (").append(edge.isDashed() ? "nét đứt" : "nét liền");
         boolean sourceShown = appendEdgeEnd(out, source, describeMarker(edge.style(), true), sourceLabels);
@@ -287,9 +314,15 @@ final class DiagramXml {
      * Tên một đầu đường nối. Đầu không gắn hình ghi rõ; đầu gắn vào hình con không nhãn (như thanh kích hoạt trong
      * lifeline) lấy nhãn của hình cha gần nhất có nhãn.
      */
-    private static String formatEndpoint(String id, Map<String, Cell> vertices) {
+    private static String formatEndpoint(String id, Map<String, Cell> vertices, Set<String> edgeIds) {
         if (id == null || id.isBlank()) {
             return "(không gắn hình)";
+        }
+        if (edgeIds.contains(id)) {
+            return "cạnh [" + clean(id) + "]";
+        }
+        if (!vertices.containsKey(id)) {
+            return clean(id) + " (không thấy hình)";
         }
         Cell named = vertices.get(id);
         for (int depth = 0; named != null && named.label().isEmpty() && depth < MAX_PARENT_DEPTH; depth++) {
@@ -300,6 +333,255 @@ final class DiagramXml {
         }
         String text = '"' + named.label().replace("\"", "\\\"") + "\" [" + named.id() + "]";
         return named.id().equals(id) ? text : text + " qua hình con " + id;
+    }
+
+    // Cell không phải hình vẫn có thể là layer. Lần theo parent để loại cả nội dung của layer ẩn.
+    private static List<Cell> visibleCells(Element model, List<Cell> cells) {
+        Map<String, String> parents = new HashMap<>();
+        Set<String> hidden = new HashSet<>();
+        NodeList all = model.getElementsByTagNameNS("*", "mxCell");
+        for (int i = 0; i < all.getLength(); i++) {
+            Element cell = (Element) all.item(i);
+            String id = cell.getAttribute("id");
+            if (cell.getParentNode() instanceof Element wrapper
+                    && ("UserObject".equals(readNodeName(wrapper)) || "object".equals(readNodeName(wrapper)))) {
+                id = wrapper.getAttribute("id");
+            }
+            parents.put(id, cell.getAttribute("parent"));
+            if ("0".equals(cell.getAttribute("visible"))) {
+                hidden.add(id);
+            }
+        }
+        if (hidden.isEmpty()) {
+            return cells;
+        }
+        return cells.stream().filter(cell -> !hasHiddenParent(cell.id(), parents, hidden)).toList();
+    }
+
+    private static boolean hasHiddenParent(String id, Map<String, String> parents, Set<String> hidden) {
+        for (int depth = 0; id != null && !id.isBlank() && depth <= MAX_PARENT_DEPTH; depth++) {
+            if (hidden.contains(id)) {
+                return true;
+            }
+            id = parents.get(id);
+        }
+        // Cây quá sâu hoặc có vòng lặp không chứng minh được cell đang hiển thị.
+        return id != null && !id.isBlank();
+    }
+
+    private static boolean isLifeline(Cell cell) {
+        return "umlLifeline".equals(cell.shape());
+    }
+
+    private static boolean isMessageFrame(Cell cell) {
+        return ("umlFrame".equals(cell.shape()) || "frame".equals(cell.shape()))
+                && MESSAGE_FRAME.matcher(cell.label()).find();
+    }
+
+    private static boolean hasLifeline(Cell cell, Map<String, Cell> vertices) {
+        for (int depth = 0; cell != null && depth <= MAX_PARENT_DEPTH; depth++) {
+            if (isLifeline(cell)) {
+                return true;
+            }
+            cell = vertices.get(cell.parent());
+        }
+        return false;
+    }
+
+    private static void appendMessageEvidence(StringBuilder out, Cell edge, Map<String, Cell> vertices,
+            List<Cell> frames) {
+        Cell source = vertices.get(edge.source());
+        Cell target = vertices.get(edge.target());
+        if (!hasLifeline(source, vertices) && !hasLifeline(target, vertices)) {
+            return;
+        }
+        Position departure = messageEnd(edge, source, true, vertices);
+        Position arrival = messageEnd(edge, target, false, vertices);
+        if (departure == null || arrival == null) {
+            out.append(" [chưa rõ thứ tự dọc]");
+            return;
+        }
+        out.append(" [y nguồn/đích ").append(formatCoordinate(departure.y())).append('/')
+                .append(formatCoordinate(arrival.y()));
+        String frame = findMessageFrame(edge, frames, vertices, departure, arrival);
+        if (!frame.isEmpty()) {
+            out.append(", khung ").append(clean(frame));
+        }
+        out.append(']');
+    }
+
+    private static Position messageEnd(Cell edge, Cell vertex, boolean source, Map<String, Cell> vertices) {
+        String prefix = source ? "exit" : "entry";
+        Double y = finiteNumber(edge.style().get(prefix + "Y"));
+        if (vertex == null && (source ? edge.source() : edge.target()).isBlank() && edge.geometry() != null) {
+            for (Element point : listChildren(edge.geometry(), "mxPoint")) {
+                if ((source ? "sourcePoint" : "targetPoint").equals(point.getAttribute("as"))) {
+                    Double x = finiteNumber(point.getAttribute("x"));
+                    Double pointY = finiteNumber(point.getAttribute("y"));
+                    double[] parent = pageBounds(vertices.get(edge.parent()), vertices, 0);
+                    if (x != null && pointY != null && (parent != null || !vertices.containsKey(edge.parent()))) {
+                        return new Position(x + (parent == null ? 0 : parent[0]),
+                                pointY + (parent == null ? 0 : parent[1]));
+                    }
+                }
+            }
+        }
+        double[] box = pageBounds(vertex, vertices, 0);
+        if (box == null || y == null || y < 0 || y > 1) {
+            return null;
+        }
+        Double x = finiteNumber(edge.style().get(prefix + "X"));
+        return new Position(box[0] + (x == null ? Double.NaN : x) * box[2] + offset(edge.style().get(prefix + "Dx")),
+                box[1] + y * box[3] + offset(edge.style().get(prefix + "Dy")));
+    }
+
+    private static double[] pageBounds(Cell cell, Map<String, Cell> vertices, int depth) {
+        if (cell == null || cell.bounds() == null || depth > MAX_PARENT_DEPTH
+                || "1".equals(cell.style().get("flipV")) || "1".equals(cell.style().get("flipH"))
+                || offset(cell.style().get("rotation")) != 0) {
+            return null;
+        }
+        double[] box = cell.bounds().clone();
+        Cell parent = vertices.get(cell.parent());
+        boolean relative = cell.geometry() != null && "1".equals(cell.geometry().getAttribute("relative"));
+        if (parent == null) {
+            return relative ? null : box;
+        }
+        double[] parentBox = pageBounds(parent, vertices, depth + 1);
+        if (parentBox == null) {
+            return null;
+        }
+        if (relative) {
+            box[0] *= parentBox[2];
+            box[1] *= parentBox[3];
+            for (Element point : listChildren(cell.geometry(), "mxPoint")) {
+                if ("offset".equals(point.getAttribute("as"))) {
+                    box[0] += offset(point.getAttribute("x"));
+                    box[1] += offset(point.getAttribute("y"));
+                    break;
+                }
+            }
+        }
+        box[0] += parentBox[0];
+        box[1] += parentBox[1];
+        return box;
+    }
+
+    private static String findMessageFrame(Cell edge, List<Cell> frames, Map<String, Cell> vertices,
+            Position departure, Position arrival) {
+        Cell parent = vertices.get(edge.parent());
+        for (int depth = 0; parent != null && depth <= MAX_PARENT_DEPTH; depth++) {
+            if (isMessageFrame(parent)) {
+                return parent.id();
+            }
+            parent = vertices.get(parent.parent());
+        }
+        // shortcut: chưa kiểm đường gấp khúc có đi ra ngoài khung, ưu tiên parent hoặc giữ quan hệ chưa xác định.
+        if (frames.size() > MAX_CONTAINMENT_SHAPES || (edge.geometry() != null
+                && listChildren(edge.geometry(), "Array").stream().anyMatch(child -> "points".equals(child.getAttribute("as"))))) {
+            return "";
+        }
+        Cell best = null;
+        double smallest = Double.POSITIVE_INFINITY;
+        boolean ambiguous = false;
+        for (Cell candidate : frames) {
+            double[] box = pageBounds(candidate, vertices, 0);
+            if (box == null || !departure.inside(box) || !arrival.inside(box)) {
+                continue;
+            }
+            double size = area(box);
+            if (size < smallest) {
+                smallest = size;
+                ambiguous = false;
+                best = candidate;
+            } else if (size == smallest) {
+                ambiguous = true;
+            }
+        }
+        return best == null || ambiguous ? "" : best.id();
+    }
+
+    private static void appendShapeEvidence(StringBuilder out, Cell cell, Map<String, Cell> vertices) {
+        if (!cell.notation().isEmpty()) {
+            out.append(" [").append(cell.notation()).append(']');
+        }
+        Cell parent = vertices.get(cell.parent());
+        if (cell.bounds() != null && parent != null) {
+            if ("1".equals(cell.geometry().getAttribute("relative"))) {
+                out.append(" [vị trí tương đối x/y ").append(formatCoordinate(cell.bounds()[0])).append('/')
+                        .append(formatCoordinate(cell.bounds()[1])).append(']');
+            } else if ("table".equals(parent.shape()) || "tableRow".equals(parent.shape())
+                    || "tableLayout".equals(parent.style().get("childLayout"))) {
+                out.append(" [vị trí trong bảng x/y ").append(formatCoordinate(cell.bounds()[0])).append('/')
+                        .append(formatCoordinate(cell.bounds()[1])).append(']');
+            }
+        }
+        if ("text".equals(cell.shape()) && MULTIPLICITY.matcher(cell.label()).matches()) {
+            out.append(" [nhãn rời, chưa gắn đầu cạnh]");
+        }
+    }
+
+    private static String describeNotation(Map<String, String> style, String shape, String label) {
+        var notation = new ArrayList<String>(4);
+        Double fontStyle = finiteNumber(style.get("fontStyle"));
+        int fontBits = fontStyle == null ? 0 : fontStyle.intValue();
+        String prefix = label.substring(0, Math.min(label.length(), MAX_LABEL));
+        if ((fontBits & 2) != 0 || LABEL_ITALICS.matcher(prefix).find()) {
+            notation.add((fontBits & 2) != 0 ? "nhãn in nghiêng" : "nhãn có đoạn in nghiêng");
+        }
+        if ((fontBits & 4) != 0 || LABEL_UNDERLINE.matcher(prefix).find()) {
+            notation.add((fontBits & 4) != 0 ? "nhãn gạch chân" : "nhãn có đoạn gạch chân");
+        }
+        if ("line".equals(shape) && ("1".equals(style.get("dashed")) || "true".equals(style.get("dashed")))) {
+            notation.add("nét đứt");
+        }
+        if ("1".equals(style.get("rounded"))) {
+            notation.add("góc bo");
+        }
+        if ("swimlane".equals(shape) && style.containsKey("horizontal")) {
+            notation.add("horizontal=" + ("0".equals(style.get("horizontal")) ? "0" : "1"));
+        }
+        if ("partialRectangle".equals(shape)) {
+            notation.add("viền trên/phải/dưới/trái "
+                    + String.join("/", List.of(border(style, "top"), border(style, "right"),
+                            border(style, "bottom"), border(style, "left"))));
+        }
+        return String.join(", ", notation);
+    }
+
+    private static String border(Map<String, String> style, String side) {
+        String value = style.get(side);
+        return "0".equals(value) || "1".equals(value) ? value : "?";
+    }
+
+    private static Double finiteNumber(String value) {
+        if (value != null && !value.isBlank()) {
+            try {
+                double number = Double.parseDouble(value);
+                if (Double.isFinite(number) && Math.abs(number) <= 1_000_000_000) {
+                    return number;
+                }
+            } catch (NumberFormatException ignored) {
+                // Giá trị style do bài nộp cung cấp có thể không phải số.
+            }
+        }
+        return null;
+    }
+
+    private static double offset(String value) {
+        Double number = finiteNumber(value);
+        return number == null ? 0 : number;
+    }
+
+    private static String formatCoordinate(double value) {
+        double rounded = Math.rint(value * 100) / 100;
+        return rounded == Math.rint(rounded) ? Long.toString((long) rounded) : Double.toString(rounded);
+    }
+
+    private record Position(double x, double y) {
+        boolean inside(double[] box) {
+            return x >= box[0] && x <= box[0] + box[2] && y >= box[1] && y <= box[1] + box[3];
+        }
     }
 
     /** Các {@code mxGraphModel}: gốc là model, hoặc mỗi {@code diagram} của {@code mxfile} (giải nén nếu cần). */
@@ -402,9 +684,14 @@ final class DiagramXml {
                 label = wrapper.getAttribute("label");
             }
             String style = element.getAttribute("style");
+            String shape = resolveShape(style);
+            Map<String, String> properties = parseStyle(style);
+            List<Element> geometries = listChildren(element, "mxGeometry");
+            Element geometry = geometries.isEmpty() ? null : geometries.get(0);
             cells.add(new Cell(id, edge, element.getAttribute("source"), element.getAttribute("target"),
-                    clean(label), resolveShape(style), parseStyle(style), element.getAttribute("parent"),
-                    vertex ? readBounds(element) : null, vertex ? readRelativeX(element) : 0));
+                    clean(label), shape, properties, element.getAttribute("parent"),
+                    vertex ? readBounds(element) : null, vertex ? readRelativeX(element) : 0, geometry,
+                    vertex ? describeNotation(properties, shape, label) : ""));
         }
         return cells;
     }
@@ -482,9 +769,9 @@ final class DiagramXml {
     private static double[] readBounds(Element cell) {
         for (Element geometry : listChildren(cell, "mxGeometry")) {
             try {
-                double width = Double.parseDouble(geometry.getAttribute("width"));
-                double height = Double.parseDouble(geometry.getAttribute("height"));
-                return width > 0 && height > 0
+                Double width = finiteNumber(geometry.getAttribute("width"));
+                Double height = finiteNumber(geometry.getAttribute("height"));
+                return width != null && height != null && width > 0 && height > 0
                         ? new double[] {readCoordinate(geometry, "x"), readCoordinate(geometry, "y"), width, height}
                         : null;
             } catch (NumberFormatException e) {
@@ -496,7 +783,14 @@ final class DiagramXml {
 
     private static double readCoordinate(Element geometry, String name) {
         String value = geometry.getAttribute(name);
-        return value.isBlank() ? 0 : Double.parseDouble(value);
+        if (value.isBlank()) {
+            return 0;
+        }
+        Double coordinate = finiteNumber(value);
+        if (coordinate == null) {
+            throw new NumberFormatException("Invalid diagram coordinate");
+        }
+        return coordinate;
     }
 
     private static String resolveShape(String style) {
@@ -546,7 +840,8 @@ final class DiagramXml {
     }
 
     private record Cell(String id, boolean edge, String source, String target, String label, String shape,
-                Map<String, String> style, String parent, double[] bounds, double relativeX) {
+                Map<String, String> style, String parent, double[] bounds, double relativeX, Element geometry,
+                String notation) {
 
         boolean isDashed() {
             return "1".equals(style.get("dashed")) || "true".equals(style.get("dashed"));

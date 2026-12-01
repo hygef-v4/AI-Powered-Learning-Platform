@@ -505,6 +505,62 @@ class DocumentModelServiceTest {
     }
 
     @Test
+    void compactDiagramXmlShowsRenderedMessagePositionsAndContainingFrame() throws Exception {
+        String resource = "/ai-eval/grading/swd392-workshop-registration/diagrams/registration-sequence.xml";
+        String xml;
+        try (var fixture = getClass().getResourceAsStream(resource)) {
+            xml = new String(java.util.Objects.requireNonNull(fixture).readAllBytes(), StandardCharsets.UTF_8);
+        }
+        // Đảo vị trí cell của hai message, giữ tọa độ và cấu trúc của hình vẽ.
+        String sent = xml.substring(xml.indexOf("    <mxCell id=\"post\""), xml.indexOf("    <mxCell id=\"check-permission\""));
+        String denied = xml.substring(xml.indexOf("    <mxCell id=\"denied\""), xml.indexOf("    <mxCell id=\"persist\""));
+        String shuffled = xml.replace(sent, "SWAP-CELL").replace(denied, sent).replace("SWAP-CELL", denied);
+
+        String compact = service.compactDiagramXml(shuffled);
+        assertThat(compact).contains(
+                "[cạnh post] [y nguồn/đích 120/120]",
+                "[cạnh denied] [y nguồn/đích 264.5/264.5, khung permission-break]");
+        assertThat(compact.indexOf("[cạnh denied]")).isLessThan(compact.indexOf("[cạnh post]"));
+
+        String routed = denied.replace("<mxGeometry as=\"geometry\" relative=\"1\" y=\"0\" />",
+                "<mxGeometry as=\"geometry\" relative=\"1\"><Array as=\"points\">"
+                        + "<mxPoint x=\"400\" y=\"400\"/></Array></mxGeometry>");
+        assertThat(service.compactDiagramXml(shuffled.replace(denied, routed)))
+                .contains("[cạnh denied] [y nguồn/đích 264.5/264.5]")
+                .doesNotContain("[cạnh denied] [y nguồn/đích 264.5/264.5, khung permission-break]");
+
+        String withoutAnchor = shuffled.replace("entryY=0.54", "entryY=unknown");
+        assertThat(service.compactDiagramXml(withoutAnchor))
+                .contains("[cạnh denied] [chưa rõ thứ tự dọc]");
+    }
+
+    @Test
+    void compactDiagramXmlKeepsNotationAndEdgeReferencesAndReportsUnavailableEvidence() {
+        String xml = """
+                <mxGraphModel><root>
+                  <mxCell id="0"/>
+                  <mxCell id="layer" parent="0"/>
+                  <mxCell id="hidden" parent="0" visible="0"/>
+                  <mxCell id="a" vertex="1" parent="layer" value="&lt;i&gt;Booking&lt;/i&gt;"/>
+                  <mxCell id="b" vertex="1" parent="layer" value="Member" style="fontStyle=4;rounded=1;"/>
+                  <mxCell id="c" vertex="1" parent="layer" value="Receipt"/>
+                  <mxCell id="d" vertex="1" parent="hidden" value="Hidden evidence"/>
+                  <mxCell id="r" edge="1" parent="layer" source="a" target="b" style="endArrow=none;"/>
+                  <mxCell id="ac" edge="1" parent="layer" source="c" target="r" style="endArrow=none;dashed=1;"/>
+                  <mxCell id="unknown" edge="1" parent="layer" source="a" target="d" style="endArrow=none;"/>
+                  <mxCell id="number" vertex="1" parent="layer" value="0..*" style="text;"/>
+                </root></mxGraphModel>
+                """;
+
+        assertThat(service.compactDiagramXml(xml)).contains(
+                "có phần tử ẩn hoặc chưa xác định được khả năng hiển thị",
+                "Booking [nhãn có đoạn in nghiêng]", "Member [nhãn gạch chân, góc bo]",
+                "nối \"Receipt\" [c] — cạnh [r] (nét đứt",
+                "d (không thấy hình)", "0..* [nhãn rời, chưa gắn đầu cạnh]")
+                .doesNotContain("Hidden evidence");
+    }
+
+    @Test
     void compactDiagramXmlShowsWhichShapesLieInsideTheSystemBoundary() {
         // Khung system boundary thường chỉ nằm đè lên use case (cùng parent="1"), nên phải xét theo tọa độ.
         String model = "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>"
