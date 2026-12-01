@@ -200,6 +200,24 @@ class GroupProposalServiceTest {
     }
 
     @Test
+    void reducedMaximumBlocksAnotherAcceptanceAndAnOversizedDraftSubmission() {
+        UUID secondAccepted = students.get(2);
+        settings(true, 2, 2);
+        members(member(leader.accountId(), ProposalMember.Status.ACCEPTED, true),
+                member(secondAccepted, ProposalMember.Status.ACCEPTED, true),
+                member(invitee.accountId(), ProposalMember.Status.INVITED, false));
+        assertCode(() -> service.acceptInvitation(invitee, draft.id()), "PROPOSAL_FULL");
+        verify(proposals, never()).updateMember(eq(draft.id()), eq(invitee.accountId()), any(), anyBoolean(), any());
+
+        members(member(leader.accountId(), ProposalMember.Status.ACCEPTED, true),
+                member(secondAccepted, ProposalMember.Status.ACCEPTED, true),
+                member(invitee.accountId(), ProposalMember.Status.ACCEPTED, true));
+        assertCode(() -> service.submitProposal(leader, draft.id(), new VersionCommand(0L)), "PROPOSAL_FULL");
+        verify(proposals, never()).closeInvitations(any(), any(), any());
+        verify(proposals, never()).updateProposal(any());
+    }
+
+    @Test
     void submittingNeedsTheMinimumAndNotifiesTheTeacher() {
         members(member(leader.accountId(), ProposalMember.Status.ACCEPTED, true),
                 member(invitee.accountId(), ProposalMember.Status.INVITED, false));
