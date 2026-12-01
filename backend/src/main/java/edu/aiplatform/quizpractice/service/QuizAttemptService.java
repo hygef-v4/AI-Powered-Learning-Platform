@@ -13,6 +13,7 @@ import edu.aiplatform.quizpractice.model.AttemptSnapshot;
 import edu.aiplatform.quizpractice.repository.IQuizAttemptRepository;
 import edu.aiplatform.quizpractice.model.QuizAttempt;
 import edu.aiplatform.quizpractice.model.SubmitMode;
+import edu.aiplatform.quizzes.contract.QuestionType;
 import edu.aiplatform.quizzes.contract.QuizQuestionView;
 import edu.aiplatform.quizzes.contract.QuizStatus;
 import edu.aiplatform.quizzes.contract.QuizStudentView;
@@ -127,6 +128,19 @@ public class QuizAttemptService {
         }
         if (attempt.answerVersion() != answerVersion) {
             throw createVersionConflictError();
+        }
+        Set<UUID> multipleSelections = clean.entrySet().stream()
+                .filter(answer -> answer.getValue().size() > 1)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toSet());
+        if (!multipleSelections.isEmpty()) {
+            Set<UUID> multiChoiceQuestions = support.loadPaper(attempt).questions().stream()
+                    .filter(question -> question.type() == QuestionType.MCQ_MULTI)
+                    .map(QuizQuestionView::questionId)
+                    .collect(Collectors.toSet());
+            if (!multiChoiceQuestions.containsAll(multipleSelections)) {
+                throw ApiException.createBadRequest("ANSWER_INVALID", "Câu hỏi chỉ được chọn một phương án");
+            }
         }
         QuizAttempt saved = attempt.replaceAnswers(clean, now);
         if (!attempts.saveAnswers(saved, answerVersion)) {

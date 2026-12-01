@@ -626,6 +626,37 @@ class QuizPracticeServicesTest {
         assertThat(api(() -> teacherService.loadAttempt(teacher, classB, attemptId)).readStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    void rejectsMultipleSelectionsForSingleChoiceWithoutSaving() {
+        var taking = attemptsService.start(student, quizId, classA);
+        ApiException rejected = api(() -> attemptsService.saveAnswers(student, taking.attemptId(),
+                Map.of(q1, List.of("1", "2"), q2, List.of("1", "2")), 0));
+        assertThat(rejected.readStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(rejected.readCode()).isEqualTo("ANSWER_INVALID");
+        assertThat(attemptsService.saveAnswers(student, taking.attemptId(),
+                Map.of(q1, List.of("1"), q2, List.of("1", "2")), 0).answerVersion()).isEqualTo(1);
+    }
+
+    @Test
+    void archivedClassKeepsQuizPenaltyReadOnly() {
+        monitoring = true;
+        settings = new QuizSettings(false, false, null, null, true, true,
+                new LeavePenalty(0, new BigDecimal("0.5"), null, 5));
+        leaves(2);
+        var taking = attemptsService.start(student, quizId, classA);
+        attemptsService.saveAnswers(student, taking.attemptId(), Map.of(q1, List.of("1")), 0);
+        var submitted = attemptsService.submit(student, taking.attemptId());
+        when(classes.getClassRef(classA)).thenReturn(Optional.of(classRef(classA, ClassStatus.ARCHIVED)));
+
+        ApiException rejected = api(() -> teacherService.decidePenalty(teacher, classA, taking.attemptId(),
+                PenaltyDecision.APPLIED, BigDecimal.ONE, "Lý do"));
+        assertThat(rejected.readStatus()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(rejected.readCode()).isEqualTo("CLASS_ARCHIVED");
+        var review = teacherService.loadAttempt(teacher, classA, taking.attemptId()).result();
+        assertThat(review.score()).isEqualByComparingTo(submitted.score());
+        assertThat(review.penalty().decisionPending()).isTrue();
+    }
+
     private void leaves(int count) {
         Instant start = clock.instant().minusSeconds(600);
         List<ActivityInterval> intervals = java.util.stream.IntStream.range(0, count)
