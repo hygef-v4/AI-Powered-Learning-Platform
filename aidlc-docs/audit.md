@@ -17625,6 +17625,42 @@ có thể trích xuất ảnh ra cho từng diagram cùng với mô tả"
 
 ---
 
+## Đồng bộ mã và nguồn quy chuẩn chấm UML
+**Timestamp**: 2026-11-30T17:35:23Z
+**Requested by:** Quang Hung
+**User Input**: "vậy thêm reference vào từng luật trong guide và sửa lại các mã luật bị lệch giúp tôi, bổ sung các luật còn thiếu vào uml-grading-guide và đồng bộ mã luật với file skill gốc giúp tôi"
+**AI Response**: "Nâng guide lên v0.2.0, đồng bộ 150 mã từ SKILL.md gốc và thêm dẫn nguồn cho từng luật. Bổ sung các mô hình không có mã theo tên mục. Sửa câu viện dẫn trong GradingPromptBuilder để dùng nguồn khi luật gốc không có mã và áp dụng yêu cầu ghi rõ trong rubric. Kiểm đủ mã, không trùng, có nguồn và đúng bản classpath. 82 kiểm thử Maven offline đạt. Chưa chấm bằng model."
+**Context**: Construction, cập nhật tài nguyên hướng dẫn chấm của U09.
+
+---
+
+## Đặt tài liệu nguồn chấm UML ở gốc repo
+**Timestamp**: 2026-11-30T17:38:37Z
+**Requested by:** Quang Hung
+**User Input**: "thêm mấy cái nguồn reference vào 1 thư mục trong src code luôn" (đính kèm 3 PDF, 2 ZIP), sau đó "để ở ngoài cùng cũng đc"
+**AI Response**: "Chép cả năm tệp vào uml-grading-reference/ ở gốc repo, giữ nguyên tên và gắn đường dẫn tương đối từ guide. Kiểm năm liên kết, SHA-256 và nội dung classpath Maven."
+**Context**: Construction, tài liệu tham chiếu chấm UML của U09.
+
+---
+
+## Kế hoạch bổ sung bằng chứng XML cho chấm UML
+**Timestamp**: 2026-11-30T17:59:29Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi lập kế hoạch bổ sung xml tóm tắt để cover hết bộ skill"
+**AI Response**: "Lập kế hoạch U09 với 6 bước và ma trận đủ 150 mã, từ dựng mốc hiện tại đến giữ bằng chứng theo loại sơ đồ và so sánh eval. Dùng sequence Workshop làm ca mở đầu vì vị trí message nằm ở exitY/entryY. Kiểm đủ mã và các liên kết trong kế hoạch."
+**Context**: Construction, lập kế hoạch bổ sung bằng chứng UML theo rubric. Kế hoạch tại construction/plans/code-generation-plan/2026-12-01-u09-uml-xml-summary-coverage.md.
+
+---
+
+## Bổ sung bản tóm tắt XML và phân định dữ liệu trong prompt chấm
+**Timestamp**: 2026-11-30T18:08:58Z
+**Requested by:** Quang Hung
+**User Input**: "chưa cần phải test lại eval bổ sung thêm xml tóm tắt, mcp thì có thể dùng xml đầy đủ cũng đc nhưng và dùng bộ prompt chấm của gradingprompt , ktra hiện tại mcp có dùng ko, có cách nào chặn promp injection ko"
+**AI Response**: "Bổ sung tọa độ dọc của message và khung, ID cạnh và liên kết cạnh, định dạng nhãn, vị trí trong bảng, ghi chú nhãn rời và phần tử ẩn. Xác nhận MCP trả XML gốc cùng gradingInstructions của builder. Cả hai luồng có chỉ dẫn coi XML và nhãn là dữ liệu. Web vô hiệu thẻ giả trong phần bài nộp. 99 test offline đạt, bỏ qua eval theo yêu cầu."
+**Context**: Construction, U09 theo kế hoạch bổ sung bằng chứng XML. Duy trì trần đầu vào XML và giới hạn MCP. Áp dụng phạm vi security/resiliency hiện có. PBT đang tắt.
+
+---
+
 ## Sửa 4 phát hiện recheck luồng chấm UML
 **Timestamp**: 2026-11-30T19:07:23Z
 **Requested by:** Quang Hung
@@ -17640,5 +17676,68 @@ có thể trích xuất ảnh ra cho từng diagram cùng với mô tả"
 **User Input**: "Tóm tắt những gì đã sửa, còn j phải làm"
 **AI Response**: "Tóm tắt 4 mục đã sửa trên nhánh fix/uml-grading-recheck và liệt kê việc còn lại: chạy lại eval, commit/PR khi được yêu cầu, gộp với thay đổi Codex, kiểm applyRevision và nhập DOCX, cân nhắc lưu hồ sơ SWR/SWD và cảnh báo requiredDiagrams."
 **Context**: Construction, U09 chấm UML, trả lời câu hỏi.
+
+---
+
+## Chuyển bản sửa recheck vào audit-staging và commit
+**Timestamp**: 2026-11-30T19:18:00Z
+**Requested by:** Quang Hung
+**User Input**: "Chuyển changes vào audit staging luôn đi commit cho gọn, chưa push"
+**AI Response**: "Áp patch vào index của audit-staging và commit 82fd41dc (15 file, chỉ phần sửa 4 phát hiện), chưa push. Thay đổi chưa commit của Codex giữ nguyên ở working tree; guide và audit.md được chèn tay vì bản Codex khác. Trạng thái gộp: 132 test liên quan đạt. Xoá nhánh tạm fix/uml-grading-recheck."
+**Context**: Construction, U09 chấm UML, commit.
+
+---
+
+## Giao Codex chạy E2E localhost luồng chấm UML
+**Timestamp**: 2026-11-30T19:21:08Z
+**Requested by:** Quang Hung
+**User Input**: "Sau đó b có thể đưa lệnh cho codex khởi động local host rồi test e2e luồng tạo bài chấm điểm r báo cáo lại, b xem xét và đề xuất sửa, tự động sửa đến khi hết bug, tôi sẽ ktra lại sau. [ảnh: danh sách tài khoản local]"
+**AI Response**: "Khởi động worker Codex (dispatch ctx_9a224dd72bc9) chạy localhost trên checkout audit-staging (82fd41dc + thay đổi chưa commit) và kiểm E2E: tạo đề có sơ đồ, nộp statechart có choice, AI/MCP đề xuất điểm, kiểm templateBlockIds, duyệt và công bố. Worker chỉ báo lỗi, không sửa mã; coordinator sẽ sửa và lặp lại."
+**Context**: Construction, U09 chấm UML, kiểm thử E2E.
+
+---
+
+## Sửa 2 lỗi E2E vòng 1 và giao chạy lại
+**Timestamp**: 2026-11-30T19:36:21Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_9a224dd72bc9: trang chấm và lịch sử báo câu statechart chưa làm; biên nhận đếm 0 sơ đồ khi chỉ vẽ trên sơ đồ mẫu)"
+**AI Response**: "Hai lỗi chung gốc: chỉ coi block origin=STUDENT là bài làm, bỏ sót sơ đồ mẫu có studentEdited. Sửa DocumentEditor.renderEmptyLeaf (studentEdited tính là bài làm; chỉ đọc thì mọi bài làm ẩn nhãn chưa làm) và AttemptService.buildReceipt (đếm cả sơ đồ mẫu studentEdited). Test tái hiện lỗi trước khi sửa: AttemptServiceTest.receiptCountsADiagramDrawnOnTheTeacherTemplate, document.test.tsx 2 ca chỉ đọc. Frontend 395 test, typecheck, lint đạt; backend assignmentwork 65 test đạt. Chưa commit. Gửi worker chạy lại E2E (dispatch ctx_1e282278d1f8)."
+**Context**: Construction, U09, sửa lỗi E2E vòng 1.
+
+---
+
+## E2E vòng 2 đạt, sửa log SSE và giao vòng 3
+**Timestamp**: 2026-11-30T19:43:22Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_1e282278d1f8: hai bản sửa vòng 1 đạt; log vẫn ghi ERROR IOException SSE khi client đóng kết nối)"
+**AI Response**: "Thêm GlobalExceptionHandler.handleClosedStream: IOException của response text/event-stream không ném lại (SseChannels đã bỏ người nhận), response khác vẫn ném như cũ. Test GlobalExceptionHandlerTest.closedEventStreamIsNotRethrownButOtherIoFailuresStillAre lỗi trước khi sửa, đạt sau khi sửa; 115 test handler, groupdocs, notifications, SSE, AttemptService đạt. Gửi worker chạy lại vòng 3 (dispatch ctx_3bdcd2e3fc27). Chưa commit."
+**Context**: Construction, U09, sửa lỗi E2E vòng 2.
+
+---
+
+## E2E vòng 3: sửa SSE qua Next dev bị gzip giữ sự kiện, giao vòng 4
+**Timestamp**: 2026-11-30T19:53:01Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_3bdcd2e3fc27: log SSE đã sạch; luồng SSE qua Next dev cổng 3000 nén gzip nên tab đang mở không nhận sự kiện)"
+**AI Response**: "Hai endpoint SSE (NotificationController, GroupDocController) thêm Cache-Control no-transform để proxy nén (thư viện compression của Next) không gom sự kiện; không tắt nén của Next vì ảnh hưởng JS/CSS production. Test header của hai controller lỗi trước khi sửa, đạt sau khi sửa; 22 test SSE/handler đạt. Gửi worker chạy lại vòng 4. Chưa commit."
+**Context**: Construction, U09, sửa lỗi E2E vòng 3.
+
+---
+
+## E2E vòng 4 đạt, bỏ Cache-Control lặp, chạy toàn bộ test
+**Timestamp**: 2026-11-30T20:01:18Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_64740f7d1bd9: chuông và nhóm cập nhật realtime qua Next dev; luồng U09 đạt; endpoint chuông lặp chỉ thị Cache-Control)"
+**AI Response**: "Bỏ header đặt trùng trong NotificationController (giữ response.setHeader như GroupDocController); test khẳng định mỗi header một giá trị. Toàn bộ backend 2.797 test (2.672 + 125 serial), 0 failure, 1 skipped; frontend 1.358 test, typecheck, lint đạt. Kết thúc vòng E2E, không còn lỗi mở. Chưa commit."
+**Context**: Construction, U09, kết thúc E2E.
+
+---
+
+## Commit toàn bộ thay đổi hiện tại
+**Timestamp**: 2026-12-01T03:13:30Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit toàn bộ changes hiện tại, chưa push"
+**AI Response**: "Ba commit trên audit-staging, chưa push: (1) feat(grading) bằng chứng Draw.io và guide UML v0.2.0 kèm kế hoạch và ghi chú XML; (2) fix sơ đồ mẫu đã vẽ tính là bài làm và SSE (từ E2E); (3) docs aidlc. Không commit 4 file PDF/ZIP sách và slide trong uml-grading-reference (bản quyền, 84 MB)."
+**Context**: Construction, U09, commit.
 
 ---

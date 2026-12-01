@@ -1,5 +1,13 @@
 # AI-DLC State Tracking
 
+## U09: Đồng bộ quy chuẩn chấm UML với tài liệu gốc · 2026-12-01
+
+- [x] Guide v0.2.0 dùng đủ 150 mã trong SKILL.md gốc, mỗi luật có nguồn. Các mô hình chưa có mã giữ theo tên mục. Bộ hình và tài liệu XML vẫn nằm trong thư mục tài liệu gốc.
+- [x] Prompt viện dẫn mã khi có, viện dẫn nguồn khi luật không có mã và tôn trọng yêu cầu ký pháp ghi rõ trong rubric. Kiểm đủ mã, nguồn và bản guide trên classpath. 82 test Maven offline thuộc grading và MCP đạt.
+- [x] Gắn link tới ba PDF và hai ZIP môn học trong thư mục `uml-grading-reference/` ở gốc repo. Đối chiếu SHA-256 với bản gốc và xác nhận Maven không đưa các tệp nguồn lên classpath.
+- [ ] [Kế hoạch bổ sung bản tóm tắt XML](construction/plans/code-generation-plan/2026-12-01-u09-uml-xml-summary-coverage.md) đã lập và kiểm đủ 150 mã luật. Đã bổ sung bằng chứng sequence, liên kết cạnh, nhãn/định dạng, hình ẩn và vị trí theo cấu trúc. MCP giữ XML gốc và dùng cùng chỉ dẫn chấm. Chưa chạy eval theo yêu cầu.
+- [ ] Chưa chấm mới với model, chưa đo chi phí đầu vào của guide mở rộng và chưa có giảng viên duyệt.
+
 ## U09: Prompt chấm kèm quy chuẩn sơ đồ UML · 2026-11-30
 
 Người dùng: "đề xuất giúp tôi sửa prompt của gradingpromptbuilder, bạn có thể tạo 1 file skill chấm điểm uml sau ai đọc file đó để chấm điểm, sử dụng dữ liệu mà bạn tổng hợp được vừa nãy".
@@ -1739,3 +1747,9 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 
 - [x] Statechart có choice không còn bị chặn nộp; khối mẫu chưa sửa không làm bằng chứng cộng điểm (prompt, MCP, validator); đối chiếu liên phần neo bằng chứng vào phần đang chấm; prompt soạn đề SWR/SWD ghi ký pháp trong câu hỏi sơ đồ.
 - [x] Maven offline gói grading và assignments 526 test, 0 failure. Nhánh `fix/uml-grading-recheck`, chưa commit, chưa chạy eval.
+
+## 2026-12-01 — U09 E2E localhost luồng chấm UML (4 vòng)
+
+- [x] Worker Codex chạy hybrid localhost, Gemini/OpenAI soạn đề và chấm; luồng tạo đề → nộp statechart có choice → AI đề xuất → sửa, công bố 5,5/10 → học viên xem điểm đạt. Báo cáo `.tmp/u09-local/report*.md`.
+- [x] Sửa: nhãn "chưa làm" dưới sơ đồ mẫu đã vẽ (DocumentEditor), biên nhận đếm sơ đồ mẫu đã vẽ (AttemptService), log ERROR khi client đóng SSE (GlobalExceptionHandler), SSE qua Next dev bị gzip giữ sự kiện và Cache-Control lặp (NotificationController, GroupDocController).
+- [x] Backend 2.797 test, frontend 1.358 test, typecheck, lint đạt. Chưa commit.
