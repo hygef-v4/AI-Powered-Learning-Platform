@@ -18049,3 +18049,75 @@ tôi để hết nên đây r bạn có thay để 1 file txt chứa link để 
 **Context**: Construction, commit và push.
 
 ---
+
+## Hỏi: đã sửa gì trong prompt tạo đề bằng AI, có sửa tổng điểm không
+**Timestamp**: 2026-12-01T06:30:09Z
+**Requested by:** Quang Hung
+**User Input**: "b sửa những gì trong prompt  tạo đề bằng ai có sửa tổng điểm ko"
+**AI Response**: "Liệt kê 4 thay đổi của AssignmentDraftPromptBuilder (82fd41dc, 3aff21ee): câu ký pháp cho hồ sơ SWR, SWD, câu 'chọn hồ sơ SWR/SWD là đã yêu cầu ký pháp', giải thích requiredDiagramCounts. Không đổi phần tổng điểm; câu giữ tổng điểm chỉ thêm vào prompt sửa đề. Nhắc câu requiredDiagramCounts vẫn còn dù người dùng không muốn bắt buộc loại sơ đồ."
+**Context**: Construction, trả lời câu hỏi.
+
+---
+
+## Thêm mẫu sơ đồ Draw.io còn thiếu theo guide
+**Timestamp**: 2026-12-01T06:38:57Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] tôi nghĩ là cần thêm mẫu diagram , kiểu class diagram hoặc 1 số diagram drawio b xem trong phần skill còn thiếu diagram nào thì bổ sung"
+**AI Response**: "Menu chèn sơ đồ thêm 7 mẫu: context diagram (Wiegers), DFD, context class diagram (COMET), communication, swimlane, package, deployment. Thêm kiểu DiagramTemplate (frontend) tách khỏi DiagramType; mẫu thêm lưu OTHER (context class lưu CLASS) để backend và AI nhận loại từ hình, đề, rubric; thêm hình data store, node, package, lane cho XML và SVG; nhãn i18n EN/VI. Test: menu 15 mục, mọi mẫu dựng XML/SVG, mẫu CONTEXT lưu OTHER; typecheck, lint, 204 test shared/i18n đạt; ảnh xem trước đã render kiểm bằng mắt. Chưa mở thử trong Draw.io thật. Chưa commit."
+**Context**: Construction, mẫu sơ đồ.
+
+---
+
+## Phóng to sơ đồ khi chấm, khung sơ đồ luôn theme sáng, popup toàn màn hình kéo bằng Space
+**Timestamp**: 2026-12-01T06:47:14Z
+**Requested by:** Quang Hung
+**User Input**: "cho phép giảng viên chấm bài có thể phóng to diagram lên [Image #1]" / "[Image #1] nếu chuyển sang nền tối thì nền của diagram luôn là màu trắng" / "[Image #1] ý là nếu là theme tối thì cái khung này như theme sáng vẫn giữ nguyên" / "[Image #1] mở rộng cái popup này ra to toàn màn hình đi, cho nút giữ space có thể di chuển"
+**AI Response**: "Tách DiagramFigure trong DocumentViewer: chế độ chỉ đọc (trang chấm, lịch sử) bấm sơ đồ mở DiagramZoomDialog toàn màn hình (Dialog thêm size full), nút +/− 50–300%, giữ Space rồi kéo để di chuyển, gợi ý thao tác. Khung sơ đồ đã vẽ, vùng xem trong popup và ảnh ở DiagramViewPage gắn data-theme=\"light\"; globals.css cho [data-theme=\"light\"] dùng bảng màu sáng nên khung giữ như theme sáng khi giao diện tối. Nhãn i18n EN/VI. Test: nền trắng, mở popup, zoom, Space+kéo đổi vị trí cuộn. Typecheck, lint, 450 test shared/i18n/grading đạt; lượt trước toàn bộ 1.362 test đạt. Chưa commit."
+**Context**: Construction, giao diện xem sơ đồ.
+
+---
+
+## Lỗi AI_OUTPUT_INVALID khi chấm; điểm rubric bước 0,1
+**Timestamp**: 2026-12-01T06:55:07Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] nãy chấm bài tôi thấy chấm ai trả về bị lỗi ai output gì đấy, với lại tôi muốn prompt tạo đề mấy cái rubric nên chia kiểu để sai số 0.1 ấy chứ tôi k muốn 0.11"
+**AI Response**: "Lỗi: task GRADING_PROPOSAL 0acedd4c (06:47 UTC, gpt-6-luna) bị từ chối vì structuredFeedback.items[11].itemId không thuộc enum mã tiêu chí; OpenAI gọi không bật strict nên enum không được ép; hai lần chấm lại sau đó đạt. Đề xuất sửa (chưa làm): bỏ enum itemId ở schema gửi provider, normalizer gán lại mã khi rubric đó chỉ thiếu đúng một mục. Điểm rubric: prompt tạo đề, sửa đề và workflow MCP soạn đề dùng bước 0,1 (một chữ số thập phân), tổng câu cũng một chữ số, giữ giá trị giảng viên đã xác nhận; test cập nhật, 38 test đạt. Chưa commit."
+**Context**: Construction, prompt AI.
+
+---
+
+## Sửa lỗi AI_OUTPUT_INVALID do chép sai mã mục rubric
+**Timestamp**: 2026-12-01T06:58:33Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa theo dề xuất"
+**AI Response**: "Schema gửi provider bỏ enum của structuredFeedback.items.itemId (schema MCP giữ enum); GradingProposalNormalizer.restoreMistypedItemIds gán lại mã khi rubric chỉ thiếu đúng một mục và chỉ có đúng một nhận xét mang mã lạ, nhiều hơn thì giữ nguyên để validator từ chối. Test tái hiện (lỗi trước, đạt sau) gồm ca hai mã sai không đoán. 342 test grading và prompt đạt. Chưa commit."
+**Context**: Construction, sửa lỗi chấm AI.
+
+---
+
+## Hỏi: tối ưu thời gian chấm AI
+**Timestamp**: 2026-12-01T07:00:23Z
+**Requested by:** Quang Hung
+**User Input**: "hiện tại ai chấm hơi lâu chắc là do input hơi nhiều b nghĩ có thể tối ưu bằng cách nào"
+**AI Response**: "Đo 8 task GRADING_PROPOSAL gần nhất (gpt-6-luna): thời gian theo số token đầu ra, không theo input. 36.843 input/1.305 output = 10 s; 25.062 input (cache 25.059)/6.168 output (reasoning 1.942) = 45 s; cache input không làm nhanh hơn. Đề xuất theo tác động: rút ngắn đầu ra (evidence/reason/suggestion ngắn, giảm maxLength, bỏ phần lặp), giảm reasoning effort riêng cho chấm (cần eval), chấm song song theo câu; giảm input ít tác dụng. Chưa sửa."
+**Context**: Construction, hiệu năng chấm AI.
+
+---
+
+## Rút gọn đầu ra của prompt chấm
+**Timestamp**: 2026-12-01T07:03:29Z
+**Requested by:** Quang Hung
+**User Input**: "làm mục 1 trước"
+**AI Response**: "Thêm mục 16 vào GRADING_INSTRUCTIONS: evidence một câu, reason tối đa hai câu, suggestion một câu, feedback tối đa ba câu, sections không lặp lý do từng mục, summary tối đa ba mục; mục đủ điểm để suggestion null trừ khi gợi ý cụ thể. Không hạ maxLength trong schema để tránh bị loại AI_OUTPUT_INVALID khi model vượt. 322 test grading đạt. Nhờ worker khởi động lại backend và chấm lại evaluation e9903c05 hai lần để đo token và thời gian. Chưa commit."
+**Context**: Construction, hiệu năng chấm AI.
+
+---
+
+## Commit các thay đổi theo nhóm
+**Timestamp**: 2026-12-01T07:05:48Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit các changes rõ ràng"
+**AI Response**: "Chia 5 commit: giao diện sơ đồ (mẫu, phóng to, khung sáng); sửa mã mục rubric chép sai; rút gọn đầu ra chấm; điểm rubric bước 0,1; tài liệu aidlc. Chưa push."
+**Context**: Construction, commit.
+
+---
