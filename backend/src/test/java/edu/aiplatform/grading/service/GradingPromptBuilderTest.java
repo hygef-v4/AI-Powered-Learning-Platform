@@ -362,6 +362,39 @@ class GradingPromptBuilderTest {
         assertThat(valid.at("/structuredFeedback/items/0/evidenceBlockId").asText()).isEqualTo("part-1");
     }
 
+    @Test
+    void oneMistypedItemIdIsRestoredWhenItsRubricLacksExactlyThatItem() throws Exception {
+        // Task 0acedd4c (2026-12-01): model chép sai UUID của mục cuối nên cả đề xuất bị loại AI_OUTPUT_INVALID.
+        UUID rubricId = UUID.randomUUID();
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        var rubrics = List.of(new RubricView(rubricId, UUID.randomUUID(), "part-1",
+                List.of(new RubricCriterion(UUID.randomUUID(), "Design", "", CriterionKind.TEXT,
+                        List.of(new RubricItem(first, "First", BigDecimal.ONE), new RubricItem(second, "Second", BigDecimal.ONE)))),
+                new BigDecimal("2")));
+        String item = """
+                {"rubricId":"%s","itemId":"%s","evidence":"Obs","reason":"Why","suggestion":null,"evidenceBlockId":null,"requiresReview":false,"reviewReason":null}""";
+        String proposal = """
+                {"itemScoresByRubric":{"%s":{"%s":1,"%s":0}},"feedback":"ok","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[%s,%s]}}
+                """;
+        String mistyped = second.toString().substring(0, 35) + "x";
+
+        JsonNode repaired = GradingPromptBuilder.sanitizeAndNormalizeProposal(json.readTree(proposal.formatted(rubricId, first,
+                second, item.formatted(rubricId, first), item.formatted(rubricId, mistyped))), rubrics, Set.of(), json);
+
+        assertThat(repaired.at("/structuredFeedback/items/1/itemId").asText()).isEqualTo(second.toString());
+        new GradingProposalValidator(json).validateProposal(repaired, rubrics, Set.of());
+        // Hai mục cùng sai thì không đoán: giữ nguyên để validator từ chối.
+        JsonNode ambiguous = GradingPromptBuilder.sanitizeAndNormalizeProposal(json.readTree(proposal.formatted(rubricId, first,
+                second, item.formatted(rubricId, "bad-1"), item.formatted(rubricId, "bad-2"))), rubrics, Set.of(), json);
+        assertThat(ambiguous.at("/structuredFeedback/items/0/itemId").asText()).isEqualTo("bad-1");
+        // Schema gửi provider không còn ép enum itemId; schema MCP vẫn giữ.
+        assertThat(json.readTree(new GradingPromptBuilder(json).buildProviderSchema(rubrics))
+                .at("/properties/structuredFeedback/properties/items/items/properties/itemId").has("enum")).isFalse();
+        assertThat(json.readTree(new GradingPromptBuilder(json).buildOutputSchema(rubrics))
+                .at("/properties/structuredFeedback/properties/items/items/properties/itemId").has("enum")).isTrue();
+    }
+
     @org.junit.jupiter.api.Test
     void mergingBlankRubricsPreservesAiTotalForValidation() throws Exception {
         var rubric = new edu.aiplatform.assignments.contract.RubricView(java.util.UUID.randomUUID(),

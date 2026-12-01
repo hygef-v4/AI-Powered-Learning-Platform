@@ -230,7 +230,38 @@ final class GradingProposalNormalizer {
         trimTextField(merged, "feedback");
         trimSections(merged);
         trimStructuredFeedback(merged, validBlockIds);
+        restoreMistypedItemIds(merged, rubrics);
         return merged;
+    }
+
+    /**
+     * Model có lúc chép sai một UUID mục rubric (task 0acedd4c, 2026-12-01). Rubric chỉ thiếu đúng một mục và chỉ có đúng
+     * một nhận xét mang mã lạ thì đó là mục bị chép sai; nhiều hơn thì giữ nguyên để validator từ chối, không đoán.
+     */
+    private static void restoreMistypedItemIds(ObjectNode merged, List<RubricView> rubrics) {
+        if (rubrics == null || !(merged.at("/structuredFeedback/items") instanceof ArrayNode items)) {
+            return;
+        }
+        for (RubricView rubric : rubrics) {
+            Set<String> missing = new HashSet<>();
+            if (rubric.criteria() != null) {
+                rubric.criteria().forEach(criterion -> criterion.items()
+                        .forEach(item -> missing.add(item.itemId().toString())));
+            }
+            List<ObjectNode> unknown = new java.util.ArrayList<>();
+            for (JsonNode node : items) {
+                if (node instanceof ObjectNode feedback
+                        && rubric.rubricId().toString().equalsIgnoreCase(feedback.path("rubricId").asText())) {
+                    String itemId = feedback.path("itemId").asText().toLowerCase(java.util.Locale.ROOT);
+                    if (!missing.remove(itemId)) {
+                        unknown.add(feedback);
+                    }
+                }
+            }
+            if (missing.size() == 1 && unknown.size() == 1) {
+                unknown.get(0).put("itemId", missing.iterator().next());
+            }
+        }
     }
 
     // Chuẩn hóa bảng điểm và bổ sung danh sách mục được đánh dấu nếu AI bỏ trường đó.

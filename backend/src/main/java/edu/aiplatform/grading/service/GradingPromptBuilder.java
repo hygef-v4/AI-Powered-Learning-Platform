@@ -175,6 +175,8 @@ public class GradingPromptBuilder {
         // Provider output is normalized before the grading validator enforces the evidence/review rule.
         feedbackItem.remove("anyOf");
         feedbackItem.putArray("required").add("rubricId").add("itemId").add("reason").add("requiresReview");
+        // Provider không ép enum (không bật strict): một UUID chép sai làm cả đề xuất bị loại; normalizer sửa mã sai.
+        ((ObjectNode) feedbackItem.at("/properties/itemId")).remove("enum");
         return GradingJson.writeSnapshot(objectMapper, schema);
     }
 
