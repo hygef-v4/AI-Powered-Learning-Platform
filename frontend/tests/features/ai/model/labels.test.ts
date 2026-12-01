@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { shortenTestResult } from "@/features/ai/model/labels";
 
 describe("kết quả kiểm tra kết nối AI", () => {
@@ -16,5 +16,21 @@ describe("kết quả kiểm tra kết nối AI", () => {
     [null, "Không đạt"],
   ])("%s → %s", (message, label) => {
     expect(shortenTestResult(message)).toBe(label);
+  });
+});
+
+describe("kết quả kiểm tra khi giao diện tiếng Anh", () => {
+  // Backend luôn lưu "Đạt"; giao diện tiếng Anh từng so với nhãn đã dịch nên báo Failed (2026-12-01).
+  it("khóa đạt hiện Passed", async () => {
+    vi.resetModules();
+    document.cookie = "locale=en; path=/";
+    try {
+      const labels = await import("@/features/ai/model/labels");
+      expect(labels.shortenTestResult("Đạt")).toBe("Passed");
+      expect(labels.isTestPassed("Đạt")).toBe(true);
+    } finally {
+      document.cookie = "locale=vi; path=/";
+      vi.resetModules();
+    }
   });
 });

@@ -264,7 +264,7 @@ public class GradingMcpQueryService implements IMcpToolProvider {
         assignmentContext.put("assignmentId", assignment.assignmentId());
         assignmentContext.put("versionNo", assignment.versionNo());
         assignmentContext.put("instructions", assignment.instructions());
-        assignmentContext.put("skeleton", assignment.skeleton());
+        assignmentContext.put("skeleton", gradingPromptBuilder.summarizeDiagrams(assignment.skeleton()));
         assignmentContext.put("requiredDiagrams", assignment.requiredDiagrams());
         assignmentContext.put("templateBlockIds",
                 GradingPromptParts.findTemplateBlockIds(detail.document(), assignment.skeleton()));

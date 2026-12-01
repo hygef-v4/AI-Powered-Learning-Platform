@@ -1758,3 +1758,8 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 
 - [x] Chỉ đổi prompt và xử lý ngầm, giao diện và luật lưu/nộp giữ nguyên. MCP chấm đọc bản tóm tắt sơ đồ như web; guide UML dùng chung qua `grading.contract.UmlGradingGuide`.
 - [x] 610 test gói liên quan đạt. Chưa commit, chưa chạy eval với model thật.
+
+## 2026-12-01 — U09 E2E vòng 5–6 qua UI thật
+
+- [x] Soạn/sửa đề AI, nhập PDF, nộp qua Draw.io (Chromium có cửa sổ; embed.diagrams.net chặn HeadlessChrome), chấm AI Graded trừ đúng lỗi ký pháp, góp ý Practice 9/10 bắt UC-05, ca sơ đồ mẫu chấm 0 điểm câu để nguyên.
+- [x] Sửa: nút Check khóa API ở giao diện tiếng Anh, blockCount bỏ đoạn trống, khung đề gửi AI và MCP chỉ còn tóm tắt sơ đồ. Backend 2.802 test, frontend test ai/i18n, typecheck, lint đạt.

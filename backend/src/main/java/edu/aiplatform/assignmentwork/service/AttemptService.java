@@ -469,10 +469,11 @@ public class AttemptService {
         return List.copyOf(errors);
     }
 
-    private static WorkViews.Receipt buildReceipt(AssignmentAttempt a) {
-        // Sơ đồ mẫu của đề mà người học đã vẽ lên (studentEdited) cũng là bài làm.
+    private WorkViews.Receipt buildReceipt(AssignmentAttempt a) {
+        // Sơ đồ mẫu của đề mà người học đã vẽ lên (studentEdited) cũng là bài làm; đoạn trả lời trống tự sinh thì không.
         List<DocumentBlock> work = a.content().blocks().stream().filter(b -> b.origin() == BlockOrigin.STUDENT
-                || b.type() == BlockType.DIAGRAM && b.content().path("studentEdited").asBoolean(false)).toList();
+                || b.type() == BlockType.DIAGRAM && b.content().path("studentEdited").asBoolean(false))
+                .filter(b -> !documents.toPlainText(new DocumentModel(List.of(b))).isBlank()).toList();
         int diagrams = (int) work.stream().filter(b -> b.type() == BlockType.DIAGRAM).count();
         int blocks = work.size();
         return new WorkViews.Receipt(a.id(), a.assignmentId(), a.classId(), a.snapshot().title(), a.attemptNo(),

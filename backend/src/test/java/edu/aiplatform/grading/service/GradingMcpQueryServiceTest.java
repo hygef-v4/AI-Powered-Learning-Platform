@@ -30,6 +30,7 @@ class GradingMcpQueryServiceTest {
         when(assignmentQuery.getContent(e.assignmentId)).thenReturn(Optional.of(new AssignmentContent(e.assignmentId,1,"Read the case",new DocumentModel(List.of()),List.of(),Map.of(),List.of())));
         when(gradingPromptBuilder.buildGradingInstructions()).thenReturn("Grade only the locked rubric");
         when(gradingPromptBuilder.summarizeDiagramBlock(any())).thenAnswer(i -> i.getArgument(0));
+        when(gradingPromptBuilder.summarizeDiagrams(any())).thenAnswer(i -> i.getArgument(0));
         when(gradingPromptBuilder.buildOutputSchema(e)).thenReturn("{\"type\":\"object\"}");
     }
     @Test void pagesStructuredBlocksAndRejectsChangedSnapshot() {

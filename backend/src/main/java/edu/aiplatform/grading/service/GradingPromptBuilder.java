@@ -341,7 +341,7 @@ public class GradingPromptBuilder {
         userPayload.put("requiredDiagrams", assignment.requiredDiagrams());
         userPayload.put("instructions",
                 assignment.instructions() == null ? "" : assignment.instructions());
-        userPayload.put("skeleton", assignment.skeleton());
+        userPayload.put("skeleton", summarizeDiagrams(assignment.skeleton()));
         userPayload.put("rubrics", activeRubrics);
         userPayload.put("blockIds", blockIds);
         userPayload.put("templateBlockIds",
@@ -420,6 +420,14 @@ public class GradingPromptBuilder {
         }
         content.put("summary", documentModel.compactDiagramXml(block.content().path("xml").asText("")));
         return new DocumentBlock(block.id(), block.origin(), block.type(), content);
+    }
+
+    /** Khung đề gửi AI: sơ đồ mẫu thành bản tóm tắt như bài nộp, không gửi XML và ảnh xem trước. */
+    public DocumentModel summarizeDiagrams(DocumentModel document) {
+        if (document == null || document.blocks() == null) {
+            return document;
+        }
+        return new DocumentModel(document.blocks().stream().map(this::summarizeDiagramBlock).toList());
     }
 
     /** Returns the instructions governing rubric scoring and structured feedback output. */

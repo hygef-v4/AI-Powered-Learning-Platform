@@ -207,8 +207,12 @@ class AttemptServiceTest {
         AssignmentAttempt a = f.attempt(1, AttemptStatus.IN_PROGRESS, NOW.plus(Duration.ofDays(1)), false);
         ObjectNode drawn = slotContent.deepCopy().put("xml", "<mxfile><diagram id=\"p\"/></mxfile>")
                 .put("studentEdited", true);
+        // Đoạn trả lời trống tự sinh không tính là khối bài làm (E2E vòng 5).
+        DocumentBlock blank = WorkFixtures.paragraph(BlockOrigin.STUDENT, " ");
+        when(f.documents.toPlainText(any())).thenAnswer(i -> ((DocumentModel) i.getArgument(0)).blocks().contains(blank)
+                ? "" : "chữ");
         f.attemptService.saveAttempt(f.student, a.id(), 0, new DocumentModel(List.of(f.teacherBlock,
-                new DocumentBlock(slot.id(), BlockOrigin.TEACHER, BlockType.DIAGRAM, drawn))));
+                new DocumentBlock(slot.id(), BlockOrigin.TEACHER, BlockType.DIAGRAM, drawn), blank)));
         WorkViews.Receipt receipt = f.attemptService.submit(f.student, a.id(), 1);
         assertThat(receipt.diagramCount()).isEqualTo(1);
         assertThat(receipt.blockCount()).isEqualTo(1);

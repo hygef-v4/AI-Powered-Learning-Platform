@@ -232,6 +232,12 @@ class GradingPromptBuilderTest {
                 edu.aiplatform.assignments.contract.BlockOrigin.STUDENT,
                 edu.aiplatform.assignments.contract.BlockType.PARAGRAPH, json.createObjectNode());
         assertThat(builder.summarizeDiagramBlock(paragraph)).isSameAs(paragraph);
+        // Khung đề (sơ đồ mẫu) gửi web và MCP cũng không mang XML thô (E2E vòng 6).
+        var skeleton = builder.summarizeDiagrams(new edu.aiplatform.assignments.contract.DocumentModel(
+                List.of(diagram, paragraph)));
+        assertThat(skeleton.blocks().get(0).content().path("summary").asText()).isEqualTo("Trang 1:\n- hình a");
+        assertThat(skeleton.blocks().get(0).content().has("xml")).isFalse();
+        assertThat(skeleton.blocks().get(1)).isSameAs(paragraph);
     }
 
     @Test
