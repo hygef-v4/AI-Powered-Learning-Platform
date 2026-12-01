@@ -1769,3 +1769,8 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 - [x] Menu chèn sơ đồ thêm 7 mẫu (context, DFD, context class COMET, communication, swimlane, package, deployment). Sơ đồ chỉ đọc bấm để phóng to toàn màn hình, giữ Space kéo để di chuyển; khung sơ đồ luôn theme sáng.
 - [x] Chấm AI: gán lại mã mục rubric bị chép sai thay vì loại đề xuất; prompt yêu cầu nhận xét ngắn (thời gian chấm theo độ dài đầu ra). Tạo/sửa đề AI chia điểm rubric bước 0,1.
 - [x] Frontend typecheck, lint, test shared/i18n/grading đạt; backend 342 test grading và prompt đạt. Đo cùng bài 12 tiêu chí: trước 6.059–6.168 token đầu ra, 43–45 s; sau 4.836–5.210 token, 33–38 s.
+
+## 2026-12-01 — U09 mã ngắn trong prompt chấm AI
+
+- [x] Prompt và schema chấm web dùng mã ngắn (R, R.j, P, B) và điểm trong từng mục; backend đổi lại UUID và bảng điểm trước khi kiểm và lưu; MCP, UI, đề xuất lưu không đổi. Sửa theo review PR #176 (mã hợp lệ bị lặp, popup sơ đồ khi blur, bước swimlane trong làn).
+- [x] Backend 2.810 test đạt. Đo localhost: đầu ra không tính reasoning giảm khoảng 33%, thời gian 27–35 s (trước 33–38 s). [Kế hoạch](construction/plans/code-generation-plan/2026-12-01-u09-grading-short-ids.md). Chưa commit.
