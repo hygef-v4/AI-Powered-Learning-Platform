@@ -68,6 +68,27 @@ class GradingProposalValidatorTest {
     }
 
     @Test
+    void aDuplicatedValidItemIdIsNotRewrittenIntoTheMissingItem() throws Exception {
+        // Review PR #176: AI lặp mục A và bỏ mục B; bản trùng không được âm thầm đổi thành B mà phải bị từ chối.
+        UUID other = UUID.randomUUID();
+        var rubric = new RubricView(rid, UUID.randomUUID(), "DOCUMENT", List.of(new RubricCriterion(UUID.randomUUID(),
+                "C", "", CriterionKind.TEXT, List.of(new RubricItem(iid, "A", BigDecimal.ONE),
+                        new RubricItem(other, "B", BigDecimal.ONE)))), new BigDecimal("2"));
+        String item = """
+                {"rubricId":"%s","itemId":"%s","evidence":"e","reason":"r","suggestion":null,"evidenceBlockId":null,"requiresReview":false,"reviewReason":null}"""
+                .formatted(rid, iid);
+        var payload = objectMapper.readTree("""
+                {"itemScoresByRubric":{"%s":{"%s":1,"%s":0}},"feedback":"ok","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[%s,%s]}}
+                """.formatted(rid, iid, other, item, item));
+
+        var normalized = GradingPromptBuilder.sanitizeAndNormalizeProposal(payload, List.of(rubric), Set.of(), objectMapper);
+
+        assertThat(normalized.at("/structuredFeedback/items/1/itemId").asText()).isEqualTo(iid.toString());
+        assertThatThrownBy(() -> new GradingProposalValidator(objectMapper).validateProposal(normalized, List.of(rubric),
+                Set.of())).isInstanceOf(ApiException.class);
+    }
+
+    @Test
     void newProposalsRequireExplicitScoresAndEvidenceForEveryItem() {
         var validator = new GradingProposalValidator(objectMapper);
         ObjectNode payload = objectMapper.valueToTree(Map.of("checks", Map.of(), "score", "0"));

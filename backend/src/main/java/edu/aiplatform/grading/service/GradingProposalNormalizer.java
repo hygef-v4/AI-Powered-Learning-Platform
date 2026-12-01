@@ -243,22 +243,27 @@ final class GradingProposalNormalizer {
             return;
         }
         for (RubricView rubric : rubrics) {
-            Set<String> missing = new HashSet<>();
+            Set<String> expected = new HashSet<>();
             if (rubric.criteria() != null) {
                 rubric.criteria().forEach(criterion -> criterion.items()
-                        .forEach(item -> missing.add(item.itemId().toString())));
+                        .forEach(item -> expected.add(item.itemId().toString())));
             }
+            Set<String> missing = new HashSet<>(expected);
             List<ObjectNode> unknown = new java.util.ArrayList<>();
+            boolean duplicated = false;
             for (JsonNode node : items) {
                 if (node instanceof ObjectNode feedback
                         && rubric.rubricId().toString().equalsIgnoreCase(feedback.path("rubricId").asText())) {
                     String itemId = feedback.path("itemId").asText().toLowerCase(java.util.Locale.ROOT);
-                    if (!missing.remove(itemId)) {
+                    if (!expected.contains(itemId)) {
                         unknown.add(feedback);
+                    } else if (!missing.remove(itemId)) {
+                        // Mã hợp lệ bị lặp: không đoán mục nào là bản chép sai, để validator từ chối.
+                        duplicated = true;
                     }
                 }
             }
-            if (missing.size() == 1 && unknown.size() == 1) {
+            if (!duplicated && missing.size() == 1 && unknown.size() == 1) {
                 unknown.get(0).put("itemId", missing.iterator().next());
             }
         }

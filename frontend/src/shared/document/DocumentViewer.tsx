@@ -213,17 +213,22 @@ function DiagramZoomDialog({ src, alt, onClose }: { src: string; alt: string; on
       event.preventDefault();
       setSpaceHeld(true);
     };
-    const onUp = (event: KeyboardEvent) => {
-      if (event.code !== "Space") return;
+    const release = () => {
       setSpaceHeld(false);
       drag.current = null;
       setDragging(false);
     };
+    const onUp = (event: KeyboardEvent) => {
+      if (event.code === "Space") release();
+    };
+    // Rời cửa sổ khi đang giữ Space thì không nhận được keyup: thả trạng thái kéo luôn.
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
+    window.addEventListener("blur", release);
     return () => {
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
+      window.removeEventListener("blur", release);
     };
   }, []);
   const stepZoom = (direction: number) => setZoom((current) => {
@@ -256,6 +261,10 @@ function DiagramZoomDialog({ src, alt, onClose }: { src: string; alt: string; on
           viewport.current.scrollTop = drag.current.top - (event.clientY - drag.current.y);
         }}
         onPointerUp={() => {
+          drag.current = null;
+          setDragging(false);
+        }}
+        onPointerCancel={() => {
           drag.current = null;
           setDragging(false);
         }}>

@@ -6,7 +6,9 @@ import type { DiagramTemplate, DiagramType } from "./types";
  * ảnh xem trước được Draw.io xuất lại.
  */
 type Shape =
-  | { kind: "rect" | "round" | "ellipse" | "diamond" | "component" | "store" | "node" | "package"; id: string; x: number; y: number; w: number; h: number; label: string }
+  | { kind: "rect" | "round" | "ellipse" | "diamond" | "component" | "store" | "node" | "package"; id: string; x: number; y: number; w: number; h: number; label: string;
+      /** Hình nằm trong hình khác (vd. bước trong làn bơi): Draw.io kéo hình cha thì hình con đi theo. */
+      parent?: string }
   | { kind: "lane"; id: string; x: number; y: number; w: number; h: number; label: string }
   | { kind: "actor"; id: string; x: number; y: number; w: number; h: number; label: string }
   | { kind: "start" | "end"; id: string; x: number; y: number; w: number; h: number }
@@ -159,8 +161,8 @@ const TEMPLATES: Record<DiagramTemplate, Template> = {
     shapes: [
       { kind: "lane", id: "lane1", x: 10, y: 10, w: 440, h: 90, label: "Role A" },
       { kind: "lane", id: "lane2", x: 10, y: 100, w: 440, h: 90, label: "Role B" },
-      { kind: "round", id: "s1", x: 70, y: 35, w: 120, h: 40, label: "Step 1" },
-      { kind: "round", id: "s2", x: 270, y: 125, w: 120, h: 40, label: "Step 2" },
+      { kind: "round", id: "s1", x: 70, y: 35, w: 120, h: 40, label: "Step 1", parent: "lane1" },
+      { kind: "round", id: "s2", x: 270, y: 125, w: 120, h: 40, label: "Step 2", parent: "lane2" },
     ],
     edges: [{ id: "e1", source: "s1", target: "s2", points: [190, 55, 270, 145], arrow: "open" }],
   },
@@ -196,19 +198,19 @@ function cell(id: string, value: string, style: string, x: number, y: number, w:
     + `<mxGeometry x="${x}" y="${y}" width="${w}" height="${h}" as="geometry"/></mxCell>`;
 }
 
-function shapeXml(shape: Shape): string {
+function shapeXml(shape: Shape, parent = "1"): string {
   const { id, x, y, w, h } = shape;
   switch (shape.kind) {
-    case "rect": return cell(id, shape.label, "rounded=0;whiteSpace=wrap;html=1;", x, y, w, h);
-    case "round": return cell(id, shape.label, "rounded=1;whiteSpace=wrap;html=1;arcSize=30;", x, y, w, h);
-    case "ellipse": return cell(id, shape.label, "ellipse;whiteSpace=wrap;html=1;", x, y, w, h);
-    case "diamond": return cell(id, shape.label, "rhombus;whiteSpace=wrap;html=1;", x, y, w, h);
-    case "component": return cell(id, shape.label, "shape=component;align=left;spacingLeft=36;whiteSpace=wrap;html=1;", x, y, w, h);
+    case "rect": return cell(id, shape.label, "rounded=0;whiteSpace=wrap;html=1;", x, y, w, h, parent);
+    case "round": return cell(id, shape.label, "rounded=1;whiteSpace=wrap;html=1;arcSize=30;", x, y, w, h, parent);
+    case "ellipse": return cell(id, shape.label, "ellipse;whiteSpace=wrap;html=1;", x, y, w, h, parent);
+    case "diamond": return cell(id, shape.label, "rhombus;whiteSpace=wrap;html=1;", x, y, w, h, parent);
+    case "component": return cell(id, shape.label, "shape=component;align=left;spacingLeft=36;whiteSpace=wrap;html=1;", x, y, w, h, parent);
     case "actor": return cell(id, shape.label, "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;", x, y, w, h);
     case "frame": return cell(id, shape.label, "rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;fontStyle=1;", x, y, w, h);
-    case "store": return cell(id, shape.label, "shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=none;", x, y, w, h);
-    case "node": return cell(id, shape.label, "shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;size=10;", x, y, w, h);
-    case "package": return cell(id, shape.label, "shape=folder;fontStyle=1;spacingTop=10;tabWidth=50;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;", x, y, w, h);
+    case "store": return cell(id, shape.label, "shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=none;", x, y, w, h, parent);
+    case "node": return cell(id, shape.label, "shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;size=10;", x, y, w, h, parent);
+    case "package": return cell(id, shape.label, "shape=folder;fontStyle=1;spacingTop=10;tabWidth=50;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;", x, y, w, h, parent);
     case "lane": return cell(id, shape.label, "swimlane;horizontal=0;whiteSpace=wrap;html=1;startSize=30;fillColor=none;", x, y, w, h);
     case "start": return cell(id, "", "ellipse;fillColor=#000000;strokeColor=#000000;html=1;", x, y, w, h);
     case "end": return cell(id, "", "ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;", x, y, w, h);
@@ -240,7 +242,12 @@ function edgeXml(edge: Edge): string {
 /** XML Draw.io của mẫu (mxfile không nén). */
 export function buildTemplateXml(type: DiagramTemplate): string {
   const template = TEMPLATES[type];
-  const cells = [...template.shapes.map(shapeXml), ...template.edges.map(edgeXml)].join("");
+  const byId = new Map(template.shapes.map((shape) => [shape.id, shape]));
+  // Toạ độ trong mẫu là toạ độ trang (dùng cho SVG); hình con trong Draw.io tính theo hình cha.
+  const cells = [...template.shapes.map((shape) => {
+    const owner = "parent" in shape && shape.parent ? byId.get(shape.parent) : undefined;
+    return owner ? shapeXml({ ...shape, x: shape.x - owner.x, y: shape.y - owner.y }, owner.id) : shapeXml(shape);
+  }), ...template.edges.map(edgeXml)].join("");
   return `<mxfile><diagram id="page-1" name="Trang 1"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells}</root></mxGraphModel></diagram></mxfile>`;
 }
 

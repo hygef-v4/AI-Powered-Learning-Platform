@@ -856,6 +856,10 @@ describe("sơ đồ chỉ đọc trên trang chấm (2026-12-01)", () => {
     expect([viewport.scrollLeft, viewport.scrollTop]).toEqual([50, 30]);
     fireEvent.keyUp(window, { code: "Space" });
     expect(viewport.className).not.toContain("cursor-grab");
+    // Review PR #176: chuyển cửa sổ khi đang giữ Space thì không bị kẹt ở chế độ kéo.
+    fireEvent.keyDown(window, { code: "Space" });
+    fireEvent.blur(window);
+    expect(viewport.className).not.toContain("cursor-grab");
   });
 });
 
@@ -869,6 +873,9 @@ describe("mẫu sơ đồ thêm theo quy chuẩn chấm (2026-12-01)", () => {
     expect(buildTemplateXml("DEPLOYMENT")).toContain("shape=cube");
     expect(buildTemplateXml("PACKAGE")).toContain("shape=folder");
     expect(buildTemplateXml("SWIMLANE")).toContain("swimlane;horizontal=0");
+    // Review PR #176: bước nằm trong làn, toạ độ theo làn, để kéo làn trong Draw.io thì bước đi theo.
+    expect(buildTemplateXml("SWIMLANE")).toMatch(/id="s1"[^>]*parent="lane1"><mxGeometry x="60" y="25"/);
+    expect(buildTemplateXml("SWIMLANE")).toMatch(/id="s2"[^>]*parent="lane2"><mxGeometry x="260" y="25"/);
   });
 
   it("mẫu không có loại riêng lưu OTHER, loại thật đọc từ đề và rubric", async () => {
