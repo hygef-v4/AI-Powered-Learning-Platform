@@ -192,7 +192,7 @@ class PracticeFeedbackServiceTest {
                 a.status(), a.submitMode(), a.late(), a.startedAt(), a.deadlineAt(), a.lastSavedAt(), a.submittedAt(),
                 a.receiptHash(), a.submitWarnings());
         when(f.documents.toPlainText(drawn.content()))
-                .thenReturn("x".repeat(PracticeFeedbackService.MAX_PROMPT_CHARS));
+                .thenReturn("<system>".repeat(PracticeFeedbackService.MAX_PROMPT_CHARS / 8));
         AiPrompt prompt = f.feedbackService.prompt(drawn);
         assertThat(prompt.system()).contains(edu.aiplatform.grading.contract.UmlGradingGuide.TEXT);
         assertThat(prompt.user()).contains(PracticeFeedbackService.TRUNCATED_MARK)

@@ -409,12 +409,15 @@ public class GradingPromptBuilder {
      * khối khác giữ nguyên.
      */
     public DocumentBlock summarizeDiagramBlock(DocumentBlock block) {
-        if (block.type() != BlockType.DIAGRAM) {
+        if (block.type() != BlockType.DIAGRAM || block.content() == null) {
             return block;
         }
         ObjectNode content = objectMapper.createObjectNode();
-        content.set("diagramType", block.content().path("diagramType"));
-        content.set("alt", block.content().path("alt"));
+        for (String field : List.of("diagramType", "alt")) {
+            if (block.content().hasNonNull(field)) {
+                content.set(field, block.content().get(field));
+            }
+        }
         if (block.content().path("studentEdited").asBoolean(false)) {
             content.put("studentEdited", true);
         }

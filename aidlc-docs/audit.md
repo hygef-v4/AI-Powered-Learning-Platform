@@ -17950,3 +17950,30 @@ tôi để hết nên đây r bạn có thay để 1 file txt chứa link để 
 **Context**: Construction, commit và PR.
 
 ---
+
+## Đánh giá review PR #174
+**Timestamp**: 2026-12-01T05:28:45Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] review lại comment"
+**AI Response**: "Đánh giá 5 ý: (1) đúng một phần, evidenceBlockId sai hoa/thường bị normalizer đặt null hoặc validator từ chối nên không lọt; chỉ khóa itemScoresByRubric khác hoa/thường từ MCP có thể bỏ sót cờ, sửa rẻ. (2) content null hiếm (sanitize luôn tạo object) nhưng chặn rẻ; alt/diagramType thiếu bị ghi null, nên chỉ chép khi có. (3) đúng ở biên: escape tăng 3 ký tự mỗi thẻ, room nhỏ hơn dấu cắt; sửa bằng escape trước khi đo. (4) nên thêm log DEBUG; không nên thu hẹp sang ClientAbortException vì lỗi thực tế là java.io.IOException thô từ sun.nio. (5) đúng, thiếu test nhánh DiagramXml mới. Không ý nào chặn merge. Chưa sửa."
+**Context**: Construction, review PR.
+
+---
+
+## Sửa theo review PR #174
+**Timestamp**: 2026-12-01T05:33:05Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa theo đề xuất /ponytail:ponytail"
+**AI Response**: "(1) GradingProposalValidator tra điểm itemScoresByRubric không phân biệt hoa/thường (readItemScore), so evidenceBlockId chữ thường; test thêm ca khóa UUID viết hoa. (2) summarizeDiagramBlock giữ nguyên khối content null, chỉ chép diagramType/alt khi có; test thêm. (3) PracticeFeedbackService escape bài nộp trước khi đo và cắt, xử lý room nhỏ hơn dấu cắt; test dùng bài toàn thẻ <system>. (4) GlobalExceptionHandler ghi DEBUG khi bỏ qua lỗi đóng luồng SSE. (5) Test DiagramXml cho vị trí tương đối, vị trí trong bảng, viền partialRectangle, swimlane horizontal, line nét đứt. 617 test gói grading/assignments/assignmentwork/shared đạt. Chưa commit."
+**Context**: Construction, sửa theo review PR.
+
+---
+
+## Commit và push sửa review lên PR #174
+**Timestamp**: 2026-12-01T05:34:23Z
+**Requested by:** Quang Hung
+**User Input**: "commit và push lên PR"
+**AI Response**: "Commit các sửa theo review PR #174 cùng audit.md, push audit-staging để cập nhật PR #174."
+**Context**: Construction, commit và push.
+
+---

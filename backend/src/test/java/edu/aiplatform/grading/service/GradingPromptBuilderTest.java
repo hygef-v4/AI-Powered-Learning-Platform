@@ -238,6 +238,15 @@ class GradingPromptBuilderTest {
         assertThat(skeleton.blocks().get(0).content().path("summary").asText()).isEqualTo("Trang 1:\n- hình a");
         assertThat(skeleton.blocks().get(0).content().has("xml")).isFalse();
         assertThat(skeleton.blocks().get(1)).isSameAs(paragraph);
+        // Khối thiếu alt không bị ghi "alt": null; khối không có content giữ nguyên (review PR #174).
+        var bare = new edu.aiplatform.assignments.contract.DocumentBlock(UUID.randomUUID(),
+                edu.aiplatform.assignments.contract.BlockOrigin.STUDENT,
+                edu.aiplatform.assignments.contract.BlockType.DIAGRAM, json.createObjectNode().put("xml", "<mxGraphModel/>"));
+        assertThat(builder.summarizeDiagramBlock(bare).content().has("alt")).isFalse();
+        var empty = new edu.aiplatform.assignments.contract.DocumentBlock(UUID.randomUUID(),
+                edu.aiplatform.assignments.contract.BlockOrigin.STUDENT,
+                edu.aiplatform.assignments.contract.BlockType.DIAGRAM, null);
+        assertThat(builder.summarizeDiagramBlock(empty)).isSameAs(empty);
     }
 
     @Test

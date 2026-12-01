@@ -133,9 +133,8 @@ public class GradingProposalValidator {
                 String evidenceBlockId = feedback.path("evidenceBlockId").asText();
                 String evidencePart = partByBlock.get(evidenceBlockId);
                 String reviewReason = null;
-                if (templateBlockIds.contains(evidenceBlockId) && reviewed.path("itemScoresByRubric")
-                        .path(feedback.path("rubricId").asText()).path(feedback.path("itemId").asText())
-                        .asDouble() > 0) {
+                if (templateBlockIds.contains(evidenceBlockId.toLowerCase(Locale.ROOT))
+                        && readItemScore(reviewed, rubricId, itemId) > 0) {
                     reviewReason = TEMPLATE_REVIEW_REASON;
                 } else if (rubricPart != null && evidencePart != null && !rubricPart.equals(evidencePart)) {
                     reviewReason = OTHER_PART_REVIEW_REASON;
@@ -149,6 +148,20 @@ public class GradingProposalValidator {
             }
         }
         return reviewed;
+    }
+
+    // Agent MCP có thể viết UUID hoa/thường khác nhau giữa itemScoresByRubric và structuredFeedback.
+    private static double readItemScore(JsonNode payload, String rubricId, String itemId) {
+        for (var rubric : (Iterable<Map.Entry<String, JsonNode>>) () -> payload.path("itemScoresByRubric").fields()) {
+            if (rubric.getKey().equalsIgnoreCase(rubricId)) {
+                for (var item : (Iterable<Map.Entry<String, JsonNode>>) () -> rubric.getValue().fields()) {
+                    if (item.getKey().equalsIgnoreCase(itemId)) {
+                        return item.getValue().asDouble();
+                    }
+                }
+            }
+        }
+        return 0;
     }
 
     /** Validates a proposal against its rubric, submission blocks, and structured feedback. */

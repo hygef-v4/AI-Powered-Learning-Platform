@@ -584,6 +584,30 @@ class DocumentModelServiceTest {
     }
 
     @Test
+    void compactDiagramXmlDescribesPositionsLanesTableBordersAndDashedLines() {
+        // Nhánh bằng chứng của bản tóm tắt chưa có test (review PR #174).
+        String xml = """
+                <mxGraphModel><root>
+                  <mxCell id="0"/>
+                  <mxCell id="1" parent="0"/>
+                  <mxCell id="lane" vertex="1" parent="1" value="Customer" style="swimlane;horizontal=0;">
+                    <mxGeometry x="0" y="0" width="400" height="200" as="geometry"/></mxCell>
+                  <mxCell id="pin" vertex="1" parent="lane" value="Pin" style="ellipse;">
+                    <mxGeometry x="0.5" y="0.25" width="10" height="10" relative="1" as="geometry"/></mxCell>
+                  <mxCell id="tbl" vertex="1" parent="1" value="Orders" style="shape=table;childLayout=tableLayout;">
+                    <mxGeometry x="500" y="0" width="200" height="100" as="geometry"/></mxCell>
+                  <mxCell id="pk" vertex="1" parent="tbl" value="PK" style="shape=partialRectangle;top=0;right=1;bottom=0;left=1;">
+                    <mxGeometry x="0" y="30" width="40" height="30" as="geometry"/></mxCell>
+                  <mxCell id="sep" vertex="1" parent="1" value="Divider" style="line;dashed=1;">
+                    <mxGeometry x="0" y="300" width="100" height="10" as="geometry"/></mxCell>
+                </root></mxGraphModel>
+                """;
+
+        assertThat(service.compactDiagramXml(xml)).contains("horizontal=0", "[vị trí tương đối x/y 0.5/0.25]",
+                "[vị trí trong bảng x/y 0/30]", "viền trên/phải/dưới/trái 0/1/0/1", "Divider [nét đứt]");
+    }
+
+    @Test
     void plainTextMarksTeacherBlocksWhenMixed() {
         DocumentModel document = new DocumentModel(new ArrayList<>(List.of(paragraph(BlockOrigin.TEACHER, "Đề"),
                 paragraph(BlockOrigin.STUDENT, "Bài làm"))));

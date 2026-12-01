@@ -329,13 +329,16 @@ public class PracticeFeedbackService {
         if (!rubric.isEmpty()) {
             user.append("\nRubric (chỉ dùng để ước tính điểm):\n").append(rubric);
         }
-        String submission = documents.toPlainText(attempt.content());
+        // Đo sau khi escape: wrap escape lại không đổi gì, nên độ dài đo được là độ dài gửi đi.
+        String submission = UntrustedPrompt.escape(documents.toPlainText(attempt.content()));
         int wrapper = 1 + UntrustedPrompt.wrap(UntrustedPrompt.STUDENT_SUBMISSION_TAG, "").length();
         int room = Math.max(0, MAX_PROMPT_CHARS - user.length() - wrapper);
-        user.append('\n').append(UntrustedPrompt.wrap(UntrustedPrompt.STUDENT_SUBMISSION_TAG,
-                submission.length() > room
-                        ? submission.substring(0, Math.max(0, room - TRUNCATED_MARK.length())) + TRUNCATED_MARK
-                        : submission));
+        if (submission.length() > room) {
+            submission = room > TRUNCATED_MARK.length()
+                    ? submission.substring(0, room - TRUNCATED_MARK.length()) + TRUNCATED_MARK
+                    : submission.substring(0, room);
+        }
+        user.append('\n').append(UntrustedPrompt.wrap(UntrustedPrompt.STUDENT_SUBMISSION_TAG, submission));
         return new AiPrompt(UntrustedPrompt.secureSystem(system), user.toString());
     }
 

@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 /** Đổi lỗi thành Problem Detail kèm {@code code}; không lộ stack trace hay chi tiết nội bộ. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ApiException.class)
     ProblemDetail handleApi(ApiException e) {
@@ -57,6 +58,7 @@ public class GlobalExceptionHandler {
         if (type == null || !type.startsWith(MediaType.TEXT_EVENT_STREAM_VALUE)) {
             throw e;
         }
+        log.debug("SSE stream closed: {}", e.toString());
     }
 
     /** PostgreSQL lock_not_available/query_canceled may remain unclassified by JDBC's default translator. */
