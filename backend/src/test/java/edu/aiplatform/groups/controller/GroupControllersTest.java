@@ -146,7 +146,8 @@ class GroupControllersTest {
         when(streams.open(doc, actor.accountId())).thenReturn(new SseEmitter());
 
         mvc.perform(get("/api/v1/group-docs/" + doc + "/events")).andExpect(status().isOk())
-                .andExpect(header().string("X-Accel-Buffering", "no"));
+                .andExpect(header().string("X-Accel-Buffering", "no"))
+                .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-transform")));
         verify(docAccess).loadContext(actor, doc);
     }
 

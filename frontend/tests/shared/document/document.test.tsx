@@ -5,6 +5,7 @@ import { CommentRail } from "@/shared/document/CommentRail";
 import { decodeSvgDataUri } from "@/shared/document/DiagramEditor";
 import { DocumentEditor, convertBlock } from "@/shared/document/DocumentEditor";
 import { DocumentViewer } from "@/shared/document/DocumentViewer";
+import { DIAGRAM_TEMPLATE_TYPES, buildTemplateSvg, buildTemplateXml } from "@/shared/document/diagramTemplates";
 import { readRuns, renderRunsHtml, setCaret } from "@/shared/document/RichText";
 import { colorRange, joinLines, runLines, splitRuns, toggleFlagRange } from "@/shared/document/runs";
 import { RubricNote, RubricViewer } from "@/shared/document/RubricViewer";
@@ -602,6 +603,20 @@ describe("DocumentEditor", () => {
     expect(screen.getByTestId("empty-part-t1")).toHaveTextContent("Sinh viên viết ở đây");
   });
 
+  it.each([
+    ["sơ đồ mẫu người học đã vẽ lên", "TEACHER", true],
+    ["sơ đồ người học tự thêm", "STUDENT", false],
+  ] as const)("chỉ đọc: phần chỉ có %s không bị báo chưa làm", (_name, origin, studentEdited) => {
+    // E2E 2026-12-01: trang chấm và lịch sử báo "chưa làm" ngay dưới statechart đã vẽ.
+    const drawn: DocumentModel = { blocks: [
+      { id: "t1", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Câu 1" } },
+      { id: "d", origin, type: "DIAGRAM", content: { diagramType: "STATE", xml: "<mxfile/>", alt: "", studentEdited } },
+    ] };
+    render(<DocumentEditor document={drawn} onChange={vi.fn()} mode="student" diagramEnabled readOnly answerGuidance
+      emptyLeafLabel="Sinh viên chưa làm" />);
+    expect(screen.queryByTestId("empty-part-t1")).toBeNull();
+  });
+
   it("màn hẹp thì ghi chú nằm ngay dưới block của nó", () => {
     render(<DocumentEditor document={doc} onChange={vi.fn()} mode="author" diagramEnabled={false}
       comments={[{ key: "t1", anchorBlockId: "t1", content: <p>Rubric phân tích</p> }, { key: "x", anchorBlockId: "missing", content: <p>Mất neo</p> }]} />);
@@ -802,7 +817,7 @@ describe("menu sơ đồ (yêu cầu 2026-11-27)", () => {
     fireEvent.click(screen.getByLabelText("Chèn sơ đồ Draw.io"));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
     expect(items[0]).toBe("Tạo mới");
-    expect(items).toHaveLength(8);
+    expect(items).toHaveLength(15);
     fireEvent.click(screen.getByTestId("add-DIAGRAM-CLASS"));
     await waitFor(() => expect(onChange).toHaveBeenCalled());
     const inserted = onChange.mock.calls[0]![0] as DocumentModel;
@@ -814,6 +829,64 @@ describe("menu sơ đồ (yêu cầu 2026-11-27)", () => {
     expect(screen.queryByTestId("drawio-panel")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sửa sơ đồ" }));
     expect(screen.getByTestId("drawio-panel")).toBeInTheDocument();
+  });
+});
+
+describe("sơ đồ chỉ đọc trên trang chấm (2026-12-01)", () => {
+  it("nền luôn trắng và bấm vào mở popup phóng to", () => {
+    const doc: DocumentModel = { blocks: [{ id: "d", origin: "STUDENT", type: "DIAGRAM",
+      content: { diagramType: "CLASS", xml: "<mxfile/>", svgPreview: "<svg xmlns=\"http://www.w3.org/2000/svg\"><rect/></svg>" } }] };
+    render(<DocumentViewer document={doc} />);
+    const figure = screen.getByRole("button", { name: "Phóng to sơ đồ" });
+    expect(figure.className).toContain("bg-white");
+    fireEvent.click(figure);
+    const image = screen.getByTestId("diagram-zoom-image");
+    expect(image.style.width).toBe("100%");
+    fireEvent.click(screen.getByRole("button", { name: "Phóng to" }));
+    expect(image.style.width).toBe("150%");
+    fireEvent.click(screen.getByRole("button", { name: "Thu nhỏ" }));
+    fireEvent.click(screen.getByRole("button", { name: "Thu nhỏ" }));
+    expect(image.style.width).toBe("75%");
+    // Giữ Space rồi kéo để di chuyển sơ đồ trong popup toàn màn hình.
+    const viewport = screen.getByTestId("diagram-zoom-viewport");
+    fireEvent.keyDown(window, { code: "Space" });
+    expect(viewport.className).toContain("cursor-grab");
+    fireEvent.pointerDown(viewport, { clientX: 200, clientY: 200, pointerId: 1 });
+    fireEvent.pointerMove(viewport, { clientX: 150, clientY: 170, pointerId: 1 });
+    expect([viewport.scrollLeft, viewport.scrollTop]).toEqual([50, 30]);
+    fireEvent.keyUp(window, { code: "Space" });
+    expect(viewport.className).not.toContain("cursor-grab");
+    // Review PR #176: chuyển cửa sổ khi đang giữ Space thì không bị kẹt ở chế độ kéo.
+    fireEvent.keyDown(window, { code: "Space" });
+    fireEvent.blur(window);
+    expect(viewport.className).not.toContain("cursor-grab");
+  });
+});
+
+describe("mẫu sơ đồ thêm theo quy chuẩn chấm (2026-12-01)", () => {
+  it("mỗi mẫu dựng được XML Draw.io và SVG xem trước", () => {
+    for (const type of DIAGRAM_TEMPLATE_TYPES) {
+      expect(buildTemplateXml(type), type).toMatch(/^<mxfile>.*<\/mxfile>$/);
+      expect(buildTemplateSvg(type), type).toContain("<svg");
+    }
+    expect(buildTemplateXml("DFD")).toContain("shape=partialRectangle");
+    expect(buildTemplateXml("DEPLOYMENT")).toContain("shape=cube");
+    expect(buildTemplateXml("PACKAGE")).toContain("shape=folder");
+    expect(buildTemplateXml("SWIMLANE")).toContain("swimlane;horizontal=0");
+    // Review PR #176: bước nằm trong làn, toạ độ theo làn, để kéo làn trong Draw.io thì bước đi theo.
+    expect(buildTemplateXml("SWIMLANE")).toMatch(/id="s1"[^>]*parent="lane1"><mxGeometry x="60" y="25"/);
+    expect(buildTemplateXml("SWIMLANE")).toMatch(/id="s2"[^>]*parent="lane2"><mxGeometry x="260" y="25"/);
+  });
+
+  it("mẫu không có loại riêng lưu OTHER, loại thật đọc từ đề và rubric", async () => {
+    const onChange = vi.fn();
+    render(<DocumentEditor document={{ blocks: [] }} onChange={onChange} mode="author" diagramEnabled />);
+    fireEvent.click(screen.getByLabelText("Chèn sơ đồ Draw.io"));
+    fireEvent.click(screen.getByTestId("add-DIAGRAM-CONTEXT"));
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    const block = (onChange.mock.calls[0]![0] as DocumentModel).blocks[0]!;
+    expect(block).toMatchObject({ type: "DIAGRAM", content: { diagramType: "OTHER" } });
+    expect(block.type === "DIAGRAM" && block.content.xml).toContain("System");
   });
 });
 

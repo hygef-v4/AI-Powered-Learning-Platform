@@ -118,7 +118,7 @@ public class GradingProposalTransactions {
         int maxOutputTokens = gradingPromptBuilder.calculateMaxOutputTokens(activeRubrics);
         var prompt = gradingPromptBuilder.buildPrompt(
                 evaluation, document, content, activeRubrics, emptyPartIds);
-        var outputSchema = gradingPromptBuilder.buildProviderSchema(activeRubrics);
+        var outputSchema = gradingPromptBuilder.buildProviderSchema(activeRubrics, rubrics);
         return new Prepared(existing == null ? saveRequestedProposal(actor, evaluation, request) : existing,
                 prompt, true, outputSchema, maxOutputTokens);
     }
@@ -358,7 +358,8 @@ public class GradingProposalTransactions {
             var document = loadProposalDocument(result.actor(), evaluation);
             var validBlockIds = GradingFeedbackValidator.listValidBlockIds(rubrics, document);
             var content = assignmentQuery.getContent(evaluation.assignmentId).orElse(null);
-            var payload = gradingProposalValidator.parseProposal(result.output());
+            var payload = GradingPromptBuilder.decodeShortIds(
+                    gradingProposalValidator.parseProposal(result.output()), rubrics, document);
             if (content != null && gradingPromptBuilder != null) {
                 var emptyRubrics = gradingPromptBuilder.findEmptyRubrics(document, content.skeleton(), rubrics);
                 if (emptyRubrics != null && !emptyRubrics.isEmpty()) {
@@ -370,7 +371,7 @@ public class GradingProposalTransactions {
                     payload, rubrics, validBlockIds, objectMapper);
             if (content != null) {
                 payload = gradingProposalValidator.flagProposalEvidenceForReview(
-                        payload, rubrics, document, content.parts());
+                        payload, rubrics, document, content.skeleton(), content.parts());
             }
             gradingProposalValidator.validateProposal(payload, rubrics, validBlockIds);
             proposal.proposal = payload;
@@ -490,7 +491,7 @@ public class GradingProposalTransactions {
         }
         var reviewed = content == null ? payload
                 : gradingProposalValidator.flagProposalEvidenceForReview(
-                        payload, rubrics, document, content.parts());
+                        payload, rubrics, document, content.skeleton(), content.parts());
         if (existing != null) {
             if (!Objects.equals(existing.proposal, reviewed)) {
                 throw ApiException.createConflict("REQUEST_REF_CONFLICT", "Request reference already used");

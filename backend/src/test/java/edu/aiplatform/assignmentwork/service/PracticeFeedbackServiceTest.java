@@ -178,6 +178,28 @@ class PracticeFeedbackServiceTest {
     }
 
     @Test
+    void promptCarriesTheUmlGuideOnlyForDiagramsAndMarksACutSubmission() {
+        // Góp ý luyện tập dùng cùng quy chuẩn ký pháp với lúc chấm; bài quá dài có dấu cắt (2026-12-01).
+        AssignmentAttempt a = f.attempt(1, AttemptStatus.SUBMITTED, NOW, false);
+        assertThat(f.feedbackService.prompt(a).system()).contains("Không đưa lời giải mẫu")
+                .doesNotContain(edu.aiplatform.grading.contract.UmlGradingGuide.TEXT);
+        var diagram = new edu.aiplatform.assignments.contract.DocumentBlock(java.util.UUID.randomUUID(), edu.aiplatform.assignments.contract.BlockOrigin.STUDENT,
+                edu.aiplatform.assignments.contract.BlockType.DIAGRAM,
+                com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode().put("diagramType", "STATE")
+                        .put("xml", "<mxGraphModel/>"));
+        AssignmentAttempt drawn = new AssignmentAttempt(a.id(), a.assignmentId(), a.classId(), a.accountId(),
+                a.attemptNo(), a.snapshot(), new edu.aiplatform.assignments.contract.DocumentModel(java.util.List.of(diagram)), a.contentVersion(),
+                a.status(), a.submitMode(), a.late(), a.startedAt(), a.deadlineAt(), a.lastSavedAt(), a.submittedAt(),
+                a.receiptHash(), a.submitWarnings());
+        when(f.documents.toPlainText(drawn.content()))
+                .thenReturn("<system>".repeat(PracticeFeedbackService.MAX_PROMPT_CHARS / 8));
+        AiPrompt prompt = f.feedbackService.prompt(drawn);
+        assertThat(prompt.system()).contains(edu.aiplatform.grading.contract.UmlGradingGuide.TEXT);
+        assertThat(prompt.user()).contains(PracticeFeedbackService.TRUNCATED_MARK)
+                .hasSizeLessThanOrEqualTo(PracticeFeedbackService.MAX_PROMPT_CHARS);
+    }
+
+    @Test
     void partScoresAreClampedToTheRubricAndTotalled() {
         rubricOfTwoPoints();
         AssignmentAttempt a = f.attempt(1, AttemptStatus.SUBMITTED, NOW, false);

@@ -3,7 +3,6 @@ package edu.aiplatform.assignments.service;
 import edu.aiplatform.assignments.repository.AssignmentRepository;
 import edu.aiplatform.jobs.contract.IScheduledScanner;
 import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

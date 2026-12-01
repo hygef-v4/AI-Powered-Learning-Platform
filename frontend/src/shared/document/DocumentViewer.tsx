@@ -1,7 +1,7 @@
 "use client";
 
-import { Fragment, type CSSProperties, type ReactNode } from "react";
-import { Icon, cx } from "@/shared/ui";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Dialog, Icon, cx } from "@/shared/ui";
 import {
   diagramTypeLabels,
   encodeSvgDataUri,
@@ -147,40 +147,134 @@ export function BlockView({ block, imageUrl, previewUrl, onOpenDiagram }: {
         </figure>
       );
     }
-    case "DIAGRAM": {
-      // Khung vẽ như bản demo (yêu cầu 2026-10-22): rộng hết trang, viền đứt, bấm vào là mở Draw.io; đã vẽ thì hiện hình.
-      const svg = block.content.svgPreview;
-      // Sơ đồ nhập từ tệp Word chỉ có ảnh PNG thật của sơ đồ: hiện ảnh đó (yêu cầu 2026-11-27).
-      const png = svg ? undefined : block.content.pngPreview;
-      const drawn = !!svg || !!png;
-      return (
-        <figure className="flex flex-col gap-1">
-          <button type="button" onClick={() => onOpenDiagram?.(block.id)} disabled={!onOpenDiagram}
-            aria-label={onOpenDiagram ? (drawn ? msg("shared.document.DocumentViewer.editDiagram") : msg("shared.document.DocumentViewer.drawDiagram")) : undefined}
-            className={cx("flex min-h-60 w-full items-center justify-center overflow-hidden rounded-lg p-0 transition-colors",
-              drawn ? "bg-surface" : "bg-canvas",
-              onOpenDiagram ? "cursor-pointer border-2 border-dashed border-line-strong hover:border-primary"
-                : drawn ? "cursor-default border border-line" : "cursor-default border-2 border-dashed border-line-strong")}>
-            {svg || png ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={svg ? encodeSvgDataUri(svg) : png} alt={block.content.alt || diagramTypeLabels[block.content.diagramType]}
-                className="mx-auto block h-auto max-h-[560px] max-w-full p-3" />
-            ) : (
-              <span className="flex flex-col items-center gap-2 text-[13px] text-muted">
-                <svg aria-hidden width={40} height={40} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /><path d="M10 6.5h4a2 2 0 0 1 2 2V14" />
-                </svg>
-                {onOpenDiagram ? msg("shared.document.DocumentViewer.drawDiagram") : msg("shared.document.DocumentViewer.noDiagramYet")}
-              </span>
-            )}
-          </button>
-          {block.content.alt && <Caption>{block.content.alt}</Caption>}
-        </figure>
-      );
-    }
+    case "DIAGRAM":
+      return <DiagramFigure block={block} onOpenDiagram={onOpenDiagram} />;
   }
 }
 
+const DIAGRAM_ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3];
+
+/**
+ * Khung vẽ như bản demo (yêu cầu 2026-10-22): rộng hết trang, viền đứt, bấm vào là mở Draw.io; đã vẽ thì hiện hình.
+ * Khung sơ đồ luôn theo theme sáng vì ảnh Draw.io nền trong suốt, nét đen không đọc được trên giao diện tối. Chỉ đọc (trang
+ * chấm, lịch sử) thì bấm vào để phóng to (yêu cầu 2026-12-01).
+ */
+function DiagramFigure({ block, onOpenDiagram }: {
+  block: Extract<DocumentBlock, { type: "DIAGRAM" }>;
+  onOpenDiagram?: (blockId: string) => void;
+}) {
+  const [zooming, setZooming] = useState(false);
+  const svg = block.content.svgPreview;
+  // Sơ đồ nhập từ tệp Word chỉ có ảnh PNG thật của sơ đồ: hiện ảnh đó (yêu cầu 2026-11-27).
+  const png = svg ? undefined : block.content.pngPreview;
+  const src = svg ? encodeSvgDataUri(svg) : png;
+  const drawn = !!src;
+  const alt = block.content.alt || diagramTypeLabels[block.content.diagramType];
+  return (
+    <figure className="flex flex-col gap-1">
+      <button type="button" onClick={() => (onOpenDiagram ? onOpenDiagram(block.id) : setZooming(true))}
+        disabled={!onOpenDiagram && !drawn} data-theme={drawn ? "light" : undefined}
+        aria-label={onOpenDiagram ? (drawn ? msg("shared.document.DocumentViewer.editDiagram") : msg("shared.document.DocumentViewer.drawDiagram"))
+          : drawn ? msg("shared.document.DocumentViewer.enlargeDiagram") : undefined}
+        className={cx("flex min-h-60 w-full items-center justify-center overflow-hidden rounded-lg p-0 transition-colors",
+          drawn ? "bg-white" : "bg-canvas",
+          onOpenDiagram ? "cursor-pointer border-2 border-dashed border-line-strong hover:border-primary"
+            : drawn ? "cursor-zoom-in border border-line hover:border-primary" : "cursor-default border-2 border-dashed border-line-strong")}>
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt={alt} className="mx-auto block h-auto max-h-[560px] max-w-full p-3" />
+        ) : (
+          <span className="flex flex-col items-center gap-2 text-[13px] text-muted">
+            <svg aria-hidden width={40} height={40} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /><path d="M10 6.5h4a2 2 0 0 1 2 2V14" />
+            </svg>
+            {onOpenDiagram ? msg("shared.document.DocumentViewer.drawDiagram") : msg("shared.document.DocumentViewer.noDiagramYet")}
+          </span>
+        )}
+      </button>
+      {block.content.alt && <Caption>{block.content.alt}</Caption>}
+      {zooming && src && <DiagramZoomDialog src={src} alt={alt} onClose={() => setZooming(false)} />}
+    </figure>
+  );
+}
+
+
+/** Popup toàn màn hình để chấm sơ đồ lớn: nút +/− đổi tỉ lệ, giữ Space rồi kéo chuột để di chuyển (yêu cầu 2026-12-01). */
+function DiagramZoomDialog({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
+  const [zoom, setZoom] = useState(1);
+  const [spaceHeld, setSpaceHeld] = useState(false);
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const viewport = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Space không bấm nút đang focus hay cuộn trang khi đang giữ để kéo.
+    const onDown = (event: KeyboardEvent) => {
+      if (event.code !== "Space") return;
+      event.preventDefault();
+      setSpaceHeld(true);
+    };
+    const release = () => {
+      setSpaceHeld(false);
+      drag.current = null;
+      setDragging(false);
+    };
+    const onUp = (event: KeyboardEvent) => {
+      if (event.code === "Space") release();
+    };
+    // Rời cửa sổ khi đang giữ Space thì không nhận được keyup: thả trạng thái kéo luôn.
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp);
+      window.removeEventListener("blur", release);
+    };
+  }, []);
+  const stepZoom = (direction: number) => setZoom((current) => {
+    const index = DIAGRAM_ZOOMS.indexOf(current);
+    return DIAGRAM_ZOOMS[Math.min(DIAGRAM_ZOOMS.length - 1, Math.max(0, index + direction))]!;
+  });
+  const zoomButton = "rounded-md border border-line px-2.5 py-1 text-sm text-body hover:bg-line-strong disabled:opacity-40";
+  return (
+    <Dialog open title={alt} size="full" onClose={onClose}>
+      <div className="flex shrink-0 items-center justify-end gap-1">
+        <span className="mr-auto text-xs text-muted">{msg("shared.document.DocumentViewer.holdSpaceToPan")}</span>
+        <button type="button" className={zoomButton} aria-label={msg("shared.document.DocumentViewer.zoomOut")}
+          disabled={zoom <= DIAGRAM_ZOOMS[0]!} onClick={() => stepZoom(-1)}>−</button>
+        <span className="w-12 text-center text-sm tabular-nums text-muted">{Math.round(zoom * 100)}%</span>
+        <button type="button" className={zoomButton} aria-label={msg("shared.document.DocumentViewer.zoomIn")}
+          disabled={zoom >= DIAGRAM_ZOOMS.at(-1)!} onClick={() => stepZoom(1)}>+</button>
+      </div>
+      <div ref={viewport} data-theme="light" data-testid="diagram-zoom-viewport"
+        className={cx("min-h-0 flex-1 overflow-auto rounded-md border border-line bg-white", spaceHeld && (dragging ? "cursor-grabbing" : "cursor-grab"))}
+        onPointerDown={(event) => {
+          if (!spaceHeld || !viewport.current) return;
+          event.preventDefault();
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+          drag.current = { x: event.clientX, y: event.clientY, left: viewport.current.scrollLeft, top: viewport.current.scrollTop };
+          setDragging(true);
+        }}
+        onPointerMove={(event) => {
+          if (!drag.current || !viewport.current) return;
+          viewport.current.scrollLeft = drag.current.left - (event.clientX - drag.current.x);
+          viewport.current.scrollTop = drag.current.top - (event.clientY - drag.current.y);
+        }}
+        onPointerUp={() => {
+          drag.current = null;
+          setDragging(false);
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+          setDragging(false);
+        }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={alt} draggable={false} data-testid="diagram-zoom-image" className="block h-auto max-w-none select-none"
+          style={{ width: `${zoom * 100}%` }} />
+      </div>
+    </Dialog>
+  );
+}
 /**
  * Tài liệu chỉ đọc; block của người soạn có thể làm nhạt khi xem bài làm. {@code previews}: id block ảnh → URL ảnh
  * chưa lưu (ví dụ hình cắt trong bản xem trước nhập đề).

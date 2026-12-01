@@ -793,7 +793,6 @@
       },
       "KeysSection": {
         "theKeyWasJustChanged": "Khóa vừa được thay đổi ở nơi khác, hãy tải lại.",
-        "passed": "Đạt",
         "couldNotChangeTheKey": "Không đổi được trạng thái khóa.",
         "addKey": "Thêm khóa",
         "reload": "Tải lại",
@@ -5002,6 +5001,10 @@
         "editDiagram": "Sửa sơ đồ",
         "drawDiagram": "Vẽ sơ đồ",
         "noDiagramYet": "Chưa có sơ đồ",
+        "enlargeDiagram": "Phóng to sơ đồ",
+        "holdSpaceToPan": "Giữ phím Space và kéo chuột để di chuyển sơ đồ",
+        "zoomIn": "Phóng to",
+        "zoomOut": "Thu nhỏ",
         "emptyDocument": "Tài liệu trống."
       },
       "DocxImportDialog": {
@@ -5079,6 +5082,13 @@
         "erDiagram": "Sơ đồ ER",
         "componentDiagram": "Sơ đồ thành phần",
         "stateDiagram": "Sơ đồ trạng thái",
+        "contextDiagram": "Sơ đồ ngữ cảnh (context)",
+        "dataFlowDiagram": "Sơ đồ luồng dữ liệu (DFD)",
+        "contextClassDiagram": "Sơ đồ lớp ngữ cảnh (COMET)",
+        "communicationDiagram": "Sơ đồ giao tiếp",
+        "swimlaneDiagram": "Sơ đồ làn bơi (swimlane)",
+        "packageDiagram": "Sơ đồ gói",
+        "deploymentDiagram": "Sơ đồ triển khai",
         "other": "Loại khác",
         "paragraph": "Đoạn văn",
         "list": "Danh sách",

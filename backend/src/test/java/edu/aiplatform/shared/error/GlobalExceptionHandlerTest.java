@@ -52,6 +52,24 @@ class GlobalExceptionHandlerTest {
         @PostMapping("/grading")
         void save(@Valid @RequestBody Save input) {
         }
+        @PostMapping("/stream")
+        void stream(jakarta.servlet.http.HttpServletResponse response) throws java.io.IOException {
+            response.setContentType(MediaType.TEXT_EVENT_STREAM_VALUE);
+            throw new java.io.IOException("An established connection was aborted");
+        }
+        @PostMapping("/file")
+        void file() throws java.io.IOException {
+            throw new java.io.IOException("disk failure");
+        }
+    }
+
+    @Test
+    void closedEventStreamIsNotRethrownButOtherIoFailuresStillAre() {
+        // E2E 2026-12-01: trình duyệt đóng luồng SSE làm Tomcat ghi ERROR kèm stack trace mỗi lần.
+        org.assertj.core.api.Assertions.assertThatCode(() -> mvc.perform(post("/stream")))
+                .doesNotThrowAnyException();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> mvc.perform(post("/file")))
+                .isInstanceOf(java.io.IOException.class).hasMessage("disk failure");
     }
 
     @Test

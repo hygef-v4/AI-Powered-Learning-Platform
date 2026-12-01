@@ -34,9 +34,58 @@ class GradingProposalValidatorTest {
         ObjectNode payload = complete(objectMapper.valueToTree(Map.of(
                 "checks", Map.of(rid, List.of(iid)), "score", "1")));
         var reviewed = new GradingProposalValidator(objectMapper).flagProposalEvidenceForReview(
-                payload, List.of(rubric), document, List.of(new DocumentPart("DOCUMENT", null, List.of(), "")));
+                payload, List.of(rubric), document, null, List.of(new DocumentPart("DOCUMENT", null, List.of(), "")));
         assertThat(reviewed.at("/structuredFeedback/items/0/requiresReview").asBoolean())
                 .isEqualTo(requiresReview);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false, 1, true, false", "true, 1, false, false", "false, 0, false, false", "false, 1, true, true"})
+    void pointsEarnedFromAnUnchangedTemplateDiagramGoToReview(boolean drawn, String score, boolean requiresReview,
+            boolean upperCaseScoreKeys)
+            throws Exception {
+        // Sơ đồ mẫu của đề còn nguyên không phải bài làm, nên điểm dương dựa vào nó cần giảng viên xem (recheck 2026-12-01).
+        UUID diagramId = UUID.randomUUID();
+        var template = new DocumentBlock(diagramId, BlockOrigin.TEACHER, BlockType.DIAGRAM,
+                objectMapper.readTree("{\"diagramType\":\"CLASS\",\"xml\":\"<mxGraphModel/>\"}"));
+        var submitted = drawn ? new DocumentBlock(diagramId, BlockOrigin.TEACHER, BlockType.DIAGRAM,
+                objectMapper.readTree("{\"diagramType\":\"CLASS\",\"xml\":\"<mxGraphModel><root/></mxGraphModel>\"}"))
+                : template;
+        var rubric = new RubricView(rid, UUID.randomUUID(), "DOCUMENT",
+                List.of(new RubricCriterion(UUID.randomUUID(), "Class", "", CriterionKind.TEXT,
+                        List.of(new RubricItem(iid, "Lớp đúng", BigDecimal.ONE)))), BigDecimal.ONE);
+        ObjectNode payload = complete(objectMapper.valueToTree(Map.of("score", score)));
+        ((ObjectNode) payload.at("/structuredFeedback/items/0")).put("evidenceBlockId", diagramId.toString());
+        if (upperCaseScoreKeys) {
+            // Agent MCP viết UUID hoa ở itemScoresByRubric, chữ thường ở structuredFeedback (review PR #174).
+            payload.set("itemScoresByRubric", objectMapper.valueToTree(Map.of(rid.toString().toUpperCase(),
+                    Map.of(iid.toString().toUpperCase(), new BigDecimal(score)))));
+        }
+        var reviewed = new GradingProposalValidator(objectMapper).flagProposalEvidenceForReview(payload,
+                List.of(rubric), new DocumentModel(List.of(submitted)), new DocumentModel(List.of(template)),
+                List.of(new DocumentPart("DOCUMENT", null, List.of(), "")));
+        assertThat(reviewed.at("/structuredFeedback/items/0/requiresReview").asBoolean()).isEqualTo(requiresReview);
+    }
+
+    @Test
+    void aDuplicatedValidItemIdIsNotRewrittenIntoTheMissingItem() throws Exception {
+        // Review PR #176: AI lặp mục A và bỏ mục B; bản trùng không được âm thầm đổi thành B mà phải bị từ chối.
+        UUID other = UUID.randomUUID();
+        var rubric = new RubricView(rid, UUID.randomUUID(), "DOCUMENT", List.of(new RubricCriterion(UUID.randomUUID(),
+                "C", "", CriterionKind.TEXT, List.of(new RubricItem(iid, "A", BigDecimal.ONE),
+                        new RubricItem(other, "B", BigDecimal.ONE)))), new BigDecimal("2"));
+        String item = """
+                {"rubricId":"%s","itemId":"%s","evidence":"e","reason":"r","suggestion":null,"evidenceBlockId":null,"requiresReview":false,"reviewReason":null}"""
+                .formatted(rid, iid);
+        var payload = objectMapper.readTree("""
+                {"itemScoresByRubric":{"%s":{"%s":1,"%s":0}},"feedback":"ok","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[%s,%s]}}
+                """.formatted(rid, iid, other, item, item));
+
+        var normalized = GradingPromptBuilder.sanitizeAndNormalizeProposal(payload, List.of(rubric), Set.of(), objectMapper);
+
+        assertThat(normalized.at("/structuredFeedback/items/1/itemId").asText()).isEqualTo(iid.toString());
+        assertThatThrownBy(() -> new GradingProposalValidator(objectMapper).validateProposal(normalized, List.of(rubric),
+                Set.of())).isInstanceOf(ApiException.class);
     }
 
     @Test

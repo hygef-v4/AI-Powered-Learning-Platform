@@ -34,6 +34,8 @@ class McpAgentWorkflowToolsTest {
         assertThat(result.error()).isFalse();
         assertThat(instructions).isEqualTo(canonical).contains("get_my_capabilities","reviewUrl");
         assertThat(instructions).contains(kind.equals("AUTHOR_ASSIGNMENT")?"grouped clarification":"snapshotFingerprint");
+        // Agent soạn đề khớp sơ đồ bắt buộc và ký pháp; agent chấm đọc bản tóm tắt sơ đồ như web (2026-12-01).
+        assertThat(instructions).contains(kind.equals("AUTHOR_ASSIGNMENT")?"requiredDiagrams":"content.summary");
         assertThat(content.get("version")).isEqualTo(McpFingerprint.of(json,instructions))
                 .isNotEqualTo(McpFingerprint.of(json,instructions+"\nChanged policy"));
         assertThat(provider.call(teacher,"read_agent_workflow",Map.of("workflow",kind))).isEqualTo(result);
@@ -63,7 +65,7 @@ class McpAgentWorkflowToolsTest {
         ObjectProvider<IMcpToolProvider> source=mock(ObjectProvider.class);
         when(source.orderedStream()).thenAnswer(call -> java.util.stream.Stream.of(provider,new McpCapabilitiesTools()));
         var limiter=mock(IMcpRateLimiter.class);when(limiter.tryAcquire(any())).thenReturn(true);
-        var server=new McpServer(new McpToolRegistry(source), limiter, new JsonSchemaChecker(json), mock(AiUsageService.class), json, Clock.systemUTC());
+        var server=new McpServer(new McpToolRegistry(source), limiter, new JsonSchemaChecker(json), mock(AiUsageService.class), json);
         var now=Instant.now();var credential=new McpCredential(UUID.randomUUID(),teacher.accountId(),"fixture",
                 McpCredential.Access.READ_ONLY,"hash","test",now.plusSeconds(60),null,null,now);
         var principal=new McpCredentialService.McpPrincipal(credential,teacher);

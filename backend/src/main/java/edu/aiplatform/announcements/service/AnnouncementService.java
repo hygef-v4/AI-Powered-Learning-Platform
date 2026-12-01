@@ -4,7 +4,6 @@ import edu.aiplatform.announcements.dto.AnnouncementViews;
 import edu.aiplatform.announcements.model.*;
 import edu.aiplatform.announcements.repository.*;
 import edu.aiplatform.academics.contract.*;
-import edu.aiplatform.audit.contract.*;
 import edu.aiplatform.identity.contract.*;
 import edu.aiplatform.jobs.contract.*;
 import edu.aiplatform.shared.error.ApiException;

@@ -224,6 +224,8 @@ final class GradingProposalNormalizer {
             return payload;
         }
         ObjectNode merged = (ObjectNode) payload;
+        // Sửa mã mục chép sai trước, để làm tròn điểm và dựng checks đọc đúng khóa.
+        restoreMistypedItemIds(merged, rubrics);
         normalizeScoresAndSyncOmittedChecks(merged, rubrics);
         normalizeExistingChecks(merged);
         normalizeTopLevelScore(merged, rubrics);
@@ -231,6 +233,48 @@ final class GradingProposalNormalizer {
         trimSections(merged);
         trimStructuredFeedback(merged, validBlockIds);
         return merged;
+    }
+
+    /**
+     * Model có lúc chép sai một UUID mục rubric (task 0acedd4c, 2026-12-01). Rubric chỉ thiếu đúng một mục và chỉ có đúng
+     * một nhận xét mang mã lạ thì đó là mục bị chép sai; nhiều hơn thì giữ nguyên để validator từ chối, không đoán.
+     */
+    private static void restoreMistypedItemIds(ObjectNode merged, List<RubricView> rubrics) {
+        if (rubrics == null || !(merged.at("/structuredFeedback/items") instanceof ArrayNode items)) {
+            return;
+        }
+        for (RubricView rubric : rubrics) {
+            Set<String> expected = new HashSet<>();
+            if (rubric.criteria() != null) {
+                rubric.criteria().forEach(criterion -> criterion.items()
+                        .forEach(item -> expected.add(item.itemId().toString())));
+            }
+            Set<String> missing = new HashSet<>(expected);
+            List<ObjectNode> unknown = new java.util.ArrayList<>();
+            boolean duplicated = false;
+            for (JsonNode node : items) {
+                if (node instanceof ObjectNode feedback
+                        && rubric.rubricId().toString().equalsIgnoreCase(feedback.path("rubricId").asText())) {
+                    String itemId = feedback.path("itemId").asText().toLowerCase(java.util.Locale.ROOT);
+                    if (!expected.contains(itemId)) {
+                        unknown.add(feedback);
+                    } else if (!missing.remove(itemId)) {
+                        // Mã hợp lệ bị lặp: không đoán mục nào là bản chép sai, để validator từ chối.
+                        duplicated = true;
+                    }
+                }
+            }
+            if (!duplicated && missing.size() == 1 && unknown.size() == 1) {
+                String wrongId = unknown.get(0).path("itemId").asText();
+                String itemId = missing.iterator().next();
+                unknown.get(0).put("itemId", itemId);
+                // Điểm đọc từ points (mã ngắn) nằm dưới mã sai: chuyển sang mã đúng nếu mục đó chưa có điểm.
+                if (merged.path("itemScoresByRubric").path(rubric.rubricId().toString()) instanceof ObjectNode scores
+                        && scores.has(wrongId) && !scores.has(itemId)) {
+                    scores.set(itemId, scores.remove(wrongId));
+                }
+            }
+        }
     }
 
     // Chuẩn hóa bảng điểm và bổ sung danh sách mục được đánh dấu nếu AI bỏ trường đó.

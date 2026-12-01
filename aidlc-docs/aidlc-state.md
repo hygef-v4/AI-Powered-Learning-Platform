@@ -1,5 +1,48 @@
 # AI-DLC State Tracking
 
+## U09: Đồng bộ quy chuẩn chấm UML với tài liệu gốc · 2026-12-01
+
+- [x] Guide v0.2.0 dùng đủ 150 mã trong SKILL.md gốc, mỗi luật có nguồn. Các mô hình chưa có mã giữ theo tên mục. Bộ hình và tài liệu XML vẫn nằm trong thư mục tài liệu gốc.
+- [x] Prompt viện dẫn mã khi có, viện dẫn nguồn khi luật không có mã và tôn trọng yêu cầu ký pháp ghi rõ trong rubric. Kiểm đủ mã, nguồn và bản guide trên classpath. 82 test Maven offline thuộc grading và MCP đạt.
+- [x] Gắn link tới ba PDF và hai ZIP môn học trong thư mục `uml-grading-reference/` ở gốc repo. Đối chiếu SHA-256 với bản gốc và xác nhận Maven không đưa các tệp nguồn lên classpath.
+- [ ] [Kế hoạch bổ sung bản tóm tắt XML](construction/plans/code-generation-plan/2026-12-01-u09-uml-xml-summary-coverage.md) đã lập và kiểm đủ 150 mã luật. Đã bổ sung bằng chứng sequence, liên kết cạnh, nhãn/định dạng, hình ẩn và vị trí theo cấu trúc. MCP giữ XML gốc và dùng cùng chỉ dẫn chấm. Chưa chạy eval theo yêu cầu.
+- [ ] Chưa chấm mới với model, chưa đo chi phí đầu vào của guide mở rộng và chưa có giảng viên duyệt.
+
+## U09: Prompt chấm kèm quy chuẩn sơ đồ UML · 2026-11-30
+
+Người dùng: "đề xuất giúp tôi sửa prompt của gradingpromptbuilder, bạn có thể tạo 1 file skill chấm điểm uml sau ai đọc file đó để chấm điểm, sử dụng dữ liệu mà bạn tổng hợp được vừa nãy".
+
+- [x] Tài nguyên mới `backend/src/main/resources/grading/uml-grading-guide.md` (v0.1.0, bản nháp chưa giảng viên duyệt, tiếng Anh, khoảng 17,5 nghìn ký tự ≈ 5 nghìn token):
+  - cách dùng: rubric quyết định điểm; thứ tự nguồn; mức MUST/MAY/COURSE/TASK/REVIEW; trích mã luật; không trừ trùng; thiếu bằng chứng thì review;
+  - cách đọc bản tóm tắt sơ đồ của `DiagramXml`;
+  - luật theo từng loại sơ đồ của SWR302/SWD392, có trích OMG UML 2.5.1, Gomaa 2011, Wiegers & Beatty 3e.
+
+  Rút gọn từ `SKILL.md` và `drawio-xml-cho-cham.md` (ngoài repo); không chép văn bản hay hình của sách.
+- [x] `GradingPromptBuilder`: nạp guide một lần từ classpath (thiếu file thì lỗi khi khởi tạo) và nối vào cuối `buildGradingInstructions()`, kèm câu dặn guide không thêm tiêu chí và phải trích mã luật. Prompt chấm thường và policy/fingerprint của MCP đều nhận guide.
+- [x] Test `gradingInstructionsCarryTheUmlGradingGuide`. Maven offline `assignments`, `assignmentwork`, `grading`, `ArchitectureTest`: 584 chạy, 583 đạt, 25 bỏ qua, 1 lỗi môi trường (`PracticeFeedbackConcurrencyIntegrationTest` cần Docker).
+- [ ] Chưa đo trước/sau với model thật; chưa có giảng viên duyệt nội dung guide. Chưa commit.
+- [x] 2026-12-01, người dùng: "prompt cũ bạn có thể xóa bớt vì sau tôi sẽ test lại bộ eval, tôi muốn chấm uml theo kí pháp đúng".
+  - Viết lại hướng dẫn thành hằng `GRADING_INSTRUCTIONS` (text block, 15 mục: chấm điểm, sơ đồ, bằng chứng và review, đầu ra), khoảng 8.100 → 5.200 ký tự.
+  - Bỏ các ví dụ vá riêng ca eval: đặt sân theo giờ, luồng định kỳ, Payment Gateway, phản hồi từ chối trong sequence, kiểm lại trigger.
+  - Thêm mục 10 chấm ký pháp nghiêm theo guide (MUST vẽ sai thì không đạt mục; MAY/REVIEW không trừ).
+  - Giữ các ràng buộc mà code/frontend dựa vào: tiền tố `Gợi ý thêm (không trừ điểm): `, `nextSteps` rỗng, `evidenceBlockId`, `requiresReview`.
+  - Test: thay 3 test kiểm câu chữ cũ bằng 2 test mới, gồm kiểm các ví dụ vá riêng đã bị bỏ. Maven offline `ai`, `assignments`, `assignmentwork`, `grading`, `ArchitectureTest`: 852 chạy, 0 failure, 36 bỏ qua, 1 lỗi môi trường (Docker).
+  - Cần chạy lại bộ eval. Các ca dựa vào câu đã bỏ (`03-one-normal-flow`, `08-wrong-actors`, trigger) có thể đổi điểm.
+
+## U07/U09: Tóm tắt sơ đồ đọc ký hiệu đầu đường nối · 2026-11-30
+
+Người dùng: "sửa parser DiagramXml theo đề xuất trong file md" (đề xuất mục 11 của `drawio-xml-cho-cham.md`, việc GR-10/GR-11 trong kế hoạch chấm UML; căn cứ đọc mã nguồn draw.io `dev@44dc33f`).
+
+- [x] `assignments/service/DiagramXml.compactXml`:
+  - mỗi đường nối ghi nét liền/đứt và ký hiệu ở **từng đầu** đọc từ `startArrow`/`endArrow`/`startFill`/`endFill`, áp mặc định Draw.io (`endArrow=classic`, tô đặc khi thiếu fill), không suy hướng từ nguồn → đích;
+  - nhãn con của đường (multiplicity, role) gắn vào đầu theo `x` tương đối (≤ −0,6 đầu nguồn, ≥ 0,6 đầu đích), không in thành hình riêng;
+  - đầu không gắn hình ghi "(không gắn hình)"; đầu gắn vào hình con không nhãn (thanh kích hoạt) lấy nhãn lifeline cha;
+  - nhãn tối đa 1000 ký tự, cắt thì ghi "…(nhãn bị cắt)"; `<hr>` của lớp vẽ trong một ô thành ` | `.
+- [x] `grading/service/GradingPromptBuilder.buildGradingInstructions`: thay câu "đọc đường nối từ trái sang phải" bằng hướng dẫn đọc ký hiệu từng đầu, "không gắn hình", "nhãn bị cắt"; giữ câu về include/extend nét liền.
+- [x] Test: sửa 3 assertion định dạng cũ (`DocumentModelServiceTest`, `GradingEvalHarnessTest`); thêm 3 test (ký hiệu theo marker gồm thoi ở `startArrow`/`endArrow`, `block` thiếu `endFill`, nhãn hai đầu; đầu hở và thanh kích hoạt; lớp HTML và nhãn bị cắt). Maven offline: package `assignments`, `grading` và `ArchitectureTest` 523 test đạt, 25 bỏ qua (Testcontainers cần Docker, `GradingAiEvaluationTest` cần `ai.eval.mode`).
+- Ảnh hưởng: prompt góp ý luyện tập (U08) và MCP dùng `toPlainText` cũng nhận định dạng mới. Không đổi API, schema, contract `IDocumentModel`.
+- [ ] Chưa chạy chấm thật hay replay với model; chưa đo trước/sau trên tập có nhãn giảng viên. Chưa commit (đang ở nhánh `refactor/backend-unused-cleanup`).
+
 ## U12: Nhập nhóm từ Excel · 2026-11-27
 
 Người dùng: "tôi muốn phần sinh viên tự chia nhóm sẽ thêm tính năng import danh sách từ file excel …", trả lời "Theo khuyến nghị", rồi "bỏ tính năng google sheets, cho dùng import excel".
@@ -1693,3 +1736,41 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 - [x] KAN-254 đóng, không phải lỗi: trang chấm chỉ tính rời trang của lượt đang chấm; đã sửa ca ST-WF01-008. Expected result ST-WF02-002, 004 sửa theo BR-U12-10, BR-U02-10.
 - [x] KAN-251 đã sửa trong staging từ PR #149 (ca987290): danh sách chấm giữ sinh viên đã rời lớp có lượt làm, nhãn "Left class" (BR-U05-25, U09 business logic). Ca ST-WF06-005 giữ expected result này.
 - [x] Dựng lại systest ở staging 557628aa và chạy hồi quy: ST-WF01-002, ST-WF01-008 (bước sửa), ST-WF06-005 (Round 3) đạt; KAN-252 trả 415. KAN-252, 253 đóng. Các ô Round 2 còn Pending (WF03-003, 006; WF04-003, 007, 008) không chạy lại vì Round 1 đã đạt và có ảnh.
+
+## 2026-11-30 — Dọn code không dùng sau BR-U02-10
+
+- [x] Rà cảnh báo VS Code bằng trình biên dịch Eclipse: 0 lỗi; cảnh báo MCP là phần sót lại khi bỏ audit ở commit c964df45.
+- [x] Bỏ biến, field, tham số constructor, import và hàm private không dùng ở McpCredentialService, McpServer, AssignmentImportService, AssignmentScheduleScanner, QuizRepository và 5 service thông báo, học liệu. Không đổi hành vi.
+- [x] Maven test 2491 test, 0 failure. 7 lỗi do không có Docker cho Testcontainers. Commit và mở PR lên staging.
+
+## 2026-12-01 — U09 sửa 4 phát hiện recheck luồng chấm UML
+
+- [x] Statechart có choice không còn bị chặn nộp; khối mẫu chưa sửa không làm bằng chứng cộng điểm (prompt, MCP, validator); đối chiếu liên phần neo bằng chứng vào phần đang chấm; prompt soạn đề SWR/SWD ghi ký pháp trong câu hỏi sơ đồ.
+- [x] Maven offline gói grading và assignments 526 test, 0 failure. Nhánh `fix/uml-grading-recheck`, chưa commit, chưa chạy eval.
+
+## 2026-12-01 — U09 E2E localhost luồng chấm UML (4 vòng)
+
+- [x] Worker Codex chạy hybrid localhost, Gemini/OpenAI soạn đề và chấm; luồng tạo đề → nộp statechart có choice → AI đề xuất → sửa, công bố 5,5/10 → học viên xem điểm đạt. Báo cáo `.tmp/u09-local/report*.md`.
+- [x] Sửa: nhãn "chưa làm" dưới sơ đồ mẫu đã vẽ (DocumentEditor), biên nhận đếm sơ đồ mẫu đã vẽ (AttemptService), log ERROR khi client đóng SSE (GlobalExceptionHandler), SSE qua Next dev bị gzip giữ sự kiện và Cache-Control lặp (NotificationController, GroupDocController).
+- [x] Backend 2.797 test, frontend 1.358 test, typecheck, lint đạt. Chưa commit.
+
+## 2026-12-01 — Sửa prompt AI: MCP, soạn đề, luyện tập, nhập đề, sửa đề
+
+- [x] Chỉ đổi prompt và xử lý ngầm, giao diện và luật lưu/nộp giữ nguyên. MCP chấm đọc bản tóm tắt sơ đồ như web; guide UML dùng chung qua `grading.contract.UmlGradingGuide`.
+- [x] 610 test gói liên quan đạt. Chưa commit, chưa chạy eval với model thật.
+
+## 2026-12-01 — U09 E2E vòng 5–6 qua UI thật
+
+- [x] Soạn/sửa đề AI, nhập PDF, nộp qua Draw.io (Chromium có cửa sổ; embed.diagrams.net chặn HeadlessChrome), chấm AI Graded trừ đúng lỗi ký pháp, góp ý Practice 9/10 bắt UC-05, ca sơ đồ mẫu chấm 0 điểm câu để nguyên.
+- [x] Sửa: nút Check khóa API ở giao diện tiếng Anh, blockCount bỏ đoạn trống, khung đề gửi AI và MCP chỉ còn tóm tắt sơ đồ. Backend 2.802 test, frontend test ai/i18n, typecheck, lint đạt.
+
+## 2026-12-01 — Sơ đồ, chấm AI và điểm rubric
+
+- [x] Menu chèn sơ đồ thêm 7 mẫu (context, DFD, context class COMET, communication, swimlane, package, deployment). Sơ đồ chỉ đọc bấm để phóng to toàn màn hình, giữ Space kéo để di chuyển; khung sơ đồ luôn theme sáng.
+- [x] Chấm AI: gán lại mã mục rubric bị chép sai thay vì loại đề xuất; prompt yêu cầu nhận xét ngắn (thời gian chấm theo độ dài đầu ra). Tạo/sửa đề AI chia điểm rubric bước 0,1.
+- [x] Frontend typecheck, lint, test shared/i18n/grading đạt; backend 342 test grading và prompt đạt. Đo cùng bài 12 tiêu chí: trước 6.059–6.168 token đầu ra, 43–45 s; sau 4.836–5.210 token, 33–38 s.
+
+## 2026-12-01 — U09 mã ngắn trong prompt chấm AI
+
+- [x] Prompt và schema chấm web dùng mã ngắn (R, R.j, P, B) và điểm trong từng mục; backend đổi lại UUID và bảng điểm trước khi kiểm và lưu; MCP, UI, đề xuất lưu không đổi. Sửa theo review PR #176 (mã hợp lệ bị lặp, popup sơ đồ khi blur, bước swimlane trong làn).
+- [x] Backend 2.810 test đạt. Đo localhost: đầu ra không tính reasoning giảm khoảng 33%, thời gian 27–35 s (trước 33–38 s). [Kế hoạch](construction/plans/code-generation-plan/2026-12-01-u09-grading-short-ids.md). Chưa commit.

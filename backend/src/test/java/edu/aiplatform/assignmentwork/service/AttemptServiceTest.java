@@ -196,6 +196,29 @@ class AttemptServiceTest {
     }
 
     @Test
+    void receiptCountsADiagramDrawnOnTheTeacherTemplate() {
+        // E2E 2026-12-01: chỉ vẽ trên sơ đồ mẫu của đề thì biên nhận báo 0 sơ đồ, 0 khối.
+        ObjectNode slotContent = JsonNodeFactory.instance.objectNode().put("diagramType", "STATE").put("xml", "<mxfile/>");
+        DocumentBlock slot = new DocumentBlock(UUID.randomUUID(), BlockOrigin.TEACHER, BlockType.DIAGRAM, slotContent);
+        DocumentModel skeleton = new DocumentModel(List.of(f.teacherBlock, slot));
+        when(f.assignments.getContent(any())).thenAnswer(i -> Optional.of(new AssignmentContent(f.view.assignmentId(), 1,
+                "Hướng dẫn", skeleton, List.of(new DocumentPart("DOCUMENT", null, List.of(), "Toàn bài")), Map.of(),
+                List.of())));
+        AssignmentAttempt a = f.attempt(1, AttemptStatus.IN_PROGRESS, NOW.plus(Duration.ofDays(1)), false);
+        ObjectNode drawn = slotContent.deepCopy().put("xml", "<mxfile><diagram id=\"p\"/></mxfile>")
+                .put("studentEdited", true);
+        // Đoạn trả lời trống tự sinh không tính là khối bài làm (E2E vòng 5).
+        DocumentBlock blank = WorkFixtures.paragraph(BlockOrigin.STUDENT, " ");
+        when(f.documents.toPlainText(any())).thenAnswer(i -> ((DocumentModel) i.getArgument(0)).blocks().contains(blank)
+                ? "" : "chữ");
+        f.attemptService.saveAttempt(f.student, a.id(), 0, new DocumentModel(List.of(f.teacherBlock,
+                new DocumentBlock(slot.id(), BlockOrigin.TEACHER, BlockType.DIAGRAM, drawn), blank)));
+        WorkViews.Receipt receipt = f.attemptService.submit(f.student, a.id(), 1);
+        assertThat(receipt.diagramCount()).isEqualTo(1);
+        assertThat(receipt.blockCount()).isEqualTo(1);
+    }
+
+    @Test
     void fillingTeacherTableKeepsStudentCellsOtherFieldsComeFromSkeleton() {
         ObjectNode tableContent = JsonNodeFactory.instance.objectNode().put("headerRow", true);
         tableContent.putArray("rows").addArray().addObject().putArray("runs").addObject().put("text", "Ca");

@@ -793,7 +793,6 @@
       },
       "KeysSection": {
         "theKeyWasJustChanged": "The key was just changed elsewhere, please reload.",
-        "passed": "Passed",
         "couldNotChangeTheKey": "Could not change the key status.",
         "addKey": "Add key",
         "reload": "Reload",
@@ -5002,6 +5001,10 @@
         "editDiagram": "Edit diagram",
         "drawDiagram": "Draw diagram",
         "noDiagramYet": "No diagram yet",
+        "enlargeDiagram": "Enlarge diagram",
+        "holdSpaceToPan": "Hold Space and drag to move the diagram",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
         "emptyDocument": "Empty document."
       },
       "DocxImportDialog": {
@@ -5079,6 +5082,13 @@
         "erDiagram": "ER diagram",
         "componentDiagram": "Component diagram",
         "stateDiagram": "State diagram",
+        "contextDiagram": "Context diagram",
+        "dataFlowDiagram": "Data flow diagram (DFD)",
+        "contextClassDiagram": "Context class diagram (COMET)",
+        "communicationDiagram": "Communication diagram",
+        "swimlaneDiagram": "Swimlane diagram",
+        "packageDiagram": "Package diagram",
+        "deploymentDiagram": "Deployment diagram",
         "other": "Other",
         "paragraph": "Paragraph",
         "list": "List",
