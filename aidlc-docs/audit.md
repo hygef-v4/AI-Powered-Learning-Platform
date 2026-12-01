@@ -18202,3 +18202,49 @@ tôi để hết nên đây r bạn có thay để 1 file txt chứa link để 
 **Context**: Construction, commit và push.
 
 ---
+
+## Kiểm thử blackbox trên UI localhost
+**Timestamp**: 2026-12-02T00:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi lập plan và giao cho codex tắt blackbox toàn bộ usecase, chức năng của hệ thống , tập trung chủ yếu vào các alt, error case, để tìm xem còn lỗi nào nữa ko, đặc biệt là các phần liên quan đến bài tập, ra đề, chấm điểm, bài nhóm, bài luyện tập..., giao diện, bài , bạn tạo 3 cái cli orca codex sol 6.2 medium và giao task test blackbox trên ui thật localhost"
+**AI Response**: "Lập kế hoạch aidlc-docs/construction/build-and-test/2026-12-02/blackbox-plan.md và giao 3 worker Codex gpt-6.2-sol medium qua Orca (run_e707b5cfcb84): W1 ra đề, W2 nộp bài và chấm điểm, W3 bài nhóm, phân quyền và giao diện. Không sửa code."
+**Context**: Build and Test, kiểm thử blackbox luồng alt/error.
+
+---
+
+## Kiểm thử blackbox: khóa AI cho worker
+**Timestamp**: 2026-12-02T00:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "[ảnh: api key open ai sk-proj-…(đã che)] api key ai open ai nếu cần, dùng model gpt luna"
+**AI Response**: "Gửi khóa cho W1 và W2 qua tin nhắn Orca, dặn thêm một lần vào kết nối AI của giảng viên trên giao diện, chọn model luna, không ghi khóa vào báo cáo hay ảnh chụp. Không ghi khóa vào repo."
+**Context**: Build and Test, kiểm thử blackbox. Khóa bị che trong log vì lý do bảo mật.
+
+---
+
+## Kiểm thử: thêm Agent 4 và Agent 5
+**Timestamp**: 2026-12-02T01:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "Agent 4: API + Security + Fuzzing.
+Agent 5: White-box + Business Logic + Concurrency.  Dùng agy neon medium"
+**AI Response**: "Khởi động backend (local,worker, env từ checkout chính vì env worktree thiếu secret) và frontend dev, báo W1-W3 chạy tiếp. Thêm W4 (API, bảo mật, fuzzing) và W5 (white-box, logic nghiệp vụ, đồng thời) trên Antigravity gemini-4-neon-medium, không sửa code, script tạm trong .tmp/."
+**Context**: Build and Test, kiểm thử mở rộng.
+
+---
+
+## Kiểm thử: log defect lên Jira
+**Timestamp**: 2026-12-02T01:35:00Z
+**Requested by:** Quang Hung
+**User Input**: "Nhớ log lại defect lên jira nhé, tên người fix trạng thái" / "Tôi là người fix hết bugs tìm đc trong các phiên này"
+**AI Response**: "Tạo 37 bug KAN-256..KAN-292 (nhãn blackbox, bb-2026-12-02, qa-wN), assignee và Fixer là Khuat Quang Hung; 35 bug In Progress, KAN-274 (W2-07) và KAN-289 (W5-03) Done kèm nhãn by-design. Bảng đối chiếu ở build-and-test/2026-12-02/jira-defects.md. Bug W4 sẽ log khi W4 xong."
+**Context**: Build and Test, quản lý defect.
+
+---
+
+## Kiểm thử blackbox: sửa, test lại và commit
+**Timestamp**: 2026-12-02T06:25:00Z
+**Requested by:** Quang Hung
+**User Input**: "Nếu có lỗi gì thì cứ tìm kế hoạch tốt nhâdt fix mà k ảnh hưởng đến hành vi hiện tại sau đó test lại cho đến khi k còn lỗi" / "Nếu sau đó fix xong tất cả rồi, chạy hết worker rồi thì bạn từ review kĩ tất cả changes hiện tại nếu ok thì commit chưa push, lỗi thì sửa" / "Cứ chủ động làm nhé mai tôi check"
+**AI Response**: "Gộp bản sửa của 3 fixer vào nhánh fix/blackbox-2026-12-02 (từ main), xử lý 11 file xung đột; sửa thêm W4-02 (NulQueryFilter), W4-03 (MultipartException → 400), R1-01 (dịch lý do nguồn AI), R2-01 (chip Xong). W4-01, W4-04 đúng thiết kế; W4-05, W4-06 ghi đề xuất. Test lại trên UI thật R1 23/23, R2 13/13 PASS; backend 2.769 test, frontend 1.388 test đạt. Jira cập nhật. Commit, chưa push."
+**Context**: Build and Test, sửa lỗi và test lại.
+
+---
