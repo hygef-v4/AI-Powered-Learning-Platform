@@ -128,7 +128,7 @@ final class GradingEvalPipeline {
             var normalized = GradingPromptBuilder.sanitizeAndNormalizeProposal(payload, rubrics, validBlockIds,
                     json);
             normalized = gradingProposalValidator.flagProposalEvidenceForReview(
-                    normalized, rubrics, document, assignment.content().parts());
+                    normalized, rubrics, document, skeleton, assignment.content().parts());
             var validated = gradingProposalValidator.validateProposal(normalized, rubrics, validBlockIds);
             Set<UUID> aiRubricIds = new HashSet<>();
             if (request != null) {

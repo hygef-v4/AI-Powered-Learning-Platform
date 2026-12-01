@@ -370,7 +370,7 @@ public class GradingProposalTransactions {
                     payload, rubrics, validBlockIds, objectMapper);
             if (content != null) {
                 payload = gradingProposalValidator.flagProposalEvidenceForReview(
-                        payload, rubrics, document, content.parts());
+                        payload, rubrics, document, content.skeleton(), content.parts());
             }
             gradingProposalValidator.validateProposal(payload, rubrics, validBlockIds);
             proposal.proposal = payload;
@@ -490,7 +490,7 @@ public class GradingProposalTransactions {
         }
         var reviewed = content == null ? payload
                 : gradingProposalValidator.flagProposalEvidenceForReview(
-                        payload, rubrics, document, content.parts());
+                        payload, rubrics, document, content.skeleton(), content.parts());
         if (existing != null) {
             if (!Objects.equals(existing.proposal, reviewed)) {
                 throw ApiException.createConflict("REQUEST_REF_CONFLICT", "Request reference already used");

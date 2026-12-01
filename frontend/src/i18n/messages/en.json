@@ -793,7 +793,6 @@
       },
       "KeysSection": {
         "theKeyWasJustChanged": "The key was just changed elsewhere, please reload.",
-        "passed": "Passed",
         "couldNotChangeTheKey": "Could not change the key status.",
         "addKey": "Add key",
         "reload": "Reload",

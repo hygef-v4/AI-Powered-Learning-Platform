@@ -602,6 +602,20 @@ describe("DocumentEditor", () => {
     expect(screen.getByTestId("empty-part-t1")).toHaveTextContent("Sinh viên viết ở đây");
   });
 
+  it.each([
+    ["sơ đồ mẫu người học đã vẽ lên", "TEACHER", true],
+    ["sơ đồ người học tự thêm", "STUDENT", false],
+  ] as const)("chỉ đọc: phần chỉ có %s không bị báo chưa làm", (_name, origin, studentEdited) => {
+    // E2E 2026-12-01: trang chấm và lịch sử báo "chưa làm" ngay dưới statechart đã vẽ.
+    const drawn: DocumentModel = { blocks: [
+      { id: "t1", origin: "TEACHER", type: "HEADING", content: { style: "H1", text: "Câu 1" } },
+      { id: "d", origin, type: "DIAGRAM", content: { diagramType: "STATE", xml: "<mxfile/>", alt: "", studentEdited } },
+    ] };
+    render(<DocumentEditor document={drawn} onChange={vi.fn()} mode="student" diagramEnabled readOnly answerGuidance
+      emptyLeafLabel="Sinh viên chưa làm" />);
+    expect(screen.queryByTestId("empty-part-t1")).toBeNull();
+  });
+
   it("màn hẹp thì ghi chú nằm ngay dưới block của nó", () => {
     render(<DocumentEditor document={doc} onChange={vi.fn()} mode="author" diagramEnabled={false}
       comments={[{ key: "t1", anchorBlockId: "t1", content: <p>Rubric phân tích</p> }, { key: "x", anchorBlockId: "missing", content: <p>Mất neo</p> }]} />);

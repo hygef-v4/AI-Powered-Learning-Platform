@@ -121,7 +121,8 @@ class GradingEvalHarnessTest {
         assertThat(semanticScores.remove("d-extension-condition")).isEqualByComparingTo("0.50");
         assertThat(requiredScores).isEqualTo(semanticScores);
         assertThat(new GradingEvalRunner(json, required).pipeline().buildProviderRequest(withStyle).user())
-                .contains("(nét liền): <<include>>");
+                // user() là JSON thô nên dấu nháy trong tóm tắt sơ đồ bị escape thành \".
+                .contains("(nét liền; đầu \\\"Kiểm tra quyền mượn\\\" [check-eligibility]: mũi tên mở): <<include>>");
     }
 
     private static Map<String, BigDecimal> collectReferenceScores(GradingEvalDataset dataset, EvalCase fixture) {
@@ -154,10 +155,12 @@ class GradingEvalHarnessTest {
                 .path("submission").get(0).asText();
         String solid = json.readTree(runner.pipeline().buildProviderRequest(requireCase("04-solid-include")).user())
                 .path("submission").get(0).asText();
-        String include = "nối \"Đặt sân\" [uc-book] -> \"Thanh toán\" [uc-pay]";
-        assertThat(dashed).contains(include + " (nét đứt): <<include>>",
-                "nối \"Hủy đặt sân\" [uc-cancel] -> \"Thanh toán\" [uc-pay] (nét đứt): <<extend>>");
-        assertThat(solid).contains(include + " (nét liền): <<include>>").doesNotContain(include + " (nét đứt)");
+        String include = "nối \"Đặt sân\" [uc-book] — \"Thanh toán\" [uc-pay]";
+        String payEnd = "; đầu \"Thanh toán\" [uc-pay]: mũi tên mở)";
+        assertThat(dashed).contains(include + " (nét đứt" + payEnd + ": <<include>>",
+                "nối \"Hủy đặt sân\" [uc-cancel] — \"Thanh toán\" [uc-pay] (nét đứt" + payEnd + ": <<extend>>");
+        assertThat(solid).contains(include + " (nét liền" + payEnd + ": <<include>>")
+                .doesNotContain(include + " (nét đứt");
         // Kế hoạch 2026-11-20: AI thấy khung system boundary, mã block, và sơ đồ chỉ được gửi một lần.
         assertThat(dashed).contains("hình sys (chữ nhật): Hệ thống đặt sân cầu lông",
                 "hình uc-book (ellipse) trong sys: Đặt sân", "[block ");

@@ -17229,3 +17229,751 @@ backup_replicator|t"
 **Context**: Construction, bàn giao dọn code.
 
 ---
+
+## Khảo sát và lập kế hoạch cải tiến chấm sơ đồ UML (SWR302/SWD392)
+**Timestamp**: 2026-11-30T14:42:04Z
+**Requested by:** Quang Hung
+**User Input**: "Bạn là kỹ sư phần mềm phụ trách lập kế hoạch cải tiến một hệ thống chấm sơ đồ UML/draw.io đang được phát triển, đồng thời có chuyên môn về UML và đánh giá bài tập mô hình hóa.
+
+Hãy đọc hiện trạng dự án, hai bộ slide môn học và các nguồn tham khảo bên dưới, rồi xây dựng kế hoạch phù hợp với codebase, tiến độ và nguồn lực thực tế.
+
+Mục tiêu là nâng độ chính xác, tính nhất quán và khả năng giải trình của kết quả chấm, để nhóm có căn cứ kỹ thuật và học thuật khi trình bày với giảng viên/nhà trường.
+
+## 1. Đầu vào và cách làm việc
+
+Tôi cung cấp hoặc cho phép bạn truy cập:
+
+- Repository/source code hiện tại, tài liệu dự án, cấu hình mẫu, schema dữ liệu, test và các mẫu đầu vào/đầu ra nếu có.
+- **1_SWR302.zip:** giáo trình Software Requirements.
+- **1_SWD392.zip:** giáo trình Software Design.
+- **Bo_nguon_cham_UML.zip** nếu được đính kèm, gồm:
+  - Bao_cao_nguon_cham_UML.pdf.
+  - nguon_tham_chieu.json: danh mục 16 nguồn ngoài.
+  - doi_chieu_giao_trinh.json: đối chiếu nguồn với giáo trình.
+  - quy_tac_khoi_dau.json: 24 quy tắc ứng viên.
+  - mau_ban_ghi_gan_nhan.json: mẫu schema gán nhãn.
+  - HUONG_DAN.txt.
+
+Các tài liệu tổng hợp và 24 quy tắc là bản nghiên cứu ban đầu do AI hỗ trợ soạn, chưa được giảng viên phê duyệt. Hãy kiểm tra lại những nhận định ảnh hưởng đến kế hoạch; không xem chúng là đáp án hoặc rubric chính thức.
+
+Nhiệm vụ ở lượt này là **khảo sát và lập kế hoạch**. Chưa sửa source code, migration, cấu hình vận hành hay tài liệu nguồn; chưa commit, push hoặc deploy. Nếu chạy kiểm tra, chỉ thực hiện các kiểm tra cần thiết, không làm thay đổi dữ liệu nghiệp vụ. Làm việc bằng một agent.
+
+Đọc những đầu vào sẵn có trước khi hỏi. Nếu thiếu quyền truy cập repo hoặc một tài liệu, ghi rõ giới hạn, hoàn thành phần phân tích có căn cứ và đặt tối đa 5 câu hỏi quan trọng ở cuối. Phân biệt **“đã xác minh”, “đề xuất” và “chưa đủ thông tin”**. Không suy đoán rằng bạn đã đọc được file, chạy được test hoặc xác nhận được tính năng.
+
+## 2. Khảo sát dự án hiện tại trước khi đề xuất kiến trúc
+
+Xác định từ code và tài liệu:
+
+- Stack, cấu trúc module và luồng xử lý chính.
+- Những loại diagram, định dạng tệp và mức mô hình đang hỗ trợ.
+- Cách nhận .drawio/XML/ảnh/PDF, đọc cấu trúc, render, OCR hoặc dùng vision.
+- Cách gọi AI, tạo prompt, truy xuất kiến thức và lựa chọn model nếu đã có.
+- Cách định nghĩa rubric, tính điểm, tổng hợp lỗi, lưu kết quả và cho phép giảng viên sửa điểm.
+- Cấu trúc dữ liệu liên quan đến bài tập, bài nộp, requirement, phần tử diagram, feedback và phiên bản lần chấm.
+- Test, dữ liệu đánh giá, log và các lỗi đã biết.
+- Các ràng buộc đã được ghi nhận về chi phí, độ trễ, dữ liệu, deadline và nhân lực.
+
+Dẫn đường dẫn file/module hoặc tài liệu thực tế cho từng kết luận quan trọng. Không tìm thấy tính năng thì ghi “chưa tìm thấy bằng chứng” trước khi kết luận nó chưa tồn tại.
+
+Tóm tắt luồng hiện tại từ lúc nhận bài đến lúc trả điểm. Xác định phần có thể tái sử dụng, khoảng trống và nguyên nhân có thể gây chấm sai. Ưu tiên thay đổi từng bước trên kiến trúc hiện có; mọi đề xuất thay stack hoặc thêm hạ tầng phải có lý do và phương án đơn giản hơn để so sánh.
+
+## 3. Đối chiếu phạm vi hai môn
+
+Kiểm kê tài liệu và đọc sâu các chương liên quan. Với slide chứa sơ đồ dạng ảnh, xem hình khi cần xác định ký pháp; không chỉ dựa vào chữ trích xuất.
+
+Các vị trí gợi ý cần xác minh:
+
+**SWR302:**
+
+- Ch05: Context Diagram, Ecosystem Map, Feature Tree.
+- Ch08: Use Case Diagram và Use Case Specification.
+- Ch12: DFD/context diagram, swimlane, state-transition diagram, state table; phần tự học có dialog map, decision tree/table và event-response table.
+- Ch13: ERD hoặc class diagram, data dictionary, CRUD matrix.
+- Ch17: validation, consistency, traceability và acceptance criteria.
+
+**SWD392:**
+
+- Ch01, slide 6: nhắc UML 2.5.1.
+- Ch02: tổng quan UML, gồm use case, class/object, communication, sequence, state machine, package, concurrent communication và deployment.
+- Ch06: use case và activity.
+- Ch07–08: static modeling, class/entity/context models, object/class structuring.
+- Ch09–11: sequence, communication, state machine.
+- Ch13: integrated communication và thiết kế phân hệ.
+- Ch17: component, interface, port, connector và deployment.
+- Các case study, bộ Design Patterns, bộ GenAI và tài liệu RDS bổ sung ví dụ áp dụng.
+
+**Phạm vi ứng viên để cân nhắc:**
+
+- UML cốt lõi: Use Case, Class, Activity, Sequence, Communication, State Machine.
+- UML mở rộng: Package, Component, Deployment.
+- Mô hình requirements khác: Context Diagram, DFD, ERD, swimlane/flowchart; các loại còn lại tùy yêu cầu môn.
+- Object diagram, structured-class/composite-component view và các bảng/đặc tả chỉ đưa thành hạng mục riêng nếu có nhu cầu thực tế.
+
+Đây là danh sách ứng viên, không phải yêu cầu triển khai toàn bộ ngay. Hãy quyết định MVP theo bài tập thực tế, khả năng hiện có và nguồn lực.
+
+Phân biệt:
+
+- Loại diagram, họ ký pháp và mức phân tích/thiết kế.
+- Domain/analysis class model với detailed design class model.
+- Context bằng DFD với context bằng UML class.
+- Swimlane flowchart với UML Activity có partition.
+- Communication thông thường với các góc nhìn integrated/concurrent trong giáo trình.
+- Diagram với các bảng hoặc đặc tả văn bản.
+
+Không dùng việc một loại xuất hiện trong slide tổng quan làm bằng chứng rằng môn bắt buộc kiểm tra loại đó.
+
+## 4. Nguồn tham khảo và nguyên tắc sử dụng
+
+Đọc danh mục nguồn trong gói đính kèm nếu có. Những đầu mối chính:
+
+**1. OMG UML 2.5.1 — baseline đề xuất cho ký pháp, ngữ nghĩa và ràng buộc**
+
+- https://www.omg.org/spec/UML/2.5.1
+- PDF: https://www.omg.org/spec/UML/2.5.1/PDF
+
+Trang này cũng liệt kê UML.xmi, PrimitiveTypes.xmi, StandardProfile.xmi và UMLDI.xmi.
+
+**2. ISO/IEC 19505-1:2012 và ISO/IEC 19505-2:2012**
+
+- https://www.iso.org/standard/32624.html
+- https://www.iso.org/standard/52854.html
+- Quan hệ với UML 2.4.1 và liên kết phát hành: https://www.omg.org/spec/UML/2.4.1
+
+Phân biệt các bản ISO này với OMG UML 2.5.1; không suy ra hệ thống đã được chứng nhận ISO.
+
+**3. OMG OCL 2.4 và XMI 2.5.1**
+
+- https://www.omg.org/spec/OCL/2.4
+- https://www.omg.org/spec/XMI/2.5.1
+
+Cân nhắc khi cần biểu diễn constraint hoặc trao đổi mô hình. Không mặc định phải triển khai toàn bộ OCL/XMI.
+
+**4. IEEE SWEBOK Guide và ISO/IEC/IEEE 29148:2018**
+
+- https://www.computer.org/education/bodies-of-knowledge/software-engineering
+- https://www.computer.org/education/bodies-of-knowledge/software-engineering/topics
+- https://www.iso.org/standard/72089.html
+
+Dùng để bổ trợ chất lượng requirements/design, completeness, correctness, consistency và traceability; không thay đặc tả ký pháp UML.
+
+**5. Tài liệu định dạng draw.io**
+
+- https://www.drawio.com/docs/reference/file-format/
+
+Dùng cho parser và truy vết phần tử. XML draw.io không tự đồng nghĩa với mô hình UML/XMI có kiểu ngữ nghĩa.
+
+**6. Các sách bổ trợ**
+
+- Hassan Gomaa, *Software Modeling and Design*, Cambridge University Press, 2011:  
+  https://assets.cambridge.org/97805217/64148/frontmatter/9780521764148_frontmatter.pdf
+- Karl Wiegers và Joy Beatty, *Software Requirements*, 3rd edition:  
+  https://www.microsoftpressstore.com/store/software-requirements-9780735679610
+- Martin Fowler, *UML Distilled*, 3rd edition:  
+  https://martinfowler.com/books/uml.html
+
+Phân biệt mục lục/preview với toàn văn; mối liên hệ với slide cần được xác nhận.
+
+**7. Dữ liệu nghiên cứu**
+
+- Golden UML ModelSet: https://zenodo.org/records/16985873
+- ModelSet: https://modelset.github.io/
+- Repository ModelSet: https://github.com/modelset/modelset-dataset
+
+Không mặc định các mô hình công khai là đáp án chuẩn của trường. Golden UML có class diagram kèm mô tả; nhãn category của ModelSet không phải điểm chất lượng.
+
+**8. Nghiên cứu về chấm tự động**
+
+- Stikkolorum và cộng sự, *Towards Automated Grading of UML Class Diagrams with Machine Learning*:  
+  https://ceur-ws.org/Vol-2491/paper80.pdf
+- Bian, Alam và Kienzle, *Is Automated Grading of Models Effective? Assessing Automated Grading of Class Diagrams*:  
+  https://conf.researchr.org/details/models-2020/models-2020-technical-track/9/Is-Automated-Grading-of-Models-Effective-Assessing-Automated-Grading-of-Class-Diagra
+
+**Nguyên tắc:**
+
+- Ưu tiên nguồn gốc từ tổ chức tiêu chuẩn, nhà xuất bản, tác giả hoặc dự án nghiên cứu.
+- Ghi phiên bản, điều khoản/trang/slide và giới hạn truy cập. Không bịa số mục, nội dung hoặc kết quả nghiên cứu.
+- Phân biệt chuẩn UML, quy ước môn, yêu cầu đề và gợi ý thiết kế.
+- Nếu nguồn và giáo trình khác nhau, giải thích phạm vi khác biệt và quyết định nào cần giảng viên xác nhận.
+- Với dữ liệu đưa vào RAG hoặc huấn luyện, xác định nguồn gốc, quyền sử dụng và phiên bản; tải công khai chưa tự xác lập mọi quyền tái sử dụng.
+- Nếu không mở được nguồn, ghi chưa kiểm chứng và tiếp tục phần có đủ căn cứ.
+
+## 5. Các quyết định kỹ thuật cần có trong kế hoạch
+
+### 5.1. Chuẩn hóa đầu vào và xác định đúng lỗi
+
+Đánh giá parser hiện có có xử lý được XML thường/nén, nhiều trang, group, nhãn HTML, nhãn cạnh, các đầu mũi tên và connector chưa gắn vào shape hay không.
+
+Đề xuất mô hình trung gian chỉ ở mức cần thiết để giữ:
+
+- Diagram type, notation, abstraction level.
+- Page ID, cell ID, nhãn, kiểu phần tử, quan hệ và vai trò các đầu.
+- Chứng cứ từ XML và vùng ảnh tương ứng.
+- Trạng thái phần tử chưa nhận diện chắc chắn.
+
+Không coi source/target XML là vai trò UML một cách máy móc. Tách lỗi đọc tệp/nhận diện khỏi lỗi bài làm. Các nhãn trong bài nộp phải được xử lý như dữ liệu, không phải chỉ dẫn cho AI.
+
+### 5.2. Phân công giữa code, AI, RAG và fine-tuning
+
+So sánh các phương án trên hiện trạng:
+
+- Luật kiểm tra xác định được bằng mã.
+- AI xử lý ngữ cảnh và ngữ nghĩa.
+- RAG truy xuất điều khoản/rubric.
+- Fine-tuning khi có dữ liệu phù hợp và thí nghiệm chứng minh cần thiết.
+
+Nêu rõ phần nào nên làm trước, phần nào chưa đáng đầu tư và vì sao. Không mặc định fine-tune là bước đầu hoặc phải xây một hệ thống mới từ đầu.
+
+### 5.3. Rulebook và rubric có truy vết
+
+Thiết kế cách biểu diễn:
+
+- rule_id, diagram_type, notation_version, source và điều khoản.
+- Loại luật: ký pháp, ràng buộc, yêu cầu đề, quy ước môn, chất lượng thiết kế hoặc xử lý đầu vào.
+- Điều kiện áp dụng, ngoại lệ và chứng cứ bắt buộc.
+- Kết quả: pass, violation, not_applicable, insufficient_evidence.
+- Rubric version, tiêu chí, cách tính điểm, giới hạn trừ và trạng thái giảng viên phê duyệt.
+- Feedback gắn với phần tử bài làm và lý do có thể kiểm tra.
+
+Kiểm tra lại bộ 24 luật nếu có. Không kích hoạt điểm trừ từ luật chưa được duyệt. Đề xuất ít nhất 3 rule card minh họa: một luật ký pháp, một trường hợp ngăn chấm oan và một tiêu chí ngữ nghĩa theo đề.
+
+Cần xem xét các trường hợp dễ chấm oan:
+
+- Association không hiển thị multiplicity.
+- Class ẩn compartment thuộc tính hoặc operation.
+- Activity có nhiều initial node, khác với giới hạn initial theo Region của StateMachine.
+- Actor hoặc reply message dùng một cách hiển thị hợp lệ khác ví dụ quen thuộc.
+- Một lời giải khác đáp án mẫu nhưng vẫn đáp ứng yêu cầu.
+- Không đủ ngữ cảnh xác định vai trò hai đầu include/extend.
+
+Đối chiếu các trường hợp này với nguồn gốc trước khi dùng làm luật.
+
+### 5.4. Chấm theo môn và hỗ trợ giảng viên
+
+Đề xuất cấu hình rubric cho SWR/SWD và các mức mô hình đang được dự án hỗ trợ. Thang điểm nên kế thừa thiết kế hiện có nếu phù hợp.
+
+Bao gồm cách:
+
+- Kiểm tra yêu cầu và tính nhất quán giữa các sơ đồ khi đề cần.
+- Chấp nhận cách đặt tên/lời giải tương đương.
+- Tránh trừ trùng nhiều lần cho cùng nguyên nhân.
+- Hiển thị vị trí lỗi, điều khoản, điểm theo tiêu chí và gợi ý sửa.
+- Chuyển trường hợp chưa đủ chứng cứ cho giảng viên.
+- Lưu điều chỉnh của giảng viên, phiên bản rubric/model/prompt và thông tin cần để tái hiện lần chấm.
+
+Phân biệt rõ trọng số đề xuất với rubric đã được trường duyệt.
+
+## 6. Kế hoạch dữ liệu và kiểm định
+
+Tách ba tập:
+
+1. Kho kiến thức chuẩn/rubric phục vụ tra cứu.
+2. Dữ liệu phát triển hoặc huấn luyện có nhãn.
+3. Tập kiểm định giữ riêng.
+
+Đề xuất cách lấy bài thật được phép sử dụng, gán nhãn độc lập bởi giảng viên, phân xử bất đồng và ghi lại điểm theo từng tiêu chí.
+
+Tạo ví dụ đúng, sai và thiếu chứng cứ; có biến thể đổi bố cục nhưng giữ nghĩa, đổi tên tương đương và lỗi ngữ nghĩa dù hình vẽ đẹp.
+
+Tách tập theo họ đề, mô hình gốc và các biến thể để giảm rò rỉ dữ liệu. Không dùng tập test để chỉnh prompt, luật hoặc ngưỡng. Khai báo rõ mỗi cấu hình được sử dụng những thông tin tham chiếu nào khi chấm.
+
+So sánh baseline hiện có với phương án cải tiến trên cùng điều kiện. Đề xuất các chỉ số cần thiết:
+
+- Chất lượng đọc/nhận diện phần tử và quan hệ.
+- Precision/recall theo loại lỗi và loại diagram.
+- Sai lệch điểm, mức đồng thuận và ảnh hưởng tại ngưỡng quan trọng của môn.
+- Độ đúng của nguồn viện dẫn và vị trí lỗi.
+- Tỷ lệ chuyển review, thời gian giảng viên sửa, độ trễ và chi phí.
+- Thử nghiệm loại bỏ từng thành phần nếu cần để biết cải thiện đến từ đâu.
+
+Phân biệt mục tiêu thử nghiệm với kết quả đã đo. Không tự khẳng định độ chính xác hoặc chọn ngưỡng nghiệm thu tùy ý rồi gọi đó là tiêu chuẩn.
+
+## 7. Đầu ra cần trả
+
+Viết bằng tiếng Việt, dùng tên kỹ thuật tiếng Anh khi cần. Trả một kế hoạch thống nhất với các phần:
+
+### A. Tóm tắt hiện trạng và hướng cải tiến ưu tiên
+
+Những gì đã xác minh, điểm nghẽn, phần tái sử dụng và quyết định cần chốt.
+
+### B. Bảng khoảng trống
+
+Hạng mục | Bằng chứng trong repo | Hiện trạng | Nhu cầu từ môn/chuẩn | Khoảng trống | Ưu tiên.
+
+### C. Ma trận phạm vi diagram
+
+Loại/mức mô hình | Nguồn chương/slide | Đã hỗ trợ đến đâu | MVP hay giai đoạn sau | Lý do.
+
+Nêu rõ phạm vi chưa đủ bằng chứng để quyết định.
+
+### D. Kiến trúc cải tiến
+
+- Thể hiện luồng hiện tại và phần thay đổi.
+- Chỉ rõ trách nhiệm của parser, mô hình trung gian, bộ luật, AI/RAG, scoring và review.
+- Giải thích trade-off về độ chính xác, độ phức tạp, chi phí và khả năng tích hợp.
+
+### E. Roadmap và backlog có thể triển khai
+
+Mỗi đầu việc cần:
+
+- ID, mục tiêu và vấn đề được giải quyết.
+- Module/file hiện có liên quan; đường dẫn mới phải ghi rõ là đề xuất.
+- Thay đổi dự kiến, phụ thuộc, thứ tự ưu tiên.
+- Công sức tương đối hoặc khoảng ước lượng kèm giả định.
+- Tiêu chí nghiệm thu có thể kiểm tra và cách kiểm tra.
+- Rủi ro triển khai thực tế nếu có.
+
+Chia giai đoạn theo hiện trạng, có đầu ra và điều kiện hoàn thành cho từng giai đoạn. Chưa biết nhân lực/deadline thì dùng công sức tương đối và nêu thông tin còn thiếu.
+
+### F. Kế hoạch nguồn tri thức, dữ liệu và đánh giá
+
+- Nguồn nào dùng cho việc gì.
+- Schema rule/nhãn cần bổ sung.
+- Cách thẩm định và versioning.
+- Thiết kế thử nghiệm chứng minh tác dụng của thay đổi.
+
+### G. Căn cứ để trình bày với nhà trường
+
+- Nhận định nào được hỗ trợ bởi chuẩn/tài liệu.
+- Nhận định nào cần thử nghiệm của chính dự án.
+- Bộ minh chứng cần chuẩn bị: rulebook được duyệt, bài đối chứng, kết quả đo và mẫu giải trình lỗi.
+
+### H. Các quyết định còn thiếu
+
+- Tối đa 5 câu hỏi ảnh hưởng lớn nhất.
+- Nêu quyết định nào có thể làm ngay và quyết định nào phải chờ thông tin.
+
+**Bắt đầu bằng việc kiểm tra đầu vào thực sự truy cập được và khảo sát codebase. Sau đó mới chốt kế hoạch. Kế hoạch cuối cùng phải chỉ ra cách phát triển từ trạng thái hiện tại của dự án, với dẫn chứng và đầu việc cụ thể.**@"C:\Users\Quang Hung\Downloads\1_SWR302.zip" @"C:\Users\Quang Hung\Downloads\1_SWD392.zip" đây là 2 bộ slide 2 môn , ở ngoài desktop có 2 folder swr, swd là tổng hợp các đề cũ, hãy xem xết các đề PE là các đề thực hành để đánh giá xem có những dạng bài nào, sau đó đi tìm kiếm nguồn chuẩn uml dựa trên 2 cái slide swr, swd kia và đưa cho tôi plan để điều chỉnh phần chấm điểm assignment có tính xác thực cao với tài liệu chính thống"
+**AI Response**: "Khảo sát chỉ đọc: mã grading/assignments/ai, eval harness, 2 bộ slide (trích chữ + xem hình), OCR 25 thư mục đề PE (5 SWD392, 20 SWR302), tra trực tiếp PDF OMG UML 2.5.1. Không tìm thấy Bo_nguon_cham_UML.zip. Xuất bản kế hoạch A–H (artifact riêng tư https://claude.ai/artifact/2eQMrdCP2CBms4grci8ZkL): ưu tiên sửa tóm tắt sơ đồ DiagramXml (giữ marker, nhãn cạnh, cảnh báo đầu vào), ghi phiên bản chính sách chấm, rulebook có nguồn do giảng viên duyệt, dữ liệu LECTURER_VERIFIED và baseline; hoãn vector RAG/fine-tuning. Không sửa mã, migration, cấu hình; không commit."
+**Context**: Inception, khảo sát và lập kế hoạch (chưa vào Requirements Analysis chính thức); chờ trả lời 5 câu hỏi về phạm vi MVP, ký pháp, người duyệt, dữ liệu và nguồn lực.
+
+---
+
+## Rulebook nháp từ OMG UML 2.5.1 kết hợp slide SWR302/SWD392
+**Timestamp**: 2026-11-30T15:09:49Z
+**Requested by:** Quang Hung
+**User Input**: "https://drive.google.com/file/d/1HWmEy0CFimEJItf_CVryMkZDyx-CltQS/view
+
+giúp tôi dựa vào nguồn này thử xem, đây là nguồn uml chuẩn mà nhóm hướng đến sử dựng cho chấm điểm,  kết hợp với các slide swr swd"
+**AI Response**: "File Drive là OMG UML 2.5.1 formal/2017-12-05, cùng dung lượng byte với bản omg.org đã dùng. Lập rulebook v0.1 nháp 55 luật (39 dẫn điều khoản UML có trang, 16 dựa slide/đề/draw.io; 34 kiểm bằng mã sau GR-10), đối chiếu chỗ slide lệch UML (state và swimlane SWR kiểu Wiegers, stereotype COMET, khung hệ thống, ERD ngoài phạm vi UML). Thêm mục Rulebook v0.1 vào artifact kế hoạch (phiên bản 2). Không sửa mã, không commit."
+**Context**: Inception, lập kế hoạch; rulebook ở trạng thái DRAFT chờ giảng viên duyệt.
+
+---
+
+## Chốt bộ nguồn căn cứ chấm UML
+**Timestamp**: 2026-11-30T15:15:58Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] b đề xuất 1 vài bộ nguồn thôi tôi nghĩ omg thì dùng bảng 2.5.1"
+**AI Response**: "Đề xuất 4 nguồn làm căn cứ luật: OMG UML 2.5.1; Gomaa 2011 (Main Material trong syllabus SWD392, số chương slide trùng mục lục sách); Wiegers & Beatty 3e cho SWR302 (chờ syllabus SWR302); slide và đề/barem bộ môn. Thứ tự áp dụng: đề/rubric > slide và giáo trình chính > OMG 2.5.1 cho hợp lệ ký pháp UML. Không dùng làm căn cứ luật: Fowler, GoF (ký pháp OMT), link Blackboard, ISO, OCL/XMI, dataset, bài báo. Cập nhật mục F của artifact kế hoạch (phiên bản 3)."
+**Context**: Inception, lập kế hoạch; chốt nguồn cho rulebook.
+
+---
+
+## Đánh giá thư mục nguồn UML có đủ để train AI
+**Timestamp**: 2026-11-30T15:32:53Z
+**Requested by:** Quang Hung
+**User Input**: "C:\Users\Quang Hung\Downloads\nguồn uml
+xem trong nguồn này đã đủ tài liệu để train cho ai chưa"
+**AI Response**: "Thư mục có 5 tệp: 2 zip slide và PDF OMG UML 2.5.1 trùng checksum bản đã dùng; sách Gomaa 2011 (578 trang) và Wiegers & Beatty 3e (673 trang) đầy đủ, có lớp chữ. Kết luận: đủ phần tri thức để viết rulebook/prompt; chưa có dữ liệu để fine-tune (0 bài có điểm giảng viên); không khuyến nghị RAG toàn văn sách vì bản quyền và kích thước. Dùng sách điền trang cho ERD-01 (Chen hoặc crow foot, tr.246-247), CTX-01 (tr.93, 227), SM-08 (tr.232), AC-04 (tr.230), thêm UC-12 (tr.148), CL-15 và SQ-05 (Gomaa tr.24-25, 136). Rulebook v0.2 56 luật; artifact phiên bản 4."
+**Context**: Inception, lập kế hoạch; rulebook vẫn DRAFT.
+
+---
+
+## Tổng hợp quy chuẩn sơ đồ thành SKILL.md có trích dẫn và hình
+**Timestamp**: 2026-11-30T15:53:36Z
+**Requested by:** Quang Hung
+**User Input**: "bạn đọc toàn bộ nguồn tài liệu tôi đưa C:\Users\Quang Hung\Downloads\nguồn uml và tổng hợp thành 1 file md như 1 bộ skill, quy chuẩn các diagram uml như usecase diagram, context diagram,... mỗi diagram thì gồm những quy định vẽ hình như thế nào để phục vụ công việc chấm ai
+nhớ reference rõ ràng
+có thể trích xuất ảnh ra cho từng diagram cùng với mô tả"
+**AI Response**: "Đọc các chương liên quan tới sơ đồ: Gomaa ch.2, 6-13, 17 (trích câu ký pháp), Wiegers ch.5, 8, 12, 13; tra OMG UML 2.5.1 theo điều khoản; slide SWR302/SWD392. Viết C:\Users\Quang Hung\Downloads\nguồn uml\uml-grading-skill\SKILL.md (19 loại sơ đồ/mô hình, mỗi quy định có mã và trích dẫn [OMG §/tr], [GOM tr], [WIE tr], [SWD/SWR slide]; phần nhất quán liên sơ đồ, nhận diện draw.io, điểm cần giảng viên chốt) và 54 hình trong images/ kèm mô tả. Phát hiện thêm: hình pattern trong slide SWD392 là ký pháp OMT của GoF, chấm đen 'nhiều' khác nghĩa với dot ownership của UML (§11.5.4 tr.202). Không sửa mã repo, không commit."
+**Context**: Inception, tài liệu tham chiếu chấm; bản nháp chờ giảng viên duyệt.
+
+---
+
+## Nghiên cứu cấu trúc XML draw.io phục vụ chấm
+**Timestamp**: 2026-11-30T16:10:56Z
+**Requested by:** Quang Hung
+**User Input**: "thử research tìm hiểu cấu trúc xml của drawio để biết lại các nét nó có thể vẽ những nét nào để dựa vào đấy mà chấm, sau khi tìm hiểu thì viết 1 file md riêng cho tôi"
+**AI Response**: "Tải mã nguồn jgraph/drawio (dev @44dc33f, mxClient 32.7.7) và jgraph/mxgraph; xác minh: endArrow mặc định classic (default.xml), đầu mũi tên tô đặc khi endFill khác 0 (thiếu endFill = đặc), danh sách marker trong menu Format, style cạnh mẫu của thư viện UML/UML 2.5/ER/DFD, nhãn cạnh x từ -1 (nguồn) tới 1 (đích), cạnh hở dùng sourcePoint/targetPoint. Thống kê 32 file drawio (tài liệu nhóm, bộ eval, một bài PE sinh viên). Viết C:\Users\Quang Hung\Downloads\nguồn uml\uml-grading-skill\drawio-xml-cho-cham.md gồm cấu trúc tệp, style, hình, giải phẫu cạnh, nét, marker, cạnh mẫu, bảng giải nghĩa cho chấm, 15 bẫy, số liệu và đề xuất bản ghi chuẩn hóa cho parser. Không sửa mã repo, không commit."
+**Context**: Inception, tài liệu kỹ thuật cho GR-10/GR-11 (parser sơ đồ).
+
+---
+
+## Sửa parser DiagramXml đọc ký hiệu đầu đường nối
+**Timestamp**: 2026-11-30T16:48:17Z
+**Requested by:** Quang Hung
+**User Input**: "sửa parser DiagramXml theo đề xuất trong file md"
+**AI Response**: "Sửa DiagramXml.compactXml: ghi nét liền/đứt và ký hiệu từng đầu từ startArrow/endArrow/startFill/endFill với mặc định Draw.io (endArrow=classic, tô đặc khi thiếu fill); gắn nhãn con của đường vào đầu theo x tương đối; ghi '(không gắn hình)' cho đầu hở; đầu gắn thanh kích hoạt lấy nhãn lifeline cha; nhãn tối đa 1000 ký tự kèm '…(nhãn bị cắt)', <hr> thành ' | '. Cập nhật hướng dẫn prompt chấm trong GradingPromptBuilder. Sửa 3 assertion định dạng cũ, thêm 3 test. Maven offline assignments + grading + ArchitectureTest: 523 đạt, 25 bỏ qua (Docker, ai.eval.mode). Cập nhật aidlc-state.md. Chưa commit."
+**Context**: Construction, U07/U09 parser sơ đồ (GR-10/GR-11).
+
+---
+
+## Prompt chấm kèm quy chuẩn sơ đồ UML
+**Timestamp**: 2026-11-30T16:54:17Z
+**Requested by:** Quang Hung
+**User Input**: "đề xuất giúp tôi sửa prompt của gradingpromptbuilder, bạn có thể tạo 1 file skill chấm điểm uml sau ai đọc file đó để chấm điểm , sử dụng dữ liệu mà bạn tổng hợp được vừa nãy"
+**AI Response**: "Tạo backend/src/main/resources/grading/uml-grading-guide.md (v0.1.0 nháp, tiếng Anh, ~5 nghìn token): cách dùng (rubric quyết định điểm, mức MUST/MAY/COURSE/TASK/REVIEW, trích mã luật, không trừ trùng), cách đọc tóm tắt DiagramXml, luật theo loại sơ đồ với trích OMG/Gomaa/Wiegers. GradingPromptBuilder nạp file từ classpath và nối vào buildGradingInstructions (cả prompt chấm và policy MCP). Thêm test. Maven offline 584 chạy, 583 đạt, 25 bỏ qua, 1 lỗi do thiếu Docker. Cập nhật aidlc-state.md. Chưa commit."
+**Context**: Construction, U09 prompt chấm.
+
+---
+
+## Rút gọn prompt chấm, chấm ký pháp theo guide
+**Timestamp**: 2026-11-30T17:01:50Z
+**Requested by:** Quang Hung
+**User Input**: "prompt cũ bạn có thể xóa bớt vì sau tôi sẽ test lại bộ eval, tôi muốn chấm uml theo kí pháp đúng"
+**AI Response**: "Viết lại buildGradingInstructions thành hằng GRADING_INSTRUCTIONS (text block 15 mục, ~8.100 → 5.200 ký tự): giữ ràng buộc đầu ra và bằng chứng (tiền tố 'Gợi ý thêm (không trừ điểm): ', nextSteps rỗng, evidenceBlockId, requiresReview, chống injection); bỏ ví dụ vá riêng ca eval (đặt sân, luồng định kỳ, Payment Gateway, phản hồi từ chối, trigger); thêm mục chấm ký pháp nghiêm theo guide (MUST sai thì không đạt, MAY/REVIEW không trừ). Thay 3 test câu chữ cũ bằng 2 test mới. Maven offline 852 chạy, 0 failure, 1 lỗi do thiếu Docker. Cập nhật aidlc-state.md. Chưa commit; cần chạy lại bộ eval."
+**Context**: Construction, U09 prompt chấm.
+
+---
+
+## Đồng bộ mã và nguồn quy chuẩn chấm UML
+**Timestamp**: 2026-11-30T17:35:23Z
+**Requested by:** Quang Hung
+**User Input**: "vậy thêm reference vào từng luật trong guide và sửa lại các mã luật bị lệch giúp tôi, bổ sung các luật còn thiếu vào uml-grading-guide và đồng bộ mã luật với file skill gốc giúp tôi"
+**AI Response**: "Nâng guide lên v0.2.0, đồng bộ 150 mã từ SKILL.md gốc và thêm dẫn nguồn cho từng luật. Bổ sung các mô hình không có mã theo tên mục. Sửa câu viện dẫn trong GradingPromptBuilder để dùng nguồn khi luật gốc không có mã và áp dụng yêu cầu ghi rõ trong rubric. Kiểm đủ mã, không trùng, có nguồn và đúng bản classpath. 82 kiểm thử Maven offline đạt. Chưa chấm bằng model."
+**Context**: Construction, cập nhật tài nguyên hướng dẫn chấm của U09.
+
+---
+
+## Đặt tài liệu nguồn chấm UML ở gốc repo
+**Timestamp**: 2026-11-30T17:38:37Z
+**Requested by:** Quang Hung
+**User Input**: "thêm mấy cái nguồn reference vào 1 thư mục trong src code luôn" (đính kèm 3 PDF, 2 ZIP), sau đó "để ở ngoài cùng cũng đc"
+**AI Response**: "Chép cả năm tệp vào uml-grading-reference/ ở gốc repo, giữ nguyên tên và gắn đường dẫn tương đối từ guide. Kiểm năm liên kết, SHA-256 và nội dung classpath Maven."
+**Context**: Construction, tài liệu tham chiếu chấm UML của U09.
+
+---
+
+## Kế hoạch bổ sung bằng chứng XML cho chấm UML
+**Timestamp**: 2026-11-30T17:59:29Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi lập kế hoạch bổ sung xml tóm tắt để cover hết bộ skill"
+**AI Response**: "Lập kế hoạch U09 với 6 bước và ma trận đủ 150 mã, từ dựng mốc hiện tại đến giữ bằng chứng theo loại sơ đồ và so sánh eval. Dùng sequence Workshop làm ca mở đầu vì vị trí message nằm ở exitY/entryY. Kiểm đủ mã và các liên kết trong kế hoạch."
+**Context**: Construction, lập kế hoạch bổ sung bằng chứng UML theo rubric. Kế hoạch tại construction/plans/code-generation-plan/2026-12-01-u09-uml-xml-summary-coverage.md.
+
+---
+
+## Bổ sung bản tóm tắt XML và phân định dữ liệu trong prompt chấm
+**Timestamp**: 2026-11-30T18:08:58Z
+**Requested by:** Quang Hung
+**User Input**: "chưa cần phải test lại eval bổ sung thêm xml tóm tắt, mcp thì có thể dùng xml đầy đủ cũng đc nhưng và dùng bộ prompt chấm của gradingprompt , ktra hiện tại mcp có dùng ko, có cách nào chặn promp injection ko"
+**AI Response**: "Bổ sung tọa độ dọc của message và khung, ID cạnh và liên kết cạnh, định dạng nhãn, vị trí trong bảng, ghi chú nhãn rời và phần tử ẩn. Xác nhận MCP trả XML gốc cùng gradingInstructions của builder. Cả hai luồng có chỉ dẫn coi XML và nhãn là dữ liệu. Web vô hiệu thẻ giả trong phần bài nộp. 99 test offline đạt, bỏ qua eval theo yêu cầu."
+**Context**: Construction, U09 theo kế hoạch bổ sung bằng chứng XML. Duy trì trần đầu vào XML và giới hạn MCP. Áp dụng phạm vi security/resiliency hiện có. PBT đang tắt.
+
+---
+
+## Sửa 4 phát hiện recheck luồng chấm UML
+**Timestamp**: 2026-11-30T19:07:23Z
+**Requested by:** Quang Hung
+**User Input**: "Giúp tôi sửa theo đề xuất /pstack:poteto-mode /ponytail:ponytail"
+**AI Response**: "Nhánh fix/uml-grading-recheck tách từ audit-staging (49ee9ba3), không đụng checkout Codex. (1) Statechart có choice: giữ loại STATE/ACTIVITY người dùng chọn khi hình vẽ bị đoán sang loại kia; khi đếm sơ đồ bắt buộc, phần dư STATE/ACTIVITY bù cho loại kia. (2) Khối mẫu: GradingPromptParts.findTemplateBlockIds (sơ đồ/bảng của đề chưa sửa) đưa vào payload web (templateBlockIds), assignmentContext MCP và validator; điểm dương có evidenceBlockId là khối mẫu chuyển review. (3) Prompt mục 12–13 và guide X: bằng chứng đối chiếu liên phần neo vào khối của phần đang chấm, không tự review. (4) Prompt soạn đề SWR/SWD yêu cầu ghi ký pháp trong câu hỏi sơ đồ; bỏ qua cảnh báo lệch requiredDiagrams. Maven offline gói grading và assignments 526 test, 0 failure. Chưa commit, chưa chạy eval."
+**Context**: Construction, U09 chấm UML, sửa lỗi sau recheck.
+
+---
+
+## Tóm tắt phần đã sửa và việc còn lại
+**Timestamp**: 2026-11-30T19:10:55Z
+**Requested by:** Quang Hung
+**User Input**: "Tóm tắt những gì đã sửa, còn j phải làm"
+**AI Response**: "Tóm tắt 4 mục đã sửa trên nhánh fix/uml-grading-recheck và liệt kê việc còn lại: chạy lại eval, commit/PR khi được yêu cầu, gộp với thay đổi Codex, kiểm applyRevision và nhập DOCX, cân nhắc lưu hồ sơ SWR/SWD và cảnh báo requiredDiagrams."
+**Context**: Construction, U09 chấm UML, trả lời câu hỏi.
+
+---
+
+## Chuyển bản sửa recheck vào audit-staging và commit
+**Timestamp**: 2026-11-30T19:18:00Z
+**Requested by:** Quang Hung
+**User Input**: "Chuyển changes vào audit staging luôn đi commit cho gọn, chưa push"
+**AI Response**: "Áp patch vào index của audit-staging và commit 82fd41dc (15 file, chỉ phần sửa 4 phát hiện), chưa push. Thay đổi chưa commit của Codex giữ nguyên ở working tree; guide và audit.md được chèn tay vì bản Codex khác. Trạng thái gộp: 132 test liên quan đạt. Xoá nhánh tạm fix/uml-grading-recheck."
+**Context**: Construction, U09 chấm UML, commit.
+
+---
+
+## Giao Codex chạy E2E localhost luồng chấm UML
+**Timestamp**: 2026-11-30T19:21:08Z
+**Requested by:** Quang Hung
+**User Input**: "Sau đó b có thể đưa lệnh cho codex khởi động local host rồi test e2e luồng tạo bài chấm điểm r báo cáo lại, b xem xét và đề xuất sửa, tự động sửa đến khi hết bug, tôi sẽ ktra lại sau. [ảnh: danh sách tài khoản local]"
+**AI Response**: "Khởi động worker Codex (dispatch ctx_9a224dd72bc9) chạy localhost trên checkout audit-staging (82fd41dc + thay đổi chưa commit) và kiểm E2E: tạo đề có sơ đồ, nộp statechart có choice, AI/MCP đề xuất điểm, kiểm templateBlockIds, duyệt và công bố. Worker chỉ báo lỗi, không sửa mã; coordinator sẽ sửa và lặp lại."
+**Context**: Construction, U09 chấm UML, kiểm thử E2E.
+
+---
+
+## Sửa 2 lỗi E2E vòng 1 và giao chạy lại
+**Timestamp**: 2026-11-30T19:36:21Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_9a224dd72bc9: trang chấm và lịch sử báo câu statechart chưa làm; biên nhận đếm 0 sơ đồ khi chỉ vẽ trên sơ đồ mẫu)"
+**AI Response**: "Hai lỗi chung gốc: chỉ coi block origin=STUDENT là bài làm, bỏ sót sơ đồ mẫu có studentEdited. Sửa DocumentEditor.renderEmptyLeaf (studentEdited tính là bài làm; chỉ đọc thì mọi bài làm ẩn nhãn chưa làm) và AttemptService.buildReceipt (đếm cả sơ đồ mẫu studentEdited). Test tái hiện lỗi trước khi sửa: AttemptServiceTest.receiptCountsADiagramDrawnOnTheTeacherTemplate, document.test.tsx 2 ca chỉ đọc. Frontend 395 test, typecheck, lint đạt; backend assignmentwork 65 test đạt. Chưa commit. Gửi worker chạy lại E2E (dispatch ctx_1e282278d1f8)."
+**Context**: Construction, U09, sửa lỗi E2E vòng 1.
+
+---
+
+## E2E vòng 2 đạt, sửa log SSE và giao vòng 3
+**Timestamp**: 2026-11-30T19:43:22Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_1e282278d1f8: hai bản sửa vòng 1 đạt; log vẫn ghi ERROR IOException SSE khi client đóng kết nối)"
+**AI Response**: "Thêm GlobalExceptionHandler.handleClosedStream: IOException của response text/event-stream không ném lại (SseChannels đã bỏ người nhận), response khác vẫn ném như cũ. Test GlobalExceptionHandlerTest.closedEventStreamIsNotRethrownButOtherIoFailuresStillAre lỗi trước khi sửa, đạt sau khi sửa; 115 test handler, groupdocs, notifications, SSE, AttemptService đạt. Gửi worker chạy lại vòng 3 (dispatch ctx_3bdcd2e3fc27). Chưa commit."
+**Context**: Construction, U09, sửa lỗi E2E vòng 2.
+
+---
+
+## E2E vòng 3: sửa SSE qua Next dev bị gzip giữ sự kiện, giao vòng 4
+**Timestamp**: 2026-11-30T19:53:01Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_3bdcd2e3fc27: log SSE đã sạch; luồng SSE qua Next dev cổng 3000 nén gzip nên tab đang mở không nhận sự kiện)"
+**AI Response**: "Hai endpoint SSE (NotificationController, GroupDocController) thêm Cache-Control no-transform để proxy nén (thư viện compression của Next) không gom sự kiện; không tắt nén của Next vì ảnh hưởng JS/CSS production. Test header của hai controller lỗi trước khi sửa, đạt sau khi sửa; 22 test SSE/handler đạt. Gửi worker chạy lại vòng 4. Chưa commit."
+**Context**: Construction, U09, sửa lỗi E2E vòng 3.
+
+---
+
+## E2E vòng 4 đạt, bỏ Cache-Control lặp, chạy toàn bộ test
+**Timestamp**: 2026-11-30T20:01:18Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_64740f7d1bd9: chuông và nhóm cập nhật realtime qua Next dev; luồng U09 đạt; endpoint chuông lặp chỉ thị Cache-Control)"
+**AI Response**: "Bỏ header đặt trùng trong NotificationController (giữ response.setHeader như GroupDocController); test khẳng định mỗi header một giá trị. Toàn bộ backend 2.797 test (2.672 + 125 serial), 0 failure, 1 skipped; frontend 1.358 test, typecheck, lint đạt. Kết thúc vòng E2E, không còn lỗi mở. Chưa commit."
+**Context**: Construction, U09, kết thúc E2E.
+
+---
+
+## Commit toàn bộ thay đổi hiện tại
+**Timestamp**: 2026-12-01T03:13:30Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit toàn bộ changes hiện tại, chưa push"
+**AI Response**: "Ba commit trên audit-staging, chưa push: (1) feat(grading) bằng chứng Draw.io và guide UML v0.2.0 kèm kế hoạch và ghi chú XML; (2) fix sơ đồ mẫu đã vẽ tính là bài làm và SSE (từ E2E); (3) docs aidlc. Không commit 4 file PDF/ZIP sách và slide trong uml-grading-reference (bản quyền, 84 MB)."
+**Context**: Construction, U09, commit.
+
+---
+
+## Thay file nguồn UML bằng link Drive
+**Timestamp**: 2026-12-01T03:19:19Z
+**Requested by:** Quang Hung
+**User Input**: "https://drive.google.com/drive/u/0/folders/1VqMw4FWBzyq6xhn6QnI2JWAH-ssZGLNn
+tôi để hết nên đây r bạn có thay để 1 file txt chứa link để reference"
+**AI Response**: "Kiểm thư mục Drive có đủ 5 file (UML 2.5.1, Gomaa, Wiegers, slide SWR302, SWD392). Tạo uml-grading-reference/SOURCES.txt chứa link thư mục và từng file, gắn mã [OMG]/[GOM]/[WIE] như guide; thêm .gitignore cho *.pdf và *.zip trong thư mục đó. Chưa commit."
+**Context**: Construction, U09, tài liệu nguồn.
+
+---
+
+## Commit link nguồn UML
+**Timestamp**: 2026-12-01T03:20:17Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôicommit"
+**AI Response**: "Commit SOURCES.txt, .gitignore và audit.md lên audit-staging, chưa push."
+**Context**: Construction, U09, commit.
+
+---
+
+## Rà soát toàn bộ prompt AI
+**Timestamp**: 2026-12-01T03:43:48Z
+**Requested by:** Quang Hung
+**User Input**: "check lại tất cả các prompt dùng ai trong hệ thống còn phần nào cần bổ sung, làm rõ nữa ko"
+**AI Response**: "Rà 6 prompt server (chấm, soạn đề, sửa đề, nhập đề từ ảnh, góp ý luyện tập, soạn quiz) và 2 workflow MCP. Đề xuất: góp ý luyện tập thiếu guide UML, coi sơ đồ mẫu đã vẽ là của đề và cắt bài không báo; prompt soạn đề mâu thuẫn giữa 'chỉ ghi ký pháp khi giảng viên yêu cầu' và câu hồ sơ SWR/SWD, requiredDiagramCounts không giải thích; nhập đề không dùng secureSystem và chặn dữ liệu bằng <<< >>>; quiz cố định tiếng Việt, thiếu quy tắc chất lượng phương án; MCP chấm đọc XML thô nhưng guide viết cho bản tóm tắt; MCP soạn đề thiếu chỉ dẫn ký pháp. Chỉ rà, chưa sửa."
+**Context**: Construction, U09/U06/U10, rà soát prompt.
+
+---
+
+## Đề xuất sửa prompt: MCP, soạn đề, luyện tập, nhập đề, sửa đề
+**Timestamp**: 2026-12-01T03:48:43Z
+**Requested by:** Quang Hung
+**User Input**: "tôi muốn tập trung vào mcp, soạn đề bằng AI, bài luyện tập mẫu, Nhập đề từ ảnh/PDF , Sửa đề bằng AI bạn có đề xuất sửa gì giúp tôi"
+**AI Response**: "Đề xuất theo 5 nhóm: MCP chấm thêm bản tóm tắt sơ đồ cạnh XML thô, MCP soạn đề thêm ký pháp và requiredDiagrams; soạn đề gỡ mâu thuẫn ký pháp và giải thích requiredDiagramCounts; luyện tập sửa renderPlainText cho sơ đồ mẫu đã vẽ, kèm guide khi có sơ đồ, đánh dấu cắt, không đưa lời giải; nhập đề dùng secureSystem và wrap phần chữ PDF; sửa đề giữ tổng điểm và nhắc ký pháp/requiredDiagrams. Chưa sửa."
+**Context**: Construction, đề xuất sửa prompt.
+
+---
+
+## Đề xuất sửa prompt giới hạn: không đổi giao diện
+**Timestamp**: 2026-12-01T03:52:51Z
+**Requested by:** Quang Hung
+**User Input**: "tôi k muốn thay đổi giao diện hiện tại, ko cần thêm require cái gifm, c hỉ cần đổi prompt hay các xử lý ngầm thôi, hành vi ui vẫn giuwd nguyên, đề xuất cho tôi"
+**AI Response**: "Lọc đề xuất chỉ còn prompt và xử lý ngầm: bỏ trường diagramSummary mới của MCP, thay bằng bảng ánh xạ style Draw.io trong guide; renderPlainText chỉ dùng cho prompt AI và MCP (đã kiểm 8 nơi gọi) nên không đổi UI; các câu prompt chỉ hướng dẫn AI, không thêm kiểm tra hay bắt buộc nào với người dùng. Chưa sửa."
+**Context**: Construction, đề xuất sửa prompt.
+
+---
+
+## Hỏi: MCP đọc bản tóm tắt sơ đồ như web
+**Timestamp**: 2026-12-01T03:57:03Z
+**Requested by:** Quang Hung
+**User Input**: "h đổi mcp đọc xml tóm tắt như trên web thì có được ko, đỡ phải sửa nhiều"
+**AI Response**: "Được và nên làm: trong read_grading_context, block DIAGRAM gửi bản tóm tắt (cùng hàm compactDiagramXml của web) thay cho xml, svgPreview, pngPreview; không client nào trong repo đọc content.xml; fingerprint, số block, phân trang giữ nguyên; bỏ được bảng ánh xạ style trong guide; đi ngược ghi chú kế hoạch U09 'MCP giữ XML gốc'. Chưa sửa."
+**Context**: Construction, MCP chấm.
+
+---
+
+## Sửa 5 nhóm prompt và xử lý ngầm, không đổi giao diện
+**Timestamp**: 2026-12-01T04:06:32Z
+**Requested by:** Quang Hung
+**User Input**: "ok tôi duyệt , giúp tôi sửa lại theo 5 đề xuất trên /pstack:poteto-mode /ponytail:ponytail"
+**AI Response**: "MCP: read_grading_context gửi content.summary (cùng bản tóm tắt web) thay xml/svgPreview/pngPreview qua GradingPromptBuilder.summarizeDiagramBlock; hướng dẫn chấm MCP đọc summary và bỏ khối templateBlockIds; hướng dẫn soạn đề MCP khớp requiredDiagrams và ghi ký pháp. Soạn đề: gỡ mâu thuẫn ký pháp với hồ sơ SWR/SWD, giải thích requiredDiagramCounts. Luyện tập: renderPlainText coi sơ đồ mẫu studentEdited là bài làm; prompt kèm guide UML khi có sơ đồ (guide chuyển sang grading.contract.UmlGradingGuide dùng chung), cấm lời giải mẫu, dấu cắt bài; sửa phần dư thẻ bọc khiến prompt vượt giới hạn 4 ký tự. Nhập đề: secureSystem, lớp chữ PDF bọc source_material. Sửa đề: giữ tổng điểm, giữ ký pháp và câu sơ đồ bắt buộc, gửi requiredDiagramCounts. Test mới cho từng nhóm; 610 test gói grading/assignments/assignmentwork/MCP đạt. Chưa commit."
+**Context**: Construction, sửa prompt AI.
+
+---
+
+## Commit sửa prompt AI
+**Timestamp**: 2026-12-01T04:19:56Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit, chưa push"
+**AI Response**: "Commit toàn bộ thay đổi sửa prompt (MCP, soạn đề, luyện tập, nhập đề, sửa đề) và tài liệu aidlc lên audit-staging, chưa push. Toàn bộ backend 2.802 test đạt trước khi commit."
+**Context**: Construction, commit.
+
+---
+
+## Giao Codex E2E vòng 5 sau sửa prompt
+**Timestamp**: 2026-12-01T04:23:19Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi nhờ codex test lại từng phần , tạo đề pracetice, đề assignment graded cho yêu cầu rõ ràng, tầm 3 câu 1 bài có vẽ diagram, đăng nhập vào tài khoản sinh viên vẽ, diagram và nộp bài qua gvien đóng bài và  chấm bài bằng ai trên web xem feedback như tnao"
+**AI Response**: "Gửi worker Codex vòng 5: tạo đề Practice và Graded 3 câu có sơ đồ (một đề qua Create with AI, thử Sửa đề bằng AI), học viên vẽ có cài lỗi ký pháp và nộp, góp ý AI cho Practice, giảng viên đóng đề Graded và chấm AI trên web, đọc MCP kiểm content.summary, nhập đề PDF; báo nguyên văn feedback và đánh giá chất lượng."
+**Context**: Construction, kiểm thử E2E vòng 5.
+
+---
+
+## Hỏi: requiredDiagrams là gì
+**Timestamp**: 2026-12-01T04:24:24Z
+**Requested by:** Quang Hung
+**User Input**: "requiredigram là gì"
+**AI Response**: "Giải thích requiredDiagrams: cấu hình của đề (số sơ đồ tối thiểu theo loại) giảng viên đặt trong phần cài đặt đề; hệ thống kiểm khi học viên nộp (REQUIRED_DIAGRAMS_MISSING); loại sơ đồ đoán từ hình vẽ, OTHER bù loại thiếu, STATE/ACTIVITY bù nhau; AI soạn đề, sửa đề, MCP được báo để đặt đủ câu hỏi."
+**Context**: Construction, trả lời câu hỏi.
+
+---
+
+## Không bắt buộc loại sơ đồ, tự nhận diện qua đề và rubric
+**Timestamp**: 2026-12-01T04:26:17Z
+**Requested by:** Quang Hung
+**User Input**: "tôi k muốn bắt buộc là loại sơ đồ nào , hệ thống tự nhận diện  qua đề bài và rubric"
+**AI Response**: "Xác nhận UI không đặt được requiredDiagrams nên đề web để trống, bước kiểm nộp không chặn; prompt chấm đã xác định loại sơ đồ từ đề, tiêu đề phần và rubric. Đề xuất bỏ các câu requiredDiagramCounts vừa thêm ở prompt soạn đề, sửa đề, MCP soạn đề; thay bằng yêu cầu câu hỏi và rubric ghi rõ loại sơ đồ và ký pháp; giữ trường và bước kiểm. Nhắn worker vòng 5 không đặt requiredDiagrams. Chờ duyệt."
+**Context**: Construction, đề xuất.
+
+---
+
+## Hỏi: để trống requiredDiagrams nghĩa là gì khi UI không có nút
+**Timestamp**: 2026-12-01T04:26:59Z
+**Requested by:** Quang Hung
+**User Input**: " cả hai đề sẽ để trống requiredDiagrams nghĩa là sao, trên giao diện làm gì có nút này codex test kiểu gì"
+**AI Response**: "Giải thích: UI không có nút nên đề tạo trên web mặc định rỗng; các vòng trước Codex đặt STATE=1 bằng gọi API trực tiếp (fixture), không qua UI; vòng 5 Codex chỉ tạo đề trên web như giảng viên, không gọi API đặt trường này."
+**Context**: Construction, trả lời câu hỏi.
+
+---
+
+## Yêu cầu Codex test trực tiếp trên UI thật
+**Timestamp**: 2026-12-01T04:27:48Z
+**Requested by:** Quang Hung
+**User Input**: "bảo codex test trực tiếp trên ui thật"
+**AI Response**: "Nhắn worker vòng 5 (ctx_5cac893f59be): mọi bước thao tác trên giao diện localhost:3000 bằng trình duyệt, không dùng REST API để tạo dữ liệu, lưu XML hay nộp; API chỉ để đọc kiểm sau thao tác; bước nào không làm được trên UI (như iframe Draw.io) thì dừng, chụp ảnh, ghi console/network và báo lỗi."
+**Context**: Construction, kiểm thử E2E vòng 5.
+
+---
+
+## E2E vòng 5 dừng ở Draw.io 403: nguyên nhân HeadlessChrome
+**Timestamp**: 2026-12-01T04:33:30Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_5cac893f59be: tạo/sửa đề qua UI đạt, nhập PDF đạt; iframe Draw.io trả HTTP 403 nên dừng ở bước vẽ)"
+**AI Response**: "Đo bằng curl: embed.diagrams.net trả 200 với user agent Chrome thường (cả Referer localhost:3000), 403 khi user agent HeadlessChrome. Không phải lỗi ứng dụng. Gửi worker chạy tiếp từ bước B bằng Chromium có giao diện hoặc user agent thường, vẫn chỉ thao tác UI."
+**Context**: Construction, kiểm thử E2E vòng 5.
+
+---
+
+## Cho phép dán XML trong Draw.io khi vẽ
+**Timestamp**: 2026-12-01T04:44:14Z
+**Requested by:** Quang Hung
+**User Input**: "bảo vẽ drawio thì có thể paste xml vào cho nhanh"
+**AI Response**: "Nhắn worker (ctx_caf36a091ace): dán XML qua Extras > Edit Diagram trong trình Draw.io của trang rồi Save & Exit để trang lưu như thật; vẫn không dùng REST API; giữ các lỗi ký pháp cài sẵn; ghi câu nào dán XML."
+**Context**: Construction, kiểm thử E2E vòng 5.
+
+---
+
+## Kết quả E2E vòng 5 qua UI thật
+**Timestamp**: 2026-12-01T04:52:23Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_caf36a091ace: nộp hai bài qua Draw.io, GRADED 8,5/10 trừ đúng hai lỗi ký pháp; statechart lưu nhãn ACTIVITY; blockCount đếm đoạn trống; PRACTICE 400 thiếu nguồn AI; MCP 409 giới hạn credential)"
+**AI Response**: "Tóm tắt cho người dùng: soạn/sửa đề AI, nhập PDF, nộp qua Draw.io, chấm AI GRADED đạt và trừ đúng UC/CL; chưa kiểm được góp ý PRACTICE (học viên không có nguồn AI) và MCP (5 credential đang hoạt động). Đề xuất: không sửa nhãn ACTIVITY (loại sơ đồ lấy từ đề/rubric); sửa blockCount bỏ đoạn trống; cần quyết định cấu hình nguồn AI cho học viên và thu hồi credential MCP test. Chưa sửa."
+**Context**: Construction, kiểm thử E2E vòng 5.
+
+---
+
+## Sửa blockCount, nút Check khóa API báo sai; giao E2E vòng 6
+**Timestamp**: 2026-12-01T05:03:53Z
+**Requested by:** Quang Hung
+**User Input**: "sửa lỗi blockCount, thu hồi credential test, thêm sơ đồ mẫu
+[Image #1] với lại mặc dù api key hoạt động nma bấm check trên giao diện nó báo failed"
+**AI Response**: "Nút Check: backend lưu 'Đạt', giao diện tiếng Anh so với nhãn dịch 'Passed' nên hiện Failed; thêm labels.isTestPassed so với giá trị backend, KeysSection dùng nó, bỏ khóa i18n KeysSection.passed không còn dùng; test locale en lỗi trước khi sửa (Received Failed), đạt sau khi sửa. blockCount: AttemptService.buildReceipt bỏ khối có chữ rỗng theo toPlainText; test lỗi trước (2) đạt sau (1). DB local: khóa OpenAI của u05.student kiểm lúc 04:57 'Đạt' nên góp ý Practice có thể chạy lại. Frontend 59 test ai/i18n, typecheck, lint đạt; backend 126 test assignmentwork/groupdocs đạt. Giao worker vòng 6: kiểm Check và blockCount, thu hồi credential MCP test qua UI rồi đọc MCP, góp ý Practice, ca sơ đồ mẫu. Chưa commit."
+**Context**: Construction, sửa lỗi và kiểm thử E2E vòng 6.
+
+---
+
+## E2E vòng 6 đạt; sơ đồ mẫu trong skeleton gửi AI cũng rút gọn
+**Timestamp**: 2026-12-01T05:12:49Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_12b1661581e6: Check khóa xanh ở EN/VI, biên nhận bỏ đoạn trống, thu hồi 4 credential E2E, MCP summary khớp prompt web, góp ý Practice 9/10 bắt đúng UC-05, đề hai sơ đồ mẫu chấm 4/6 + 0/4 đúng nhãn; assignmentContext.skeleton MCP vẫn có XML và ảnh)"
+**AI Response**: "Thêm GradingPromptBuilder.summarizeDiagrams cho khung đề; dùng ở payload chấm web (skeleton) và assignmentContext.skeleton của MCP; templateBlockIds vẫn tính trên khung đề gốc. Test builder mở rộng; 308 test gói grading đạt. Chạy toàn bộ backend, sau đó nhờ worker đọc lại MCP. Chưa commit."
+**Context**: Construction, kiểm thử E2E vòng 6.
+
+---
+
+## Hỏi: sao lại gửi ảnh sơ đồ cho AI
+**Timestamp**: 2026-12-01T05:15:01Z
+**Requested by:** Quang Hung
+**User Input**: "tôi tưởng chỉ gửi xml với bài làm thôi làm gì gửi ảnh diagram nhỉ"
+**AI Response**: "Giải thích: prompt chấm không đính ảnh (AiPrompt không có images); bài làm gửi bản tóm tắt chữ. Phần thừa là trường skeleton (khung đề) được serialize nguyên JSON nên kéo theo xml, svgPreview (SVG dạng chữ) và pngPreview (PNG base64) của sơ đồ mẫu dưới dạng chữ, vô ích với AI và tốn token; MCP cũng vậy. Bản sửa summarizeDiagrams bỏ các trường này, chỉ còn bản tóm tắt."
+**Context**: Construction, trả lời câu hỏi.
+
+---
+
+## Toàn bộ backend đạt sau sửa skeleton; nhờ worker đọc lại MCP
+**Timestamp**: 2026-12-01T05:15:28Z
+**Requested by:** Quang Hung
+**User Input**: "(Thông báo tác vụ nền: chạy toàn bộ test backend xong)"
+**AI Response**: "Backend 2.802 test (2.677 + 125), 0 failure, 1 skipped. Gửi worker khởi động lại backend và đọc lại MCP evaluation c32dda5a để kiểm skeleton chỉ còn summary, templateBlockIds đúng, thu hồi credential script sau khi đọc."
+**Context**: Construction, kiểm thử E2E vòng 6b.
+
+---
+
+## Giữ credential MCP để test tiếp
+**Timestamp**: 2026-12-01T05:18:03Z
+**Requested by:** Quang Hung
+**User Input**: "ko cần thu hồi lại mcp credential đâu để đấy còn tét tiếp"
+**AI Response**: "Nhắn worker (ctx_e76957e145a0) không thu hồi credential MCP script vừa tạo; nếu đã thu hồi thì ghi lại, không tạo bù."
+**Context**: Construction, kiểm thử E2E vòng 6b.
+
+---
+
+## E2E vòng 6b đạt
+**Timestamp**: 2026-12-01T05:18:45Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_e76957e145a0: MCP và prompt web chỉ giữ tóm tắt sơ đồ trong khung đề, templateBlockIds đúng, JSON MCP giảm 43,76%, AI vẫn đề xuất 4/10; credential mới đã bị thu hồi trước khi nhận chỉ đạo giữ lại)"
+**AI Response**: "Báo kết quả cho người dùng; các bản sửa vòng 5–6 chưa commit."
+**Context**: Construction, kiểm thử E2E vòng 6b.
+
+---
+
+## Commit, push và tạo PR lên staging
+**Timestamp**: 2026-12-01T05:21:07Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit push và tạo pr lên staging"
+**AI Response**: "Commit các bản sửa vòng 5–6 (nút Check khóa API, blockCount, khung đề gửi AI chỉ còn tóm tắt sơ đồ) và tài liệu aidlc; push audit-staging; tạo PR audit-staging → staging."
+**Context**: Construction, commit và PR.
+
+---
+
+## Đánh giá review PR #174
+**Timestamp**: 2026-12-01T05:28:45Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] review lại comment"
+**AI Response**: "Đánh giá 5 ý: (1) đúng một phần, evidenceBlockId sai hoa/thường bị normalizer đặt null hoặc validator từ chối nên không lọt; chỉ khóa itemScoresByRubric khác hoa/thường từ MCP có thể bỏ sót cờ, sửa rẻ. (2) content null hiếm (sanitize luôn tạo object) nhưng chặn rẻ; alt/diagramType thiếu bị ghi null, nên chỉ chép khi có. (3) đúng ở biên: escape tăng 3 ký tự mỗi thẻ, room nhỏ hơn dấu cắt; sửa bằng escape trước khi đo. (4) nên thêm log DEBUG; không nên thu hẹp sang ClientAbortException vì lỗi thực tế là java.io.IOException thô từ sun.nio. (5) đúng, thiếu test nhánh DiagramXml mới. Không ý nào chặn merge. Chưa sửa."
+**Context**: Construction, review PR.
+
+---
+
+## Sửa theo review PR #174
+**Timestamp**: 2026-12-01T05:33:05Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa theo đề xuất /ponytail:ponytail"
+**AI Response**: "(1) GradingProposalValidator tra điểm itemScoresByRubric không phân biệt hoa/thường (readItemScore), so evidenceBlockId chữ thường; test thêm ca khóa UUID viết hoa. (2) summarizeDiagramBlock giữ nguyên khối content null, chỉ chép diagramType/alt khi có; test thêm. (3) PracticeFeedbackService escape bài nộp trước khi đo và cắt, xử lý room nhỏ hơn dấu cắt; test dùng bài toàn thẻ <system>. (4) GlobalExceptionHandler ghi DEBUG khi bỏ qua lỗi đóng luồng SSE. (5) Test DiagramXml cho vị trí tương đối, vị trí trong bảng, viền partialRectangle, swimlane horizontal, line nét đứt. 617 test gói grading/assignments/assignmentwork/shared đạt. Chưa commit."
+**Context**: Construction, sửa theo review PR.
+
+---
+
+## Commit và push sửa review lên PR #174
+**Timestamp**: 2026-12-01T05:34:23Z
+**Requested by:** Quang Hung
+**User Input**: "commit và push lên PR"
+**AI Response**: "Commit các sửa theo review PR #174 cùng audit.md, push audit-staging để cập nhật PR #174."
+**Context**: Construction, commit và push.
+
+---

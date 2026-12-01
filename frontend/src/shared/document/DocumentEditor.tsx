@@ -1421,7 +1421,9 @@ export function DocumentEditor({
     const last = section.blocks.at(-1) ?? section.heading;
     // Đề chỉ có phần gốc và chưa có khối nào: người học vẫn có chỗ viết ngay dưới gốc (yêu cầu 2026-11-27).
     if (!last && !(section.heading === null && rootWritable)) return null;
-    if (student && section.blocks.some((b) => b.origin === "STUDENT" && (!guided || b.type === "PARAGRAPH" || b.type === "LIST"))) return null;
+    // Sơ đồ mẫu người học đã vẽ lên cũng là bài làm; xem lại (readOnly) thì mọi loại bài làm đều tính là đã làm.
+    if (student && section.blocks.some((b) => (b.origin === "STUDENT" || (b.type === "DIAGRAM" && b.content.studentEdited))
+      && (readOnly || !guided || b.type === "PARAGRAPH" || b.type === "LIST"))) return null;
     if (authoring || (!student && section.blocks.length > 0)) return null;
     if (student && !readOnly && section.heading && !isInPart(section.heading.id)) return null;
     if (readOnly) {

@@ -83,7 +83,10 @@ class NotificationControllerTest {
         when(sseHub.subscribe(anyString())).thenReturn(new SseEmitter(1000L));
         mvc.perform(get("/api/v1/me/notifications/events").param("channel", "attacker"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("X-Accel-Buffering", "no"));
+                .andExpect(header().string("X-Accel-Buffering", "no"))
+                // E2E 2026-12-01: proxy nén (Next dev) giữ sự kiện trong bộ đệm gzip nếu thiếu no-transform.
+                .andExpect(header().stringValues("Cache-Control", "no-store, no-transform"))
+                .andExpect(header().stringValues("X-Accel-Buffering", "no"));
         verify(sseHub).subscribe("notifications:account:" + actor.accountId());
     }
 

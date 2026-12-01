@@ -96,7 +96,8 @@ public class GroupDocController {
     public SseEmitter subscribeEvents(@AuthenticationPrincipal Actor actor, @PathVariable UUID id, HttpServletResponse response) {
         access.loadContext(actor, id);
         response.setHeader("X-Accel-Buffering", "no");
-        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-cache");
+        // no-transform: proxy nén (Next dev) không gom sự kiện vào bộ đệm gzip.
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-cache, no-transform");
         return streams.open(id, actor.accountId());
     }
 
