@@ -65,6 +65,7 @@ public class GradingProposalService {
         if (!prepared.dispatch()) {
             if (proposal.safeError != null)
                 proposal.safeError = GradingProposalCallbackSupport.formatTaskError(proposal.safeError);
+            resolveLegacyProposalSource(proposal);
             return proposal;
         }
 
@@ -156,10 +157,17 @@ public class GradingProposalService {
             }
         }
         for (var proposal : listed) {
+            resolveLegacyProposalSource(proposal);
             if (proposal.safeError != null)
                 proposal.safeError = GradingProposalCallbackSupport.formatTaskError(proposal.safeError);
         }
         return listed;
+    }
+
+    private void resolveLegacyProposalSource(GradingProposal proposal) {
+        if (proposal.resolvedSource == null && "AUTO".equals(proposal.source) && proposal.taskId != null) {
+            aiTask.loadTask(proposal.taskId).ifPresent(task -> proposal.resolvedSource = task.source());
+        }
     }
 
     /** Requests AI grading proposals for each valid, unique evaluation in the batch. */

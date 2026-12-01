@@ -1,6 +1,7 @@
 package edu.aiplatform.grading.model;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import edu.aiplatform.ai.contract.AiSource;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -18,6 +19,7 @@ public class GradingProposal {
     public String status = "PENDING";
     public String origin = "AI_TASK";
     public String source;
+    public AiSource resolvedSource;
     public String provider;
     public String model;
     public String agentLabel;
