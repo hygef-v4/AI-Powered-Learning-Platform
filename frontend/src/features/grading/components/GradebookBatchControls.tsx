@@ -12,6 +12,7 @@ import { buildEvaluationHref } from "../model/navigation";
 import { matchesPersonQuery } from "@/shared/studentCode";
 import { PersonSubline } from "@/shared/ui/PersonSubline";
 import { msg } from "@/i18n/msg";
+import { describeGradingReadOnlyReason } from "../model/format";
 
 type Props = {
   classId: string; assignmentId: string; onDone: () => void;
@@ -77,7 +78,7 @@ function SubmissionTable({ onDone, query = "", status = "", group = false, direc
   if (!value) return <p role="status" className="text-sm text-muted">{msg("grading.components.GradebookBatchControls.loadingSubmissions")}</p>;
 
   return <>
-    {readOnly && <Alert tone="info">{directory.readOnlyReason || msg("grading.components.GradebookBatchControls.thisAssignmentOnlyAllowsViewing")}</Alert>}
+    {readOnly && <Alert tone="info">{describeGradingReadOnlyReason(directory.readOnlyReason)}</Alert>}
     {selectedCount > 0 && <div role="toolbar" aria-label={msg("grading.components.GradebookBatchControls.actionsOnSelectedSubmissions")}
       className="sticky top-14 z-10 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-3">
       <span className="mr-auto text-sm font-semibold text-ink" aria-live="polite">{msg("grading.components.GradebookBatchControls.selected")}{selectedCount} {msg("grading.components.GradebookBatchControls.submissions")}</span>

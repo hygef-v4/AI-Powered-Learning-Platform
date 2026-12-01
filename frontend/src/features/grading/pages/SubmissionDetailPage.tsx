@@ -15,6 +15,7 @@ import { useSubmissionContext } from "../hooks/useSubmissionContext";
 import { buildEvaluationHref } from "../model/navigation";
 import { PersonSubline } from "@/shared/ui/PersonSubline";
 import { msg } from "@/i18n/msg";
+import { describeGradingReadOnlyReason } from "../model/format";
 
 const STATUS_TONES: Record<string, Tone> = {
   PENDING: "warning",
@@ -98,7 +99,7 @@ export function SubmissionDetailPage({
         </Alert>
       )}
       {!data && !resource.error && <p role="status" className="text-sm text-muted">{msg("grading.pages.SubmissionDetailPage.loadingSubmissions")}</p>}
-      {readOnly && <Alert tone="info">{data?.readOnlyReason || msg("grading.pages.SubmissionDetailPage.thisAssignmentOnlyAllowsViewing")}</Alert>}
+      {readOnly && <Alert tone="info">{describeGradingReadOnlyReason(data?.readOnlyReason)}</Alert>}
       {data && (
         <>
           <div className="flex flex-wrap gap-x-10 gap-y-4 border-b border-line pb-5">

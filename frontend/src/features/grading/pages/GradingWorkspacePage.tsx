@@ -57,7 +57,7 @@ import { convertToEditorDocument } from "../model/submissionDocument";
 import { PageLoadError, PageLoading } from "@/shared/ui/PageStatus";
 import type { NavigationFilters } from "../model/navigation";
 import { setGradingAiLabel } from "../model/gradingAiTasks";
-import { formatErrorMessage } from "../model/format";
+import { describeGradingReadOnlyReason, formatErrorMessage } from "../model/format";
 import { msg } from "@/i18n/msg";
 
 // Nạp bản chấm theo URL trước khi khởi tạo workspace theo ID và bộ lọc.
@@ -702,7 +702,7 @@ function Workspace({
         </Alert>
       )}
       {detail.editable === false && detail.readOnlyReason && (
-        <Alert tone="info">{detail.readOnlyReason}</Alert>
+        <Alert tone="info">{describeGradingReadOnlyReason(detail.readOnlyReason)}</Alert>
       )}
       {error && (
         <Alert

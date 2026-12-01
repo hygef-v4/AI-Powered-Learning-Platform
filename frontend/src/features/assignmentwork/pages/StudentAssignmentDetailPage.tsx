@@ -7,7 +7,7 @@ import { SlotOutlet } from "@/shared/slots/SlotOutlet";
 import { Alert, Button, ButtonLink, PageHeader, Pill, Section } from "@/shared/ui";
 import { PageLoadError, PageLoading } from "@/shared/ui/PageStatus";
 import { workApi } from "../api";
-import { describeError, formatDateTime, canOpenHistory } from "../model/format";
+import { describeError, formatDateTime, canOpenHistory, readErrorCode } from "../model/format";
 import { PracticeResultCard, ResultSummaryCard } from "../components/ResultSummaryCard";
 import { assignmentMaterialSections, groupProgressSections, groupWorkEntries } from "../slots";
 import { myStatusLabels, myStatusTones, type AttemptSummary, type StudentDetail } from "../model/types";
@@ -77,9 +77,13 @@ export function StudentAssignmentDetailPage({ assignmentId }: { assignmentId: st
   const pastDeadline = !!detail.closesAt && new Date(detail.closesAt).getTime() < new Date(detail.serverTime).getTime();
   const submitted = !!row && (row.submittedCount > 0 || !!row.group?.submitted);
   // Hạn nộp trễ chỉ có nghĩa với bài chưa nộp mà đã quá hạn nộp.
-  const lateDeadline = pastDeadline && !!detail.lateUntil && !submitted;
-  const status = row ? resolveRowStatus(row) : null;
+  const publishedGroupReceipt = detail.publishedGroupReceipt;
+  const lateDeadline = pastDeadline && !!detail.lateUntil && !submitted && !publishedGroupReceipt;
+  const status = publishedGroupReceipt && !row?.group
+    ? { label: myStatusLabels.SUBMITTED, tone: myStatusTones.SUBMITTED }
+    : row ? resolveRowStatus(row) : null;
   const latest = detail.latestAttempt;
+  const submissionClosed = readErrorCode(error) === "SUBMISSION_CLOSED";
   const resolveStatusKey = (a: { status: string; late: boolean }) => (a.status === "IN_PROGRESS" ? "IN_PROGRESS" : a.late ? "SUBMITTED_LATE" : "SUBMITTED");
   // Bài luyện tập: mỗi lượt một dòng, có bộ đếm lượt (chỉ ở trang này). Bài cá nhân (yêu cầu 2026-11-10): chỉ một bài
   // nộp, nộp lại là ghi đè bản cũ, không đếm số lần: một dòng là bản đang sửa nếu có, không thì bản nộp mới nhất.
@@ -100,7 +104,9 @@ export function StudentAssignmentDetailPage({ assignmentId }: { assignmentId: st
   return (
     <div className="flex flex-col gap-4">
       <PageHeader backHref={back} title={detail.title} breadcrumb={[{ label: msg("assignmentwork.pages.StudentAssignmentDetailPage.assignment"), href: back }, { label: detail.title }]} />
-      {error !== null && <Alert tone="danger" role="alert">{describeError(error)}</Alert>}
+      {error !== null && <Alert tone="danger" role="alert">{submissionClosed
+        ? msg("assignmentwork.pages.StudentAssignmentDetailPage.submissionClosed")
+        : describeError(error)}</Alert>}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-4">
           <Section title={msg("assignmentwork.pages.StudentAssignmentDetailPage.assignmentInformation")}>
@@ -118,7 +124,7 @@ export function StudentAssignmentDetailPage({ assignmentId }: { assignmentId: st
             )}
           </Section>
           {/* Bài nhóm: thẻ Tiến độ ngay dưới Thông tin; nhóm nộp rồi thì thành thẻ Kết quả (khi đã có điểm). */}
-          {detail.submissionMode === "GROUP" && <SlotOutlet slot={groupProgressSections} props={{ assignmentId, classId }} />}
+          {detail.submissionMode === "GROUP" && <SlotOutlet slot={groupProgressSections} props={{ assignmentId, classId, publishedGroupReceipt }} />}
           <SlotOutlet slot={assignmentMaterialSections} props={{ classId, materialIds: detail.referenceMaterialIds }} />
           {detail.submissionMode !== "GROUP" && gradedAttempt && <ResultSummaryCard attemptId={gradedAttempt.attemptId}
             detailsHref={`${history}&attempt=${encodeURIComponent(gradedAttempt.attemptId)}`} />}
@@ -150,10 +156,10 @@ export function StudentAssignmentDetailPage({ assignmentId }: { assignmentId: st
             </ul>
           )}
           {detail.submissionMode === "GROUP" ? (
-            <SlotOutlet slot={groupWorkEntries} props={{ assignmentId, classId }} />
+            <SlotOutlet slot={groupWorkEntries} props={{ assignmentId, classId, publishedGroupReceipt }} />
           ) : detail.inProgressAttemptId && detail.scope === "CLASS" ? (
             <ButtonLink variant="primary" href={`/attempts/${encodeURIComponent(detail.inProgressAttemptId)}`}>{msg("assignmentwork.pages.StudentAssignmentDetailPage.continueWorking")}</ButtonLink>
-          ) : detail.inProgressAttemptId || detail.canStart ? (
+          ) : !submissionClosed && (detail.inProgressAttemptId || detail.canStart) ? (
             // Còn hạn nộp (hoặc hạn nộp trễ); bài luyện tập còn lượt. Bài cá nhân đã nộp thì sửa bài đã nộp rồi nộp lại (ghi đè).
             <Button variant="primary" onClick={() => void start()} disabled={starting} data-testid="start-attempt">
               {detail.inProgressAttemptId

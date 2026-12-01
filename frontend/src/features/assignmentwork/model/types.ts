@@ -61,6 +61,7 @@ export type AttemptSummary = {
 
 /** Trang thông tin trước khi làm bài: không có đề và rubric (yêu cầu 2026-10-21). */
 export type StudentDetail = {
+  publishedGroupReceipt?: string | null;
   assignmentId: string;
   classId: string;
   classCode: string;

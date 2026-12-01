@@ -1,8 +1,9 @@
 import { LOAD_FAILED_MESSAGE } from "@/shared/api/messages";
 import { ApiError } from "@/shared/api/client";
-import { msg } from "@/i18n/msg";
+import { buildTranslator, msg } from "@/i18n/msg";
 
 export const ADJUSTMENT_REASON_MESSAGE = msg("grading.model.format.enterAReasonWhenAdding");
+export const ASSIGNMENT_OPEN_MESSAGE = msg("grading.components.BatchActionDialog.theAssignmentIsStillAccepting");
 
 // Ánh xạ lỗi nghiệp vụ chấm sang thông báo UI có hướng xử lý phù hợp.
 export function formatErrorMessage(error: unknown) {
@@ -11,6 +12,8 @@ export function formatErrorMessage(error: unknown) {
   }
   if (error instanceof ApiError && error.problem.status === 409) {
     switch (error.problem.code) {
+      case "GRADING_ASSIGNMENT_OPEN":
+        return ASSIGNMENT_OPEN_MESSAGE;
       case "GRADING_CLASS_READ_ONLY":
         return msg("grading.model.format.theClassIsArchivedOr");
       case "SUBMISSION_CHANGED":
@@ -30,4 +33,11 @@ export function formatErrorMessage(error: unknown) {
   return error instanceof Error
     ? error.message
     : LOAD_FAILED_MESSAGE;
+}
+
+export function describeGradingReadOnlyReason(reason?: string | null): string {
+  if (reason === buildTranslator("vi")("grading.model.format.assignmentOpen")) {
+    return msg("grading.model.format.assignmentOpen");
+  }
+  return msg("grading.model.format.assignmentReadOnly");
 }
