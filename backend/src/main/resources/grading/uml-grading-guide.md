@@ -1,9 +1,9 @@
-# UML and requirements diagram grading guide v0.2.0 (draft, not yet approved by lecturers)
+# UML and requirements diagram grading guide v0.2.0
 
 This reference covers SWR302 (Software Requirements) and SWD392 (Software Design).
-Rule IDs match the Vietnamese `uml-grading-skill/SKILL.md`. For illustrations and longer explanations, find
-the same ID in that document and open its companion `images/` directory. The [Draw.io XML notes] explain
-how Draw.io stores diagram evidence.
+Rule IDs match the Vietnamese `uml-grading-skill/SKILL.md`, which has longer explanations. The
+[Draw.io XML notes] explain how Draw.io stores diagram evidence.
+<!-- Reference figures appear at the end of each section. The prompt loader drops figure lines and comments. -->
 
 ## Sources
 
@@ -106,6 +106,26 @@ Page numbers refer to the printed pages. Source links and figures are for human 
 - UC-16 TASK — Check the named boundary, actor and use-case counts, participation and specified include/extend pairs only when required by the task. SWR302 PE use-case diagram rubric.
 - REVIEW for UC-05 and UC-06 — When a dashed relation has the correct label and direction but uses a different arrowhead such as Draw.io's default, flag the unsettled notation convention without deducting for the arrowhead alone. [OMG] §18.1.4 p. 642, [Draw.io XML notes] §9.
 
+![Use case notation, Gomaa Fig 2.1](../../../../../uml-grading-reference/images/uc-gomaa-fig2-1.png)
+
+![Use case diagram, Wiegers Fig 8.2](../../../../../uml-grading-reference/images/uc-wiegers-fig8-2.png)
+
+![Extend, Wiegers Fig 8.5](../../../../../uml-grading-reference/images/uc-wiegers-fig8-5-extend.png)
+
+![Include, Wiegers Fig 8.6](../../../../../uml-grading-reference/images/uc-wiegers-fig8-6-include.png)
+
+![Extend with condition, Gomaa Fig 6.11](../../../../../uml-grading-reference/images/uc-gomaa-fig6-11-extend-condition.png)
+
+![Extend, OMG Fig 18.3](../../../../../uml-grading-reference/images/uc-omg-fig18-3-extend.png)
+
+![Include, OMG Fig 18.4](../../../../../uml-grading-reference/images/uc-omg-fig18-4-include.png)
+
+![Actor notations, OMG Fig 18.6-18.8](../../../../../uml-grading-reference/images/uc-omg-fig18-6-8-actor.png)
+
+![SWD slide Ch02 S3](../../../../../uml-grading-reference/images/slide-swd-ch02-s3-usecase.png)
+
+![SWD slide Ch06 S18 include/extend](../../../../../uml-grading-reference/images/slide-swd-ch06-s18-include-extend.png)
+
 ## Use case specification
 
 - UCS-01 COURSE — Use a unique ID and short, goal-oriented name. [WIE] p. 150, SWR Ch08 S11.
@@ -122,6 +142,8 @@ Page numbers refer to the printed pages. Source links and figures are for human 
 - UCS-12 COURSE — If the task uses Gomaa's template, use its name, summary, dependencies, actors, preconditions, main and alternative sequences, nonfunctional requirements, postconditions and open questions as applicable. [GOM] p. 80.
 - TASK — Follow an explicitly required template. When the task assesses consistency with the use case diagram, match the use case and actors. SWR302 PE instructions, [WIE] fig. 8-3 pp. 149–150, [GOM] p. 80.
 
+![Use case specification template, Wiegers Fig 8.3](../../../../../uml-grading-reference/images/ucspec-wiegers-fig8-3.png)
+
 ## Context diagram in the Wiegers DFD style (SWR302)
 
 - CTX-01 COURSE — Draw the entire system as one black-box circle. Leave internal processes, objects and data outside this view. [WIE] pp. 93, 227, SWR Ch12 S7 table 12-2.
@@ -130,6 +152,8 @@ Page numbers refer to the printed pages. Source links and figures are for human 
 - CTX-04 COURSE — Leave internal stores and subprocesses out of the context diagram. [WIE] p. 227.
 - CTX-05 COURSE — Use the circle and rectangle notation consistently for this view. Apply the specified notation when a task asks for a COMET context class diagram. If the expected notation is unclear, REVIEW. [WIE] pp. 92–93, [GOM] pp. 104–111, original SKILL.md Appendix B.
 
+![Context diagram, Wiegers Fig 5.6](../../../../../uml-grading-reference/images/context-wiegers-fig5-6.png)
+
 ## Ecosystem map, feature tree and event list (SWR302)
 
 Use these only when the task requests them (SWR Ch05 S6). These models have no rule IDs in the original skill.
@@ -137,6 +161,10 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - TASK — In an ecosystem map, draw each related system as a box, including indirect neighbors. Lines indicate communication and labeled arrows show key flows. [WIE] fig. 5-7 p. 94.
 - TASK — A feature tree starts at the product and branches into features and subfeatures, up to three levels. [WIE] fig. 5-8 p. 95.
 - TASK — An event list records business, temporal and signal events. Cross-check its external sources with the scope models if requested. [WIE] p. 96.
+
+![Ecosystem map, Wiegers Fig 5.7](../../../../../uml-grading-reference/images/ecosystem-wiegers-fig5-7.png)
+
+![Feature tree, Wiegers Fig 5.8](../../../../../uml-grading-reference/images/featuretree-wiegers-fig5-8.png)
 
 ## Data flow diagram (SWR302)
 
@@ -150,6 +178,8 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - DFD-08 REVIEW — A process with only inputs or only outputs deserves a closer look. [WIE] p. 229.
 - DFD-09 COURSE — Balance boundary flows between parent and child views. Every context-diagram flow must appear at level 0. [WIE] pp. 227–228.
 
+![Level 0 DFD, Wiegers Fig 12.1](../../../../../uml-grading-reference/images/dfd-wiegers-fig12-1.png)
+
 ## Context class diagram in COMET (SWD392)
 
 - CCD-01 COURSE — Represent the software system as one aggregate class stereotyped «software system» or «system». [GOM] p. 107 and figs. 7.20, 7.23.
@@ -157,6 +187,10 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - CCD-03 COURSE — Name each association to the system and give its multiplicities. [GOM] pp. 109–110 fig. 7.23.
 - CCD-04 COURSE — Use «external user» for users with standard I/O and the relevant «external … device» stereotype for application-specific hardware. [GOM] pp. 108, 111.
 - CCD-05 COURSE — When assessing consistency with a use case, match its more abstract actors to corresponding external classes. [GOM] pp. 104–111, SWD Ch07 S22.
+
+![Context class diagram, Gomaa Fig 7.23](../../../../../uml-grading-reference/images/contextclass-gomaa-fig7-23.png)
+
+![SWD slide Ch07 S19](../../../../../uml-grading-reference/images/slide-swd-ch07-s19-system-context-class.png)
 
 ## Class diagram
 
@@ -183,6 +217,16 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - COURSE — When COMET is required, accept labels or USDP icons for «entity», «boundary», «control», «application logic». Boundary includes «user interaction», «proxy» and «device I/O» («input», «output», «input/output»). Control includes «coordinator», «state dependent control» and «timer». Application logic includes «business logic», «algorithm» and «service». Compatible stereotypes can coexist. These course stereotypes apply through UML's stereotype mechanism. [GOM] fig. 2.14 pp. 24–25, fig. 8.1 p. 116, p. 194, [OMG] §22.3 p. 680.
 - TASK — Grade the requested modeling level. Analysis/domain models may omit operations. Design class models show the requested operations, visibility and types. [GOM] pp. 27, 103–104, 112, [WIE] p. 248, SWD392 PE part 2.
 
+![Class relationships, Gomaa Fig 2.3](../../../../../uml-grading-reference/images/class-gomaa-fig2-3.png)
+
+![Visibility, Gomaa Fig 2.4](../../../../../uml-grading-reference/images/class-gomaa-fig2-4-visibility.png)
+
+![COMET stereotypes, Gomaa Fig 2.14](../../../../../uml-grading-reference/images/class-gomaa-fig2-14-stereotypes.png)
+
+![Entity class model, Gomaa Fig 7.25](../../../../../uml-grading-reference/images/class-gomaa-fig7-25-entity-model.png)
+
+![SWD slide Ch07 S8 association](../../../../../uml-grading-reference/images/slide-swd-ch07-s8-association.png)
+
 ## ERD, data dictionary and CRUD matrix
 
 - ERD-01 COURSE — Use Chen or crow's foot consistently. The permitted choices follow the task and course policy. [WIE] pp. 246–248, original SKILL.md Appendix B.
@@ -196,6 +240,14 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - ERD-09 TASK — Trace entities to the context and use cases when the task asks for that derivation. [WIE] p. 245, SWR302 FA25 PE instructions.
 - TASK — In a data dictionary use + for composition of fields, parentheses for optional fields and `m:n{…}` for repeated groups. [WIE] pp. 248–251.
 - TASK — A CRUD matrix uses use cases as rows, entities as columns and C/R/U/D as operations. A column lacking a create or delete operation can reveal a missing requirement. [WIE] fig. 13-5 pp. 251–252.
+
+![ERD in Chen notation, Wiegers Fig 13.1](../../../../../uml-grading-reference/images/erd-wiegers-fig13-1-chen.png)
+
+![ERD in crow's foot notation, Wiegers Fig 13.2](../../../../../uml-grading-reference/images/erd-wiegers-fig13-2-crowsfoot.png)
+
+![Data model as UML class diagram, Wiegers Fig 13.3](../../../../../uml-grading-reference/images/erd-wiegers-fig13-3-uml.png)
+
+![CRUD matrix, Wiegers Fig 13.5](../../../../../uml-grading-reference/images/crud-wiegers-fig13-5.png)
 
 ## Sequence diagram
 
@@ -215,6 +267,12 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - SWD-SEQ-LAYER TASK — When the task ties the interaction to a design class diagram, match its lifelines and operations to the corresponding Controller/Service/Repository classes. SWD392 PE part 2, see X-08.
 - MAY — At analysis level, accept simple messages without separate sync and async types. A readable combined scenario or separate diagrams for branches can both be valid. [GOM] pp. 27, 133, 148, 185.
 
+![Sequence notation, Gomaa Fig 2.6](../../../../../uml-grading-reference/images/seq-gomaa-fig2-6.png)
+
+![Sequence with alt, Gomaa Fig 9.10](../../../../../uml-grading-reference/images/seq-gomaa-fig9-10-alt.png)
+
+![SWD slide Ch02 S8](../../../../../uml-grading-reference/images/slide-swd-ch02-s8-sequence.png)
+
 ## Communication diagram
 
 - CM-01 MUST — Draw participating objects as boxes linked by lines, with a labeled message arrow beside a link in the send direction. [GOM] fig. 2.5 p. 18, [OMG] §17.9 p. 600.
@@ -224,6 +282,14 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - CM-05 MAY — An integrated communication diagram combines use cases and their alternatives. Its messages need not be numbered. [GOM] pp. 213–214, SWD Ch13 S7–9.
 - CM-06 COURSE — In Gomaa's concurrent communication notation, active objects have double vertical sides. An async arrow is open, a sync arrow is filled, and a reply is dashed and open. [GOM] figs. 2.11–2.12 pp. 21–23, SWD Ch02 S11.
 - CM-07 MAY — A generic subsystem communication diagram does not require message numbering. [GOM] p. 197.
+
+![Communication notation, Gomaa Fig 2.5](../../../../../uml-grading-reference/images/comm-gomaa-fig2-5.png)
+
+![Communication diagram, Gomaa Fig 9.2](../../../../../uml-grading-reference/images/comm-gomaa-fig9-2.png)
+
+![Concurrent communication, Gomaa Fig 2.12](../../../../../uml-grading-reference/images/concomm-gomaa-fig2-12.png)
+
+![SWD slide Ch09 S5](../../../../../uml-grading-reference/images/slide-swd-ch09-s5-communication.png)
 
 ## State machine diagram in UML (SWD392)
 
@@ -240,6 +306,14 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - SM-11 REVIEW — Externally observable states are a modeling-quality guideline when relevant to the task. [GOM] p. 168.
 - SM-12 TASK — For the SWD392 PE, show the named entity's main states and the event-driven transitions requested by the assignment. SWD392 PE part 1.4.
 
+![Statechart notation, Gomaa Fig 2.7](../../../../../uml-grading-reference/images/sm-gomaa-fig2-7.png)
+
+![Orthogonal regions, Gomaa Fig 2.8](../../../../../uml-grading-reference/images/sm-gomaa-fig2-8-orthogonal.png)
+
+![SWD slide Ch02 S9](../../../../../uml-grading-reference/images/slide-swd-ch02-s9-statemachine.png)
+
+![Statechart without final state, SWD slide Ch10 S19](../../../../../uml-grading-reference/images/slide-swd-ch10-s19-statechart-no-final.png)
+
 ## State-transition diagram and state table in the Wiegers style (SWR302)
 
 - STD-01 COURSE — Use rectangles or circles for states and use the chosen shape consistently. [WIE] p. 232.
@@ -249,6 +323,10 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - STD-05 MAY — An initial node is optional. [WIE] fig. 12-3 p. 233, SWR Ch12 S15.
 - STD-06 TASK — Use a state-by-state matrix of permitted transitions and events for a state table. A row with no outgoing transition denotes termination. [WIE] fig. 12-4 pp. 234–235.
 - STD-07 MAY — Accept a UML state machine for a state diagram when the task permits either notation. Apply UML-specific checks to the UML view. [WIE] p. 232, original SKILL.md Appendix B.
+
+![State-transition diagram, Wiegers Fig 12.3](../../../../../uml-grading-reference/images/std-wiegers-fig12-3.png)
+
+![State table, Wiegers Fig 12.4](../../../../../uml-grading-reference/images/statetable-wiegers-fig12-4.png)
 
 ## UML activity diagram
 
@@ -260,6 +338,12 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - AC-06 MUST when shown — For swimlane notation, show the named partition between parallel boundaries. Nodes within it belong to that partition. [OMG] §15.6.4.1 pp. 407–408.
 - AC-07 COURSE — Map actions to steps and decisions to alternative flows. A branch can loop or rejoin the main flow. A composite action can expand into a child diagram for an include or extend. [GOM] fig. 6.13 pp. 89–91, SWD Ch06 S19–20, [WIE] fig. 8-4 pp. 153–154.
 
+![Activity diagram for a use case, Gomaa Fig 6.13](../../../../../uml-grading-reference/images/activity-gomaa-fig6-13.png)
+
+![Activity diagram, Wiegers Fig 8.4](../../../../../uml-grading-reference/images/activity-wiegers-fig8-4.png)
+
+![SWD slide Ch06 S19](../../../../../uml-grading-reference/images/slide-swd-ch06-s19-activity.png)
+
 ## Swimlane diagram in the Wiegers style (SWR302)
 
 - SW-01 COURSE — Draw a processing step as a rectangle. [WIE] p. 230, SWR Ch12 S12–13.
@@ -267,6 +351,8 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - SW-03 COURSE — Draw a decision as a diamond and label each outgoing option. [WIE] p. 230.
 - SW-04 COURSE — Divide the flow into horizontal or vertical lanes for the roles, departments or systems doing the work. [WIE] fig. 12-2 pp. 230–231.
 - SW-05 MAY — Initial and final nodes are optional in this flowchart notation. [WIE] fig. 12-2 p. 231.
+
+![Swimlane diagram, Wiegers Fig 12.2](../../../../../uml-grading-reference/images/swimlane-wiegers-fig12-2.png)
 
 ## Dialog map, decision table/tree and event-response table
 
@@ -277,11 +363,19 @@ Use these only when the task requests them (SWR Ch12 S17). These models have no 
 - TASK — A decision tree presents the same kinds of conditions and actions as branches. [WIE] fig. 12-7 p. 240.
 - TASK — An event-response table records ID, event, current system state and response. It may include business, temporal and signal events. [WIE] pp. 240–242.
 
+![Dialog map, Wiegers Fig 12.5](../../../../../uml-grading-reference/images/dialogmap-wiegers-fig12-5.png)
+
+![Decision table, Wiegers Fig 12.6](../../../../../uml-grading-reference/images/decisiontable-wiegers-fig12-6.png)
+
+![Decision tree, Wiegers Fig 12.7](../../../../../uml-grading-reference/images/decisiontree-wiegers-fig12-7.png)
+
 ## Package diagram
 
 - PKG-01 MUST when shown — Draw a package as a tabbed folder. It may show contained elements. [OMG] §12.2.4 p. 248, [GOM] fig. 2.9 p. 21.
 - PKG-02 MUST when shown — Draw package dependencies as dashed arrows. Generalization and nested packages are also valid where appropriate. [OMG] §7.7.4 p. 39, [GOM] p. 21.
 - PKG-03 COURSE — In COMET, choose an applicable package stereotype such as «system», «subsystem», «use case package» or «layer». [GOM] pp. 21, 90, 218.
+
+![Packages, Gomaa Fig 2.9](../../../../../uml-grading-reference/images/package-gomaa-fig2-9.png)
 
 ## Component diagram
 
@@ -292,6 +386,8 @@ Use these only when the task requests them (SWR Ch12 S17). These models have no 
 - CMP-05 MUST when shown — Assembly can use a ball-and-socket pair. Delegation connects an external port to a compatible port of an internal part. [OMG] pp. 188–191, [GOM] fig. 17.4 p. 306.
 - CMP-06 COURSE — COMET names provided ports P… and required ports R…. Its «component» stereotype identifies an independently deployed component, often modeled as an active class. [GOM] pp. 302, 304, 307.
 
+![Components, ports and connectors, Gomaa Fig 17.4](../../../../../uml-grading-reference/images/component-gomaa-fig17-4.png)
+
 ## Deployment diagram
 
 - DEP-01 MUST — Draw nodes as three-dimensional boxes and physical connections as paths between them. [OMG] §19.4.4 pp. 658–659, [GOM] p. 23.
@@ -299,10 +395,22 @@ Use these only when the task requests them (SWR Ch12 S17). These models have no 
 - DEP-03 MAY — A constraint can specify the number of instances, such as {1 node per ATM}. [GOM] pp. 23–24, 197.
 - DEP-04 MUST when shown — Draw a communication path between nodes as an association. [OMG] §19.4.4 p. 659.
 
+![Deployment, Gomaa Fig 2.13](../../../../../uml-grading-reference/images/deployment-gomaa-fig2-13.png)
+
 ## Design pattern class diagrams (SWD392 PE part 3)
 
 - TASK — Follow the code and requested content. Identify the pattern and family, retain the given participant names and roles, and show the characteristic relationships and any requested use scenario. Examples include a Decorator holding a Component, a Subject holding Observers and a Context holding a Strategy. SWD392 PE part 3, SWD Design Pattern S19, S30, S48, S65, S80.
 - REVIEW — Some slide illustrations use older OMT. For UML, use CL-16 for an implementation and CL-20 to interpret a filled dot. Leave the grading of a copied OMT arrow or dot to the lecturer where the rubric gives no explicit rule. [OMG] §§7.7.4, 11.5.4 pp. 39, 202, original SKILL.md §21 and Appendix B.
+
+![Decorator, SWD design pattern slide S48](../../../../../uml-grading-reference/images/slide-swd-dp-s48-decorator.png)
+
+![Observer, slide S65](../../../../../uml-grading-reference/images/slide-swd-dp-s65-observer.png)
+
+![Strategy, slide S80](../../../../../uml-grading-reference/images/slide-swd-dp-s80-strategy.png)
+
+![Factory Method, slide S30](../../../../../uml-grading-reference/images/slide-swd-dp-s30-factory-method.png)
+
+![Abstract Factory, slide S19](../../../../../uml-grading-reference/images/slide-swd-dp-s19-abstract-factory.png)
 
 ## Cross-diagram consistency
 

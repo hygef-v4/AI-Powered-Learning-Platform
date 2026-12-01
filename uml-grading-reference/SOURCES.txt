@@ -14,3 +14,9 @@ Slide SWD392: 1_SWD392.zip
 
 Các mã [OMG], [GOM], [WIE] khớp với trích dẫn trong backend/src/main/resources/grading/uml-grading-guide.md.
 Tải về đặt cạnh file này nếu cần đọc cục bộ; .gitignore đã bỏ qua *.pdf và *.zip trong thư mục này.
+
+Ảnh minh họa: uml-grading-reference/images/ (54 hình cắt từ các tài liệu trên, có trong repo).
+Tên file ghi nguồn và số hình, ví dụ uc-omg-fig18-4-include.png = OMG UML 2.5.1 Figure 18.4,
+class-gomaa-fig2-3.png = Gomaa Figure 2.3, swimlane-wiegers-fig12-2.png = Wiegers Figure 12.2,
+slide-swd-ch02-s3-usecase.png = slide SWD392 chương 2 trang 3. uml-grading-guide.md chèn các ảnh
+này ở cuối mỗi mục để người đọc xem; khi nạp guide vào prompt, UmlGradingGuide bỏ các dòng ảnh.

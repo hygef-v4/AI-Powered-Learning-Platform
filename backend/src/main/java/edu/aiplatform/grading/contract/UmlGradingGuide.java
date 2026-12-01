@@ -21,7 +21,11 @@ public final class UmlGradingGuide {
             if (in == null) {
                 throw new IllegalStateException("Missing classpath resource grading/uml-grading-guide.md");
             }
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8).strip();
+            // Dòng ảnh minh họa và chú thích HTML chỉ dành cho người đọc file md; prompt chỉ nhận chữ.
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8)
+                    .replaceAll("(?m)^!\\[[^\\]]*\\]\\([^)]*\\)[ \\t]*\\R?", "")
+                    .replaceAll("(?s)<!--.*?-->[ \\t]*\\R?", "")
+                    .replaceAll("\\R{3,}", "\n\n").strip();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
