@@ -250,12 +250,30 @@ class GradingPromptBuilderTest {
     }
 
     @Test
+    void guidePromptTextDropsIndentedFiguresAndKeepsLinesAroundInlineComments() {
+        // Review PR #175: chú thích cuối dòng không được nuốt xuống dòng; ảnh thụt lề trong bullet cũng bị bỏ.
+        String markdown = "- UC-01 MUST — rule <!-- note -->\n- UC-02 MAY — next\n  ![Fig](images/a.png)\n"
+                + "<!-- whole line -->\nEnd";
+
+        assertThat(edu.aiplatform.grading.contract.UmlGradingGuide.extractPromptText(markdown))
+                .isEqualTo("- UC-01 MUST — rule\n- UC-02 MAY — next\nEnd");
+    }
+
+    @Test
     void gradingInstructionsCarryTheUmlGradingGuide() {
         String instructions = new GradingPromptBuilder(json).buildGradingInstructions();
 
         assertThat(edu.aiplatform.grading.contract.UmlGradingGuide.TEXT)
                 .startsWith("# UML and requirements diagram grading guide v")
-                .contains("UC-05 MUST", "CL-12 MAY", "CTX-01 COURSE", "STD-05 MAY", "'nối A — B (...)'");
+                .contains("UC-05 MUST", "CL-12 MAY", "CTX-01 COURSE", "STD-05 MAY", "'nối A — B (...)'")
+                // File md có ảnh minh họa cho người đọc; prompt chỉ nhận chữ (2026-12-01).
+                .doesNotContain("![", "uml-grading-reference/images", "\n\n\n", "<!--", "Reference figures");
+        try (var in = getClass().getResourceAsStream("/grading/uml-grading-guide.md")) {
+            assertThat(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8))
+                    .contains("![Include, OMG Fig 18.4](../../../../../uml-grading-reference/images/uc-omg-fig18-4-include.png)");
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
         assertThat(instructions).contains("Cite the rule ID in reason",
                 edu.aiplatform.grading.contract.UmlGradingGuide.TEXT);
         // Hướng dẫn là dữ liệu tin cậy trong system prompt: không được chứa thẻ dành cho dữ liệu không tin cậy.

@@ -17977,3 +17977,75 @@ tôi để hết nên đây r bạn có thay để 1 file txt chứa link để 
 **Context**: Construction, commit và push.
 
 ---
+
+## Ảnh minh họa trong uml-grading-guide.md, prompt chỉ nhận chữ
+**Timestamp**: 2026-12-01T05:49:05Z
+**Requested by:** Quang Hung
+**User Input**: "@\"C:\Users\Quang Hung\Downloads\nguồn uml\uml-grading-skill\images\" có thể thêm cái này  để reference ảnh đến [Image #1]  uml grading guide ko, kiểu như mở file md thì hiện ảnh reference ấy nma truyền vào prommpt thì chỉ trichxs xuất text thôi" và "nhớ thêm nguồn ảnh vào src coden ữa"
+**AI Response**: "Chép 54 ảnh vào uml-grading-reference/images (có trong repo, 3,1 MB); chèn ảnh Markdown ở cuối mỗi mục của uml-grading-guide.md theo cách gắn của SKILL.md gốc, đường dẫn tương đối như liên kết Draw.io XML notes; UmlGradingGuide bỏ dòng ảnh và gộp dòng trống khi nạp nên prompt chỉ có chữ; test khẳng định file md có ảnh, TEXT không có. SOURCES.txt ghi thư mục ảnh và cách đọc tên file. Test guide/prompt/MCP/practice đạt; một lượt lỗi Mockito self-attach do máy hết bộ nhớ native (hs_err/replay log đã xóa). Chưa commit."
+**Context**: Construction, guide UML.
+
+---
+
+## Hỏi: chưa thấy ảnh trong preview guide
+**Timestamp**: 2026-12-01T05:51:48Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] tôi chưa thấy hiện ảnh trong mardonw như@\"C:\Users\Quang Hung\Downloads\nguồn uml\uml-grading-skill\SKILL.md\""
+**AI Response**: "Người dùng mở checkout F:/code/git/AI-Powered-Learning-Platform (nhánh staging) chưa có thay đổi; ảnh nằm ở checkout next-upgrade (audit-staging) chưa commit. Tách mỗi ảnh thành một đoạn để preview hiện từng hình như SKILL.md; test guide đạt."
+**Context**: Construction, guide UML.
+
+---
+
+## Bỏ chữ draft ở tiêu đề guide UML
+**Timestamp**: 2026-12-01T05:52:18Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] bỏ (draft, not yet approved by lecturers) đi"
+**AI Response**: "Bỏ '(draft, not yet approved by lecturers)' khỏi tiêu đề uml-grading-guide.md; sửa câu mở đầu đang trỏ tới thư mục images/ của SKILL.md thành 'Reference figures appear at the end of each section' vì ảnh đã nằm trong guide. Chưa commit."
+**Context**: Construction, guide UML.
+
+---
+
+## Hỏi: prompt AI có đọc ảnh reference không
+**Timestamp**: 2026-12-01T05:53:08Z
+**Requested by:** Quang Hung
+**User Input**: "prompt ai sẽ ko đọc ảnh reference đko"
+**AI Response**: "Đúng: UmlGradingGuide bỏ mọi dòng ảnh khi nạp, test khẳng định TEXT không có '![' hay đường dẫn images; prompt chấm/góp ý không đính ảnh. Chỉ câu mở đầu 'Reference figures appear at the end of each section' còn trong prompt."
+**Context**: Construction, trả lời câu hỏi.
+
+---
+
+## Đưa câu về hình minh họa vào chú thích HTML
+**Timestamp**: 2026-12-01T05:55:08Z
+**Requested by:** Quang Hung
+**User Input**: "ok để là chú thích đi"
+**AI Response**: "Câu 'Reference figures appear at the end of each section' thành chú thích HTML trong guide; UmlGradingGuide bỏ cả chú thích HTML khi nạp; test khẳng định prompt không có '<!--' hay câu đó. GradingPromptBuilderTest 20 ca đạt. Các lớp test dùng Mockito khác lỗi self-attach do máy hết bộ nhớ commit (còn 2,6 GB ảo trống; Chromium, node, java của localhost đang chạy); đã xóa hs_err log. Chưa commit."
+**Context**: Construction, guide UML.
+
+---
+
+## Commit guide có ảnh và tạo PR mới lên staging
+**Timestamp**: 2026-12-01T05:55:33Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit và tạo pr lên staging"
+**AI Response**: "PR #174 đã merge; commit guide có ảnh minh họa, bộ nạp bỏ ảnh/chú thích, bỏ nhãn draft, SOURCES.txt và 54 ảnh lên audit-staging, push và tạo PR mới audit-staging → staging."
+**Context**: Construction, commit và PR.
+
+---
+
+## Đánh giá và sửa theo review PR #175
+**Timestamp**: 2026-12-01T06:05:15Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] (review PR #175: regex chú thích cuối dòng nuốt xuống dòng, ảnh thụt lề không lọc; Javadoc còn 'bản nháp chưa giảng viên duyệt'; chờ CI)"
+**AI Response**: "CI PR #175 đã đạt (backend, frontend, deploy-script, GitGuardian). Sửa: tách UmlGradingGuide.extractPromptText; bỏ cả dòng với ảnh/chú thích đứng riêng (kể cả thụt lề), chú thích cuối dòng chỉ bỏ phần chú thích, giữ xuống dòng; bỏ cụm 'bản nháp' trong Javadoc; test mới cho các ca biên. GradingPromptBuilderTest 21 ca đạt. Chưa commit."
+**Context**: Construction, sửa theo review PR.
+
+---
+
+## Commit và push sửa review lên PR #175
+**Timestamp**: 2026-12-01T06:13:52Z
+**Requested by:** Quang Hung
+**User Input**: "commit và push lên PR"
+**AI Response**: "Commit UmlGradingGuide.extractPromptText, Javadoc, test và audit.md; push audit-staging để cập nhật PR #175."
+**Context**: Construction, commit và push.
+
+---
