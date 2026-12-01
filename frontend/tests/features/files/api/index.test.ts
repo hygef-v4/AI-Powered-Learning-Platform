@@ -28,6 +28,33 @@ describe("multipart upload", () => {
   });
   afterEach(() => { document.cookie = "XSRF-TOKEN=; max-age=0"; vi.unstubAllGlobals(); });
 
+  it("rejects an empty document image before making any upload request", async () => {
+    const fetchPolicies = vi.fn();
+    vi.stubGlobal("fetch", fetchPolicies);
+    const previous = UploadRequest.latest;
+
+    await expect(uploadFile(new File([], "empty.png"), "DOCUMENT_IMAGE", vi.fn()).promise)
+      .rejects.toThrow("Tệp rỗng. Hãy chọn tệp có nội dung.");
+
+    expect(fetchPolicies).not.toHaveBeenCalled();
+    expect(UploadRequest.latest).toBe(previous);
+  });
+
+  it("rejects a document image over the configured limit before sending multipart data", async () => {
+    const fetchPolicies = vi.fn().mockResolvedValue(Response.json([
+      { purpose: "DOCUMENT_IMAGE", maxSizeMb: 3, extensions: ["png"], allowedTypes: ["PNG"] },
+    ]));
+    vi.stubGlobal("fetch", fetchPolicies);
+    const previous = UploadRequest.latest;
+    const file = new File(["image"], "large.png", { type: "image/png" });
+    Object.defineProperty(file, "size", { value: 55 * 1024 * 1024 });
+
+    await expect(uploadFile(file, "DOCUMENT_IMAGE", vi.fn()).promise).rejects.toThrow("3 MB");
+
+    expect(fetchPolicies).toHaveBeenCalledWith("/api/v1/files/policies", expect.anything());
+    expect(UploadRequest.latest).toBe(previous);
+  });
+
   it("sends the decoded CSRF cookie with credentials without overriding the multipart boundary", async () => {
     document.cookie = "XSRF-TOKEN=encoded%2Btoken";
     const file = new File(["pdf"], "qa.pdf", { type: "application/pdf" });

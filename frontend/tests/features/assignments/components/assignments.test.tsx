@@ -11,6 +11,7 @@ import { clearPendingImport, peekPendingImport } from "@/features/assignments/mo
 import { fromLocalInput, toLocalInput } from "@/features/assignments/model/format";
 import { RubricEditor, cleanCriteria, isPenaltyOnlyCriterion, isRubricPointsMalformed } from "@/features/assignments/components/RubricEditor";
 import { ScheduleForm } from "@/features/assignments/components/ScheduleForm";
+import { ApiError } from "@/shared/api/client";
 import { statusLabels, type AssignmentDetail } from "@/features/assignments/model/types";
 import { confirmAiSource, mockAiSources } from "./aiSourceFixture";
 
@@ -540,7 +541,8 @@ describe("ScheduleForm", () => {
     fireEvent.change(screen.getByLabelText("Hạn nộp (ngày)"), { target: { value: "01/01/2099" } });
     fireEvent.change(screen.getByLabelText("Mở lúc (ngày)"), { target: { value: vnDate(-1) } });
     fireEvent.click(screen.getByTestId("schedule-submit"));
-    expect(await screen.findByText("Thiếu ngày mở")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Ngày giờ mở đã qua/);
+    expect(screen.queryByText("Thiếu ngày mở")).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Mở lúc (ngày)"), { target: { value: vnDate(0) } });
     fireEvent.change(screen.getByLabelText("Mở lúc (giờ)"), { target: { value: "00:00" } });
     fireEvent.click(screen.getByTestId("schedule-submit"));
@@ -561,6 +563,16 @@ describe("ScheduleForm", () => {
     fireEvent.click(screen.getByTestId("schedule-submit"));
     expect(await screen.findByRole("alert")).toHaveTextContent("quá 30 ngày");
     expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("explains how to create groups after publication is blocked", async () => {
+    const problem = { status: 409, code: "GROUP_NOT_READY", detail: "Conflict", errors: ["CLASS_WITHOUT_GROUP"] };
+    const submit = vi.fn().mockRejectedValue(new ApiError(problem));
+    render(<ScheduleForm assignment={reviewed} mode="publish" onSubmit={submit} />);
+    fireEvent.change(screen.getByLabelText("Hạn nộp (ngày)"), { target: { value: "01/01/2099" } });
+    fireEvent.click(screen.getByTestId("schedule-submit"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Hãy tạo nhóm trong mục Nhóm của lớp");
+    expect(screen.queryByText(/CLASS_WITHOUT_GROUP|Conflict/)).not.toBeInTheDocument();
   });
 
   it("chỉ bài Luyện tập có Số lượt làm (1–10); bài có chấm nộp không giới hạn nên không có ô và gửi null", async () => {

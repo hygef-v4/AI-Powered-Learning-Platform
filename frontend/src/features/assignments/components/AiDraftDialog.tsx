@@ -420,6 +420,9 @@ export function AiProgress({ taskId }: { taskId?: string | null }) {
     <BusyOverlay label={msg("assignments.components.AiDraftDialog.creatingDraft")} spinner testId="ai-progress">
       <span className="text-[14px] font-semibold text-ink">{msg("assignments.components.AiDraftDialog.creatingDraft")}</span>
       {taskId && <AiTaskStatus key={taskId} taskId={taskId} cancellable={false} intervalMs={500} />}
+      <span className="text-center text-xs text-muted">
+        {msg("assignments.components.AiDraftDialog.cancelBeforeSending")}
+      </span>
     </BusyOverlay>
   );
 }
