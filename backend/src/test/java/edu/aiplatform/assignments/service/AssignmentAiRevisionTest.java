@@ -88,7 +88,7 @@ class AssignmentAiRevisionTest {
 
         var prompt = AssignmentDraftRevision.buildPrompt(withDiagrams, "Thêm một câu", snapshot.document());
 
-        assertThat(prompt.system()).contains("Keep the assessment's total points",
+        assertThat(prompt.system()).contains("Keep the assessment's total points", "steps of 0.1",
                 "never remove the only question asking for a type listed in requiredDiagramCounts");
         assertThat(prompt.user()).contains("requiredDiagramCounts={STATE=1}");
     }

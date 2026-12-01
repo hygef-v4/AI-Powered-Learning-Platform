@@ -18049,3 +18049,156 @@ tôi để hết nên đây r bạn có thay để 1 file txt chứa link để 
 **Context**: Construction, commit và push.
 
 ---
+
+## Hỏi: đã sửa gì trong prompt tạo đề bằng AI, có sửa tổng điểm không
+**Timestamp**: 2026-12-01T06:30:09Z
+**Requested by:** Quang Hung
+**User Input**: "b sửa những gì trong prompt  tạo đề bằng ai có sửa tổng điểm ko"
+**AI Response**: "Liệt kê 4 thay đổi của AssignmentDraftPromptBuilder (82fd41dc, 3aff21ee): câu ký pháp cho hồ sơ SWR, SWD, câu 'chọn hồ sơ SWR/SWD là đã yêu cầu ký pháp', giải thích requiredDiagramCounts. Không đổi phần tổng điểm; câu giữ tổng điểm chỉ thêm vào prompt sửa đề. Nhắc câu requiredDiagramCounts vẫn còn dù người dùng không muốn bắt buộc loại sơ đồ."
+**Context**: Construction, trả lời câu hỏi.
+
+---
+
+## Thêm mẫu sơ đồ Draw.io còn thiếu theo guide
+**Timestamp**: 2026-12-01T06:38:57Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] tôi nghĩ là cần thêm mẫu diagram , kiểu class diagram hoặc 1 số diagram drawio b xem trong phần skill còn thiếu diagram nào thì bổ sung"
+**AI Response**: "Menu chèn sơ đồ thêm 7 mẫu: context diagram (Wiegers), DFD, context class diagram (COMET), communication, swimlane, package, deployment. Thêm kiểu DiagramTemplate (frontend) tách khỏi DiagramType; mẫu thêm lưu OTHER (context class lưu CLASS) để backend và AI nhận loại từ hình, đề, rubric; thêm hình data store, node, package, lane cho XML và SVG; nhãn i18n EN/VI. Test: menu 15 mục, mọi mẫu dựng XML/SVG, mẫu CONTEXT lưu OTHER; typecheck, lint, 204 test shared/i18n đạt; ảnh xem trước đã render kiểm bằng mắt. Chưa mở thử trong Draw.io thật. Chưa commit."
+**Context**: Construction, mẫu sơ đồ.
+
+---
+
+## Phóng to sơ đồ khi chấm, khung sơ đồ luôn theme sáng, popup toàn màn hình kéo bằng Space
+**Timestamp**: 2026-12-01T06:47:14Z
+**Requested by:** Quang Hung
+**User Input**: "cho phép giảng viên chấm bài có thể phóng to diagram lên [Image #1]" / "[Image #1] nếu chuyển sang nền tối thì nền của diagram luôn là màu trắng" / "[Image #1] ý là nếu là theme tối thì cái khung này như theme sáng vẫn giữ nguyên" / "[Image #1] mở rộng cái popup này ra to toàn màn hình đi, cho nút giữ space có thể di chuển"
+**AI Response**: "Tách DiagramFigure trong DocumentViewer: chế độ chỉ đọc (trang chấm, lịch sử) bấm sơ đồ mở DiagramZoomDialog toàn màn hình (Dialog thêm size full), nút +/− 50–300%, giữ Space rồi kéo để di chuyển, gợi ý thao tác. Khung sơ đồ đã vẽ, vùng xem trong popup và ảnh ở DiagramViewPage gắn data-theme=\"light\"; globals.css cho [data-theme=\"light\"] dùng bảng màu sáng nên khung giữ như theme sáng khi giao diện tối. Nhãn i18n EN/VI. Test: nền trắng, mở popup, zoom, Space+kéo đổi vị trí cuộn. Typecheck, lint, 450 test shared/i18n/grading đạt; lượt trước toàn bộ 1.362 test đạt. Chưa commit."
+**Context**: Construction, giao diện xem sơ đồ.
+
+---
+
+## Lỗi AI_OUTPUT_INVALID khi chấm; điểm rubric bước 0,1
+**Timestamp**: 2026-12-01T06:55:07Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] nãy chấm bài tôi thấy chấm ai trả về bị lỗi ai output gì đấy, với lại tôi muốn prompt tạo đề mấy cái rubric nên chia kiểu để sai số 0.1 ấy chứ tôi k muốn 0.11"
+**AI Response**: "Lỗi: task GRADING_PROPOSAL 0acedd4c (06:47 UTC, gpt-6-luna) bị từ chối vì structuredFeedback.items[11].itemId không thuộc enum mã tiêu chí; OpenAI gọi không bật strict nên enum không được ép; hai lần chấm lại sau đó đạt. Đề xuất sửa (chưa làm): bỏ enum itemId ở schema gửi provider, normalizer gán lại mã khi rubric đó chỉ thiếu đúng một mục. Điểm rubric: prompt tạo đề, sửa đề và workflow MCP soạn đề dùng bước 0,1 (một chữ số thập phân), tổng câu cũng một chữ số, giữ giá trị giảng viên đã xác nhận; test cập nhật, 38 test đạt. Chưa commit."
+**Context**: Construction, prompt AI.
+
+---
+
+## Sửa lỗi AI_OUTPUT_INVALID do chép sai mã mục rubric
+**Timestamp**: 2026-12-01T06:58:33Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa theo dề xuất"
+**AI Response**: "Schema gửi provider bỏ enum của structuredFeedback.items.itemId (schema MCP giữ enum); GradingProposalNormalizer.restoreMistypedItemIds gán lại mã khi rubric chỉ thiếu đúng một mục và chỉ có đúng một nhận xét mang mã lạ, nhiều hơn thì giữ nguyên để validator từ chối. Test tái hiện (lỗi trước, đạt sau) gồm ca hai mã sai không đoán. 342 test grading và prompt đạt. Chưa commit."
+**Context**: Construction, sửa lỗi chấm AI.
+
+---
+
+## Hỏi: tối ưu thời gian chấm AI
+**Timestamp**: 2026-12-01T07:00:23Z
+**Requested by:** Quang Hung
+**User Input**: "hiện tại ai chấm hơi lâu chắc là do input hơi nhiều b nghĩ có thể tối ưu bằng cách nào"
+**AI Response**: "Đo 8 task GRADING_PROPOSAL gần nhất (gpt-6-luna): thời gian theo số token đầu ra, không theo input. 36.843 input/1.305 output = 10 s; 25.062 input (cache 25.059)/6.168 output (reasoning 1.942) = 45 s; cache input không làm nhanh hơn. Đề xuất theo tác động: rút ngắn đầu ra (evidence/reason/suggestion ngắn, giảm maxLength, bỏ phần lặp), giảm reasoning effort riêng cho chấm (cần eval), chấm song song theo câu; giảm input ít tác dụng. Chưa sửa."
+**Context**: Construction, hiệu năng chấm AI.
+
+---
+
+## Rút gọn đầu ra của prompt chấm
+**Timestamp**: 2026-12-01T07:03:29Z
+**Requested by:** Quang Hung
+**User Input**: "làm mục 1 trước"
+**AI Response**: "Thêm mục 16 vào GRADING_INSTRUCTIONS: evidence một câu, reason tối đa hai câu, suggestion một câu, feedback tối đa ba câu, sections không lặp lý do từng mục, summary tối đa ba mục; mục đủ điểm để suggestion null trừ khi gợi ý cụ thể. Không hạ maxLength trong schema để tránh bị loại AI_OUTPUT_INVALID khi model vượt. 322 test grading đạt. Nhờ worker khởi động lại backend và chấm lại evaluation e9903c05 hai lần để đo token và thời gian. Chưa commit."
+**Context**: Construction, hiệu năng chấm AI.
+
+---
+
+## Commit các thay đổi theo nhóm
+**Timestamp**: 2026-12-01T07:05:48Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit các changes rõ ràng"
+**AI Response**: "Chia 5 commit: giao diện sơ đồ (mẫu, phóng to, khung sáng); sửa mã mục rubric chép sai; rút gọn đầu ra chấm; điểm rubric bước 0,1; tài liệu aidlc. Chưa push."
+**Context**: Construction, commit.
+
+---
+
+## Hỏi: cách tối ưu thời gian chấm khác
+**Timestamp**: 2026-12-01T07:07:48Z
+**Requested by:** Quang Hung
+**User Input**: "tôi thấy vẫn hơi lâu b nghĩ ra cách tối ưu nào khác ko"
+**AI Response**: "Đề xuất: mã ngắn thay UUID trong prompt/đầu ra (ước khoảng 54 lần UUID, 1.000–1.400 token), gộp điểm vào structuredFeedback bỏ itemScoresByRubric, giảm reasoning effort riêng cho chấm (cần eval), chấm song song theo câu, model nhanh hơn cho chấm. Chưa sửa."
+**Context**: Construction, hiệu năng chấm AI.
+
+---
+
+## Tạo PR lên staging cho các commit sau PR #175
+**Timestamp**: 2026-12-01T07:11:22Z
+**Requested by:** Quang Hung
+**User Input**: "tao pr lên staging trc đã"
+**AI Response**: "PR #175 đã merge; push audit-staging (5 commit b3b3267f..c2759c20) và tạo PR mới lên staging. audit.md có các mục mới chưa commit."
+**Context**: Construction, PR.
+
+---
+
+## Kế hoạch mã ngắn và một chỗ ghi điểm
+**Timestamp**: 2026-12-01T07:13:14Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi lên kế hoạch làm 1,2 trước mà ko thay đổi hành vi" / "lên kế hoạch làm 1,2 đi"
+**AI Response**: "Viết aidlc-docs/construction/plans/code-generation-plan/2026-12-01-u09-grading-short-ids.md: bảng mã xác định (R, R.j, P, B) dựng từ rubricSnapshot và tài liệu đầy đủ; prompt và schema provider dùng mã ngắn và points trong từng mục; decode và dựng lại itemScoresByRubric ngay sau parse ở callback web và eval; đề xuất lưu, UI, MCP, luật kiểm và task cũ giữ nguyên; 9 bước có checkbox, test hồi quy, đo lại trên localhost. Chờ duyệt."
+**Context**: Construction, kế hoạch sinh mã.
+
+---
+
+## Implement mã ngắn và sửa theo review PR #176
+**Timestamp**: 2026-12-01T07:23:34Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi implement /ponytail:ponytail" và "[Image #1] sau review với sửa cái này nữa"
+**AI Response**: "Mã ngắn: thêm GradingShortIds (R, R.j, P, B theo rubric đã khóa và block bài nộp đầy đủ); buildPrompt gửi rubric gọn, [B<n>], blockIds/templateBlockIds/skeleton mã B; schema provider bỏ itemScoresByRubric, thêm points, rubricId và partId enum mã ngắn; decodeShortIds ngay sau parse ở callback web và eval; đề xuất lưu, MCP, luật kiểm và task cũ giữ nguyên. Review PR #176: restoreMistypedItemIds không sửa khi mã hợp lệ bị lặp; popup sơ đồ reset khi blur và pointercancel; bước trong mẫu Swimlane là con của làn với toạ độ tương đối. Test: 328 test grading đạt (eval provider giả dạng mới ra cùng kết quả), frontend shared/document 85 test, typecheck, lint đạt. Đang chạy toàn bộ backend; đo localhost chưa làm. Chưa commit."
+**Context**: Construction, sinh mã U09.
+
+---
+
+## Đo mã ngắn trên localhost
+**Timestamp**: 2026-12-01T07:30:21Z
+**Requested by:** Quang Hung
+**User Input**: "(Báo cáo worker Codex ctx_1e87962b164f: hai lượt chấm mã ngắn READY, 12 mục hiển thị đúng, liên kết bằng chứng trỏ đúng sơ đồ, dữ liệu lưu dùng UUID)"
+**AI Response**: "Đo task 4272f0e8 và b472b613: input 22.799, output 3.587–4.473 (reasoning 1.356–2.403), 27–35 s; trước 4.836–5.210 token, 33–38 s. Tổng điểm 9,52/9,61 so với 9,43/9,42; mục tác nhân 0,60→0,89 vì XML có cạnh Process Payment→Payment Gateway (lượt UUID trước chấm sai). Toàn bộ backend 2.810 test đạt. Cập nhật kế hoạch và aidlc-state. Chưa commit."
+**Context**: Construction, đo hiệu năng.
+
+---
+
+## Commit và push lên PR #176
+**Timestamp**: 2026-12-01T07:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit và push lên pr"
+**AI Response**: "Ba commit lên audit-staging (PR #176 đang mở): sửa theo review PR #176; mã ngắn trong prompt chấm; tài liệu aidlc và kế hoạch. Push."
+**Context**: Construction, commit và push.
+
+---
+
+## Hỏi: schema đổi gì, có phải chạy lại backend không
+**Timestamp**: 2026-12-01T07:41:36Z
+**Requested by:** Quang Hung
+**User Input**: "schema b đã thay đổi gì có phải chạy lại backend ko"
+**AI Response**: "Chỉ đổi JSON schema đầu ra gửi provider khi chấm web (không có migration database, không đổi schema MCP hay dữ liệu lưu). Backend local đã được khởi động lại lúc đo nên đang chạy code mới; staging/production cần deploy lại sau khi merge như mọi thay đổi Java; task tạo trước deploy vẫn được nhận."
+**Context**: Construction, trả lời câu hỏi.
+
+---
+
+## Sửa theo re-review PR #176
+**Timestamp**: 2026-12-01T07:51:10Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] (re-review PR #176: restoreMistypedItemIds không sửa khóa điểm trên luồng mã ngắn; bảng mã có thể lệch giữa buildPrompt và schema/decode)"
+**AI Response**: "(1) Đúng: restoreMistypedItemIds chạy đầu tiên trong sanitizeAndNormalizeProposal và chuyển luôn khóa điểm mã sai sang mã đúng; test đi trọn decode → chuẩn hóa → validate lỗi trước, đạt sau. (2) Đúng một phần: RUBRIC_CHANGED đã chặn lệch lúc gửi; vẫn cho buildPrompt dựng mã từ rubricSnapshot (cùng nguồn schema và decode), dùng assignment.rubrics() khi không có snapshot; test thứ tự snapshot khác. 72 test liên quan, 318 test grading đạt. Chưa commit."
+**Context**: Construction, sửa theo review PR.
+
+---
+
+## Commit và push sửa re-review lên PR #176
+**Timestamp**: 2026-12-01T07:52:12Z
+**Requested by:** Quang Hung
+**User Input**: "commit và push lên pr"
+**AI Response**: "Commit sửa theo re-review (khóa điểm khi gán lại mã, bảng mã theo rubricSnapshot) cùng audit.md; push audit-staging lên PR #176."
+**Context**: Construction, commit và push.
+
+---

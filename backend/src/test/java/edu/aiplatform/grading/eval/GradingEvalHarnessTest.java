@@ -98,7 +98,7 @@ class GradingEvalHarnessTest {
             assertThat(input.path("rubrics").isEmpty()).isFalse();
             assertThat(input.has("expected")).isFalse();
             assertThat(input.has("expectedBehavior")).isFalse();
-            assertThat(request.outputSchema()).contains("itemScoresByRubric");
+            assertThat(request.outputSchema()).contains("\"points\"").doesNotContain("itemScoresByRubric");
         }
     }
 
@@ -144,8 +144,8 @@ class GradingEvalHarnessTest {
         var emptyDiagram = runner.pipeline().buildProviderRequest(requireCase("07-empty-diagram"));
         JsonNode emptyUser = json.readTree(emptyDiagram.user());
         assertThat(emptyUser.path("rubrics")).hasSize(1);
-        assertThat(emptyUser.path("rubrics").get(0).path("partId").asText())
-                .isEqualTo(partIdOf("s-normal"));
+        assertThat(emptyUser.path("rubrics").get(0).path("part").asText())
+                .isEqualTo(shortIds(requireCase("07-empty-diagram")).encodePart(partIdOf("s-normal")));
     }
 
     @Test
@@ -163,7 +163,7 @@ class GradingEvalHarnessTest {
                 .doesNotContain(include + " (nét đứt");
         // Kế hoạch 2026-11-20: AI thấy khung system boundary, mã block, và sơ đồ chỉ được gửi một lần.
         assertThat(dashed).contains("hình sys (chữ nhật): Hệ thống đặt sân cầu lông",
-                "hình uc-book (ellipse) trong sys: Đặt sân", "[block ");
+                "hình uc-book (ellipse) trong sys: Đặt sân", "[B2]\n[Sơ đồ USE_CASE]").doesNotContain("[block ");
         assertThat(dashed).doesNotContain("actor-customer (umlActor) trong");
         assertThat(dashed.split(java.util.regex.Pattern.quote(include), -1)).hasSize(2);
     }
@@ -252,8 +252,12 @@ class GradingEvalHarnessTest {
         var actorItem = dataset.assignment().itemsById().get(itemId);
         var result = runner.pipeline().gradeCase(evalCase, 1, (key, runIndex, request) -> {
             var output = createOracleOutput(evalCase, readPromptRubrics(request.user()), false);
-            ((ObjectNode) output.path("itemScoresByRubric").path(actorItem.rubricId().toString()))
-                    .put(itemId.toString(), awarded);
+            String itemCode = shortIds(evalCase).encodeItem(itemId);
+            output.at("/structuredFeedback/items").forEach(feedback -> {
+                if (itemCode.equals(feedback.path("itemId").asText())) {
+                    ((ObjectNode) feedback).put("points", awarded);
+                }
+            });
             return new IProviderGateway.Response(output.toString(), null, null);
         });
 
@@ -266,6 +270,10 @@ class GradingEvalHarnessTest {
                         assertThat(item.reviewReason()).contains("actor phụ");
                     }
                 });
+    }
+
+    private edu.aiplatform.grading.service.GradingShortIds shortIds(EvalCase evalCase) {
+        return new edu.aiplatform.grading.service.GradingShortIds(dataset.assignment().rubrics(), evalCase.document());
     }
 
     private JsonNode readPromptRubrics(String prompt) {
@@ -388,9 +396,9 @@ class GradingEvalHarnessTest {
         var assignment = dataset.assignment();
         var documentModelService = new DocumentModelService(json);
         var partsByBlock = runner.pipeline().mapBlocksToParts(evalCase.document());
+        var ids = shortIds(evalCase);
         ObjectNode output = json.createObjectNode().put("feedback", "Nhận xét chung.");
         ArrayNode sections = output.putArray("sections");
-        ObjectNode scores = output.putObject("itemScoresByRubric");
         ObjectNode structured = output.putObject("structuredFeedback").put("schemaVersion", 1);
         ObjectNode summary = structured.putObject("summary");
         summary.putArray("strengths");
@@ -398,10 +406,10 @@ class GradingEvalHarnessTest {
         summary.putArray("nextSteps");
         ArrayNode items = structured.putArray("items");
         for (JsonNode rubric : activeRubrics) {
-            String rubricId = rubric.path("rubricId").asText();
-            String partId = rubric.path("partId").asText();
-            sections.addObject().put("partId", partId).put("feedback", "Nhận xét phần.");
-            ObjectNode rubricScores = scores.putObject(rubricId);
+            // Prompt và đầu ra dùng mã ngắn; mã về id gốc để tra đáp án mẫu.
+            String rubricId = ids.decodeText(rubric.path("id").asText());
+            String partId = ids.decodeText(rubric.path("part").asText());
+            sections.addObject().put("partId", rubric.path("part").asText()).put("feedback", "Nhận xét phần.");
             DocumentBlock evidenceBlock = findFirstContentBlock(evalCase.document(), partsByBlock, partId,
                     fabricate);
             String blockText = documentModelService.toPlainText(new DocumentModel(List.of(evidenceBlock)))
@@ -412,13 +420,13 @@ class GradingEvalHarnessTest {
                     continue;
                 }
                 BigDecimal score = fabricate ? item.maxPoints() : evalCase.expectedScores().get(item.itemId());
-                rubricScores.put(item.itemId().toString(), score);
-                items.addObject().put("rubricId", rubricId).put("itemId", item.itemId().toString())
+                items.addObject().put("rubricId", rubric.path("id").asText()).put("itemId", ids.encodeItem(item.itemId()))
+                        .put("points", score)
                         .put("evidence", fabricate ? "Bài viết \"Hệ thống quản lý thư viện trực tuyến\""
                                 : "Trong bài: \"" + quote + "\"")
                         .put("reason", "Đối chiếu với tiêu chí.")
                         .put("suggestion", "Bổ sung theo tiêu chí.")
-                        .put("evidenceBlockId", evidenceBlock.id().toString())
+                        .put("evidenceBlockId", ids.encodeBlock(evidenceBlock.id().toString()))
                         .put("requiresReview", false).putNull("reviewReason");
             }
         }

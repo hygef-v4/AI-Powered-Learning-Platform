@@ -17,7 +17,7 @@ import { createPortal } from "react-dom";
 import { Icon, cx } from "@/shared/ui";
 import { CommentRail, useWideLayout, type DocumentComment } from "./CommentRail";
 import { DiagramEditor } from "./DiagramEditor";
-import { DIAGRAM_TEMPLATE_TYPES, buildTemplatePng, buildTemplateSvg, buildTemplateXml } from "./diagramTemplates";
+import { DIAGRAM_TEMPLATE_TYPES, buildTemplatePng, buildTemplateSvg, buildTemplateXml, resolveTemplateDiagramType } from "./diagramTemplates";
 import { BlockView, HEADING_CLASS, PARAGRAPH_CLASS, RunsView, alignClass, type ImageUrl } from "./DocumentViewer";
 import { Glyph, type GlyphName } from "./Glyph";
 import { ToolbarButton } from "./ToolbarButton";
@@ -28,7 +28,7 @@ import {
   computeParts,
   buildDocumentTree,
   createBlock,
-  diagramTypeLabels,
+  diagramTemplateLabels,
   generateId,
   joinRunsText,
   numberSections,
@@ -42,7 +42,7 @@ import {
   type BlockOrigin,
   type DocSection,
   type DocumentBlock,
-  type DiagramType,
+  type DiagramTemplate,
   type DocumentModel,
   type HeadingStyle,
   type ListItem,
@@ -575,7 +575,7 @@ function ToolPopover({ title, label, disabled, children }: {
 }
 
 /** Menu sơ đồ (yêu cầu 2026-11-27): đầu menu là Tạo mới (khung trống), dưới là các mẫu theo loại sơ đồ. */
-function DiagramTemplateMenu({ onPick }: { onPick: (template?: Exclude<DiagramType, "OTHER">) => void }) {
+function DiagramTemplateMenu({ onPick }: { onPick: (template?: DiagramTemplate) => void }) {
   const item = "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] text-body hover:bg-line-strong focus-visible:bg-line-strong";
   return (
     <div role="menu" className="flex w-52 flex-col gap-0.5">
@@ -585,7 +585,7 @@ function DiagramTemplateMenu({ onPick }: { onPick: (template?: Exclude<DiagramTy
       <div className="my-1 border-t border-line" />
       {DIAGRAM_TEMPLATE_TYPES.map((type) => (
         <button key={type} type="button" role="menuitem" data-testid={`add-DIAGRAM-${type}`} className={item} onClick={() => onPick(type)}>
-          {diagramTypeLabels[type]}
+          {diagramTemplateLabels[type]}
         </button>
       ))}
     </div>
@@ -1184,7 +1184,7 @@ export function DocumentEditor({
    * Chèn khung sơ đồ trống; Draw.io chỉ mở khi người dùng bấm vào khung (yêu cầu 2026-11-04). Chọn một mẫu trong menu
    * sơ đồ thì khung có sẵn hình mẫu, bấm vào vẫn mở Draw.io để sửa (yêu cầu 2026-11-27).
    */
-  async function insertDiagram(template?: Exclude<DiagramType, "OTHER">) {
+  async function insertDiagram(template?: DiagramTemplate) {
     if (!insertAllowed) return;
     const block = createBlock("DIAGRAM", origin);
     if (!template || block.type !== "DIAGRAM") {
@@ -1193,7 +1193,7 @@ export function DocumentEditor({
     }
     // Ảnh PNG của mẫu để tải DOCX ra đúng hình ngay cả khi chưa mở Draw.io.
     const png = await buildTemplatePng(template);
-    insert({ ...block, content: { ...block.content, diagramType: template, xml: buildTemplateXml(template),
+    insert({ ...block, content: { ...block.content, diagramType: resolveTemplateDiagramType(template), xml: buildTemplateXml(template),
       svgPreview: buildTemplateSvg(template), ...(png ? { pngPreview: png } : {}) } });
   }
   /** Định dạng chữ (yêu cầu 2026-10-22): có vùng bôi đen trong ô thì chỉ đổi phần bôi đen, không thì cả đoạn. */

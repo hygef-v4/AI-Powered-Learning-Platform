@@ -92,7 +92,7 @@ final class GradingEvalPipeline {
         var prompt = gradingPromptBuilder.buildPrompt(new Evaluation(), document, assignment.content(),
                 activeRubrics, emptyPartIds);
         return new IProviderGateway.Request(null, null, prompt.system(), prompt.user(),
-                gradingPromptBuilder.buildProviderSchema(activeRubrics),
+                gradingPromptBuilder.buildProviderSchema(activeRubrics, assignment.rubrics()),
                 gradingPromptBuilder.calculateMaxOutputTokens(activeRubrics), PROVIDER_TIMEOUT);
     }
 
@@ -117,7 +117,8 @@ final class GradingEvalPipeline {
                     return createFailedRun(evalCase, runIndex, RunStatus.INVALID_OUTPUT, "SCHEMA_MISMATCH",
                             schemaError.get(), true, output, usage, started);
                 }
-                payload = gradingProposalValidator.parseProposal(output);
+                payload = GradingPromptBuilder.decodeShortIds(gradingProposalValidator.parseProposal(output), rubrics,
+                        document);
                 var emptyRubrics = gradingPromptBuilder.findEmptyRubrics(document, skeleton, rubrics);
                 if (!emptyRubrics.isEmpty()) {
                     payload = GradingPromptBuilder.mergeProposalWithEmptyRubrics(payload, rubrics, emptyRubrics,
