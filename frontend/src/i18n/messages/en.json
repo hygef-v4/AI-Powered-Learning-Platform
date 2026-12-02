@@ -1472,6 +1472,8 @@
         "publishNow": "Publish now",
         "saveSchedule": "Save schedule",
         "openingDateInThePast": "The opening time has already passed. Choose a time in the future.",
+        "lateUntilInThePast": "The late submission deadline has already passed. Choose a time in the future.",
+        "deadlineInThePast": "The deadline has already passed. Choose a time in the future.",
         "deadlineInThePast": "The deadline has already passed. Choose a time in the future."
       },
       "SearchPicker": {

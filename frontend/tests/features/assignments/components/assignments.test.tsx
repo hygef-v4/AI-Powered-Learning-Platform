@@ -550,6 +550,18 @@ describe("ScheduleForm", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it("hạn nộp và hạn nộp trễ đã qua báo rõ là ngày đã qua, không báo sai định dạng", async () => {
+    const vnDate = (offsetDays: number) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh",
+      day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(Date.now() + offsetDays * 86_400_000));
+    render(<ScheduleForm assignment={reviewed} mode="publish" onSubmit={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Hạn nộp (ngày)"), { target: { value: vnDate(-1) } });
+    expect(await screen.findByText(/Hạn nộp đã qua/)).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("schedule-late"));
+    fireEvent.change(screen.getByLabelText("Nộp muộn đến (ngày)"), { target: { value: vnDate(-1) } });
+    expect(await screen.findByText(/Hạn nộp trễ đã qua/)).toBeInTheDocument();
+    expect(screen.queryByText(/dd\/MM\/yyyy/)).not.toBeInTheDocument();
+  });
+
   it("một trang: mở ngay mặc định, tích thì mới hiện ngày giờ; chặn nộp muộn quá 30 ngày", async () => {
     const submit = vi.fn();
     render(<ScheduleForm assignment={reviewed} mode="publish" onSubmit={submit} />);

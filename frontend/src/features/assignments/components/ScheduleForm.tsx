@@ -158,10 +158,12 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
       {scheduled && !open && <DateTime id="schedule-opens" label={msg("assignments.components.ScheduleForm.opensAt")}
         value={opens} onChange={setOpens} onValidityChange={setOpeningDateValid}
         minError={msg("assignments.components.ScheduleForm.openingDateInThePast")} />}
-      <DateTime id="schedule-closes" label={msg("assignments.components.ScheduleForm.deadline")} value={closes} onChange={setCloses} />
+      <DateTime id="schedule-closes" label={msg("assignments.components.ScheduleForm.deadline")} value={closes} onChange={setCloses}
+        minError={msg("assignments.components.ScheduleForm.deadlineInThePast")} />
       <label className="flex items-center gap-2 text-[13px]">
         <input type="checkbox" checked={allowLate} onChange={(e) => setAllowLate(e.target.checked)} data-testid="schedule-late" />{msg("assignments.components.ScheduleForm.allowLateSubmission")}</label>
-      {allowLate && <DateTime id="schedule-late-until" label={msg("assignments.components.ScheduleForm.lateSubmissionUntil")} value={late} onChange={setLate} />}
+      {allowLate && <DateTime id="schedule-late-until" label={msg("assignments.components.ScheduleForm.lateSubmissionUntil")} value={late} onChange={setLate}
+        minError={msg("assignments.components.ScheduleForm.lateUntilInThePast")} />}
       {practice && (
         <Field label={msg("assignments.components.ScheduleForm.attempts")} htmlFor="schedule-attempts">
           <TextInput id="schedule-attempts" type="number" min={1} max={10} value={maxAttempts} disabled={open} wrapperClassName="w-24"
