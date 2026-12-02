@@ -18409,3 +18409,12 @@ bạn thử tìm hiểu cách test ai của thầy xem"
 **Context**: Construction / U09 eval v2 và U07 — sửa theo review PR
 
 ---
+
+## Chạy lại test BE/FE và sửa test backup trên Windows
+**Timestamp**: 2026-12-02T11:32:04Z
+**Requested by:** Quang Hung
+**User Input**: "Chạy lại test be fe đi" / "Giủp tôi commit"
+**AI Response**: "Frontend: lint, typecheck sạch, Vitest 1.391/1.391. Backend mvn verify: 2.715 test, 1 lỗi BackupJobHandlerTest do đọc dump bằng charset mặc định (JDK 17 Windows không phải UTF-8). Sửa test đọc UTF-8, chạy lại 11/11. Commit vào nhánh PR #181, chưa push."
+**Context**: Construction / Build and Test — kiểm lại sau merge staging
+
+---

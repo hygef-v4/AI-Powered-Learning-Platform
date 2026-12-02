@@ -1789,3 +1789,4 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 ## U07 tạo đề AI mặc định 10 điểm (2026-12-02)
 - [x] Prompt gửi `defaultTotalPoints=10` khi bài có chấm điểm mà giảng viên không nhập tổng hay điểm từng câu. Test builder 4/4, service 27/27 (Java 17). Chạy AI thật: 4/6 bản nháp đúng tổng 10. Chốt không ép tổng 10 ở validator (2026-12-02). Đã commit, PR #181 vào staging.
 - [x] Sửa theo review PR #181: merge staging, thêm test nhánh âm (PRACTICE, có điểm từng câu), harness v2 gọi `validateForSave` và kiểm `maxPoints` bội 0,1, `--check` kiểm cả 182 sơ đồ (state dùng một final cho mỗi trạng thái cuối). Builder 7/7, harness 25/25, draft service 27/27.
+- [x] Chạy lại sau merge staging: frontend lint, typecheck, Vitest 1.391/1.391; backend `mvn verify` 2.715 test, sửa `BackupJobHandlerTest` đọc dump bằng UTF-8 (lỗi chỉ gặp trên Windows JDK 17), chạy lại 11/11.
