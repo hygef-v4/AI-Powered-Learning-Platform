@@ -268,6 +268,25 @@ class GroupSubmissionServiceTest {
     }
 
     @Test
+    void autoCloseOfSubmittedDocumentStillClosesWhenTheGroupHasNoMembersLeft() {
+        when(documents.listSections(document.id())).thenReturn(List.of());
+        service.submit(leader, document.id(), 0L);
+        ArgumentCaptor<GroupDocument> saved = ArgumentCaptor.forClass(GroupDocument.class);
+        verify(documents).updateDocument(saved.capture());
+        ClassGroup emptied = new ClassGroup(group.id(), classId, group.name(), null, null, NOW, NOW, List.of());
+        when(groups.findGroup(group.id())).thenReturn(Optional.of(emptied));
+        stubSchedule(AssignmentStatus.CLOSED, NOW.plusSeconds(60), null);
+        when(documents.lockDocument(document.id())).thenReturn(Optional.of(saved.getValue()));
+        when(documents.lockSections(document.id())).thenReturn(List.of());
+        clearInvocations(documents, evaluation, events, sse);
+
+        assertThat(service.submitAutomatically(document.id())).isEmpty();
+
+        verify(documents).updateDocument(argThat(d -> d.status() == GroupDocument.Status.CLOSED));
+        verifyNoInteractions(evaluation);
+    }
+
+    @Test
     void staleSubmissionVersionHasNoPersistenceOrDeliverySideEffects() {
         assertThatThrownBy(() -> service.submit(leader, document.id(), 1L))
                 .isInstanceOfSatisfying(ApiException.class,

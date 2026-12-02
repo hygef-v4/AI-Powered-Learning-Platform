@@ -121,7 +121,8 @@ public class GroupSubmissionService {
         if (document.hasSubmitted() || (!finalized && !document.hasChangedSinceSubmit())) {
             if (documents.updateDocument(document.markClosed())) {
                 if (document.hasSubmitted()) {
-                    groups.findGroup(document.groupId()).ifPresent(group ->
+                    // Nhóm đã hết thành viên thì không còn ai để đối chiếu; vẫn đóng tài liệu.
+                    groups.findGroup(document.groupId()).filter(group -> !group.memberIds().isEmpty()).ifPresent(group ->
                             evaluation.onGroupSubmitted(document.id(), document.receiptHash(),
                                     document.assignmentId(), document.classId(), group.memberIds()));
                 }
