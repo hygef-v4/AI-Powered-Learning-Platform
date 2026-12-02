@@ -18293,3 +18293,12 @@ Agent 5: White-box + Business Logic + Concurrency.  Dùng agy neon medium"
 **Context**: Build and Test, test lại.
 
 ---
+
+## Kiểm thử blackbox: xử lý review PR #179
+**Timestamp**: 2026-12-02T06:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "[ảnh: đánh giá PR #179 tại e5f7f06d, không chặn merge: RoleGateBodyAdvice gọi validator.validate trước khi kiểm path/vai trò nên mọi request @Valid bị validate hai lần; hasCompleteRiff nhận WebP khai báo kích thước 0 hoặc 4; thiếu test UploadService trả FILE_CORRUPT, test GIF, WebP hợp lệ, PDF có mật khẩu, DOCX/ZIP cắt cụt, và nhánh handleEmptyBody]"
+**AI Response**: "RoleGateBodyAdvice kiểm path và vai trò trước, chỉ validate khi người gọi sai vai trò (request đúng vai trò không còn validate lần hai). WebP yêu cầu kích thước RIFF khai báo tối thiểu 12. Thêm test: upload và inspectFile trả FILE_CORRUPT; GIF hợp lệ/cắt, WebP hợp lệ/rỗng, PDF có mật khẩu, DOCX cắt 10 byte và một nửa; handleEmptyBody; đúng vai trò không gọi validator. RoleGateBodyAdviceTest 5/5, ContentInspectorTest 8/8, UploadServiceTest 15/15."
+**Context**: Build and Test, xử lý review PR.
+
+---
