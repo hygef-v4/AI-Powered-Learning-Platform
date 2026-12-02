@@ -17320,3 +17320,12 @@ bạn thử tìm hiểu cách test ai của thầy xem"
 **Context**: Construction U09, chuẩn bị dữ liệu eval v2.
 
 ---
+
+## Eval v2: commit và mở PR vào staging
+**Timestamp**: 2026-12-02T00:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi tạo commit và đẩy lên pr staging"
+**AI Response**: "Tạo nhánh feat/ai-eval-v2-pe-dataset từ staging, tách 2 commit (fix U07 mặc định tổng 10 điểm; bộ đề, rubric 0,1 và 182 bài mock eval v2), push và mở PR vào staging."
+**Context**: Construction / U09 eval v2 và U07 — bàn giao qua PR
+
+---
