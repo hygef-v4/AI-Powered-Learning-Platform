@@ -93,6 +93,10 @@ final class AssignmentDraftPromptBuilder {
         }
         if (options.targetPoints() != null) {
             user.append("\ntargetTotalPoints=").append(options.targetPoints().toPlainString());
+        } else if (questionPoints.isEmpty() && assignment.gradingMode().hasPoints()) {
+            // Không nhập tổng điểm thì AI tự chia (vd. 3 câu × 10 = 30); mặc định thang 10 (yêu cầu 2026-12-02).
+            user.append("\ndefaultTotalPoints=10 (make the rubric total exactly 10 unless the instructor request "
+                    + "explicitly states a different total)");
         }
         if (!questionPoints.isEmpty()) {
             user.append("\nconfirmedQuestionPointsInOrder=")
