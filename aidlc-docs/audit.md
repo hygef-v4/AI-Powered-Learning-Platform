@@ -18248,3 +18248,12 @@ Agent 5: White-box + Business Logic + Concurrency.  Dùng agy neon medium"
 **Context**: Build and Test, sửa lỗi và test lại.
 
 ---
+
+## Kiểm thử blackbox: xử lý review PR #178
+**Timestamp**: 2026-12-02T07:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "[ảnh: đánh giá PR #178 với 4 điểm biên không chặn merge: GroupProgressCard ẩn kết quả đã công bố khi sinh viên đã sang nhóm mới chưa nộp; submitAutomatically gọi onGroupSubmitted với nhóm rỗng gây rollback; ScheduleForm chỉ ô ngày mở có minError; buildInvitationView chưa kiểm sĩ số tối đa khi tính canAccept]"
+**AI Response**: "Xác minh cả 4 điểm đúng và sửa nhỏ nhất: hiện thẻ kết quả khi có lastSubmission hoặc publishedGroupReceipt; bỏ qua onGroupSubmitted khi nhóm không còn thành viên nhưng vẫn đóng tài liệu; thêm thông báo hạn nộp và hạn nộp trễ đã qua (EN/VI); canAccept chỉ bật khi đề xuất còn chỗ. Mỗi điểm một commit kèm test; test frontend mới được kiểm là fail khi gỡ bản sửa. Test backend liên quan đạt; frontend lint, typecheck, 1.390/1.390 test đạt."
+**Context**: Build and Test, xử lý review PR.
+
+---
