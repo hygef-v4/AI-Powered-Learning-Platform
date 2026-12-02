@@ -12,3 +12,5 @@ Người sửa: Khuat Quang Hung. Nguyên tắc: sửa lỗi thật, không đ�
 | W4-06 | Chấp nhận rủi ro, đề xuất | Spring kiểm tra body (`@Valid`) trước khi vào method nơi kiểm quyền; body hợp lệ vẫn bị 403, không có leo quyền. Đổi thứ tự cho ~100 endpoint là thay đổi rộng ngoài phạm vi. | Không đổi mã. |
 | R1-01 | Đã sửa | Popup Chọn nguồn AI hiện nguyên văn lý do tiếng Việt từ backend. Thêm `describeSourceReason` trong `shared/ai/format.ts` dịch 5 lý do đã biết theo ngôn ngữ giao diện, lý do lạ dùng câu chung; dùng ở `AiSourcePicker` và trang cài đặt nguồn AI. API không đổi. | `tests/shared/ai/sourceReason.test.ts`; test AI 57/57. |
 | R2-01 | Đã sửa | Chip trạng thái mục của tài liệu nhóm ghi cứng `Xong`. `SECTION_STATUS.DONE` dùng khóa `groupdocs.model.status.done` (EN `Done`, VI `Xong`). | Test groupdocs và i18n 51/51; R2 test lại PASS. |
+
+Cập nhật sau PR #178: W4-04, W4-05, W4-06 đã sửa trên nhánh `fix/remaining-security-findings`, xem [fix-remaining](fix-remaining.md) và [retest-r3](retest-r3.md).

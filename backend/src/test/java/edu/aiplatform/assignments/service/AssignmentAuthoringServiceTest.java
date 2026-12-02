@@ -393,4 +393,9 @@ class AssignmentAuthoringServiceTest {
         assertThat(code(() -> f.authoring.loadAssignment(f.teacher, draft.id()))).isEqualTo("ASSIGNMENT_NOT_FOUND");
         verify(f.rubricRepository, never()).saveRubric(any());
     }
+
+    @Test
+    void titleKeepsTextLikeGenericsButTurnsControlCharactersIntoSpaces() {
+        assertThat(AssignmentAuthoringService.normalizeTitle("List<T>\r\nphần\u00002")).isEqualTo("List<T> phần 2");
+    }
 }

@@ -18266,3 +18266,39 @@ Agent 5: White-box + Business Logic + Concurrency.  Dùng agy neon medium"
 **Context**: Build and Test, xử lý review PR.
 
 ---
+
+## Kiểm thử blackbox: sửa các mục còn mở
+**Timestamp**: 2026-12-02T05:50:00Z
+**Requested by:** Quang Hung
+**User Input**: "[ảnh: bảng W4-05 (KAN-297), W4-06 (KAN-298), W4-04 (KAN-296) và lỗi nhỏ trang lịch sử bài nộp thiếu classId] giúp tôi sửa các lỗi này"
+**AI Response**: "Tạo nhánh fix/remaining-security-findings từ staging. W4-06: RoleGateBodyAdvice trả 403 ROLE_DENIED (404 AI_NOT_FOUND cho /admin/ai) khi body @Valid sai và người gọi không đúng vai trò của /admin, /manager; body hợp lệ giữ luồng, mã lỗi và audit cũ. W4-04: ContentInspector.isIntact kiểm PDF, OOXML, PNG, GIF, WebP; lỗi trả 400 FILE_CORRUPT, thêm câu EN/VI. W4-05: rà DOCX, CSV/XLSX, MCP, email đều đã escape; bỏ ký tự điều khiển khỏi tiêu đề bài và tiêu đề email. KAN-301: sidebar trang lịch sử có lối về danh sách khi thiếu classId. Backend 2.833 test đạt, frontend typecheck và test liên quan đạt, kiểm API thật đạt. Jira: tạo KAN-301, chuyển KAN-296/297/298/301 sang In Progress. Chưa commit."
+**Context**: Build and Test, sửa lỗi.
+
+---
+
+## Kiểm thử blackbox: giao Codex test lại R3
+**Timestamp**: 2026-12-02T05:55:00Z
+**Requested by:** Quang Hung
+**User Input**: "Codex đã hồi token b có thể đẩy cho nó test nếu còn việc"
+**AI Response**: "Giao Codex gpt-6.2-sol medium (Orca dispatch ctx_013b73f823a0) test lại trên UI thật localhost 4 bản sửa và hồi quy liên quan; báo cáo retest-r3.md."
+**Context**: Build and Test, test lại.
+
+---
+
+## Kiểm thử blackbox: kết quả test lại R3
+**Timestamp**: 2026-12-02T06:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "[Thông báo Orca: Codex worker_done R3 và R3 bổ sung]"
+**AI Response**: "R3 lần 1: KAN-301, 297, 298 PASS; KAN-296 có 1 ca FAIL do spec sai (tệp chữ đặt đuôi .docx trả 415 đúng theo BR-U03-03, test rejectsRenamedFileAndAuditsIt). Đã thử đổi sang FILE_CORRUPT nhưng hoàn lại vì đổi hành vi đã duyệt. R3 bổ sung: DOCX đầu PK bị cắt (10 byte, một nửa) trả 400 FILE_CORRUPT kèm thông báo trên UI, DOCX gốc 201: PASS. Jira KAN-296, 297, 298, 301 chuyển Done kèm bình luận. Chưa commit."
+**Context**: Build and Test, test lại.
+
+---
+
+## Kiểm thử blackbox: xử lý review PR #179
+**Timestamp**: 2026-12-02T06:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "[ảnh: đánh giá PR #179 tại e5f7f06d, không chặn merge: RoleGateBodyAdvice gọi validator.validate trước khi kiểm path/vai trò nên mọi request @Valid bị validate hai lần; hasCompleteRiff nhận WebP khai báo kích thước 0 hoặc 4; thiếu test UploadService trả FILE_CORRUPT, test GIF, WebP hợp lệ, PDF có mật khẩu, DOCX/ZIP cắt cụt, và nhánh handleEmptyBody]"
+**AI Response**: "RoleGateBodyAdvice kiểm path và vai trò trước, chỉ validate khi người gọi sai vai trò (request đúng vai trò không còn validate lần hai). WebP yêu cầu kích thước RIFF khai báo tối thiểu 12. Thêm test: upload và inspectFile trả FILE_CORRUPT; GIF hợp lệ/cắt, WebP hợp lệ/rỗng, PDF có mật khẩu, DOCX cắt 10 byte và một nửa; handleEmptyBody; đúng vai trò không gọi validator. RoleGateBodyAdviceTest 5/5, ContentInspectorTest 8/8, UploadServiceTest 15/15."
+**Context**: Build and Test, xử lý review PR.
+
+---

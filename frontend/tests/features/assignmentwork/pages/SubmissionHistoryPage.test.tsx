@@ -5,6 +5,7 @@ import { Toaster } from "@/shared/ui";
 import { workApi } from "@/features/assignmentwork/api";
 import { groupResultByPart } from "@/features/assignmentwork/model/attemptResult";
 import { SubmissionHistoryPage } from "@/features/assignmentwork/pages/SubmissionHistoryPage";
+import { useAssignmentOutline } from "@/shared/document/outline";
 import type { Attempt, AttemptSummary, Feedback, StudentDetail } from "@/features/assignmentwork/model/types";
 
 const { readSearchParams } = vi.hoisted(() => ({
@@ -28,6 +29,24 @@ describe("SubmissionHistoryPage (yêu cầu 2026-11-10)", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("thiếu classId: sidebar có lối về danh sách bài, không treo Loading", async () => {
+    readSearchParams.mockReturnValue(new URLSearchParams(""));
+    const detail = vi.spyOn(workApi, "detail");
+    function OutlineProbe() {
+      const outline = useAssignmentOutline();
+      return <span data-testid="back">{outline ? `${outline.backHref}|${outline.entries === null}` : "none"}</span>;
+    }
+    try {
+      render(<><SubmissionHistoryPage assignmentId="x" /><OutlineProbe /></>);
+
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByTestId("back")).toHaveTextContent("/my-assignments|true"));
+      expect(detail).not.toHaveBeenCalled();
+    } finally {
+      readSearchParams.mockReset();
+    }
   });
 
   it("shows an unavailable attempt instead of silently opening a different submission", async () => {

@@ -176,6 +176,20 @@ class UploadServiceTest {
     }
 
     @Test
+    void uploadAndInspectRejectBrokenFilesAsCorrupt() {
+        byte[] broken = "%PDF-1.7 garbage".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+
+        assertThatThrownBy(() -> service.upload(teacher, ArtifactPurpose.MATERIAL, upload("de.pdf", broken)))
+                .isInstanceOfSatisfying(ApiException.class, e -> {
+                    assertThat(e.readStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(e.readCode()).isEqualTo("FILE_CORRUPT");
+                });
+        assertThatThrownBy(() -> service.inspectFile(teacher, ArtifactPurpose.ASSIGNMENT_IMPORT, "de.pdf", broken))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.readCode()).isEqualTo("FILE_CORRUPT"));
+        verify(storage, never()).putFile(any(), any(), any());
+    }
+
+    @Test
     void reportsUnavailableWhenStorageIsDown() {
         IStorage down = mock(IStorage.class);
         when(down.isAvailable()).thenReturn(false);

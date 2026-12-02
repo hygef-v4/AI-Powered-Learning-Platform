@@ -11,6 +11,7 @@ export type ProblemText = {
 const CODE_KEYS: Record<string, string> = {
   FILE_TYPE_NOT_ALLOWED: "fileTypeNotAllowed",
   FILE_EMPTY: "fileEmpty",
+  FILE_CORRUPT: "fileCorrupt",
   FILE_TOO_LARGE: "fileTooLarge",
   FILE_REF_EXPIRED: "fileRefExpired",
   FILE_REF_INVALID: "fileRefInvalid",
