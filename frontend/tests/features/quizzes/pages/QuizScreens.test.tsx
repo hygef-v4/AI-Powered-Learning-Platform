@@ -254,10 +254,8 @@ describe("QuizDetailPage", () => {
     await waitFor(() => expect(getQuiz).toHaveBeenCalledTimes(2));
   });
 
-  it("thêm câu từ ngân hàng sau khi phát hành lỗi thì xóa danh sách lỗi cũ", async () => {
+  it("explains the question requirement and enables confirmation after a question is added", async () => {
     vi.mocked(getQuiz).mockResolvedValue({ ...detail(), items: [], maxScore: 0 });
-    vi.mocked(publishQuiz).mockRejectedValue(new ApiError({ status: 400, code: "QUIZ_PUBLISH_FAILED",
-      violations: [{ field: "items", code: "ITEMS_EMPTY", message: "Quiz cần ít nhất 1 câu" }] } as never));
     vi.mocked(getBankQuestionsForQuiz).mockResolvedValue({ items: [{ id: "q1", lineageId: "q1", versionNo: 2, type: "MCQ_SINGLE",
       stem: "Thủ đô của Việt Nam?", difficulty: "EASY", tags: [], status: "ACTIVE", hasDraft: false, updatedAt: "2026-10-20T08:00:00Z", version: 1 }],
       total: 1, page: 0, size: 50 });
@@ -265,15 +263,30 @@ describe("QuizDetailPage", () => {
     render(<QuizDetailPage id="z1" />);
 
     fireEvent.click(await screen.findByTestId("quiz-detail-publish"));
-    fireEvent.click(await screen.findByTestId("quiz-detail-publish-confirm"));
-    expect(await screen.findByTestId("quiz-detail-violations")).toHaveTextContent("Quiz cần ít nhất 1 câu");
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("Quiz cần ít nhất 1 câu");
+    expect(within(dialog).getByTestId("quiz-detail-publish-confirm")).toBeDisabled();
+    expect(publishQuiz).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Đóng" }));
 
     fireEvent.click(screen.getByTestId("quiz-detail-add-bank"));
     fireEvent.click(await screen.findByLabelText("Chọn câu Thủ đô của Việt Nam?"));
     fireEvent.click(screen.getByTestId("bank-picker-add"));
 
     await waitFor(() => expect(saveQuizItems).toHaveBeenCalled());
-    await waitFor(() => expect(screen.queryByTestId("quiz-detail-violations")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId("quiz-detail-publish")).toBeEnabled());
+    fireEvent.click(screen.getByTestId("quiz-detail-publish"));
+    expect(await screen.findByTestId("quiz-detail-publish-confirm")).toBeEnabled();
+  });
+
+  it("explains why questions are locked when the quiz already has attempts", async () => {
+    vi.mocked(getQuiz).mockResolvedValue(detail({ status: "OPEN" }));
+    vi.mocked(saveQuizItems).mockRejectedValue(new ApiError({ status: 409, code: "QUIZ_HAS_ATTEMPTS" }));
+    render(<QuizDetailPage id="z1" />);
+    fireEvent.change(await screen.findByTestId("quiz-item-points-0"), { target: { value: "2,5" } });
+    fireEvent.click(screen.getByTestId("quiz-detail-save"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Quiz này đã có lượt làm. Hãy tạo phiên bản mới");
+    expect(getQuiz).toHaveBeenCalledTimes(1);
   });
 
   it("quiz nháp phát hành thẳng sau khi xác nhận, không còn bước duyệt", async () => {

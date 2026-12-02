@@ -35,7 +35,7 @@ export function DiagramViewPage({ load, backHref }: { load: (signal: AbortSignal
         actions={<a href={file} download="so-do.drawio" className="text-xs font-semibold text-primary-ink">{msg("shared.document.DiagramViewPage.downloadDrawioFile")}</a>}>
         {data.svgPreview ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={encodeSvgDataUri(data.svgPreview)} alt={data.alt || msg("shared.document.DiagramViewPage.diagram")} className="max-w-full" />
+          <img src={encodeSvgDataUri(data.svgPreview)} alt={data.alt || msg("shared.document.DiagramViewPage.diagram")} className="max-w-full bg-white" data-theme="light" />
         ) : <p className="text-sm text-muted">{msg("shared.document.DiagramViewPage.theDiagramHasNoPreview")}</p>}
       </Section>
     </div>

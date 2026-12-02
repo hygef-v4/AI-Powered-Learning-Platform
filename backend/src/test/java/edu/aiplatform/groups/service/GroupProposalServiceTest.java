@@ -94,6 +94,19 @@ class GroupProposalServiceTest {
     }
 
     @Test
+    void invitationCannotBeAcceptedOnceTheProposalIsFull() {
+        when(proposals.listInvitingProposals(classId, invitee.accountId())).thenReturn(List.of(draft));
+        members(member(leader.accountId(), ProposalMember.Status.ACCEPTED, true),
+                member(students.get(2), ProposalMember.Status.ACCEPTED, true),
+                member(invitee.accountId(), ProposalMember.Status.INVITED, false));
+
+        settings(true, 2, 2);
+        assertThat(service.loadMyProposal(invitee, classId).invitations().get(0).canAccept()).isFalse();
+        settings(true, 2, 3);
+        assertThat(service.loadMyProposal(invitee, classId).invitations().get(0).canAccept()).isTrue();
+    }
+
+    @Test
     void creatingMakesTheStudentLeaderOfANewDraft() {
         service.createProposal(leader, classId, new CreateProposalCommand("  Nhóm Mây  "));
 
@@ -197,6 +210,24 @@ class GroupProposalServiceTest {
 
         Actor stranger = new Actor(students.get(4), Role.STUDENT);
         assertCode(() -> service.acceptInvitation(stranger, draft.id()), "GROUP_PROPOSAL_NOT_FOUND");
+    }
+
+    @Test
+    void reducedMaximumBlocksAnotherAcceptanceAndAnOversizedDraftSubmission() {
+        UUID secondAccepted = students.get(2);
+        settings(true, 2, 2);
+        members(member(leader.accountId(), ProposalMember.Status.ACCEPTED, true),
+                member(secondAccepted, ProposalMember.Status.ACCEPTED, true),
+                member(invitee.accountId(), ProposalMember.Status.INVITED, false));
+        assertCode(() -> service.acceptInvitation(invitee, draft.id()), "PROPOSAL_FULL");
+        verify(proposals, never()).updateMember(eq(draft.id()), eq(invitee.accountId()), any(), anyBoolean(), any());
+
+        members(member(leader.accountId(), ProposalMember.Status.ACCEPTED, true),
+                member(secondAccepted, ProposalMember.Status.ACCEPTED, true),
+                member(invitee.accountId(), ProposalMember.Status.ACCEPTED, true));
+        assertCode(() -> service.submitProposal(leader, draft.id(), new VersionCommand(0L)), "PROPOSAL_FULL");
+        verify(proposals, never()).closeInvitations(any(), any(), any());
+        verify(proposals, never()).updateProposal(any());
     }
 
     @Test

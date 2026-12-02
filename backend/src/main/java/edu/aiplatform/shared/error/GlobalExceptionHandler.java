@@ -1,5 +1,8 @@
 package edu.aiplatform.shared.error;
 
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import org.springframework.http.MediaType;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.QueryTimeoutException;
 import org.springframework.dao.PessimisticLockingFailureException;
@@ -12,10 +15,12 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 
 /** Đổi lỗi thành Problem Detail kèm {@code code}; không lộ stack trace hay chi tiết nội bộ. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ApiException.class)
     ProblemDetail handleApi(ApiException e) {
@@ -37,11 +42,30 @@ public class GlobalExceptionHandler {
         return buildProblem(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", "Tệp vượt dung lượng cho phép");
     }
 
+    /** Multipart không đọc được (ví dụ tên tệp có ký tự NUL) là lỗi của request, không phải lỗi máy chủ. */
+    @ExceptionHandler(MultipartException.class)
+    ProblemDetail handleMultipart(MultipartException e) {
+        return buildProblem(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Dữ liệu yêu cầu không hợp lệ");
+    }
+
     /** Redis hoặc database không khả dụng: trả "hệ thống tạm bận", không lộ chi tiết (BR-U01-94, 95; NFR-U01-40, 41). */
     @ExceptionHandler({DataAccessResourceFailureException.class, QueryTimeoutException.class,
             PessimisticLockingFailureException.class, TransactionTimedOutException.class, RedisSystemException.class})
     ProblemDetail handleUnavailable(RuntimeException e) {
         return buildProblem(HttpStatus.SERVICE_UNAVAILABLE, "SYSTEM_BUSY", "Hệ thống tạm bận, vui lòng thử lại sau");
+    }
+
+    /**
+     * Trình duyệt đóng luồng SSE: SseChannels đã bỏ người nhận, không còn response để ghi nên không phải lỗi máy chủ.
+     * Lỗi I/O của response khác vẫn ném tiếp như cũ.
+     */
+    @ExceptionHandler(IOException.class)
+    void handleClosedStream(IOException e, HttpServletResponse response) throws IOException {
+        String type = response.getContentType();
+        if (type == null || !type.startsWith(MediaType.TEXT_EVENT_STREAM_VALUE)) {
+            throw e;
+        }
+        log.debug("SSE stream closed: {}", e.toString());
     }
 
     /** PostgreSQL lock_not_available/query_canceled may remain unclassified by JDBC's default translator. */

@@ -84,9 +84,14 @@ export function describeErrorCode(code: string | undefined, fallback: string): s
 /**
  * Kết quả kiểm tra khóa API rút gọn để đọc lướt; câu đầy đủ của máy chủ ở tooltip.
  */
+/** Backend luôn lưu kết quả đạt bằng chữ "Đạt", không theo ngôn ngữ giao diện. */
+export function isTestPassed(text: string | null | undefined): boolean {
+  return text?.trim() === "Đạt";
+}
+
 export function shortenTestResult(text: string | null | undefined): string {
   const value = text?.trim() ?? "";
-  if (value === msg("ai.model.labels.passed")) return msg("ai.model.labels.passed");
+  if (isTestPassed(value)) return msg("ai.model.labels.passed");
   if (/key api|khóa|HTTP 40[13]/i.test(value)) return msg("ai.model.labels.wrongKey");
   if (/model|HTTP 404/i.test(value)) return "Sai model";
   if (/giới hạn token/i.test(value)) return msg("ai.model.labels.tokenLimit");

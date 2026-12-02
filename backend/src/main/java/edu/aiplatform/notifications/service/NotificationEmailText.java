@@ -16,7 +16,9 @@ final class NotificationEmailText {
     private NotificationEmailText() {}
 
     static String buildSubject(NotificationType type, String vietnameseTitle) {
-        return vietnameseTitle + " / " + resolveEnglishTitle(type);
+        // Tiêu đề do người dùng nhập: bỏ ký tự điều khiển để không chèn được header email.
+        String title = vietnameseTitle == null ? "" : vietnameseTitle.replaceAll("\\p{Cntrl}+", " ").strip();
+        return title + " / " + resolveEnglishTitle(type);
     }
 
     static String buildBody(String url) {

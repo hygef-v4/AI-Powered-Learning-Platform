@@ -91,7 +91,8 @@ public final class WorkViews {
                          Map<DiagramType, Integer> requiredDiagrams, boolean activityMonitoringEnabled,
                          String activityNotice, List<UUID> referenceMaterialIds, int attemptsUsed,
                          AttemptSummary latestAttempt, UUID inProgressAttemptId, boolean canStart,
-                         String startBlockedReason, SubmissionWindow window, Instant serverTime) {
+                         String startBlockedReason, SubmissionWindow window, Instant serverTime,
+                         String publishedGroupReceipt) {
     }
 
     /**

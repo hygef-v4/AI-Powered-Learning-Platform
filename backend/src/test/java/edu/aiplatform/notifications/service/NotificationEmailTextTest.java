@@ -14,6 +14,12 @@ class NotificationEmailTextTest {
     }
 
     @Test
+    void subjectDropsLineBreaksSoUserTitlesCannotAddMailHeaders() {
+        assertThat(NotificationEmailText.buildSubject(NotificationType.ANNOUNCEMENT, "Bài 1\r\nBcc: x@y.test"))
+                .isEqualTo("Bài 1 Bcc: x@y.test / New class announcement");
+    }
+
+    @Test
     void bodyRepeatsTheSignInLinkInBothLanguages() {
         String body = NotificationEmailText.buildBody("https://learning.example.test/classes/1/announcements");
         assertThat(body)

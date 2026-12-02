@@ -521,6 +521,8 @@
         "noMatchingClasses": "No matching classes."
       },
       "ClassRoutes": {
+        "backToMyClasses": "Back to my classes",
+        "classUnavailable": "Class not found or you do not have access.",
         "theDataHasChangedThe": "The data has changed. The latest information has been reloaded; please review it before continuing.",
         "youHaveNotBeenAssigned": "You have not been assigned to manage any subject"
       },
@@ -793,7 +795,6 @@
       },
       "KeysSection": {
         "theKeyWasJustChanged": "The key was just changed elsewhere, please reload.",
-        "passed": "Passed",
         "couldNotChangeTheKey": "Could not change the key status.",
         "addKey": "Add key",
         "reload": "Reload",
@@ -1173,6 +1174,7 @@
         "references3Files2Mb": "References: 3 files, 2 MB each. Template: 1 DOCX, 20 MB."
       },
       "AiDraftDialog": {
+        "cancelBeforeSending": "You can cancel draft generation from this form before sending the request.",
         "reviewTemplateDraft": "This draft uses a template. Check the questions and rubric before applying.",
         "draftFailed": "Draft generation failed",
         "linkedDraftStale": "The assignment changed after the agent saved this proposal. Ask the agent to read the current version and create a new proposal.",
@@ -1445,6 +1447,10 @@
         "penaltyOnlyHint": "This criterion only states when points are lost. Say what the work must contain to earn them, for example “Has at least one include/extend relationship drawn dashed”; otherwise AI may award points when that part is missing."
       },
       "ScheduleForm": {
+        "classWithoutGroup": "This class has no groups. Create a group in the class’s Groups section before publishing.",
+        "groupWithoutLeader": "Assign a leader to each group before publishing.",
+        "groupWithoutMember": "Add a member to each group before publishing.",
+        "groupsNotReady": "Check the class’s groups before publishing.",
         "date": "{label} (date)",
         "time": "{label} (time)",
         "missingDeadline": "Missing deadline",
@@ -1466,6 +1472,7 @@
         "publishNow": "Publish now",
         "saveSchedule": "Save schedule",
         "openingDateInThePast": "The opening time has already passed. Choose a time in the future.",
+        "lateUntilInThePast": "The late submission deadline has already passed. Choose a time in the future.",
         "deadlineInThePast": "The deadline has already passed. Choose a time in the future."
       },
       "SearchPicker": {
@@ -1494,6 +1501,7 @@
         "removeFile": "Remove file"
       },
       "RubricImportDialog": {
+        "invalidDocx": "This DOCX file is damaged or invalid. Choose a valid Word (.docx) file.",
         "title": "Import rubric from file",
         "intro": "Use a file in the \"Download rubric (DOCX)\" format: for each part, a line with the part name, then an Item | Points table. Up to 20 MB; the file is only read, not stored.",
         "replaceNote": "The rubric of each part found in the file is replaced by the file; an empty table means that part has no items. Parts missing from the file and locked rubrics stay as they are.",
@@ -1548,6 +1556,7 @@
     },
     "pages": {
       "AssignmentFormPage": {
+        "sessionSaveBlocked": "Your session could not be verified. Copy any unsaved edits before reloading, then sign in if prompted.",
         "pointsPerItemCanHave": "Points per item can have at most 2 decimal places",
         "wholeAssignment": "Whole assignment",
         "theRubricsTotalPointsMust": "The rubric''s total points must be greater than 0",
@@ -1718,7 +1727,7 @@
     },
     "pages": {
       "AssignmentWorkspacePage": {
-        "theWorkIsOpenElsewhere": "The work is open elsewhere; your edits are not saved",
+        "theWorkIsOpenElsewhere": "A newer version was saved in another tab. You can copy your edits from this tab before loading the latest version.",
         "connectionLostNotSaved": "Connection lost, not saved",
         "notSaved": "Not saved: {value}",
         "assignment": "Assignment",
@@ -1736,7 +1745,8 @@
         "downloadDocx": "Download DOCX",
         "importDocx": "Import DOCX",
         "submit": "Submit",
-        "reload": "Reload",
+        "discardAndLoadLatest": "Discard local edits and load latest",
+        "emptySubmission": "You haven’t entered an answer. If you confirm, this submission will be blank.",
         "submittedAt": "Submitted at ",
         "viewOnly": " · view only",
         "pastDeadline": "Past deadline",
@@ -1749,6 +1759,7 @@
         "restoredTheUnsavedVersionOn": "Restored the unsaved version on this device"
       },
       "StudentAssignmentDetailPage": {
+        "submissionClosed": "This assignment is no longer accepting submissions.",
         "practice": "Practice",
         "group": "Group",
         "individual": "Individual",
@@ -2267,6 +2278,9 @@
         "notAvailableYet": "Not available yet",
         "personalApi": "Personal API",
         "schoolApi": "School API",
+        "agent": "Agent",
+        "noAiTask": "No AI request",
+        "sourceUnavailable": "AI source unavailable",
         "run": "Run {versionNo} · {value}",
         "createdAt": "Created at ",
         "previousProposals": "Previous proposals",
@@ -2454,6 +2468,7 @@
         "close": "Close"
       },
       "MemberContributionPanel": {
+        "next": "Next",
         "memberScores": "Member scores",
         "groupScore": "Group score: ",
         "notGraded": "Not graded",
@@ -2595,6 +2610,8 @@
         "didNotCompleteTheAssigned": "Did not complete the assigned part or has no confirmed contribution."
       },
       "format": {
+        "assignmentOpen": "This assignment is still accepting submissions. You can grade and publish scores once submissions close.",
+        "assignmentReadOnly": "This assignment only allows viewing submissions.",
         "enterAReasonWhenAdding": "Enter a reason when adding or deducting points.",
         "theClassIsArchivedOr": "The class is archived or not open. You can only view grades; your edits are kept.",
         "theSubmissionHasChangedOpen": "The submission has changed. Open the current submission to check before continuing to grade; your edits are kept.",
@@ -2712,6 +2729,7 @@
   "groupdocs": {
     "components": {
       "groupDocNav": {
+        "backToClasses": "Back to classes",
         "assignmentParts": "Assignment parts"
       },
       "GroupProgressCard": {
@@ -2720,12 +2738,14 @@
         "sections": "Sections"
       },
       "OpenGroupWorkButton": {
+        "submissionReceipt": "Submission receipt",
         "submission": "Submission",
         "submittedLate": "Submitted late",
         "submitted": "Submitted",
         "openGroupDocument": "Open group document"
       },
       "SectionDialogs": {
+        "unfinishedSectionsOmitted": "Unfinished sections will be left out of the submission.",
         "theDataJustChangedPlease": "The data just changed, please reload.",
         "couldNotAssignTheSection": "Could not assign the section.",
         "assignSection": "Assign section",
@@ -2735,7 +2755,6 @@
         "deselectMember": "Deselect member",
         "assigningItToSomeoneElse": "Reassigning this section releases it from the previous holder and discards their unfinished draft.",
         "unclaimed": "Unclaimed",
-        "cannotSubmitYetBecauseSome": "Cannot submit yet because some sections are not done.",
         "couldNotSubmitPleaseTry": "Could not submit, please try again later.",
         "submitGroupDocument": "Submit group document?",
         "back": "Back",
@@ -2774,6 +2793,7 @@
       "status": {
         "notStarted": "Not started",
         "inProgress": "In progress",
+        "done": "Done",
         "unclaimed": "Unclaimed",
         "you": "You",
         "member": "Member"
@@ -2781,6 +2801,7 @@
     },
     "pages": {
       "GroupSectionEditorPage": {
+        "completeSection": "Complete section",
         "theDataJustChangedPlease": "The data just changed, please reload.",
         "youNoLongerHoldSection": "You no longer hold section {value} (it was released or assigned to someone else); unsaved changes were not kept.",
         "groupDocumentNotFound": "Group document not found.",
@@ -2804,6 +2825,7 @@
         "importDocxIntoSection": "Import DOCX into section “{title}”"
       },
       "GroupWorkspacePage": {
+        "reviewSection": "Review this section before submitting.",
         "groupDocumentNotFound": "Group document not found.",
         "couldNotLoadTheGroup": "Could not load the group document.",
         "assignment": "Assignment",
@@ -3861,6 +3883,8 @@
         "thisAttemptHasBeenSubmitted": "This attempt has been submitted.",
         "onlyStudentsTakeQuizPractice": "Only students take Quiz Practice.",
         "thisAttemptHasNoSuggested": "This attempt has no suggested deduction.",
+        "classArchived": "This class is archived. Quiz results are read-only.",
+        "answerInvalid": "Some selections are invalid. For single-choice questions, select only one option.",
         "theDeductionMustBeGreater": "The deduction must be greater than 0, not more than the original score, with at most 2 decimal places.",
         "min": "{minutes} min",
         "attemptsUnlimited": "{used} attempts · unlimited",
@@ -4180,6 +4204,26 @@
         "explanationOptional": "Explanation (optional)"
       },
       "QuestionImportDialog": {
+        "rowErrors": {
+          "type": "Choose MCQ_SINGLE or MCQ_MULTI as the question type.",
+          "difficulty": "Choose EASY, MEDIUM or HARD as the difficulty.",
+          "points": "Enter a score above 0 and at most 9,999.99, with up to two decimal places.",
+          "duplicateQuestion": "This question duplicates another question in the file or in the question bank.",
+          "stemRequired": "Enter the question text.",
+          "optionCount": "Enter 2–6 options.",
+          "optionIdInvalid": "An option identifier is invalid.",
+          "optionIdDuplicate": "Option identifiers must be unique.",
+          "optionEmpty": "Enter text for each option.",
+          "optionDuplicate": "Option text must be unique.",
+          "answerUnknown": "Each correct answer must refer to one of this question’s options.",
+          "answerCount": "Enter one correct answer for a single-answer question, or at least one for a multiple-answer question.",
+          "tagCount": "Use at most 10 tags.",
+          "tagLength": "Each tag can have at most 50 characters.",
+          "stemLength": "Question text can have at most 20,000 characters.",
+          "explanationLength": "The explanation can have at most 20,000 characters.",
+          "optionLength": "Each option can have at most 20,000 characters.",
+          "invalid": "Check the values in this row."
+        },
         "filesCanBeAtMost": "Files can be at most 5 MB.",
         "importQuestionsFromExcel": "Import questions from Excel",
         "import": "Import ",
@@ -4293,6 +4337,7 @@
     },
     "model": {
       "labels": {
+        "quizQuestionsLockedByAttempts": "This quiz already has attempts. Create a new version to change its questions.",
         "singleAnswer": "Single answer",
         "multipleAnswers": "Multiple answers",
         "easy": "Easy",
@@ -4445,6 +4490,7 @@
         "importedQuestionsAsDraft": "Imported {created} questions as Draft."
       },
       "QuizDetailPage": {
+        "addDrawRuleBeforePublishing": "Add at least one draw rule before publishing.",
         "theConfigurationIsInvalid": "The configuration is invalid.",
         "pointsPerQuestionMustBe": "Points per question must be greater than 0, with at most 2 decimal places.",
         "changesSaved": "Changes saved",
@@ -4786,6 +4832,12 @@
     },
     "ai": {
       "AiSourcePicker": {
+        "noPersonalKey": "No API key is saved for this provider",
+        "schoolApiOff": "The school API is not enabled",
+        "schoolQuotaMissing": "The school API has no quota configured",
+        "schoolApiNotAllowed": "You are not allowed to use the school API",
+        "quotaUsedUp": "Today's quota is used up",
+        "sourceUnavailable": "This source is not available right now",
         "couldNotLoadTheAi": "Could not load the AI source list, please try again later.",
         "chooseAiSource": "Choose AI source",
         "cancel": "Cancel",
@@ -4830,12 +4882,18 @@
     },
     "api": {
       "client": {
+        "networkRequestFailed": "Could not connect. Check your internet connection and try again.",
         "theSystemIsBusyPlease": "The system is busy, please try again later"
       },
       "messages": {
         "couldNotLoadDataPlease": "Could not load data. Please try again."
       },
       "errorMessages": {
+        "fileEmpty": "The file is empty. Choose a file with content.",
+        "fileCorrupt": "The file is damaged or unreadable. Check the file and try again.",
+        "submissionEmpty": "Complete a section with your work before submitting.",
+        "requiredDiagramsMissing": "The submission is missing required diagrams.",
+        "diagramEmpty": "A diagram in the submission is empty.",
         "notFound": "Not found or you do not have access.",
         "invalidRequest": "The request is not valid. Check the information and try again.",
         "settingDependency": "This setting depends on another one. Set the required setting before turning this on, and turn this off before clearing the setting it needs.",
@@ -5002,6 +5060,10 @@
         "editDiagram": "Edit diagram",
         "drawDiagram": "Draw diagram",
         "noDiagramYet": "No diagram yet",
+        "enlargeDiagram": "Enlarge diagram",
+        "holdSpaceToPan": "Hold Space and drag to move the diagram",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
         "emptyDocument": "Empty document."
       },
       "DocxImportDialog": {
@@ -5079,6 +5141,13 @@
         "erDiagram": "ER diagram",
         "componentDiagram": "Component diagram",
         "stateDiagram": "State diagram",
+        "contextDiagram": "Context diagram",
+        "dataFlowDiagram": "Data flow diagram (DFD)",
+        "contextClassDiagram": "Context class diagram (COMET)",
+        "communicationDiagram": "Communication diagram",
+        "swimlaneDiagram": "Swimlane diagram",
+        "packageDiagram": "Package diagram",
+        "deploymentDiagram": "Deployment diagram",
         "other": "Other",
         "paragraph": "Paragraph",
         "list": "List",
@@ -5182,6 +5251,8 @@
         "reloadPage": "Reload page"
       },
       "Pagination": {
+        "page": "Page {page}",
+        "nextPage": "Next page",
         "records": "records",
         "no": "No {itemLabel}",
         "showingOf": "Showing {value}–{value2} of {value3} {itemLabel}",

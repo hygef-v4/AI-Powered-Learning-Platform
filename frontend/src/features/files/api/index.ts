@@ -1,6 +1,7 @@
 import { fetchApi, refreshSession } from "@/shared/api/client";
 import { CSRF_HEADER, readCsrfToken } from "@/shared/api/csrf";
 import type { ArtifactPurpose, PurposePolicy, UploadResult } from "../model/purposes";
+import { checkFileSize } from "../model/purposes";
 import { msg } from "@/i18n/msg";
 import { describeApiProblem } from "@/shared/api/errorMessages";
 
@@ -40,6 +41,15 @@ export function uploadFile(file: File, purpose: ArtifactPurpose, onProgress: (pe
     xhr.send(form);
   });
   const promise = (async () => {
+    if (purpose === "DOCUMENT_IMAGE") {
+      if (file.size === 0) throw new Error(describeApiProblem({ status: 400, code: "FILE_EMPTY" }));
+      const policies = await getPolicies();
+      if (aborted) throw new Error(msg("files.api.index.cancelled"));
+      const policy = policies.find((item) => item.purpose === purpose);
+      if (!policy) throw new Error(msg("files.hooks.useFileUpload.couldNotLoadTheFile"));
+      const sizeError = checkFileSize(file, policy);
+      if (sizeError) throw new Error(sizeError);
+    }
     let xhr = await sendRequest();
     if (xhr.status === 401) {
       const outcome = await refreshSession();

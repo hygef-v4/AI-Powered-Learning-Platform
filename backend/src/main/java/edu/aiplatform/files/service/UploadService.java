@@ -95,9 +95,15 @@ public class UploadService {
             if (copy.tooLarge()) {
                 throw createTooLargeError(actor, purpose, limits);
             }
+            if ((purpose == ArtifactPurpose.MATERIAL || purpose == ArtifactPurpose.DOCUMENT_IMAGE) && copy.bytes() == 0) {
+                throw ApiException.createBadRequest("FILE_EMPTY", "Tệp rỗng. Hãy chọn tệp có nội dung.");
+            }
             Optional<FileType> type = inspector.detect(temp, name);
             if (type.isEmpty() || !limits.allowedTypes().contains(type.get())) {
                 throw ApiException.createUnsupportedMediaType("FILE_TYPE_NOT_ALLOWED", "Loại tệp không được phép");
+            }
+            if (!inspector.isIntact(temp, type.get())) {
+                throw ApiException.createBadRequest("FILE_CORRUPT", "Tệp bị hỏng hoặc không đọc được. Hãy kiểm tra lại tệp.");
             }
             if (!storage.isAvailable()) {
                 throw ApiException.createUnavailable("STORAGE_UNAVAILABLE", "Lưu trữ tệp tạm thời không khả dụng");
@@ -130,6 +136,9 @@ public class UploadService {
             Optional<FileType> type = inspector.detect(temp, name);
             if (type.isEmpty() || !limits.allowedTypes().contains(type.get())) {
                 throw ApiException.createUnsupportedMediaType("FILE_TYPE_NOT_ALLOWED", "Loại tệp không được phép");
+            }
+            if (!inspector.isIntact(temp, type.get())) {
+                throw ApiException.createBadRequest("FILE_CORRUPT", "Tệp bị hỏng hoặc không đọc được. Hãy kiểm tra lại tệp.");
             }
             return type.get().readMediaType();
         } catch (IOException e) {

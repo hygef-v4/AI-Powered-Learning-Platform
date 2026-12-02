@@ -1,4 +1,4 @@
-import type { DiagramType } from "./types";
+import type { DiagramTemplate, DiagramType } from "./types";
 
 /**
  * Mẫu sơ đồ chèn từ thanh công cụ (yêu cầu 2026-11-27): mỗi mẫu là vài hình UML tối thiểu. Một mô tả hình sinh ra cả XML
@@ -6,7 +6,10 @@ import type { DiagramType } from "./types";
  * ảnh xem trước được Draw.io xuất lại.
  */
 type Shape =
-  | { kind: "rect" | "round" | "ellipse" | "diamond" | "component"; id: string; x: number; y: number; w: number; h: number; label: string }
+  | { kind: "rect" | "round" | "ellipse" | "diamond" | "component" | "store" | "node" | "package"; id: string; x: number; y: number; w: number; h: number; label: string;
+      /** Hình nằm trong hình khác (vd. bước trong làn bơi): Draw.io kéo hình cha thì hình con đi theo. */
+      parent?: string }
+  | { kind: "lane"; id: string; x: number; y: number; w: number; h: number; label: string }
   | { kind: "actor"; id: string; x: number; y: number; w: number; h: number; label: string }
   | { kind: "start" | "end"; id: string; x: number; y: number; w: number; h: number }
   | { kind: "frame"; id: string; x: number; y: number; w: number; h: number; label: string }
@@ -17,13 +20,14 @@ type Shape =
 type Edge = { id: string; source: string; target: string; points: [number, number, number, number]; label?: string; dashed?: boolean;
   arrow?: "open" | "block" | "none" };
 
-type Template = { width: number; height: number; shapes: Shape[]; edges: Edge[] };
+/** {@code diagramType}: loại lưu khi chèn; mẫu thêm không có loại riêng thì lưu OTHER, loại thật đọc từ đề và rubric. */
+type Template = { width: number; height: number; shapes: Shape[]; edges: Edge[]; diagramType?: DiagramType };
 
 const STROKE = "#1f2937";
 const FILL = "#ffffff";
 const FONT = "font-family=\"Helvetica, Arial, sans-serif\" font-size=\"12\" fill=\"#111827\"";
 
-const TEMPLATES: Record<Exclude<DiagramType, "OTHER">, Template> = {
+const TEMPLATES: Record<DiagramTemplate, Template> = {
   USE_CASE: {
     width: 440, height: 220,
     shapes: [
@@ -106,9 +110,86 @@ const TEMPLATES: Record<Exclude<DiagramType, "OTHER">, Template> = {
       { id: "e3", source: "st2", target: "f", points: [380, 45, 420, 45], arrow: "open" },
     ],
   },
+  // Context diagram kiểu Wiegers: cả hệ thống là một hình tròn, thực thể ngoài là hình chữ nhật, luồng có nhãn.
+  CONTEXT: {
+    width: 460, height: 160, diagramType: "OTHER",
+    shapes: [
+      { kind: "rect", id: "ext1", x: 10, y: 55, w: 110, h: 50, label: "External entity" },
+      { kind: "ellipse", id: "sys", x: 175, y: 30, w: 110, h: 100, label: "System" },
+      { kind: "rect", id: "ext2", x: 340, y: 55, w: 110, h: 50, label: "External system" },
+    ],
+    edges: [
+      { id: "f1", source: "ext1", target: "sys", points: [120, 70, 177, 70], label: "request", arrow: "block" },
+      { id: "f2", source: "sys", target: "ext1", points: [177, 95, 120, 95], label: "result", arrow: "block" },
+      { id: "f3", source: "sys", target: "ext2", points: [283, 80, 340, 80], label: "data", arrow: "block" },
+    ],
+  },
+  DFD: {
+    width: 460, height: 230, diagramType: "OTHER",
+    shapes: [
+      { kind: "rect", id: "ext", x: 10, y: 40, w: 110, h: 50, label: "External entity" },
+      { kind: "ellipse", id: "p1", x: 175, y: 30, w: 110, h: 70, label: "1.0 Process" },
+      { kind: "ellipse", id: "p2", x: 175, y: 150, w: 110, h: 70, label: "2.0 Process" },
+      { kind: "store", id: "d1", x: 330, y: 105, w: 120, h: 30, label: "D1 Data store" },
+    ],
+    edges: [
+      { id: "f1", source: "ext", target: "p1", points: [120, 65, 175, 65], label: "input", arrow: "block" },
+      { id: "f2", source: "p1", target: "d1", points: [280, 80, 330, 115], label: "record", arrow: "block" },
+      { id: "f3", source: "d1", target: "p2", points: [330, 125, 280, 170], label: "record", arrow: "block" },
+    ],
+  },
+  // Context class diagram của COMET: lớp «system» và lớp ngoài có stereotype, association có bội số.
+  CONTEXT_CLASS: {
+    width: 460, height: 110, diagramType: "CLASS",
+    shapes: [
+      { kind: "classBox", id: "ext", x: 10, y: 20, w: 170, h: 60, label: "«external user» User", attributes: [], operations: [] },
+      { kind: "classBox", id: "sys", x: 280, y: 20, w: 170, h: 60, label: "«system» System", attributes: [], operations: [] },
+    ],
+    edges: [{ id: "a1", source: "ext", target: "sys", points: [180, 50, 280, 50], label: "uses", arrow: "none" }],
+  },
+  COMMUNICATION: {
+    width: 460, height: 110, diagramType: "OTHER",
+    shapes: [
+      { kind: "rect", id: "o1", x: 10, y: 30, w: 130, h: 50, label: ": ObjectA" },
+      { kind: "rect", id: "o2", x: 320, y: 30, w: 130, h: 50, label: ": ObjectB" },
+    ],
+    edges: [{ id: "l1", source: "o1", target: "o2", points: [140, 55, 320, 55], label: "1: request() →", arrow: "none" }],
+  },
+  // Swimlane kiểu Wiegers: mỗi làn một vai trò, bước nằm trong làn của bên thực hiện.
+  SWIMLANE: {
+    width: 460, height: 200, diagramType: "OTHER",
+    shapes: [
+      { kind: "lane", id: "lane1", x: 10, y: 10, w: 440, h: 90, label: "Role A" },
+      { kind: "lane", id: "lane2", x: 10, y: 100, w: 440, h: 90, label: "Role B" },
+      { kind: "round", id: "s1", x: 70, y: 35, w: 120, h: 40, label: "Step 1", parent: "lane1" },
+      { kind: "round", id: "s2", x: 270, y: 125, w: 120, h: 40, label: "Step 2", parent: "lane2" },
+    ],
+    edges: [{ id: "e1", source: "s1", target: "s2", points: [190, 55, 270, 145], arrow: "open" }],
+  },
+  PACKAGE: {
+    width: 440, height: 110, diagramType: "OTHER",
+    shapes: [
+      { kind: "package", id: "p1", x: 10, y: 20, w: 150, h: 70, label: "Package A" },
+      { kind: "package", id: "p2", x: 280, y: 20, w: 150, h: 70, label: "Package B" },
+    ],
+    edges: [{ id: "d1", source: "p1", target: "p2", points: [160, 60, 280, 60], label: "«import»", dashed: true, arrow: "open" }],
+  },
+  DEPLOYMENT: {
+    width: 440, height: 110, diagramType: "OTHER",
+    shapes: [
+      { kind: "node", id: "n1", x: 10, y: 20, w: 150, h: 70, label: "«device» Client" },
+      { kind: "node", id: "n2", x: 280, y: 20, w: 150, h: 70, label: "«server» Server" },
+    ],
+    edges: [{ id: "c1", source: "n1", target: "n2", points: [160, 60, 280, 60], label: "«HTTPS»", arrow: "none" }],
+  },
 };
 
-export const DIAGRAM_TEMPLATE_TYPES = Object.keys(TEMPLATES) as Exclude<DiagramType, "OTHER">[];
+export const DIAGRAM_TEMPLATE_TYPES = Object.keys(TEMPLATES) as DiagramTemplate[];
+
+/** Loại sơ đồ lưu cùng khung khi chèn mẫu. */
+export function resolveTemplateDiagramType(type: DiagramTemplate): DiagramType {
+  return TEMPLATES[type].diagramType ?? (type as DiagramType);
+}
 
 const escapeXml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -117,16 +198,20 @@ function cell(id: string, value: string, style: string, x: number, y: number, w:
     + `<mxGeometry x="${x}" y="${y}" width="${w}" height="${h}" as="geometry"/></mxCell>`;
 }
 
-function shapeXml(shape: Shape): string {
+function shapeXml(shape: Shape, parent = "1"): string {
   const { id, x, y, w, h } = shape;
   switch (shape.kind) {
-    case "rect": return cell(id, shape.label, "rounded=0;whiteSpace=wrap;html=1;", x, y, w, h);
-    case "round": return cell(id, shape.label, "rounded=1;whiteSpace=wrap;html=1;arcSize=30;", x, y, w, h);
-    case "ellipse": return cell(id, shape.label, "ellipse;whiteSpace=wrap;html=1;", x, y, w, h);
-    case "diamond": return cell(id, shape.label, "rhombus;whiteSpace=wrap;html=1;", x, y, w, h);
-    case "component": return cell(id, shape.label, "shape=component;align=left;spacingLeft=36;whiteSpace=wrap;html=1;", x, y, w, h);
+    case "rect": return cell(id, shape.label, "rounded=0;whiteSpace=wrap;html=1;", x, y, w, h, parent);
+    case "round": return cell(id, shape.label, "rounded=1;whiteSpace=wrap;html=1;arcSize=30;", x, y, w, h, parent);
+    case "ellipse": return cell(id, shape.label, "ellipse;whiteSpace=wrap;html=1;", x, y, w, h, parent);
+    case "diamond": return cell(id, shape.label, "rhombus;whiteSpace=wrap;html=1;", x, y, w, h, parent);
+    case "component": return cell(id, shape.label, "shape=component;align=left;spacingLeft=36;whiteSpace=wrap;html=1;", x, y, w, h, parent);
     case "actor": return cell(id, shape.label, "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;", x, y, w, h);
     case "frame": return cell(id, shape.label, "rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;fontStyle=1;", x, y, w, h);
+    case "store": return cell(id, shape.label, "shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=none;", x, y, w, h, parent);
+    case "node": return cell(id, shape.label, "shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;size=10;", x, y, w, h, parent);
+    case "package": return cell(id, shape.label, "shape=folder;fontStyle=1;spacingTop=10;tabWidth=50;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;", x, y, w, h, parent);
+    case "lane": return cell(id, shape.label, "swimlane;horizontal=0;whiteSpace=wrap;html=1;startSize=30;fillColor=none;", x, y, w, h);
     case "start": return cell(id, "", "ellipse;fillColor=#000000;strokeColor=#000000;html=1;", x, y, w, h);
     case "end": return cell(id, "", "ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;", x, y, w, h);
     case "lifeline": return cell(id, shape.label, "shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;size=40;", x, y, w, h);
@@ -155,9 +240,14 @@ function edgeXml(edge: Edge): string {
 }
 
 /** XML Draw.io của mẫu (mxfile không nén). */
-export function buildTemplateXml(type: Exclude<DiagramType, "OTHER">): string {
+export function buildTemplateXml(type: DiagramTemplate): string {
   const template = TEMPLATES[type];
-  const cells = [...template.shapes.map(shapeXml), ...template.edges.map(edgeXml)].join("");
+  const byId = new Map(template.shapes.map((shape) => [shape.id, shape]));
+  // Toạ độ trong mẫu là toạ độ trang (dùng cho SVG); hình con trong Draw.io tính theo hình cha.
+  const cells = [...template.shapes.map((shape) => {
+    const owner = "parent" in shape && shape.parent ? byId.get(shape.parent) : undefined;
+    return owner ? shapeXml({ ...shape, x: shape.x - owner.x, y: shape.y - owner.y }, owner.id) : shapeXml(shape);
+  }), ...template.edges.map(edgeXml)].join("");
   return `<mxfile><diagram id="page-1" name="Trang 1"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells}</root></mxGraphModel></diagram></mxfile>`;
 }
 
@@ -186,6 +276,15 @@ function shapeSvg(shape: Shape): string {
         + text(cx, y + h + 12, shape.label);
     }
     case "frame": return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${STROKE}"/>${text(cx, y + 14, shape.label, "middle", "bold")}`;
+    case "store": return `<path d="M${x} ${y} H${x + w} M${x} ${y + h} H${x + w}" fill="none" stroke="${STROKE}"/>${text(cx, cy, shape.label)}`;
+    case "node": return `<rect x="${x}" y="${y + 10}" width="${w - 10}" height="${h - 10}" ${box}/>`
+      + `<path d="M${x} ${y + 10} L${x + 10} ${y} H${x + w} V${y + h - 10} L${x + w - 10} ${y + h} M${x + w - 10} ${y + 10} L${x + w} ${y}" fill="none" stroke="${STROKE}"/>`
+      + text(x + (w - 10) / 2, cy + 5, shape.label);
+    case "package": return `<rect x="${x}" y="${y}" width="50" height="14" ${box}/><rect x="${x}" y="${y + 14}" width="${w}" height="${h - 14}" ${box}/>`
+      + text(cx, cy + 7, shape.label, "middle", "bold");
+    case "lane": return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${STROKE}"/>`
+      + `<line x1="${x + 30}" y1="${y}" x2="${x + 30}" y2="${y + h}" stroke="${STROKE}"/>`
+      + `<text x="${x + 15}" y="${cy}" text-anchor="middle" dominant-baseline="middle" font-weight="bold" transform="rotate(-90 ${x + 15} ${cy})" ${FONT}>${escapeXml(shape.label)}</text>`;
     case "start": return `<circle cx="${cx}" cy="${cy}" r="${w / 2}" fill="#000000"/>`;
     case "end": return `<circle cx="${cx}" cy="${cy}" r="${w / 2}" fill="${FILL}" stroke="#000000"/><circle cx="${cx}" cy="${cy}" r="${w / 2 - 5}" fill="#000000"/>`;
     case "lifeline": return `<rect x="${x}" y="${y}" width="${w}" height="40" ${box}/>${text(cx, y + 20, shape.label)}`
@@ -215,7 +314,7 @@ function edgeSvg(edge: Edge): string {
 }
 
 /** SVG xem trước của mẫu, cùng bố cục với XML. */
-export function buildTemplateSvg(type: Exclude<DiagramType, "OTHER">): string {
+export function buildTemplateSvg(type: DiagramTemplate): string {
   const template = TEMPLATES[type];
   const defs = `<defs><marker id="arrow-open" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">`
     + `<path d="M0 0 L9 5 L0 10" fill="none" stroke="${STROKE}"/></marker>`
@@ -230,7 +329,7 @@ export function buildTemplateSvg(type: Exclude<DiagramType, "OTHER">): string {
  * Ảnh PNG của mẫu (yêu cầu 2026-11-27: tải DOCX ra đúng hình sơ đồ ngay cả khi chưa mở Draw.io), vẽ SVG xem trước lên
  * canvas ở tỉ lệ 2x. SVG của mẫu không có foreignObject nên canvas không bị khóa; trình duyệt không vẽ được thì null.
  */
-export async function buildTemplatePng(type: Exclude<DiagramType, "OTHER">): Promise<string | null> {
+export async function buildTemplatePng(type: DiagramTemplate): Promise<string | null> {
   if (typeof document === "undefined" || typeof Image === "undefined") return null;
   const template = TEMPLATES[type];
   const scale = 2;

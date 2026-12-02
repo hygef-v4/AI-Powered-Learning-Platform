@@ -75,6 +75,25 @@ class AssignmentAiRevisionTest {
     }
 
     @Test
+    void revisionPromptKeepsTotalPointsNotationAndRequiredDiagramQuestions() {
+        // Sửa đề không được làm lệch tổng điểm hay xoá câu vẽ sơ đồ bắt buộc (2026-12-01).
+        Assignment a = f.put(AssignmentScope.CLASS, AssignmentStatus.DRAFT, vietnameseSkeleton(), true);
+        Assignment withDiagrams = new Assignment(a.id(), a.scope(), a.classId(), a.subjectId(), null,
+                edu.aiplatform.assignments.model.AssignmentOrigin.MANUAL, 1,
+                edu.aiplatform.assignments.contract.SubmissionMode.INDIVIDUAL, true,
+                edu.aiplatform.assignments.contract.GradingMode.GRADED, a.title(), a.instructions(), a.skeleton(),
+                a.parts(), java.util.Map.of(edu.aiplatform.assignments.contract.DiagramType.STATE, 1), List.of(), false,
+                null, AssignmentStatus.DRAFT, null, null, null, null, null, a.createdBy(), a.createdAt(), a.updatedAt(), 0);
+        var snapshot = AssignmentDraftRevision.snapshot(withDiagrams, f.rubricsOf(a.id()));
+
+        var prompt = AssignmentDraftRevision.buildPrompt(withDiagrams, "Thêm một câu", snapshot.document());
+
+        assertThat(prompt.system()).contains("Keep the assessment's total points", "steps of 0.1",
+                "never remove the only question asking for a type listed in requiredDiagramCounts");
+        assertThat(prompt.user()).contains("requiredDiagramCounts={STATE=1}");
+    }
+
+    @Test
     void revisionPromptKeepsTheTemplateApartFromReferenceMaterials() {
         Assignment a = f.put(AssignmentScope.CLASS, AssignmentStatus.DRAFT, vietnameseSkeleton(), true);
         var snapshot = AssignmentDraftRevision.snapshot(a, f.rubricsOf(a.id()));

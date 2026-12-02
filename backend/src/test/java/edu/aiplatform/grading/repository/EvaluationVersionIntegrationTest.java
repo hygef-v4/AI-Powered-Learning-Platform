@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.aiplatform.grading.model.Evaluation;
+import edu.aiplatform.grading.model.EvaluationKind;
+import edu.aiplatform.grading.model.EvaluationStatus;
 import edu.aiplatform.grading.model.GradingFeedback;
 import edu.aiplatform.grading.model.GradingProposal;
 import edu.aiplatform.shared.error.ApiException;
@@ -114,6 +116,35 @@ class EvaluationVersionIntegrationTest {
         var e = Evaluation.createPendingEvaluation(attempt, assignment, course, account, "hash",
                 BigDecimal.TEN, "[]", NOW);
         return transactionTemplate.execute(status -> evaluationRepository.saveEvaluation(e));
+    }
+
+    @Test
+    void publishedMemberReceiptIsScopedToTheClassAssignmentAndStudent() {
+        Evaluation attempt = seed();
+        Evaluation published = Evaluation.createPendingEvaluation(null, attempt.assignmentId, attempt.classId,
+                attempt.accountId, "graded-receipt", BigDecimal.TEN, "[]", NOW);
+        published.kind = EvaluationKind.MEMBER;
+        published.groupDocumentId = UUID.randomUUID();
+        published.state = EvaluationStatus.PUBLISHED;
+        published.publishedAt = NOW;
+        published.score = BigDecimal.TEN;
+        Evaluation pending = Evaluation.createPendingEvaluation(null, attempt.assignmentId, attempt.classId,
+                attempt.accountId, "new-group-receipt", BigDecimal.TEN, "[]", NOW.plusSeconds(1));
+        pending.kind = EvaluationKind.MEMBER;
+        pending.groupDocumentId = UUID.randomUUID();
+        transactionTemplate.executeWithoutResult(status -> {
+            evaluationRepository.saveEvaluation(published);
+            evaluationRepository.saveEvaluation(pending);
+        });
+
+        assertThat(evaluationRepository.findPublishedMemberReceipt(attempt.classId, attempt.assignmentId,
+                attempt.accountId)).contains("graded-receipt");
+        assertThat(evaluationRepository.findPublishedMemberReceipt(attempt.classId, attempt.assignmentId,
+                UUID.randomUUID())).isEmpty();
+        assertThat(evaluationRepository.findPublishedMemberReceipt(UUID.randomUUID(), attempt.assignmentId,
+                attempt.accountId)).isEmpty();
+        assertThat(evaluationRepository.findPublishedMemberReceipt(attempt.classId, UUID.randomUUID(),
+                attempt.accountId)).isEmpty();
     }
 
     Evaluation read(UUID id) {

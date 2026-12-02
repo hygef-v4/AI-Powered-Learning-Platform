@@ -34,6 +34,8 @@ class McpAgentWorkflowToolsTest {
         assertThat(result.error()).isFalse();
         assertThat(instructions).isEqualTo(canonical).contains("get_my_capabilities","reviewUrl");
         assertThat(instructions).contains(kind.equals("AUTHOR_ASSIGNMENT")?"grouped clarification":"snapshotFingerprint");
+        // Agent soạn đề khớp sơ đồ bắt buộc và ký pháp; agent chấm đọc bản tóm tắt sơ đồ như web (2026-12-01).
+        assertThat(instructions).contains(kind.equals("AUTHOR_ASSIGNMENT")?"requiredDiagrams":"content.summary");
         assertThat(content.get("version")).isEqualTo(McpFingerprint.of(json,instructions))
                 .isNotEqualTo(McpFingerprint.of(json,instructions+"\nChanged policy"));
         assertThat(provider.call(teacher,"read_agent_workflow",Map.of("workflow",kind))).isEqualTo(result);

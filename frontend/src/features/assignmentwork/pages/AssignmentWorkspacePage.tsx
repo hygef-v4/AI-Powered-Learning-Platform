@@ -40,6 +40,13 @@ export function mergeSaved(local: DocumentModel, saved: DocumentModel): Document
   };
 }
 
+function serializeDraftBlocks(blocks: DocumentBlock[]): string {
+  return JSON.stringify(blocks, (_key, value: unknown) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, Reflect.get(value, key)]))
+      : value);
+}
+
 /** Lý do dừng tự lưu: lệch phiên bản, lượt đã đóng (chờ tải lại); bài không hợp lệ (chờ người học sửa). */
 type Halt = "conflict" | "closed" | "invalid" | null;
 
@@ -62,7 +69,8 @@ export function AssignmentWorkspacePage({ attemptId }: { attemptId: string }) {
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [banner, setBanner] = useState<{ tone: "danger" | "warning"; text: string; reload?: boolean } | null>(null);
   const [issues, setIssues] = useState<ValidationIssue[]>([]);
-  /** Kiểm nộp của bản đã lưu do server trả (biết bản đề gốc); null khi chưa có, lúc đó tự kiểm sơ bộ. */
+  const [isEmptySubmission, setIsEmptySubmission] = useState(false);
+  const emptySubmission = useRef(false);
   const [dialog, setDialog] = useState<"submit" | "docx" | null>(null);
   /** Nhập DOCX là một bước trong lịch sử của trình soạn: Ctrl+Z quay về bản trước khi nhập, Ctrl+Y nhập lại. */
   const [importEdit, setImportEdit] = useState<{ id: number; before: DocumentModel } | null>(null);
@@ -113,27 +121,40 @@ export function AssignmentWorkspacePage({ attemptId }: { attemptId: string }) {
       return workApi.attempt(attemptId, controller.signal);
     }).then((value) => {
       if (controller.signal.aborted) return;
+      version.current = value.contentVersion;
+      halt.current = null;
       let recovered: DocumentModel | null = null;
       try {
         storedDraft.current = sessionStorage.getItem(draftKey);
         const draft = JSON.parse(storedDraft.current ?? "null") as {
           contentVersion: number; content: DocumentModel;
         } | null;
-        // The unsaved draft extends this exact server version; a newer server save takes precedence.
-        if (value.editable && value.status === "IN_PROGRESS"
-          && draft?.contentVersion === value.contentVersion && Array.isArray(draft.content?.blocks)) {
+        if (value.editable && value.status === "IN_PROGRESS" && draft
+          && Number.isSafeInteger(draft.contentVersion) && draft.contentVersion <= value.contentVersion
+          && Array.isArray(draft.content?.blocks)
+          // A departure save can reach the server even when the page closes before receiving its response.
+          && (draft.contentVersion === value.contentVersion
+            || serializeDraftBlocks(draft.content.blocks) !== serializeDraftBlocks(value.content.blocks))) {
           recovered = draft.content;
+          version.current = draft.contentVersion;
+          if (draft.contentVersion < value.contentVersion) halt.current = "conflict";
         } else {
           sessionStorage.removeItem(draftKey);
+          storedDraft.current = null;
         }
       } catch { /* An unreadable draft must not prevent opening the server copy. */ }
       setAttempt(value);
       setContent(recovered ?? value.content);
       setDirty(!!recovered);
       latest.current = { content: recovered ?? value.content, dirty: !!recovered };
-      if (recovered) setBanner({ tone: "warning", text: msg("assignmentwork.pages.AssignmentWorkspacePage.restoredTheUnsavedVersionOn") });
+      if (halt.current === "conflict") {
+        setBanner({ tone: "warning", reload: true, text: msg("assignmentwork.pages.AssignmentWorkspacePage.theWorkIsOpenElsewhere") });
+      } else if (recovered) {
+        setBanner({ tone: "warning", text: msg("assignmentwork.pages.AssignmentWorkspacePage.restoredTheUnsavedVersionOn") });
+      }
       setSavedAt(value.lastSavedAt);
-      version.current = value.contentVersion;
+      emptySubmission.current = value.submitIssues?.some((issue) => issue.code === "SUBMISSION_EMPTY") ?? false;
+      setIsEmptySubmission(emptySubmission.current);
       setOffset(new Date(value.serverTime).getTime() - Date.now());
     }, (error) => { if (!controller.signal.aborted) setLoadError(error); });
     return () => controller.abort();
@@ -158,6 +179,8 @@ export function AssignmentWorkspacePage({ attemptId }: { attemptId: string }) {
         const saved = await workApi.save(attemptId, version.current, body, small);
         version.current = saved.contentVersion;
         setSavedAt(saved.lastSavedAt);
+        emptySubmission.current = saved.submitIssues?.some((issue) => issue.code === "SUBMISSION_EMPTY") ?? false;
+        setIsEmptySubmission(emptySubmission.current);
         if (edits.current === startEdits) {
           setContent(saved.content);
           setDirty(false);
@@ -179,6 +202,7 @@ export function AssignmentWorkspacePage({ attemptId }: { attemptId: string }) {
         const transient = !(error instanceof ApiError) || error.problem.status >= 500;
         if (code === "CONTENT_VERSION_CONFLICT") {
           halt.current = "conflict";
+          persistDraft(true);
           setBanner({ tone: "warning", reload: true, text: msg("assignmentwork.pages.AssignmentWorkspacePage.theWorkIsOpenElsewhere") });
         } else if (code === "DEADLINE_PASSED" || code === "ATTEMPT_SUBMITTED") {
           halt.current = "closed";
@@ -237,10 +261,18 @@ export function AssignmentWorkspacePage({ attemptId }: { attemptId: string }) {
 
   // Sidebar mục lục của bài, như trang soạn của giảng viên; lối về trang bài tập.
   useEffect(() => {
+    if (loadError) {
+      publishOutline({
+        backHref: "/my-assignments",
+        backLabel: msg("assignmentwork.register.assignment"),
+        entries: null,
+      });
+      return;
+    }
     if (!attempt) return;
     const backHref = `/my-assignments/${encodeURIComponent(attempt.assignmentId)}?classId=${encodeURIComponent(attempt.classId)}`;
     publishOutline({ assignmentId: attempt.assignmentId, backHref, backLabel: msg("assignmentwork.pages.AssignmentWorkspacePage.assignment"), entries: buildOutline(content.blocks) });
-  }, [attempt, content.blocks]);
+  }, [attempt, attemptId, content.blocks, loadError]);
   useEffect(() => () => publishOutline(null), []);
 
   function edit(next: DocumentModel) {
@@ -299,7 +331,16 @@ export function AssignmentWorkspacePage({ attemptId }: { attemptId: string }) {
           )}
         </>} />
 
-      {banner && <Alert tone={banner.tone} role="alert" action={banner.reload ? <Button size="sm" onClick={() => window.location.reload()}>{msg("assignmentwork.pages.AssignmentWorkspacePage.reload")}</Button> : undefined}>
+      {banner && <Alert tone={banner.tone} role="alert" action={banner.reload ? <Button size="sm" onClick={() => {
+        try {
+          sessionStorage.removeItem(draftKey);
+        } catch (error) {
+          showErrorToast(describeError(error));
+          return;
+        }
+        latest.current.dirty = false;
+        window.location.reload();
+      }}>{msg("assignmentwork.pages.AssignmentWorkspacePage.discardAndLoadLatest")}</Button> : undefined}>
         {banner.text}
         {issues.length > 0 && <ul className="mt-1 list-disc pl-4">{issues.slice(0, 8).map((issue, i) => <li key={i}>{issue.message}</li>)}</ul>}
       </Alert>}
@@ -318,14 +359,16 @@ export function AssignmentWorkspacePage({ attemptId }: { attemptId: string }) {
         viewSlot={viewSlot} />
 
       {dialog === "submit" && (
-        <SubmitDialog onClose={() => setDialog(null)}
-          onSubmit={async () => {
+        <SubmitDialog onClose={() => setDialog(null)} warnEmpty={!dirty && isEmptySubmission}
+          onSubmit={async (warnedAboutEmpty) => {
             if (!(await save())) throw new Error(msg("assignmentwork.pages.AssignmentWorkspacePage.workNotSaved"));
+            if (emptySubmission.current && !warnedAboutEmpty) return false;
             await workApi.submit(attempt.attemptId, version.current);
             const target = attempt.classId
               ? `/my-assignments/${encodeURIComponent(attempt.assignmentId)}?classId=${encodeURIComponent(attempt.classId)}`
               : `/my-assignments/${encodeURIComponent(attempt.assignmentId)}`;
             router.push(target);
+            return true;
           }} />
       )}
       {dialog === "docx" && (
@@ -355,9 +398,10 @@ export function AssignmentWorkspacePage({ attemptId }: { attemptId: string }) {
   );
 }
 
-function SubmitDialog({ onClose, onSubmit }: {
+function SubmitDialog({ onClose, onSubmit, warnEmpty }: {
   onClose: () => void;
-  onSubmit: () => Promise<void>;
+  onSubmit: (warnedAboutEmpty: boolean) => Promise<boolean>;
+  warnEmpty: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -368,13 +412,14 @@ function SubmitDialog({ onClose, onSubmit }: {
           setBusy(true);
           setMessage(null);
           try {
-            await onSubmit();
+            if (!(await onSubmit(warnEmpty))) setBusy(false);
           } catch (error) {
             setMessage(describeError(error));
             setBusy(false);
           }
         }}>{msg("assignmentwork.pages.AssignmentWorkspacePage.submit")}</Button>
       </>}>
+      {warnEmpty && <Alert tone="warning" role="alert">{msg("assignmentwork.pages.AssignmentWorkspacePage.emptySubmission")}</Alert>}
       {message && <Alert tone="danger" role="alert">{message}</Alert>}
     </Dialog>
   );

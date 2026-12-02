@@ -39,3 +39,12 @@ it("keeps version conflict visible after reloading a newer info editor",async()=
  fireEvent.click(screen.getByTestId("class-info-save"));
  await waitFor(()=>expect(fetch).toHaveBeenCalledWith("/api/v1/manager/classes/c",expect.objectContaining({method:"PATCH",body:JSON.stringify({name:"Original",description:"Second edit",startsOn:"2027-01-10",version:2})})));
 });
+
+it("shows the student class access error with a link back to My Classes", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ code: "CLASS_NOT_FOUND" }, { status: 404 })));
+  render(<ClassDetailRoute scope="me" id="missing" />);
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Không tìm thấy lớp hoặc bạn không có quyền truy cập.");
+  expect(screen.getByRole("link", { name: "Về lớp của tôi" })).toHaveAttribute("href", "/classes");
+  expect(screen.queryByRole("button", { name: "Tải lại trang" })).not.toBeInTheDocument();
+});

@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { studentAssignmentFeedback } from "@/features/assignmentwork/slots";
 import { GroupProgressCard } from "@/features/groupdocs/components/GroupProgressCard";
+import { StudentPublishedFeedback } from "@/features/grading/components/StudentPublishedFeedback";
 import { OpenGroupWorkButton } from "@/features/groupdocs/components/OpenGroupWorkButton";
 import type { SectionView, WorkspaceView } from "@/features/groupdocs/model/types";
 
@@ -62,4 +63,37 @@ it("thẻ Làm bài: dòng bản nộp của nhóm và nút mở tài liệu nh�
 
   expect(await screen.findByRole("link", { name: "Mở tài liệu nhóm" })).toHaveAttribute("href", "/group-docs/doc1");
   expect(within(screen.getByRole("list", { name: "Bài nộp" })).getByText("Nộp trễ")).toBeInTheDocument();
+});
+
+it("shows the former member's receipt and published result without linking the group document", async () => {
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.endsWith("/my-group-doc")) return Promise.resolve(Response.json({ code: "GROUP_NONE" }, { status: 404 }));
+    if (url.includes("/me/grades?")) return Promise.resolve(Response.json([{
+      assignmentId: "as1", score: 9, maxScore: 10, feedback: "Nhận xét của giảng viên",
+      contributionReason: "Đã hoàn thành mục được giao",
+    }]));
+    return Promise.resolve(Response.json([]));
+  }));
+  studentAssignmentFeedback.register({ key: "test-result", order: 1, component: StudentPublishedFeedback });
+  const props = { assignmentId: "as1", classId: "c1", publishedGroupReceipt: "sha256:earlier" };
+  render(<><GroupProgressCard {...props} /><OpenGroupWorkButton {...props} /></>);
+  expect(await screen.findByText("Nhận xét của giảng viên")).toBeInTheDocument();
+  expect(screen.getByText("9")).toBeInTheDocument();
+  expect(screen.getByText("Đã hoàn thành mục được giao")).toBeInTheDocument();
+  expect(screen.getByText("sha256:earlier")).toBeInTheDocument();
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
+});
+
+it("a student moved to a new group that has not submitted still sees the earlier published result", async () => {
+  const Result = vi.fn(() => <p>Kết quả đã công bố</p>);
+  studentAssignmentFeedback.register({ key: "test-result-moved", order: 1, component: Result });
+  const body = view();
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => String(input).endsWith("/my-group-doc")
+    ? Promise.resolve(Response.json(body))
+    : Promise.resolve(Response.json([]))));
+  render(<GroupProgressCard assignmentId="as1" classId="c1" publishedGroupReceipt="sha256:earlier" />);
+
+  expect(await screen.findByText("Mục xong")).toBeInTheDocument();
+  expect(screen.getByText("Kết quả đã công bố")).toBeInTheDocument();
 });

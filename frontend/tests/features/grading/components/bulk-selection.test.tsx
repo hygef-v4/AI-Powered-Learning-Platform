@@ -20,10 +20,10 @@ afterEach(cleanup);
 it("keeps submitted work readable but prevents batch grading before reception closes", async () => {
   mocks.listSubmissions.mockImplementation((_c, _a, _status, page) => Promise.resolve({
     rows: rows.slice((page - 1) * 20, page * 20), total: rows.length, editable: page !== 1,
-    readOnlyReason: page === 1 ? "Bài tập đang nhận bài. Đóng nhận bài trước khi chấm." : null,
+    readOnlyReason: page === 1 ? "Bài còn nhận bài nộp. Chỉ được chấm và công bố điểm sau khi đóng nhận bài." : null,
   }));
   render(<GradebookBatchControls {...props} />);
-  expect(await screen.findByText("Bài tập đang nhận bài. Đóng nhận bài trước khi chấm.")).toBeInTheDocument();
+  expect(await screen.findByText("Bài còn nhận bài nộp. Chỉ được chấm và công bố điểm sau khi đóng nhận bài.")).toBeInTheDocument();
   expect(screen.getByRole("checkbox", { name: "Chọn tất cả trên trang" })).toBeDisabled();
   expect(screen.getByRole("checkbox", { name: "Chọn Student 0" })).toBeDisabled();
   fireEvent.click(screen.getByText("Student 0"));

@@ -272,9 +272,9 @@ function openAi() {
 }
 it("displays the server read-only reason and blocks manual, AI, and publication actions", async () => {
   mocks.loadEvaluation.mockResolvedValue({ ...detail, editable: false,
-    readOnlyReason: "Bài tập đang nhận bài. Đóng nhận bài trước khi chấm." });
+    readOnlyReason: "Bài còn nhận bài nộp. Chỉ được chấm và công bố điểm sau khi đóng nhận bài." });
   render(<GradingWorkspacePage evaluationId="e" />);
-  expect(await screen.findByText("Bài tập đang nhận bài. Đóng nhận bài trước khi chấm.")).toBeInTheDocument();
+  expect(await screen.findByText("Bài còn nhận bài nộp. Chỉ được chấm và công bố điểm sau khi đóng nhận bài.")).toBeInTheDocument();
   expect(screen.getByRole("textbox", { name: "Nhận xét chung" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Lưu thay đổi" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Chấm bằng AI" })).toBeDisabled();
@@ -286,7 +286,7 @@ it("displays the server read-only reason and blocks manual, AI, and publication 
 it("keeps member scoring read-only before reception closes", async () => {
   const group = mockGroupWorkspace();
   mocks.loadEvaluation.mockResolvedValue({ ...group, editable: false,
-    readOnlyReason: "Bài tập đang nhận bài." });
+    readOnlyReason: "Bài còn nhận bài nộp. Chỉ được chấm và công bố điểm sau khi đóng nhận bài." });
   render(<GradingWorkspacePage evaluationId="e" />);
   fireEvent.click(await screen.findByRole("button", { name: "Đánh giá Bình" }));
   expect(screen.getByLabelText("Điểm cá nhân")).toBeDisabled();

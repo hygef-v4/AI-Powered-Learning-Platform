@@ -52,10 +52,8 @@ public class NotificationController {
             jakarta.servlet.http.HttpServletResponse response) {
         String channel = notificationService.resolveAuthorizedChannel(actor);
         response.setHeader("X-Accel-Buffering", "no");
-        response.setHeader("Cache-Control", "no-store");
-        return ResponseEntity.ok()
-                .header("X-Accel-Buffering", "no")
-                .cacheControl(CacheControl.noStore())
-                .body(sseHub.subscribe(channel));
+        // no-transform: proxy nén (Next dev) không gom sự kiện vào bộ đệm gzip.
+        response.setHeader("Cache-Control", "no-store, no-transform");
+        return ResponseEntity.ok(sseHub.subscribe(channel));
     }
 }

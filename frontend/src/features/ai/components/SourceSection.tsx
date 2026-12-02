@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  PROVIDER_LABEL, formatTokens, masked, saveSourcePreference, type SourceOption, type SourcePreference,
+  PROVIDER_LABEL, describeSourceReason, formatTokens, masked, saveSourcePreference, type SourceOption, type SourcePreference,
 } from "@/shared/ai";
 import { ApiError } from "@/shared/api/client";
 import { Alert, Button, Pill, SettingsGroup, cx } from "@/shared/ui";
@@ -47,7 +47,7 @@ function buildChoices(options: SourceOption[]): Choice[] {
         ? msg("ai.components.SourceSection.schoolApi")
         : msg("ai.components.SourceSection.personalKey", { provider: option.provider ? PROVIDER_LABEL[option.provider] : "" }),
       detail: [option.model, !shared && option.keyHint ? masked(option.keyHint) : "", quota].filter(Boolean).join(" · "),
-      reason: option.available ? null : option.reason,
+      reason: option.available ? null : describeSourceReason(option.reason),
       disabled: !option.available && !option.preferred,
       costBearer: option.costBearer,
     });

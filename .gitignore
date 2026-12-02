@@ -38,3 +38,7 @@ uml/
 
 # SonarQube local cache
 backend/.sonar/
+
+# Tài liệu nguồn UML lưu trên Drive (xem uml-grading-reference/SOURCES.txt)
+uml-grading-reference/*.pdf
+uml-grading-reference/*.zip

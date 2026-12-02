@@ -166,6 +166,7 @@ export type Proposal = {
   agentLabel?: string | null;
   provider?: string | null;
   source?: string;
+  resolvedSource?: "SHARED" | "PERSONAL" | null;
   model?: string | null;
   submissionHash?: string;
   safeError?: string | null;

@@ -54,13 +54,15 @@ export function PageLoading({ label = msg("shared.ui.PageStatus.loading"), class
 }
 
 /** Cả trang tải lỗi: bút gác lên nghiên, lời báo ngắn bên dưới và nút Tải lại trang (mặc định tải lại cả trang). */
-export function PageLoadError({ children, onRetry, className }: { children: ReactNode; onRetry?: () => void; className?: string }) {
+export function PageLoadError({ children, action, onRetry, className }: {
+  children: ReactNode; action?: ReactNode; onRetry?: () => void; className?: string;
+}) {
   return (
     <div role="alert" className={cx(CENTER, "gap-4 text-center", className)}>
       <InkMark state="resting" />
       <p className="max-w-sm text-[14px] leading-relaxed text-body">{children}</p>
-      <Button variant="primary" onClick={onRetry ?? (() => window.location.reload())}>
-        {msg("shared.ui.PageStatus.reloadPage")}</Button>
+      {action ?? <Button variant="primary" onClick={onRetry ?? (() => window.location.reload())}>
+        {msg("shared.ui.PageStatus.reloadPage")}</Button>}
     </div>
   );
 }

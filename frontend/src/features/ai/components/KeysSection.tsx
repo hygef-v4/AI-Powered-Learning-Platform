@@ -7,7 +7,7 @@ import { Alert, Button, Dialog, IconButton, Pill, SettingsGroup, Switch, TableFr
 import type { AiProvider } from "@/shared/ai";
 import { ApiKeyDialog } from "./ApiKeyDialog";
 import { getProviders } from "../api";
-import { describeErrorCode, shortenTestResult } from "../model/labels";
+import { describeErrorCode, isTestPassed, shortenTestResult } from "../model/labels";
 import type { ConnectionView, ProviderInfo, SaveConnection } from "../model/types";
 import { msg } from "@/i18n/msg";
 
@@ -23,7 +23,6 @@ export type KeysApi = {
 };
 
 const CONFLICT = msg("ai.components.KeysSection.theKeyWasJustChanged");
-const OK = msg("ai.components.KeysSection.passed");
 
 /**
  * Bảng khóa API dùng chung cho khóa của trường (UC 14, 15) và khóa cá nhân (UC 31; yêu cầu 2026-11-05): nhiều khóa cho
@@ -153,7 +152,7 @@ export function KeysSection({ title, api, loadError, revokeTitle, allowDisable =
                           title={c.lastTestResult}
                           className={cx(
                             "min-w-0 truncate rounded-md px-2 py-0.5 text-[13px] font-medium",
-                            c.lastTestResult === OK ? "bg-success-soft text-success" : "bg-danger-soft text-danger",
+                            isTestPassed(c.lastTestResult) ? "bg-success-soft text-success" : "bg-danger-soft text-danger",
                           )}
                         >
                           {shortenTestResult(c.lastTestResult)}

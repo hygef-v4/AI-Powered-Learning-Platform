@@ -93,4 +93,45 @@ class AssignmentDraftPromptBuilderTest {
         assertThat(noTarget.user()).contains("defaultTotalPoints=10").doesNotContain("targetTotalPoints");
         assertThat(withTarget.user()).contains("targetTotalPoints=30").doesNotContain("defaultTotalPoints");
     }
+
+    @Test
+    void practiceDraftOrConfirmedQuestionPointsSkipTheTenPointDefault() {
+        Assignment practice = new Assignment(UUID.randomUUID(), AssignmentScope.CLASS, UUID.randomUUID(),
+                UUID.randomUUID(), null, AssignmentOrigin.MANUAL, 1, SubmissionMode.INDIVIDUAL, true,
+                GradingMode.PRACTICE, "Draft", "", new DocumentModel(List.of()), List.of(), Map.of(), List.of(), false,
+                null, AssignmentStatus.DRAFT, null, null, null, null, null, UUID.randomUUID(), Instant.now(),
+                Instant.now(), 0);
+        Assignment graded = new Assignment(UUID.randomUUID(), AssignmentScope.CLASS, UUID.randomUUID(),
+                UUID.randomUUID(), null, AssignmentOrigin.MANUAL, 1, SubmissionMode.INDIVIDUAL, true, GradingMode.GRADED,
+                "Draft", "", new DocumentModel(List.of()), List.of(), Map.of(), List.of(), false, null,
+                AssignmentStatus.DRAFT, null, null, null, null, null, UUID.randomUUID(), Instant.now(), Instant.now(), 0);
+        var options = new AssignmentCommands.DraftOptions("AUTO", "EN", 2, null);
+
+        var practicePrompt = AssignmentDraftPromptBuilder.buildPrompt(practice, "Create an exam.", List.of(), options);
+        var withQuestionPoints = AssignmentDraftPromptBuilder.buildPrompt(graded, "Create an exam.", List.of(), options,
+                null, List.of(new BigDecimal("4"), new BigDecimal("6")), false);
+
+        assertThat(practicePrompt.user()).doesNotContain("defaultTotalPoints");
+        assertThat(withQuestionPoints.user()).contains("confirmedQuestionPointsInOrder=[4, 6]")
+                .doesNotContain("defaultTotalPoints");
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"SWR, Wiegers context diagram", "SWD, UML 2.5.1/COMET notation"})
+    void courseProfilesWriteTheExpectedNotationIntoDiagramQuestions(String profile, String notation) {
+        // Hồ sơ SWR/SWD không lưu cùng đề, bộ chấm chỉ biết ký pháp qua câu hỏi (recheck 2026-12-01).
+        Assignment assignment = new Assignment(UUID.randomUUID(), AssignmentScope.CLASS, UUID.randomUUID(),
+                UUID.randomUUID(), null, AssignmentOrigin.MANUAL, 1, SubmissionMode.INDIVIDUAL, true, GradingMode.GRADED,
+                "Draft", "", new DocumentModel(List.of()), List.of(),
+                Map.of(edu.aiplatform.assignments.contract.DiagramType.STATE, 1), List.of(), false, null,
+                AssignmentStatus.DRAFT, null, null, null, null, null, UUID.randomUUID(), Instant.now(), Instant.now(), 0);
+        var options = new AssignmentCommands.DraftOptions(profile, "EN", 2, null);
+
+        var prompt = AssignmentDraftPromptBuilder.buildPrompt(assignment, "Create an exam.", List.of(), options);
+
+        assertThat(prompt.user()).contains(notation, "grading reads the notation only from the question",
+                "include a question asking for each required type");
+        assertThat(prompt.system()).contains("choosing the SWR or SWD profile counts as that requirement",
+                "in steps of 0.1", "never 0.77");
+    }
 }

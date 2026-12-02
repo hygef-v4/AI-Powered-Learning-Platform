@@ -152,7 +152,8 @@ public class GradingMcpQueryService implements IMcpToolProvider {
         var e = detail.evaluation();
         UUID id = e.id;
         int offset = new McpInput(args).readInteger("offset", 0, 0, Integer.MAX_VALUE);
-        var blocks = detail.document().blocks();
+        // Agent đọc cùng bản tóm tắt sơ đồ với prompt chấm web; fingerprint vẫn tính trên tài liệu gốc.
+        var blocks = detail.document().blocks().stream().map(gradingPromptBuilder::summarizeDiagramBlock).toList();
         if (offset > blocks.size())
             throw McpInput.createInvalidArguments();
         var reference = Map.of("kind", e.kind.name(), "id",
@@ -263,8 +264,10 @@ public class GradingMcpQueryService implements IMcpToolProvider {
         assignmentContext.put("assignmentId", assignment.assignmentId());
         assignmentContext.put("versionNo", assignment.versionNo());
         assignmentContext.put("instructions", assignment.instructions());
-        assignmentContext.put("skeleton", assignment.skeleton());
+        assignmentContext.put("skeleton", gradingPromptBuilder.summarizeDiagrams(assignment.skeleton()));
         assignmentContext.put("requiredDiagrams", assignment.requiredDiagrams());
+        assignmentContext.put("templateBlockIds",
+                GradingPromptParts.findTemplateBlockIds(detail.document(), assignment.skeleton()));
         String policy = gradingPromptBuilder.buildGradingInstructions();
         String fingerprint = McpFingerprint.of(objectMapper,
                 Map.of("hash", e.submissionHash, "version", e.version, "rubric", e.rubricSnapshot,

@@ -196,6 +196,8 @@ export function AssignmentFormPage({ id }: { id: string }) {
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
   const [issues, setIssues] = useState<ValidationIssue[]>([]);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [sessionSaveBlocked, setSessionSaveBlocked] = useState(false);
   const [activePart, setActivePart] = useState<string | null>(null);
   const proposalId = params.get("proposalId") ?? undefined;
   const [dialog, setDialog] = useState<"ai" | "import" | "rubricImport" | "retire" | "close" | "delete" | "settings" | "schedule" | null>(null);
@@ -372,20 +374,25 @@ export function AssignmentFormPage({ id }: { id: string }) {
         return false;
       }
       setSavedAt(new Date().toISOString());
+      setSessionSaveBlocked(false);
       setIssues((current) => current.filter((issue) => issue.code.startsWith("RUBRIC")));
       return true;
     } catch (error) {
       if (next) apply(next, false);
+      const code = readProblemCode(error);
+      const sessionBlocked = code === "CSRF_INVALID";
       const transient = !(error instanceof ApiError) || error.problem.status >= 500;
-      if (readProblemCode(error) === VERSION_CONFLICT || transient) {
+      if (code === VERSION_CONFLICT || transient || sessionBlocked) {
         // Giữ đánh dấu chưa lưu: lỗi mạng thì lần lưu sau gửi lại; xung đột thì chờ người dùng tải lại.
         dirty.current.details ||= work.details;
         dirty.current.skeleton ||= work.skeleton;
         work.rubrics.forEach((partId) => dirty.current.rubrics.add(partId));
       }
-      if (readProblemCode(error) === VERSION_CONFLICT) {
+      if (code === VERSION_CONFLICT) {
         conflictRef.current = true;
         setConflict(true);
+      } else if (sessionBlocked) {
+        setSessionSaveBlocked(true);
       } else {
         setIssues(readProblemIssues(error));
         notify(msg("assignments.pages.AssignmentFormPage.notSaved2", { value: String(describeError(error)) }), "danger");
@@ -433,6 +440,8 @@ export function AssignmentFormPage({ id }: { id: string }) {
       apply(next, true);
       setConflict(false);
       setIssues([]);
+      setActionError(null);
+      setSessionSaveBlocked(false);
       setLoadError(null);
       setUnsaved(false);
       setRubricEpoch((epoch) => epoch + 1);
@@ -592,11 +601,12 @@ export function AssignmentFormPage({ id }: { id: string }) {
   function showMissing(found: ValidationIssue[]) {
     setPreview(false);
     setIssues(found);
-    notify(describeMissing(found), "danger");
+    setActionError(describeMissing(found));
   }
 
   /** Lưu bản mới nhất, bỏ dòng mục chấm trống, kiểm sơ bộ tên bài và rubric; còn thiếu thì báo và trả false. */
   async function saveAndCheck(): Promise<boolean> {
+    setActionError(null);
     const cleaned = Object.fromEntries(Object.entries(latest.current.criteria).map(([partId, list]) => [partId, cleanCriteria(list)]));
     latest.current = { ...latest.current, criteria: cleaned };
     setCriteria(cleaned);
@@ -625,7 +635,7 @@ export function AssignmentFormPage({ id }: { id: string }) {
     } catch (error) {
       const serverIssues = readProblemIssues(error);
       if (serverIssues.length > 0) showMissing(serverIssues);
-      else notify(describeError(error), "danger");
+      else setActionError(describeError(error));
     }
   }
 
@@ -758,6 +768,12 @@ export function AssignmentFormPage({ id }: { id: string }) {
         <Alert tone="warning" role="alert" action={<Button size="sm" onClick={() => void reload()}>{msg("assignments.pages.AssignmentFormPage.reload")}</Button>}>
           {msg("assignments.pages.AssignmentFormPage.theAssignmentChangedElsewhereYour")}</Alert>
       )}
+      {sessionSaveBlocked && unsaved && (
+        <Alert tone="danger" role="alert">
+          {msg("assignments.pages.AssignmentFormPage.sessionSaveBlocked")}
+        </Alert>
+      )}
+      {actionError && !preview && <Alert tone="danger" role="alert">{actionError}</Alert>}
       {rubricLoadError && !preview && <Alert tone="warning" role="alert" action={<Button size="sm" onClick={() => {
         setRubricLoadError(null);
         setRubricEpoch((value) => value + 1);

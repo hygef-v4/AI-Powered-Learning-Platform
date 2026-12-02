@@ -162,6 +162,14 @@ describe("U09 usability", () => {
     expect(screen.getByText("Tạo lúc 11:21 10/11/2026")).toHaveAttribute("datetime", "2026-11-10T04:21:00Z");
     expect(screen.getByText("Tạo lúc 08:05 09/11/2026")).toBeVisible();
   });
+  it("labels an automatic proposal with the AI task's resolved source", () => {
+    render(<AiProposalPanel evaluationId="e" proposals={[
+      { id: "ready", versionNo: 1, origin: "AI_TASK", status: "READY", taskId: "task",
+        source: "AUTO", resolvedSource: "PERSONAL", proposal: { checks: {}, score: 1 } },
+    ]} onApply={vi.fn()} onRequest={vi.fn()} />);
+
+    expect(screen.getByText("Lần 1 · API cá nhân")).toBeVisible();
+  });
   it("shows a safe diagram preview immediately and opens a larger read-only view", () => {
     render(<SubmissionViewer document={{ blocks: [{ id: "d", origin: "STUDENT", type: "DIAGRAM", content: { diagramType: "OTHER", xml: "<mxfile/>", alt: "Sơ đồ Event",
       svgPreview: '<svg xmlns="http://www.w3.org/2000/svg"><text x="5" y="20">Event</text></svg>' } }] }} />);

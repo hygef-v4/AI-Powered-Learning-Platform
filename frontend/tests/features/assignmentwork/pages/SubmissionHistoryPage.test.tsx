@@ -5,9 +5,13 @@ import { Toaster } from "@/shared/ui";
 import { workApi } from "@/features/assignmentwork/api";
 import { groupResultByPart } from "@/features/assignmentwork/model/attemptResult";
 import { SubmissionHistoryPage } from "@/features/assignmentwork/pages/SubmissionHistoryPage";
+import { useAssignmentOutline } from "@/shared/document/outline";
 import type { Attempt, AttemptSummary, Feedback, StudentDetail } from "@/features/assignmentwork/model/types";
 
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams("classId=c1") }));
+const { readSearchParams } = vi.hoisted(() => ({
+  readSearchParams: vi.fn(() => new URLSearchParams("classId=c1")),
+}));
+vi.mock("next/navigation", () => ({ useSearchParams: readSearchParams }));
 
 const summary = (patch: Partial<AttemptSummary>): AttemptSummary => ({
   attemptId: "a1", attemptNo: 1, status: "SUBMITTED", startedAt: "2026-10-25T12:00:00Z", deadlineAt: "2026-10-26T12:00:00Z",
@@ -25,6 +29,39 @@ describe("SubmissionHistoryPage (yêu cầu 2026-11-10)", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("thiếu classId: sidebar có lối về danh sách bài, không treo Loading", async () => {
+    readSearchParams.mockReturnValue(new URLSearchParams(""));
+    const detail = vi.spyOn(workApi, "detail");
+    function OutlineProbe() {
+      const outline = useAssignmentOutline();
+      return <span data-testid="back">{outline ? `${outline.backHref}|${outline.entries === null}` : "none"}</span>;
+    }
+    try {
+      render(<><SubmissionHistoryPage assignmentId="x" /><OutlineProbe /></>);
+
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByTestId("back")).toHaveTextContent("/my-assignments|true"));
+      expect(detail).not.toHaveBeenCalled();
+    } finally {
+      readSearchParams.mockReset();
+    }
+  });
+
+  it("shows an unavailable attempt instead of silently opening a different submission", async () => {
+    readSearchParams.mockReturnValue(new URLSearchParams("classId=c1&attempt=unavailable"));
+    vi.spyOn(workApi, "detail").mockResolvedValue(pastDeadline);
+    vi.spyOn(workApi, "history").mockResolvedValue([summary({})]);
+    const loadAttempt = vi.spyOn(workApi, "attempt");
+    try {
+      render(<SubmissionHistoryPage assignmentId="x" />);
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Không tìm thấy hoặc bạn không có quyền.");
+      expect(loadAttempt).not.toHaveBeenCalled();
+    } finally {
+      readSearchParams.mockReset();
+    }
   });
 
   it("bài cá nhân: nộp lại là ghi đè, lịch sử chỉ có bản đúng hạn và bản nộp muộn; chuyển qua lại trên thanh công cụ", async () => {

@@ -11,7 +11,10 @@ type DateInputProps = Omit<InputHTMLAttributes<HTMLInputElement>,
   value: string;
   onChange: (value: string) => void;
   onValidityChange?: (valid: boolean) => void;
+  /** Ngày hợp lệ nhưng trước {@code min}: form chọn câu báo "đã qua" thay vì "thiếu ngày". */
+  onBeforeMinChange?: (beforeMin: boolean) => void;
   min?: string;
+  minError?: string;
   max?: string;
   invalid?: boolean;
   wrapperClassName?: string;
@@ -22,30 +25,34 @@ function formatDate(value: string): string {
   return value ? `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)}` : "";
 }
 
-function parseDate(text: string, min?: string, max?: string): string {
+function parseDate(text: string): string {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
   if (!match) return "";
   const [, day, month, year] = match;
   const iso = `${year}-${month}-${day}`;
   const date = new Date(`${iso}T00:00:00Z`);
   if (year === "0000" || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== iso) return "";
-  return (min && iso < min) || (max && iso > max) ? "" : iso;
+  return iso;
 }
 
 /** Hiển thị ngày cố định; chỉ chuyển ngày ISO hợp lệ hoặc rỗng cho form/API. */
-export function DateInput({ value, onChange, onValidityChange, min, max, invalid,
+export function DateInput({ value, onChange, onValidityChange, onBeforeMinChange, min, minError, max, invalid,
   disabled, readOnly, wrapperClassName, "aria-describedby": describedBy, ...props }: DateInputProps) {
   const errorId = useId();
   const nativeInput = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState({ value, text: formatDate(value) });
   if (draft.value !== value) setDraft({ value, text: formatDate(value) });
   const text = draft.value === value ? draft.text : formatDate(value);
-  const dateInvalid = text !== "" && !parseDate(text, min, max);
+  const date = parseDate(text);
+  const isBeforeMin = !!date && !!min && date < min;
+  const dateInvalid = text !== "" && (!date || isBeforeMin || (!!max && date > max));
 
   function updateDate(nextText: string) {
-    const iso = parseDate(nextText, min, max);
+    const parsed = parseDate(nextText);
+    const iso = (min && parsed < min) || (max && parsed > max) ? "" : parsed;
     setDraft({ value: iso, text: nextText });
     onValidityChange?.(nextText === "" || iso !== "");
+    onBeforeMinChange?.(!!parsed && !!min && parsed < min);
     onChange(iso);
   }
 
@@ -94,7 +101,7 @@ export function DateInput({ value, onChange, onValidityChange, min, max, invalid
         className="pointer-events-none absolute bottom-0 left-0 size-px opacity-0"
         onChange={(event) => updateDate(formatDate(event.target.value))} />
       {dateInvalid && <p id={errorId} role="alert" className="mt-1.5 text-xs text-danger">
-        {msg("shared.ui.DateInput.enterAValidDateIn")}</p>}
+        {isBeforeMin && minError ? minError : msg("shared.ui.DateInput.enterAValidDateIn")}</p>}
     </div>
   );
 }

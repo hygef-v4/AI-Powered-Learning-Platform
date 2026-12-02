@@ -151,3 +151,19 @@ describe("AppShell với cây môn, lớp trên sidebar", () => {
     expect(screen.queryByRole("link", { name: "Thông tin môn" })).not.toBeInTheDocument();
   });
 });
+
+it.each([["OPEN", true], ["ARCHIVED", false]])("shows the teacher announcements link according to class status %s", async (status, available) => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json([{
+    id: "w3", code: "QA-W3", term: "FA26-BL5", subject: { code: "SWR" }, status,
+  }])));
+  const context = resolveClassContext(at("/teaching/classes/w3"))!;
+  try {
+    render(context.header);
+    await waitFor(() => expect(screen.getByRole("group", { name: "Các lớp được phân công" })).toHaveTextContent("QA-W3"));
+    const link = screen.queryByRole("link", { name: "Thông báo lớp" });
+    if (available) expect(link).toHaveAttribute("href", "/teaching/classes/w3/announcements");
+    else expect(link).not.toBeInTheDocument();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
