@@ -65,6 +65,22 @@ class ContentInspectorTest {
                 .contains(FileType.TXT);
     }
 
+    @Test
+    void acceptsIntactFilesAndRejectsBrokenStructure() throws Exception {
+        assertThat(inspector.isIntact(write("ok.png", TestFiles.PNG), FileType.PNG)).isTrue();
+        assertThat(inspector.isIntact(write("ok.pdf", TestFiles.PDF), FileType.PDF)).isTrue();
+        assertThat(inspector.isIntact(write("ok.docx", TestFiles.docx()), FileType.DOCX)).isTrue();
+        assertThat(inspector.isIntact(write("ok.svg", TestFiles.SVG), FileType.SVG)).isTrue();
+
+        byte[] cutPng = java.util.Arrays.copyOf(TestFiles.PNG, TestFiles.PNG.length - 12);
+        assertThat(inspector.isIntact(write("cut.png", cutPng), FileType.PNG)).isFalse();
+        byte[] brokenPdf = "%PDF-1.7\ngarbage".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        assertThat(inspector.isIntact(write("broken.pdf", brokenPdf), FileType.PDF)).isFalse();
+        assertThat(inspector.isIntact(write("fake.docx", TestFiles.TEXT), FileType.DOCX)).isFalse();
+        byte[] cutWebp = {'R', 'I', 'F', 'F', 0x1A, 0, 0, 0, 'W', 'E', 'B', 'P'};
+        assertThat(inspector.isIntact(write("cut.webp", cutWebp), FileType.WEBP)).isFalse();
+    }
+
     private Path write(String name, byte[] content) throws Exception {
         return Files.write(dir.resolve(name), content);
     }

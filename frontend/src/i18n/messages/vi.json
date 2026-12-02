@@ -4890,6 +4890,7 @@
       },
       "errorMessages": {
         "fileEmpty": "Tệp rỗng. Hãy chọn tệp có nội dung.",
+        "fileCorrupt": "Tệp bị hỏng hoặc không đọc được. Hãy kiểm tra lại tệp.",
         "submissionEmpty": "Hãy hoàn thành một phần có nội dung bài làm trước khi nộp.",
         "requiredDiagramsMissing": "Bản nộp còn thiếu sơ đồ bắt buộc.",
         "diagramEmpty": "Một sơ đồ trong bản nộp đang trống.",

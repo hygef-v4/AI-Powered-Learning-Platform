@@ -4890,6 +4890,7 @@
       },
       "errorMessages": {
         "fileEmpty": "The file is empty. Choose a file with content.",
+        "fileCorrupt": "The file is damaged or unreadable. Check the file and try again.",
         "submissionEmpty": "Complete a section with your work before submitting.",
         "requiredDiagramsMissing": "The submission is missing required diagrams.",
         "diagramEmpty": "A diagram in the submission is empty.",
