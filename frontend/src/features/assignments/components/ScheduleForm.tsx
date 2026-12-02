@@ -47,16 +47,16 @@ function isPast(when: When): boolean {
  * Ngày và giờ tách hai ô: chọn ngày là đủ, giờ có sẵn mặc định. Không chọn được ngày đã qua; hôm nay thì không chọn được
  * giờ đã qua (yêu cầu 2026-11-26).
  */
-function DateTime({ id, label, value, disabled, onChange, minError, onValidityChange }: {
+function DateTime({ id, label, value, disabled, onChange, minError, onValidityChange, onBeforeMinChange }: {
   id: string; label: string; value: When; disabled?: boolean; onChange: (value: When) => void;
-  minError?: string; onValidityChange?: (valid: boolean) => void;
+  minError?: string; onValidityChange?: (valid: boolean) => void; onBeforeMinChange?: (beforeMin: boolean) => void;
 }) {
   const now = nowLocal();
   return (
     <Field label={label} htmlFor={id}>
       <div className="flex gap-2">
         <DateInput id={id} aria-label={msg("assignments.components.ScheduleForm.date", { label: String(label) })} value={value.date} disabled={disabled} wrapperClassName="flex-1"
-          min={now.date} minError={minError} onValidityChange={onValidityChange}
+          min={now.date} minError={minError} onValidityChange={onValidityChange} onBeforeMinChange={onBeforeMinChange}
           onChange={(date) => onChange({ ...value, date })} />
         <TextInput type="time" aria-label={msg("assignments.components.ScheduleForm.time", { label: String(label) })} value={value.time} disabled={disabled} wrapperClassName="w-28"
           min={value.date === now.date ? now.time : undefined} invalid={!disabled && isPast(value)}
@@ -80,6 +80,8 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
   const [closes, setCloses] = useState<When>(split(assignment.closesAt, "00:00"));
   const [allowLate, setAllowLate] = useState(!!assignment.lateUntil);
   const [late, setLate] = useState<When>(split(assignment.lateUntil, "00:00"));
+  const [closesPast, setClosesPast] = useState(false);
+  const [latePast, setLatePast] = useState(false);
   const [maxAttempts, setMaxAttempts] = useState(String(assignment.maxAttempts ?? 1));
   const [confirmGroups, setConfirmGroups] = useState(false);
   const [groupWarnings, setGroupWarnings] = useState<string[]>([]);
@@ -88,7 +90,7 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
 
   function validateSchedule(): string | null {
     const close = join(closes);
-    if (!close) return msg("assignments.components.ScheduleForm.missingDeadline");
+    if (!close) return msg(closesPast ? "assignments.components.ScheduleForm.deadlineInThePast" : "assignments.components.ScheduleForm.missingDeadline");
     const start = scheduled ? join(opens) : new Date().toISOString();
     if (!start) return msg("assignments.components.ScheduleForm.missingOpeningDate");
     // Bài đang mở giữ ngày mở cũ; còn lại ngày mở hẹn giờ không được ở quá khứ.
@@ -98,7 +100,7 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
     if (new Date(close) <= new Date(start)) return msg("assignments.components.ScheduleForm.theDeadlineMustBeAfter");
     if (allowLate) {
       const until = join(late);
-      if (!until) return msg("assignments.components.ScheduleForm.missingLateDeadline");
+      if (!until) return msg(latePast ? "assignments.components.ScheduleForm.lateUntilInThePast" : "assignments.components.ScheduleForm.missingLateDeadline");
       const gap = new Date(until).getTime() - new Date(close).getTime();
       if (gap <= 0) return msg("assignments.components.ScheduleForm.theLateDeadlineMustBe");
       if (gap > 30 * 24 * 3600 * 1000) return msg("assignments.components.ScheduleForm.theLateDeadlineIsMore");
@@ -159,11 +161,11 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
         value={opens} onChange={setOpens} onValidityChange={setOpeningDateValid}
         minError={msg("assignments.components.ScheduleForm.openingDateInThePast")} />}
       <DateTime id="schedule-closes" label={msg("assignments.components.ScheduleForm.deadline")} value={closes} onChange={setCloses}
-        minError={msg("assignments.components.ScheduleForm.deadlineInThePast")} />
+        minError={msg("assignments.components.ScheduleForm.deadlineInThePast")} onBeforeMinChange={setClosesPast} />
       <label className="flex items-center gap-2 text-[13px]">
         <input type="checkbox" checked={allowLate} onChange={(e) => setAllowLate(e.target.checked)} data-testid="schedule-late" />{msg("assignments.components.ScheduleForm.allowLateSubmission")}</label>
       {allowLate && <DateTime id="schedule-late-until" label={msg("assignments.components.ScheduleForm.lateSubmissionUntil")} value={late} onChange={setLate}
-        minError={msg("assignments.components.ScheduleForm.lateUntilInThePast")} />}
+        minError={msg("assignments.components.ScheduleForm.lateUntilInThePast")} onBeforeMinChange={setLatePast} />}
       {practice && (
         <Field label={msg("assignments.components.ScheduleForm.attempts")} htmlFor="schedule-attempts">
           <TextInput id="schedule-attempts" type="number" min={1} max={10} value={maxAttempts} disabled={open} wrapperClassName="w-24"

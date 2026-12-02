@@ -11,6 +11,8 @@ type DateInputProps = Omit<InputHTMLAttributes<HTMLInputElement>,
   value: string;
   onChange: (value: string) => void;
   onValidityChange?: (valid: boolean) => void;
+  /** Ngày hợp lệ nhưng trước {@code min}: form chọn câu báo "đã qua" thay vì "thiếu ngày". */
+  onBeforeMinChange?: (beforeMin: boolean) => void;
   min?: string;
   minError?: string;
   max?: string;
@@ -34,7 +36,7 @@ function parseDate(text: string): string {
 }
 
 /** Hiển thị ngày cố định; chỉ chuyển ngày ISO hợp lệ hoặc rỗng cho form/API. */
-export function DateInput({ value, onChange, onValidityChange, min, minError, max, invalid,
+export function DateInput({ value, onChange, onValidityChange, onBeforeMinChange, min, minError, max, invalid,
   disabled, readOnly, wrapperClassName, "aria-describedby": describedBy, ...props }: DateInputProps) {
   const errorId = useId();
   const nativeInput = useRef<HTMLInputElement>(null);
@@ -50,6 +52,7 @@ export function DateInput({ value, onChange, onValidityChange, min, minError, ma
     const iso = (min && parsed < min) || (max && parsed > max) ? "" : parsed;
     setDraft({ value: iso, text: nextText });
     onValidityChange?.(nextText === "" || iso !== "");
+    onBeforeMinChange?.(!!parsed && !!min && parsed < min);
     onChange(iso);
   }
 

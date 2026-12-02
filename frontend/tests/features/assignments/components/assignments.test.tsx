@@ -560,6 +560,9 @@ describe("ScheduleForm", () => {
     fireEvent.change(screen.getByLabelText("Nộp muộn đến (ngày)"), { target: { value: vnDate(-1) } });
     expect(await screen.findByText(/Hạn nộp trễ đã qua/)).toBeInTheDocument();
     expect(screen.queryByText(/dd\/MM\/yyyy/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("schedule-submit"));
+    expect(screen.queryByText("Thiếu hạn nộp")).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Hạn nộp đã qua/).length).toBeGreaterThan(1);
   });
 
   it("một trang: mở ngay mặc định, tích thì mới hiện ngày giờ; chặn nộp muộn quá 30 ngày", async () => {
