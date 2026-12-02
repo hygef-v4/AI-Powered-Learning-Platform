@@ -1,0 +1,47 @@
+{
+  "caseKey": "authorization-after-write",
+  "description": "Kiểm quyền sau bước ghi dữ liệu; thiếu quy tắc \"status AwaitingApproval\".",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "sequence",
+    "semantic",
+    "authorization"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ sq-authz −0.2; sq-business −0.1.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "SEQUENCE",
+      "file": "diagrams/authorization-after-write.drawio"
+    }
+  ],
+  "expected": {
+    "sq-participants": 0.2,
+    "sq-request": 0.2,
+    "sq-authn": 0.3,
+    "sq-authz": 0.1,
+    "sq-business": 0.2,
+    "sq-response": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "sq-participants": 0.2,
+      "sq-request": 0.2,
+      "sq-authn": 0.3,
+      "sq-authz": 0.1,
+      "sq-business": 0.2,
+      "sq-response": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "assignmentKey": "pe-scootgo-state",
+  "title": "PE eval v2 — ScootGo — State diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-2",
+  "diagramType": "STATE",
+  "split": "test",
+  "instructions": "A city mobility startup wants to build a system named ScootGo for renting electric scooters parked at stations around the city.\n\nRiders register with a phone number and top up a prepaid wallet. Using the mobile web app, a rider can reserve a scooter at a station for up to 10 minutes; if the scooter is not unlocked within that time, the reservation expires. A rider can also start a rental directly by scanning the QR code on a scooter. A rental can start only if the wallet balance is at least 20,000 VND and the scooter battery is above 15%. During the rental, the rider can pause the ride (the scooter is locked but still charged at a lower rate) and resume it. The rental ends when the rider locks the scooter at any station; the system then calculates the fee per minute and deducts it from the wallet. If the balance is not enough, the rental is marked as unpaid and the rider cannot start a new rental until the debt is paid.\n\nStation operators move scooters between stations and mark scooters as under maintenance when they are damaged. Technicians repair scooters and return them to service. The operations manager defines stations, prices per minute and views usage reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 2 (1.5 points): DRAW the state diagram for the Rental entity from reservation to payment.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 2 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-state",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-state",
+          "title": "State diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "st-initial-final",
+              "text": "Cho 0,1 khi có trạng thái khởi đầu (initial) và 0,1 khi có ít nhất một trạng thái kết thúc (final). Không có trạng thái nào của Rental thì 0.",
+              "points": 0.2
+            },
+            {
+              "key": "st-states",
+              "text": "Cho 0,5 khi có đủ trạng thái của Rental: Reserved, Expired, Active, Paused, Completed, Paid, Unpaid. Trừ 0,1 cho mỗi trạng thái thiếu và mỗi trạng thái thực chất là hành động (đang kiểm tra, đang gửi), tối thiểu 0. Trạng thái lồng trong trạng thái cha vẫn được tính.",
+              "points": 0.5
+            },
+            {
+              "key": "st-transitions",
+              "text": "Cho 0,4 khi có đủ các chuyển trạng thái chính: Reserved → Expired (10 minutes elapsed); Reserved → Active (unlock); Active → Paused (pause); Paused → Active (resume); Active → Completed (lock at station); Completed → Paid (charge wallet); Completed → Unpaid (charge wallet); Unpaid → Paid (pay debt). Trừ 0,1 cho mỗi chuyển trạng thái chính thiếu và mỗi chuyển trạng thái trái nghiệp vụ, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "st-events",
+              "text": "Cho 0,2 khi mọi chuyển trạng thái chính có trên sơ đồ ghi sự kiện kích hoạt; 0,1 khi thiếu sự kiện ở 1–2 chuyển; 0 khi thiếu từ 3 chuyển trở lên hoặc không có chuyển chính nào.",
+              "points": 0.2
+            },
+            {
+              "key": "st-guards",
+              "text": "Cho 0,2 khi có đủ các điều kiện canh viết trong ngoặc vuông: [not unlocked], [balance >= 20,000 VND and battery > 15%], [balance sufficient], [balance insufficient]. Trừ 0,1 cho mỗi điều kiện thiếu, sai giá trị hoặc không đặt trong [ ], tối thiểu 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-states.json",
+    "cases/no-pseudostates-guards.json",
+    "cases/wrong-transition-guard.json",
+    "cases/composite-state.json",
+    "cases/partial.json",
+    "cases/action-states.json",
+    "cases/no-events.json"
+  ]
+}

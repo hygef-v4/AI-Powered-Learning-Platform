@@ -1,0 +1,195 @@
+{
+  "version": 2,
+  "labelSource": "AUTHOR_DRAFT",
+  "tasks": [
+    {
+      "dataset": "pe-vitadrop-context",
+      "examCode": "SWR-1",
+      "kind": "context",
+      "diagramType": "OTHER",
+      "split": "dev",
+      "points": 2.5,
+      "cases": 10
+    },
+    {
+      "dataset": "pe-vitadrop-usecase",
+      "examCode": "SWR-1",
+      "kind": "usecase",
+      "diagramType": "USE_CASE",
+      "split": "dev",
+      "points": 4,
+      "cases": 10
+    },
+    {
+      "dataset": "pe-vitadrop-concept-erd",
+      "examCode": "SWR-1",
+      "kind": "concept-erd",
+      "diagramType": "ER",
+      "split": "dev",
+      "points": 3,
+      "cases": 10
+    },
+    {
+      "dataset": "pe-parkmate-context",
+      "examCode": "SWR-2",
+      "kind": "context",
+      "diagramType": "OTHER",
+      "split": "test",
+      "points": 2.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-parkmate-usecase",
+      "examCode": "SWR-2",
+      "kind": "usecase",
+      "diagramType": "USE_CASE",
+      "split": "test",
+      "points": 4,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-parkmate-concept-erd",
+      "examCode": "SWR-2",
+      "kind": "concept-erd",
+      "diagramType": "ER",
+      "split": "test",
+      "points": 3,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-carenest-context",
+      "examCode": "SWR-3",
+      "kind": "context",
+      "diagramType": "OTHER",
+      "split": "test",
+      "points": 2.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-carenest-usecase",
+      "examCode": "SWR-3",
+      "kind": "usecase",
+      "diagramType": "USE_CASE",
+      "split": "test",
+      "points": 4,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-carenest-concept-erd",
+      "examCode": "SWR-3",
+      "kind": "concept-erd",
+      "diagramType": "ER",
+      "split": "test",
+      "points": 3,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-fithub-logical-erd",
+      "examCode": "SWD-1",
+      "kind": "logical-erd",
+      "diagramType": "ER",
+      "split": "dev",
+      "points": 1.5,
+      "cases": 10
+    },
+    {
+      "dataset": "pe-fithub-state",
+      "examCode": "SWD-1",
+      "kind": "state",
+      "diagramType": "STATE",
+      "split": "dev",
+      "points": 1.5,
+      "cases": 10
+    },
+    {
+      "dataset": "pe-fithub-class",
+      "examCode": "SWD-1",
+      "kind": "class",
+      "diagramType": "CLASS",
+      "split": "dev",
+      "points": 1.5,
+      "cases": 10
+    },
+    {
+      "dataset": "pe-fithub-sequence",
+      "examCode": "SWD-1",
+      "kind": "sequence",
+      "diagramType": "SEQUENCE",
+      "split": "dev",
+      "points": 1.5,
+      "cases": 10
+    },
+    {
+      "dataset": "pe-scootgo-logical-erd",
+      "examCode": "SWD-2",
+      "kind": "logical-erd",
+      "diagramType": "ER",
+      "split": "test",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-scootgo-state",
+      "examCode": "SWD-2",
+      "kind": "state",
+      "diagramType": "STATE",
+      "split": "test",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-scootgo-class",
+      "examCode": "SWD-2",
+      "kind": "class",
+      "diagramType": "CLASS",
+      "split": "test",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-scootgo-sequence",
+      "examCode": "SWD-2",
+      "kind": "sequence",
+      "diagramType": "SEQUENCE",
+      "split": "test",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-autofix-logical-erd",
+      "examCode": "SWD-3",
+      "kind": "logical-erd",
+      "diagramType": "ER",
+      "split": "test",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-autofix-state",
+      "examCode": "SWD-3",
+      "kind": "state",
+      "diagramType": "STATE",
+      "split": "test",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-autofix-class",
+      "examCode": "SWD-3",
+      "kind": "class",
+      "diagramType": "CLASS",
+      "split": "test",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-autofix-sequence",
+      "examCode": "SWD-3",
+      "kind": "sequence",
+      "diagramType": "SEQUENCE",
+      "split": "test",
+      "points": 1.5,
+      "cases": 8
+    }
+  ]
+}

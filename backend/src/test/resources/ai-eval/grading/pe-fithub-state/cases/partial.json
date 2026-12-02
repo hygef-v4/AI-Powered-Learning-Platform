@@ -1,0 +1,44 @@
+{
+  "caseKey": "partial",
+  "description": "Bài vẽ dở: ba trạng thái đầu, chưa có trạng thái kết thúc.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "state",
+    "partial"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ st-initial-final −0.1; st-states −0.3; st-transitions −0.3; st-guards −0.1.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "STATE",
+      "file": "diagrams/partial.drawio"
+    }
+  ],
+  "expected": {
+    "st-initial-final": 0.1,
+    "st-states": 0.2,
+    "st-transitions": 0.1,
+    "st-events": 0.2,
+    "st-guards": 0.1
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "st-initial-final": 0.1,
+      "st-states": 0.2,
+      "st-transitions": 0.1,
+      "st-events": 0.2,
+      "st-guards": 0.1
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

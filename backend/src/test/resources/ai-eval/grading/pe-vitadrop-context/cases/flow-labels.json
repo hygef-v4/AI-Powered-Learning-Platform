@@ -1,0 +1,45 @@
+{
+  "caseKey": "flow-labels",
+  "description": "Luồng của Donor, Medical Staff không nhãn; luồng của Administrator, Event Coordinator, Lab Technician ghi hành động thay vì dữ liệu.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "context",
+    "notation",
+    "flow-label"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ ctx-flows −0.5.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "OTHER",
+      "file": "diagrams/flow-labels.drawio"
+    }
+  ],
+  "expected": {
+    "ctx-system": 0.3,
+    "ctx-users": 0.8,
+    "ctx-external": 0.4,
+    "ctx-flows": 0.1,
+    "ctx-direction": 0.4
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "ctx-system": 0.3,
+      "ctx-users": 0.8,
+      "ctx-external": 0.4,
+      "ctx-flows": 0.1,
+      "ctx-direction": 0.4
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

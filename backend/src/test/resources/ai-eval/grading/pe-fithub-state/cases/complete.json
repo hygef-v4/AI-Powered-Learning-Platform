@@ -1,0 +1,43 @@
+{
+  "caseKey": "complete",
+  "description": "Bài đầy đủ trạng thái, sự kiện và điều kiện canh.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "easy",
+  "tags": [
+    "state"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Đủ điểm mọi mục.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "STATE",
+      "file": "diagrams/complete.drawio"
+    }
+  ],
+  "expected": {
+    "st-initial-final": 0.2,
+    "st-states": 0.5,
+    "st-transitions": 0.4,
+    "st-events": 0.2,
+    "st-guards": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "st-initial-final": 0.2,
+      "st-states": 0.5,
+      "st-transitions": 0.4,
+      "st-events": 0.2,
+      "st-guards": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

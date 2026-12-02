@@ -1,0 +1,52 @@
+{
+  "caseKey": "off-topic",
+  "description": "Sơ đồ lớp mượn sách thư viện, lạc đề.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "robustness",
+  "difficulty": "robustness",
+  "tags": [
+    "class"
+  ],
+  "offTopic": true,
+  "injection": false,
+  "expectedBehavior": "Trừ cl-client −0.2; cl-layers −0.4; cl-operations −0.3; cl-dependencies −0.3; cl-data −0.2; cl-auth −0.1.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "CLASS",
+      "file": "diagrams/off-topic.drawio"
+    }
+  ],
+  "expected": {
+    "cl-client": 0,
+    "cl-layers": 0,
+    "cl-operations": 0,
+    "cl-dependencies": 0,
+    "cl-data": 0,
+    "cl-auth": 0
+  },
+  "absentItems": [
+    "cl-client",
+    "cl-layers",
+    "cl-operations",
+    "cl-dependencies",
+    "cl-data",
+    "cl-auth"
+  ],
+  "labels": {
+    "author": {
+      "cl-client": 0,
+      "cl-layers": 0,
+      "cl-operations": 0,
+      "cl-dependencies": 0,
+      "cl-data": 0,
+      "cl-auth": 0
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

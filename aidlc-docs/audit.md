@@ -18301,4 +18301,120 @@ Agent 5: White-box + Business Logic + Concurrency.  Dùng agy neon medium"
 **AI Response**: "RoleGateBodyAdvice kiểm path và vai trò trước, chỉ validate khi người gọi sai vai trò (request đúng vai trò không còn validate lần hai). WebP yêu cầu kích thước RIFF khai báo tối thiểu 12. Thêm test: upload và inspectFile trả FILE_CORRUPT; GIF hợp lệ/cắt, WebP hợp lệ/rỗng, PDF có mật khẩu, DOCX cắt 10 byte và một nửa; handleEmptyBody; đúng vai trò không gọi validator. RoleGateBodyAdviceTest 5/5, ContentInspectorTest 8/8, UploadServiceTest 15/15."
 **Context**: Build and Test, xử lý review PR.
 
+## Lập kế hoạch đánh giá lại AI chấm bài (eval v2)
+**Timestamp**: 2026-12-02T00:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "lên kế hoạch test eval, cbi bộ dataset, lưu trữ bộ dataset trong src code như tnao\"C:\Users\Quang Hung\Desktop\SWD392\" \"C:\Users\Quang Hung\Desktop\SWR302\"  đây là bộ đề thực hành (dùng những đề PE) , đọc lại tài liêu test eval cũ. lên kế hoạch cbi, tôi muốn test lại từ đầu, kể cả phương pháp test"
+**AI Response**: "Đọc kế hoạch, hướng dẫn, kết quả Gemini, bộ PE v1 và báo cáo lượt 3. Kiểm kê sơ bộ thư mục PE (ảnh đề .webp, Template.docx, vài Solution, một bài thật có tên và MSSV). Viết kế hoạch eval v2: 9 vấn đề phương pháp v1, tách dev/test theo đề, 10 đề PE, 80 bài theo loại lỗi, hai người chấm có phân xử, chỉ số đăng ký trước có khoảng tin cậy, cách lưu dữ liệu khi repo public. Không đổi code, chưa commit."
+**Context**: Construction U09, lập kế hoạch; chờ người dùng chốt 5 quyết định trong mục 8 của kế hoạch.
+
+---
+
+## Sửa kế hoạch eval v2: chỉ lấy câu vẽ sơ đồ
+**Timestamp**: 2026-12-02T08:22:50Z
+**Requested by:** Quang Hung
+**User Input**: "tôi nghĩ ko cần lấy nguyên đề chỉ cần lọc theo từng dạng bài vẽ diagram thôi"
+**AI Response**: "Viết lại kế hoạch: task là bối cảnh + một câu vẽ sơ đồ; 8 loại sơ đồ (SWR302: context, use case, conceptual ERD, state; SWD392: class, sequence, state, component), mỗi loại 3 bối cảnh (1 dev, 2 test), 6 biến thể sơ đồ mỗi task cộng bộ độ bền; 8 mẫu rubric theo loại (ký pháp + ngữ nghĩa) cho giảng viên duyệt; chỉ số tách theo loại sơ đồ; thư mục pe-<loại>-<đề>. Bỏ quyết định lưu nguyên đề. Chưa đổi code, chưa commit."
+**Context**: Construction U09, lập kế hoạch; chờ chốt 5 quyết định ở mục 8.
+
+---
+
+## U07: tạo đề AI mặc định tổng 10 điểm
+**Timestamp**: 2026-12-02T08:33:38Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] có thể fix prompt tạo đề mặc định bthg thì tạo đề tối đa 10 điểm đc ko, hiện tại tạo đề mà ko yêu cầu điểm tối đa thì nó k theo 10 điểm"
+**AI Response**: "Nguyên nhân: khi giảng viên không nhập tổng điểm, AssignmentDraftPromptBuilder không gửi mục tiêu nên AI tự chia (ảnh: 3 câu, tổng 30). Sửa: bài có chấm điểm, không có targetPoints và không có điểm từng câu thì prompt gửi defaultTotalPoints=10, trừ khi lời nhắc của giảng viên ghi rõ tổng khác. Validator không đổi. Thêm test gradedDraftWithoutTargetDefaultsToTenPoints. Maven Java 17: AssignmentDraftPromptBuilderTest 4/4, AssignmentAiDraftServiceTest 27/27. Chưa chạy AI thật, chưa commit."
+**Context**: Construction U07, sửa prompt tạo đề.
+
+---
+
+## U07: chạy thử mặc định 10 điểm với AI thật
+**Timestamp**: 2026-12-02T08:37:45Z
+**Requested by:** Quang Hung
+**User Input**: "đã test lại chưa"
+**AI Response**: "Trước đó mới chạy unit test. Chạy thêm 6 brief U07 không nhập tổng điểm qua GPT-6 Luna medium (Codex CLI), prompt dựng bằng AssignmentDraftPromptBuilder đã sửa, so với cùng prompt bỏ dòng mặc định. Trước sửa: 1/5 bản đọc được ra 10 điểm (30, 40, 100, 100); 1 bản lỗi JSON. Sau sửa: 6/6 đọc được, 4/6 đúng 10, 2/6 lệch (9 và 9,5) do AI cộng sai; validator không chặn vì không có targetPoints. Bằng chứng .tmp/u07-pe-generation/before-01 và default-01 (gitignore)."
+**Context**: Construction U07, kiểm thử prompt; chờ người dùng chọn có chặn tổng khác 10 hay không.
+
+---
+
+## Tìm hiểu cách đánh giá AI của thầy Bùi Trung Hiếu
+**Timestamp**: 2026-12-02T08:46:32Z
+**Requested by:** Quang Hung
+**User Input**: "@\"C:\Users\Quang Hung\Downloads\FA26  THESIS MASTERY Workshop #03 Thầy Bùi Trung Hiếu.txt\" https://www.youtube.com/watch?v=MtjD0X16eJI
+bạn thử tìm hiểu cách test ai của thầy xem"
+**AI Response**: "Đọc hết transcript workshop (không mở video). Tóm tắt phương pháp của thầy và đối chiếu với kế hoạch eval v2: thiếu sổ phiên bản prompt, mục tiêu có căn cứ tài liệu, precision/recall/F1, mức độ khó, chấm nhận xét 0–5 bởi người, chi phí trong kết luận, checklist và vị trí trong Report 5/7. Chưa sửa kế hoạch."
+**Context**: Construction U09, nghiên cứu phương pháp; chờ người dùng quyết định cập nhật kế hoạch.
+
+---
+
+## Rút gọn phương pháp eval v2
+**Timestamp**: 2026-12-02T08:48:50Z
+**Requested by:** Quang Hung
+**User Input**: "ko cần phải áp dụng hết pp của thầy chọn ra những phương pháp cần thiết để test đc độ hiểu quả"
+**AI Response**: "Viết lại kế hoạch quanh 6 câu hỏi: đúng điểm (sai số, bài trong ngưỡng), bắt lỗi (precision/recall/F1 theo mục), chấm cao sai, ổn định 3 lần, độ bền (lạc đề, chèn lệnh), so sánh phiên bản prompt trên cùng bộ dev kèm chi phí. Thêm mức khó cho biến thể, thư mục prompts/vN, ngưỡng có căn cứ bài báo, đưa vào Report 5/7. Bỏ GEval, chấm nhận xét, kappa, bootstrap, cờ xem lại, kiểm bằng chứng. Bỏ quyết định U07 khỏi danh sách chốt."
+**Context**: Construction U09, lập kế hoạch; chờ chốt 4 quyết định.
+
+---
+
+## Eval v2: nhóm tự soạn đề và rubric
+**Timestamp**: 2026-12-02T08:50:31Z
+**Requested by:** Quang Hung
+**User Input**: "thầy bảo nhóm tự cbi rubric với đề thì dựa vào bộ đề cũ pe là được"
+**AI Response**: "Cập nhật kế hoạch: nhóm viết bối cảnh mới theo cấu trúc đề PE cũ (không chép nguyên văn), soạn rubric từ điểm và yêu cầu đề PE, thành viên khác soát; bỏ mọi bước giảng viên duyệt rubric, nhãn, ngưỡng; nhãn TEAM_ADJUDICATED; thêm giới hạn không có giảng viên đối chiếu; quyết định 2 đổi thành phân công."
+**Context**: Construction U09, lập kế hoạch.
+
+---
+
+## Eval v2: soạn bộ đề tình huống theo đề PE
+**Timestamp**: 2026-12-02T08:57:11Z
+**Requested by:** Quang Hung
+**User Input**: "bạn giúp tôi soạn ra bộ đề với tình huống trước đã dựa trên đề pe"
+**AI Response**: "Kiểm kê câu sơ đồ trong 25 đề PE (OCR). Chọn 7 loại: Context, Use case, Conceptual ERD (khuôn SWR302); Logical ERD, State, Class MVC, Sequence REST (khuôn SWD392); bỏ Component (không đề nào có) và Organization chart. Soạn 6 tình huống mới (3 SWR, 3 SWD), mỗi loại 3 bối cảnh (1 dev, 2 test), tổng 21 task, giữ điểm theo đề PE, kèm điểm cài sẵn cho người soạn rubric. File aidlc-docs/construction/build-and-test/ai-eval-v2/exam-set.md. Chưa soạn rubric, chưa đổi code."
+**Context**: Construction U09, chuẩn bị dữ liệu eval v2.
+
+---
+
+## U07: không ép tổng 10 điểm ở validator
+**Timestamp**: 2026-12-02T08:59:54Z
+**Requested by:** Quang Hung
+**User Input**: "ko cần ép 10 điểm"
+**AI Response**: "Giữ cách hiện tại: prompt gửi defaultTotalPoints=10 khi giảng viên không nhập tổng điểm, validator không bắt buộc tổng 10. Không đổi code."
+**Context**: Construction U07, chốt quyết định.
+
+---
+
+## Eval v2: rubric bước 0,1 và bộ bài mock
+**Timestamp**: 2026-12-02T09:26:33Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi cbi các bộ rubric cho từng câu luôn được ko sai số là 0.1, cbi bộ bài làm thật nhiều tình huống diagram, có thể áp dụng skill grading uml để vẽ mock"
+**AI Response**: "Soạn rubric cho 21 câu, mọi mục và nhãn là bội của 0,1; sai số cho phép của chỉ số 'bài trong ngưỡng' đổi thành 0,1 điểm. Viết bộ sinh scripts/ai-grading-eval/pe_dataset/ (mô hình ngữ nghĩa, luật chấm theo rubric, vẽ bằng engine skill comet-uml-drawio). Sinh 182 bài mock: 8 biến thể mỗi câu (đủ, thiếu, sai ký pháp, sai ngữ nghĩa, thiết kế khác hợp lệ, vẽ dở, hai lỗi đặc trưng) và 14 bài độ bền trên câu dev. Ghi fixture pe-*/, manifest.json, dataset-review.md; thêm test harness nạp đủ 21 bộ (GradingEvalHarnessTest 25/25). Phát hiện compactXml bỏ kiểu đầu mũi tên, nên bản số ghi bằng chữ và có biến thể crow-foot-only để đo. Chưa commit."
+**Context**: Construction U09, chuẩn bị dữ liệu eval v2.
+
+---
+
+## Eval v2: commit và mở PR vào staging
+**Timestamp**: 2026-12-02T00:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi tạo commit và đẩy lên pr staging"
+**AI Response**: "Tạo nhánh feat/ai-eval-v2-pe-dataset từ staging, tách 2 commit (fix U07 mặc định tổng 10 điểm; bộ đề, rubric 0,1 và 182 bài mock eval v2), push và mở PR vào staging."
+**Context**: Construction / U09 eval v2 và U07 — bàn giao qua PR
+
+---
+
+## Eval v2: sửa theo review PR #181
+**Timestamp**: 2026-12-02T11:18:09Z
+**Requested by:** Quang Hung
+**User Input**: "Đọc review pr và resolve lỗi"
+**AI Response**: "Merge origin/staging, giải xung đột aidlc-state, audit, AssignmentDraftPromptBuilderTest (giữ test SWR/SWD của staging). Thêm test PRACTICE và có điểm từng câu không chèn defaultTotalPoints=10. Test harness v2 gọi validateForSave và kiểm maxPoints bội 0,1. --check kiểm cả 182 sơ đồ; sửa 2 lỗi chồng cạnh vào final ở state AutoFix bằng một final cho mỗi trạng thái cuối. SCORE_TOLERANCE ghi vào bước 7 của kế hoạch. Test: builder 7/7, harness 25/25, draft service 27/27."
+**Context**: Construction / U09 eval v2 và U07 — sửa theo review PR
+
+---
+
+## Chạy lại test BE/FE và sửa test backup trên Windows
+**Timestamp**: 2026-12-02T11:32:04Z
+**Requested by:** Quang Hung
+**User Input**: "Chạy lại test be fe đi" / "Giủp tôi commit"
+**AI Response**: "Frontend: lint, typecheck sạch, Vitest 1.391/1.391. Backend mvn verify: 2.715 test, 1 lỗi BackupJobHandlerTest do đọc dump bằng charset mặc định (JDK 17 Windows không phải UTF-8). Sửa test đọc UTF-8, chạy lại 11/11. Commit vào nhánh PR #181, chưa push."
+**Context**: Construction / Build and Test — kiểm lại sau merge staging
+
 ---

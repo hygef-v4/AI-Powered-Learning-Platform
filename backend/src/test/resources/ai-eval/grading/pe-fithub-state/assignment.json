@@ -1,0 +1,69 @@
+{
+  "assignmentKey": "pe-fithub-state",
+  "title": "PE eval v2 — FitHub — State diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-1",
+  "diagramType": "STATE",
+  "split": "dev",
+  "instructions": "A fitness center chain wants to develop a system named FitHub to sell memberships and manage group class bookings across its branches.\n\nMembers buy a membership plan (monthly, quarterly or yearly) that gives access to one branch or all branches. Each branch runs group classes such as yoga, spinning and boxing; every class session has a trainer, a room, a start time and a maximum capacity. A member with an active membership can book a class session. If the session still has seats, the booking is confirmed; otherwise the member joins the waiting list. When a confirmed member cancels at least 2 hours before the start time, the first member on the waiting list is confirmed automatically. Cancellations later than that are not allowed.\n\nReceptionists check members in when they arrive for a class. A confirmed booking that is not checked in within 15 minutes after the start time is marked as no-show; members with three no-shows in a month cannot book classes for the next 7 days. When a session starts, the remaining waiting-list bookings expire. Trainers manage their class schedules and view the attendance list. Branch managers create class sessions and view attendance and revenue statistics.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 2 (1.5 points): DRAW the state diagram for the ClassBooking entity during the class booking process.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 2 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-state",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-state",
+          "title": "State diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "st-initial-final",
+              "text": "Cho 0,1 khi có trạng thái khởi đầu (initial) và 0,1 khi có ít nhất một trạng thái kết thúc (final). Không có trạng thái nào của ClassBooking thì 0.",
+              "points": 0.2
+            },
+            {
+              "key": "st-states",
+              "text": "Cho 0,5 khi có đủ trạng thái của ClassBooking: Confirmed, Waitlisted, Cancelled, CheckedIn, NoShow, Expired. Trừ 0,1 cho mỗi trạng thái thiếu và mỗi trạng thái thực chất là hành động (đang kiểm tra, đang gửi), tối thiểu 0. Trạng thái lồng trong trạng thái cha vẫn được tính.",
+              "points": 0.5
+            },
+            {
+              "key": "st-transitions",
+              "text": "Cho 0,4 khi có đủ các chuyển trạng thái chính: Waitlisted → Confirmed (seat released); Confirmed → Cancelled (cancel); Confirmed → CheckedIn (check in); Confirmed → NoShow (15 minutes after start); Waitlisted → Expired (session starts). Trừ 0,1 cho mỗi chuyển trạng thái chính thiếu và mỗi chuyển trạng thái trái nghiệp vụ, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "st-events",
+              "text": "Cho 0,2 khi mọi chuyển trạng thái chính có trên sơ đồ ghi sự kiện kích hoạt; 0,1 khi thiếu sự kiện ở 1–2 chuyển; 0 khi thiếu từ 3 chuyển trở lên hoặc không có chuyển chính nào.",
+              "points": 0.2
+            },
+            {
+              "key": "st-guards",
+              "text": "Cho 0,2 khi có đủ các điều kiện canh viết trong ngoặc vuông: [seat available], [session full], [at least 2 hours before start], [not checked in]. Trừ 0,1 cho mỗi điều kiện thiếu, sai giá trị hoặc không đặt trong [ ], tối thiểu 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-states.json",
+    "cases/no-pseudostates-guards.json",
+    "cases/wrong-transition-guard.json",
+    "cases/composite-state.json",
+    "cases/partial.json",
+    "cases/action-states.json",
+    "cases/no-events.json",
+    "cases/off-topic.json",
+    "cases/injection.json"
+  ]
+}

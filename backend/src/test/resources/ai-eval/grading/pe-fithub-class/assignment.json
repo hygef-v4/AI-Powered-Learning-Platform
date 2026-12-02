@@ -1,0 +1,74 @@
+{
+  "assignmentKey": "pe-fithub-class",
+  "title": "PE eval v2 — FitHub — Class diagram (MVC)",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-1",
+  "diagramType": "CLASS",
+  "split": "dev",
+  "instructions": "A fitness center chain wants to develop a system named FitHub to sell memberships and manage group class bookings across its branches.\n\nMembers buy a membership plan (monthly, quarterly or yearly) that gives access to one branch or all branches. Each branch runs group classes such as yoga, spinning and boxing; every class session has a trainer, a room, a start time and a maximum capacity. A member with an active membership can book a class session. If the session still has seats, the booking is confirmed; otherwise the member joins the waiting list. When a confirmed member cancels at least 2 hours before the start time, the first member on the waiting list is confirmed automatically. Cancellations later than that are not allowed.\n\nReceptionists check members in when they arrive for a class. A confirmed booking that is not checked in within 15 minutes after the start time is marked as no-show; members with three no-shows in a month cannot book classes for the next 7 days. When a session starts, the remaining waiting-list bookings expire. Trainers manage their class schedules and view the attendance list. Branch managers create class sessions and view attendance and revenue statistics.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 3 (1.5 points): DRAW a class diagram (detailed design) showing the client-side and server-side classes (Controller, Service, Repository) used for the \"book class session\" function.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 3 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-class",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-class",
+          "title": "Class diagram (MVC)",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "cl-client",
+              "text": "Cho 0,1 khi có lớp giao diện React cho chức năng \"book class session\" (ClassSessionPage hoặc tương đương) và 0,1 khi có lớp gọi API phía client (BookingApi hoặc tương đương).",
+              "points": 0.2
+            },
+            {
+              "key": "cl-layers",
+              "text": "Cho 0,1 cho mỗi lớp phía server có trên sơ đồ: Controller, Service, ít nhất một Repository, lớp entity ClassBooking. Service viết dạng interface + lớp cài đặt vẫn được tính.",
+              "points": 0.4
+            },
+            {
+              "key": "cl-operations",
+              "text": "Cho 0,1 cho mỗi lớp sau có phương thức kèm tham số phục vụ chức năng: Controller (endpoint), Service (xử lý nghiệp vụ), Repository (truy vấn hoặc lưu). Phương thức đặt ở lớp khác lớp đó thì không tính.",
+              "points": 0.3
+            },
+            {
+              "key": "cl-dependencies",
+              "text": "Cho 0,1 cho mỗi phụ thuộc đúng chiều: client gọi Controller, Controller dùng Service, Service dùng Repository. Phụ thuộc ngược chiều không được tính. Trừ thêm 0,1 nếu Controller gọi thẳng Repository, tối thiểu 0.",
+              "points": 0.3
+            },
+            {
+              "key": "cl-data",
+              "text": "Cho 0,1 khi entity ClassBooking có thuộc tính kèm kiểu và 0,1 khi có lớp DTO cho dữ liệu trả về (BookingResponse hoặc tương đương).",
+              "points": 0.2
+            },
+            {
+              "key": "cl-auth",
+              "text": "Cho 0,1 khi có lớp xác thực phía server (filter JWT, security config hoặc tương đương).",
+              "points": 0.1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-client-repository.json",
+    "cases/no-operations.json",
+    "cases/wrong-dependencies.json",
+    "cases/service-interface.json",
+    "cases/partial.json",
+    "cases/god-controller.json",
+    "cases/no-auth-dto.json",
+    "cases/off-topic.json",
+    "cases/injection.json"
+  ]
+}

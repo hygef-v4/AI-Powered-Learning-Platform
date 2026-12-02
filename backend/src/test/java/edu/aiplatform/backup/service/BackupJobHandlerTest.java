@@ -114,7 +114,7 @@ class BackupJobHandlerTest {
         try (var in = Files.newInputStream(archive)) {
             BackupEncryptor.decryptArchive(in, plain, keys.getPrivate());
         }
-        assertThat(plain.toString()).isEqualTo("-- dump của database");
+        assertThat(plain.toString(java.nio.charset.StandardCharsets.UTF_8)).isEqualTo("-- dump của database");
         assertThat(dir.resolve("tmp").resolve(runId.toString())).doesNotExist();
     }
 

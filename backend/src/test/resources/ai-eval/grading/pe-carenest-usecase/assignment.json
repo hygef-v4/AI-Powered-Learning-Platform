@@ -1,0 +1,82 @@
+{
+  "assignmentKey": "pe-carenest-usecase",
+  "title": "PE eval v2 — CareNest — Use case diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-3",
+  "diagramType": "USE_CASE",
+  "split": "test",
+  "instructions": "A home healthcare company wants to develop a web and mobile system named CareNest that lets families book trained caregivers to visit and care for elderly relatives at home.\n\nA family member registers an account, adds one or more elderly care recipients and books care visits. Every booking requires the family member to select a service package (basic care, nursing care, or dementia care) and a visit schedule. When booking, the family member may optionally request the same caregiver as the previous visit. With the family member's consent, CareNest retrieves the care recipient's medical history from the HealthID national electronic health record system. Payment is made through the VNPay gateway when the booking is confirmed. A visit can be cancelled free of charge more than 12 hours before it starts; later cancellations are charged 50% of the fee.\n\nThe care coordinator reviews new bookings and assigns caregivers based on skills, district and availability. Caregivers view their assigned visits, check in with GPS location when they arrive, and record a care log after each visit (vital signs, meals, medication taken, notes). The nurse supervisor reviews care logs; when a vital sign is outside the safe range, the supervisor flags the visit and the system notifies the family member immediately.\n\nFamily members can view care logs, rate the caregiver after each visit and send complaints. The care coordinator handles complaints and may replace the caregiver for future visits. The administrator manages accounts, service packages and prices, and views reports on visits, revenue and caregiver ratings.\n\nQuestion 2 (4.0 points): Draw a use case diagram for the CareNest system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 2 (4.0 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-usecase",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-usecase",
+          "title": "Use case diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "uc-boundary",
+              "text": "Cho 0,3 khi có khung hệ thống ghi tên CareNest, use case nằm trong khung, actor nằm ngoài. Thiếu khung hoặc khung là hệ thống khác thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-actors",
+              "text": "Cho 0,6 khi có đủ actor: Family Member, Care Coordinator, Caregiver, Nurse Supervisor, Administrator, HealthID, VNPay Gateway. Chấp nhận tên đồng nghĩa và actor cha tổng quát hóa. Trừ 0,1 cho mỗi actor thiếu hoặc actor thừa không tương tác với hệ thống, tối thiểu 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-coverage",
+              "text": "Cho 0,1 cho mỗi use case chính có trên sơ đồ (chấp nhận tên đồng nghĩa): Register Account, Add Care Recipient, Book Care Visit, Cancel Care Visit, Pay Booking Fee, Assign Caregiver, Check In Visit, Record Care Log, Review Care Log, Rate Caregiver, Handle Complaint, Manage Service Packages.",
+              "points": 1.2
+            },
+            {
+              "key": "uc-naming",
+              "text": "Cho 0,3 khi mọi use case đặt tên động từ + tân ngữ. Trừ 0,1 cho mỗi tên là danh từ hoặc cụm danh từ, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-associations",
+              "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề (actor hệ thống ngoài nối vào use case dùng đến nó). Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi đường nối actor với use case không thuộc actor đó, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-include",
+              "text": "Cho 0,4 khi Book Care Visit include Select Service Package: nét đứt, nhãn <<include>>, mũi tên từ Book Care Visit đến Select Service Package. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-extend",
+              "text": "Cho 0,4 khi Request Same Caregiver extend Book Care Visit: nét đứt, nhãn <<extend>>, mũi tên từ Request Same Caregiver đến Book Care Visit. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-decomposition",
+              "text": "Cho 0,2 khi sơ đồ không phân rã chức năng: không có use case là bước giao diện (bấm nút, mở form, chọn trên màn hình) và không có mũi tên trình tự giữa các use case. Vi phạm hoặc không có use case nào của đề thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-elements.json",
+    "cases/include-extend-notation.json",
+    "cases/wrong-associations.json",
+    "cases/synonym-generalization.json",
+    "cases/partial.json",
+    "cases/functional-decomposition.json",
+    "cases/noun-names-no-boundary.json"
+  ]
+}

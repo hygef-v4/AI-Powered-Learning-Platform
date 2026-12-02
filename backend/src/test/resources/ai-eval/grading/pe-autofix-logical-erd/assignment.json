@@ -1,0 +1,72 @@
+{
+  "assignmentKey": "pe-autofix-logical-erd",
+  "title": "PE eval v2 — AutoFix — Logical ERD",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-3",
+  "diagramType": "ER",
+  "split": "test",
+  "instructions": "A car service center wants to develop a system named AutoFix to manage maintenance appointments and repair orders.\n\nCustomers register their cars (license plate, model, year) and book service appointments by choosing a date, a time slot and the requested services. When the car arrives, a service advisor inspects it and creates a repair order listing the tasks and the parts needed, with a cost quote. The quote is sent to the customer, who approves or rejects it in the app. Only the owner of the car can approve or reject its repair order. If the customer does not respond within 48 hours, the repair order is cancelled.\n\nAfter approval, mechanics are assigned to the tasks and update each task as in progress or done. If a needed part is out of stock, the repair order waits for parts until the parts manager receives the part, then work continues. When all tasks are done, the service advisor completes the repair order and the customer pays at the counter or online; the car is then delivered to the customer. The parts manager manages the parts inventory. The center manager views revenue and mechanic productivity reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 1 (1.5 points): DRAW the logical ERD (with primary/foreign keys and basic data types) for the AutoFix system.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 1 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-logical-erd",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-logical-erd",
+          "title": "Logical ERD",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "lg-tables",
+              "text": "Cho 0,4 khi có đủ 8 bảng: CUSTOMER, CAR, APPOINTMENT, REPAIR_ORDER, REPAIR_TASK, MECHANIC, PART, REPAIR_ORDER_PART. Trừ 0,1 cho mỗi bảng thiếu, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "lg-pk",
+              "text": "Cho 0,2 khi mọi bảng có khóa chính được đánh dấu (PK, {PK} hoặc gạch chân). Trừ 0,1 cho mỗi bảng thiếu PK, tối thiểu 0.",
+              "points": 0.2
+            },
+            {
+              "key": "lg-fk",
+              "text": "Cho 0,4 khi có đủ 8 khóa ngoại được đánh dấu FK ở đúng bảng con: CAR → CUSTOMER, APPOINTMENT → CAR, REPAIR_ORDER → CAR, REPAIR_ORDER → APPOINTMENT, REPAIR_TASK → REPAIR_ORDER, REPAIR_TASK → MECHANIC, REPAIR_ORDER_PART → REPAIR_ORDER, REPAIR_ORDER_PART → PART. Trừ 0,1 cho mỗi FK thiếu, đặt ở bảng cha, hoặc chỉ có cột mà không đánh dấu FK, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "lg-types",
+              "text": "Cho 0,1 khi các cột có kiểu dữ liệu cơ bản (INT, VARCHAR, DATE, DECIMAL...). Thiếu kiểu thì 0.",
+              "points": 0.1
+            },
+            {
+              "key": "lg-cardinality",
+              "text": "Cho 0,2 khi các đường quan hệ ứng với 8 khóa ngoại có bản số đúng (phía bảng cha 1, phía bảng con nhiều; quan hệ 1–1 ghi 1 và 0..1). Bản số đọc từ chữ ghi trên đường hoặc đầu chân chim. Trừ 0,1 cho mỗi đường thiếu hoặc ngược bản số khi cả hai bảng có trên sơ đồ, tối thiểu 0.",
+              "points": 0.2
+            },
+            {
+              "key": "lg-mn",
+              "text": "Cho 0,2 khi quan hệ nhiều–nhiều giữa REPAIR_ORDER và PART được tách bằng bảng REPAIR_ORDER_PART có FK đến cả hai bảng. Nối thẳng hai bảng bằng quan hệ M:N thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-tables.json",
+    "cases/no-types-no-pk.json",
+    "cases/fk-wrong-side.json",
+    "cases/uml-key-notation.json",
+    "cases/partial.json",
+    "cases/unresolved-many-to-many.json",
+    "cases/crow-foot-only.json"
+  ]
+}

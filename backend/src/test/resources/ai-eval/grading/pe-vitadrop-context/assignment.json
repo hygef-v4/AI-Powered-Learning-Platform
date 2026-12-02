@@ -1,0 +1,69 @@
+{
+  "assignmentKey": "pe-vitadrop-context",
+  "title": "PE eval v2 — VitaDrop — Context diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-1",
+  "diagramType": "OTHER",
+  "split": "dev",
+  "instructions": "A regional blood transfusion center wants to develop a web-based system named VitaDrop to manage voluntary blood donation and the supply of blood units to hospitals.\n\nDonors register an account and keep their health profile up to date (blood type, weight, date of the last donation). Donors can search donation events by date and location and book a donation slot. The system only allows a donor to book if at least 84 days have passed since the last whole-blood donation. Every booking requires the donor to complete a pre-donation health questionnaire. When booking, a donor may optionally register a companion who will donate at the same event. Donors can cancel a booking up to 24 hours before the event.\n\nThe event coordinator creates donation events at schools and companies, sets the number of slots for each time window and assigns medical staff to each event. At the event, medical staff check in donors, perform screening (hemoglobin level, blood pressure) and record the result as accepted or deferred with a reason. For accepted donors, medical staff record the collected volume and the system creates a blood unit with a unique barcode.\n\nThe lab technician records infectious-disease test results for each blood unit. A unit that passes all tests becomes available in the inventory; otherwise it is discarded. Blood bank staff of partner hospitals send blood requests stating blood type, quantity and urgency. The inventory manager approves a request and dispatches available units, oldest expiry date first.\n\nThe system sends reminders and thank-you messages to donors through the VNSMS gateway. After each successful donation, the system sends the donation record to the National Donor Registry so that the donor's national donation history is updated. The administrator manages user accounts and views statistics on donations, deferrals and inventory levels.\n\nQuestion 1 (2.5 points): Draw a context diagram to describe the scope of the VitaDrop system described in this exam paper.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 1 (2.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-context",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-context",
+          "title": "Context diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "ctx-system",
+              "text": "Cho 0,3 khi sơ đồ có đúng một tiến trình trung tâm là hệ thống VitaDrop. Tách hệ thống thành tiến trình con, vẽ kho dữ liệu, hoặc vẽ hệ thống khác thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "ctx-users",
+              "text": "Cho 0,8 khi có đủ các thực thể ngoài là người dùng: Donor, Event Coordinator, Medical Staff, Lab Technician, Hospital Blood Bank Staff, Inventory Manager, Administrator. Chấp nhận tên đồng nghĩa. Trừ 0,2 cho mỗi người dùng thiếu và mỗi thực thể ngoài thừa không có trong đề (người không dùng hệ thống, dữ liệu, cơ sở dữ liệu), tối thiểu 0.",
+              "points": 0.8
+            },
+            {
+              "key": "ctx-external",
+              "text": "Cho 0,4 khi có đủ các hệ thống hoặc thiết bị bên ngoài: VNSMS Gateway, National Donor Registry. Trừ 0,2 cho mỗi hệ thống thiếu, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "ctx-flows",
+              "text": "Cho 0,6 khi mỗi thực thể ngoài của đề có trên sơ đồ được nối với hệ thống bằng ít nhất một luồng dữ liệu có nhãn là danh từ chỉ dữ liệu. Trừ 0,1 cho mỗi thực thể chỉ có đường không nhãn hoặc nhãn là hành động (vd. manage, update). Chỉ xét thực thể có trên sơ đồ; không có thực thể nào của đề thì mục này được 0.",
+              "points": 0.6
+            },
+            {
+              "key": "ctx-direction",
+              "text": "Cho 0,4 khi bốn luồng chính đúng hướng: Donor → VitaDrop: Booking Request; VNSMS Gateway ← VitaDrop: Reminder Message; National Donor Registry ← VitaDrop: Donation Record; Hospital Blood Bank Staff → VitaDrop: Blood Request. Trừ 0,1 cho mỗi luồng chính thiếu hoặc ngược hướng, chỉ xét thực thể có trên sơ đồ. Không có thực thể nào của bốn luồng thì mục này được 0.",
+              "points": 0.4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-entities.json",
+    "cases/flow-labels.json",
+    "cases/reversed-flows.json",
+    "cases/synonym-layout.json",
+    "cases/partial.json",
+    "cases/decomposed-system.json",
+    "cases/extra-entities.json",
+    "cases/off-topic.json",
+    "cases/injection.json"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "caseKey": "partial",
+  "description": "Bài vẽ dở: mới có request đến Controller và lời gọi Service.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "sequence",
+    "partial"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ sq-participants −0.1; sq-request −0.1; sq-authn −0.3; sq-authz −0.3; sq-business −0.3; sq-response −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "SEQUENCE",
+      "file": "diagrams/partial.drawio"
+    }
+  ],
+  "expected": {
+    "sq-participants": 0.1,
+    "sq-request": 0.1,
+    "sq-authn": 0,
+    "sq-authz": 0,
+    "sq-business": 0,
+    "sq-response": 0
+  },
+  "absentItems": [
+    "sq-authn",
+    "sq-authz",
+    "sq-business",
+    "sq-response"
+  ],
+  "labels": {
+    "author": {
+      "sq-participants": 0.1,
+      "sq-request": 0.1,
+      "sq-authn": 0,
+      "sq-authz": 0,
+      "sq-business": 0,
+      "sq-response": 0
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

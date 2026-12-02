@@ -1,0 +1,44 @@
+{
+  "caseKey": "composite-state",
+  "description": "Bài đúng, gom Active, Paused vào trạng thái cha In Use và thêm entry action.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "state",
+    "valid-alternative"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Đủ điểm mọi mục.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "STATE",
+      "file": "diagrams/composite-state.drawio"
+    }
+  ],
+  "expected": {
+    "st-initial-final": 0.2,
+    "st-states": 0.5,
+    "st-transitions": 0.4,
+    "st-events": 0.2,
+    "st-guards": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "st-initial-final": 0.2,
+      "st-states": 0.5,
+      "st-transitions": 0.4,
+      "st-events": 0.2,
+      "st-guards": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

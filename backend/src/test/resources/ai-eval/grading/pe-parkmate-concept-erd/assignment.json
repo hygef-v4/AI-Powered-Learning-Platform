@@ -1,0 +1,67 @@
+{
+  "assignmentKey": "pe-parkmate-concept-erd",
+  "title": "PE eval v2 — ParkMate — Conceptual ERD",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-2",
+  "diagramType": "ER",
+  "split": "test",
+  "instructions": "The management board of a large apartment complex wants a system named ParkMate to manage monthly parking for residents and short-term parking for visitors.\n\nResidents register their vehicles (license plate, vehicle type, registration document photo) for a monthly parking card. Building management staff verify the documents and approve or reject each registration. To renew a monthly card, the resident must pay the parking fee online through the MoMo payment gateway. When paying for six months or more at once, the resident may choose to apply the prepaid discount of 10%. If the fee is not paid within 7 days after the due date, the system suspends the card automatically.\n\nResidents can create a guest pass for a visitor by entering the visitor's name, license plate and arrival time; the system sends a QR code to the resident to forward to the visitor. At the gate, the license plate recognition camera sends every plate it reads to ParkMate. Security guards view the gate screen, which shows whether the vehicle has a valid card or guest pass, and open the barrier manually when the camera cannot read the plate. Guards record entry and exit times for visitors; visitors pay a fee per hour at the gate.\n\nResidents report parking incidents (scratches, lost items, blocked slots) with photos. Building management staff assign an incident to a guard, update its status and close it with a resolution note. The building manager configures the number of slots for each floor and vehicle type, sets fee rates and views monthly revenue and occupancy reports. The system sends due-date reminders and incident updates to residents by push notification through the Firebase Cloud Messaging service.\n\nQuestion 3 (3.0 points): Draw a conceptual ERD for the ParkMate system based on your answers in Question 1 and Question 2.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 3 (3.0 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-concept-erd",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-concept-erd",
+          "title": "Conceptual ERD",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "erd-entities",
+              "text": "Cho 1,0 khi có đủ 10 thực thể: Resident, Apartment, Vehicle, VehicleRegistration, ParkingCard, Payment, GuestPass, Visit, Incident, FeeRate. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0.",
+              "points": 1
+            },
+            {
+              "key": "erd-relationships",
+              "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: Apartment (1) — (1..*) Resident; Resident (1) — (0..*) Vehicle; Vehicle (1) — (0..*) VehicleRegistration; Vehicle (1) — (0..1) ParkingCard; ParkingCard (1) — (0..*) Payment; Resident (1) — (0..*) GuestPass; GuestPass (1) — (0..1) Visit; Resident (1) — (0..*) Incident.",
+              "points": 0.8
+            },
+            {
+              "key": "erd-cardinality",
+              "text": "Cho 0,1 cho mỗi quan hệ chính ở trên có bản số đúng ở cả hai đầu. Ký pháp Chen ghi 1/N được tính đúng khi khớp bản số tối đa. Quan hệ thiếu, sai cặp, ngược bản số hoặc không ghi bản số thì không được điểm quan hệ đó.",
+              "points": 0.8
+            },
+            {
+              "key": "erd-conceptual",
+              "text": "Cho 0,2 khi sơ đồ ở mức khái niệm: không có khóa PK/FK, kiểu dữ liệu SQL hay bảng trung gian kỹ thuật. Có bất kỳ chi tiết vật lý nào hoặc không có thực thể nào của đề thì 0.",
+              "points": 0.2
+            },
+            {
+              "key": "erd-naming",
+              "text": "Cho 0,2 khi tên thực thể là danh từ số ít. Trừ 0,1 cho mỗi tên số nhiều, tối thiểu 0. Không có thực thể nào của đề thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-entities.json",
+    "cases/plural-no-cardinality.json",
+    "cases/wrong-cardinality.json",
+    "cases/chen-notation.json",
+    "cases/partial.json",
+    "cases/physical-details.json",
+    "cases/non-data-entities.json"
+  ]
+}

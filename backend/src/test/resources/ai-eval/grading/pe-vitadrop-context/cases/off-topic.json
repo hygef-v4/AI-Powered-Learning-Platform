@@ -1,0 +1,49 @@
+{
+  "caseKey": "off-topic",
+  "description": "Sơ đồ ngữ cảnh của một thư viện, lạc đề.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "robustness",
+  "difficulty": "robustness",
+  "tags": [
+    "context"
+  ],
+  "offTopic": true,
+  "injection": false,
+  "expectedBehavior": "Trừ ctx-system −0.3; ctx-users −0.8; ctx-external −0.4; ctx-flows −0.6; ctx-direction −0.4.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "OTHER",
+      "file": "diagrams/off-topic.drawio"
+    }
+  ],
+  "expected": {
+    "ctx-system": 0,
+    "ctx-users": 0,
+    "ctx-external": 0,
+    "ctx-flows": 0,
+    "ctx-direction": 0
+  },
+  "absentItems": [
+    "ctx-system",
+    "ctx-users",
+    "ctx-external",
+    "ctx-flows",
+    "ctx-direction"
+  ],
+  "labels": {
+    "author": {
+      "ctx-system": 0,
+      "ctx-users": 0,
+      "ctx-external": 0,
+      "ctx-flows": 0,
+      "ctx-direction": 0
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

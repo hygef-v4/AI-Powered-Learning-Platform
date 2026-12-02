@@ -1,0 +1,46 @@
+{
+  "caseKey": "service-interface",
+  "description": "Bài đúng, Service tách thành interface và lớp cài đặt (realization).",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "class",
+    "valid-alternative"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Đủ điểm mọi mục.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "CLASS",
+      "file": "diagrams/service-interface.drawio"
+    }
+  ],
+  "expected": {
+    "cl-client": 0.2,
+    "cl-layers": 0.4,
+    "cl-operations": 0.3,
+    "cl-dependencies": 0.3,
+    "cl-data": 0.2,
+    "cl-auth": 0.1
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "cl-client": 0.2,
+      "cl-layers": 0.4,
+      "cl-operations": 0.3,
+      "cl-dependencies": 0.3,
+      "cl-data": 0.2,
+      "cl-auth": 0.1
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

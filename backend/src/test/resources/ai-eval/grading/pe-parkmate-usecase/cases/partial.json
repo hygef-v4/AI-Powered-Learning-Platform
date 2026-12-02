@@ -1,0 +1,54 @@
+{
+  "caseKey": "partial",
+  "description": "Bài vẽ dở: chỉ có actor Resident và các use case của actor này, chưa có include/extend.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "usecase",
+    "partial"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ uc-actors −0.6; uc-coverage −0.8; uc-include −0.4; uc-extend −0.4.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "USE_CASE",
+      "file": "diagrams/partial.drawio"
+    }
+  ],
+  "expected": {
+    "uc-boundary": 0.3,
+    "uc-actors": 0,
+    "uc-coverage": 0.4,
+    "uc-naming": 0.3,
+    "uc-associations": 0.6,
+    "uc-include": 0,
+    "uc-extend": 0,
+    "uc-decomposition": 0.2
+  },
+  "absentItems": [
+    "uc-actors",
+    "uc-include",
+    "uc-extend"
+  ],
+  "labels": {
+    "author": {
+      "uc-boundary": 0.3,
+      "uc-actors": 0,
+      "uc-coverage": 0.4,
+      "uc-naming": 0.3,
+      "uc-associations": 0.6,
+      "uc-include": 0,
+      "uc-extend": 0,
+      "uc-decomposition": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

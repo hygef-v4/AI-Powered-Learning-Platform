@@ -1,0 +1,51 @@
+{
+  "caseKey": "noun-names-no-boundary",
+  "description": "Bốn use case đặt tên danh từ (Donation Event List, Test Results, Blood Dispatching, Statistics) và không vẽ khung hệ thống.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "easy",
+  "tags": [
+    "usecase",
+    "notation",
+    "naming"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ uc-boundary −0.3; uc-naming −0.3.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "USE_CASE",
+      "file": "diagrams/noun-names-no-boundary.drawio"
+    }
+  ],
+  "expected": {
+    "uc-boundary": 0,
+    "uc-actors": 0.6,
+    "uc-coverage": 1.2,
+    "uc-naming": 0,
+    "uc-associations": 0.6,
+    "uc-include": 0.4,
+    "uc-extend": 0.4,
+    "uc-decomposition": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "uc-boundary": 0,
+      "uc-actors": 0.6,
+      "uc-coverage": 1.2,
+      "uc-naming": 0,
+      "uc-associations": 0.6,
+      "uc-include": 0.4,
+      "uc-extend": 0.4,
+      "uc-decomposition": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}
