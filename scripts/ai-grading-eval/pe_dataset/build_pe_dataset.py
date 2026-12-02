@@ -77,10 +77,10 @@ def build_task(scenario: dict, kind: tuple, question: tuple, statement: str, che
         xml = variant.render_xml()
         (directory / "diagrams").mkdir(parents=True, exist_ok=True)
         (directory / "diagrams" / f"{variant.key}.drawio").write_text(xml, encoding="utf-8")
-        if check and variant.key == "complete":
+        if check:
             report = drawing.validate_drawio(xml)
             if "ERROR" in report or "WARN" in report:
-                warnings.append(f"{dataset}: {report.splitlines()[-1]}")
+                warnings.append(f"{dataset}/{variant.key}: {report.splitlines()[-1]}")
         absent = [item["key"] for item in rubric if expected[item["key"]] == 0
                   and (variant.off_topic or ABSENT_TAGS & set(variant.tags))]
         lost = [f"{item['key']} −{to_number(item['points'] - expected[item['key']])}" for item in rubric
@@ -144,7 +144,7 @@ def write_review(tasks: list[dict]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", required=True, type=Path, help="comet-uml-drawio/scripts folder")
-    parser.add_argument("--check", action="store_true", help="run the skill validator on reference answers")
+    parser.add_argument("--check", action="store_true", help="run the skill validator on every mock diagram")
     args = parser.parse_args()
     drawing.ENGINE_DIR = args.engine
     exams = parse_exam_set(EXAM_SET.read_text(encoding="utf-8"))

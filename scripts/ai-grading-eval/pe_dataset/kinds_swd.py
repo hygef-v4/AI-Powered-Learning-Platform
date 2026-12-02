@@ -295,9 +295,10 @@ def build_state_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
                 relations.append(_label(transition))
         if model.get("final", True):
             finals = [key for key in model["finals"] if key in keys]
-            if finals:
-                elements.append({"id": "end", "type": "final"})
-                relations += [{"from": key, "to": "end"} for key in finals]
+            # Mỗi trạng thái cuối có final riêng: dùng chung một final làm các cạnh chập nhau khi vẽ.
+            for index, key in enumerate(finals, 1):
+                elements.append({"id": f"end{index}", "type": "final"})
+                relations.append({"from": key, "to": f"end{index}"})
         spec = {"diagram": "state", "title": f"{model['entity']} - State Diagram", "stateMachineOf": model["entity"],
                 "elements": elements, "relations": relations}
         return _finish(render_spec(spec), model)

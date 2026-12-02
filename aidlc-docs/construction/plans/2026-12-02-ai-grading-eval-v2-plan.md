@@ -137,7 +137,7 @@ backend/src/test/resources/ai-eval/grading/
 - [x] **4. Vẽ sơ đồ** theo bảng 3.3 (182 bài mock, skill comet-uml-drawio); chờ người khác soát.
 - [ ] **5. Gắn nhãn** hai người, thảo luận mục lệch.
 - [x] **6. Đổi sang fixture**, viết `manifest.json`, mở rộng test kiểm dữ liệu (`peV2ManifestDatasetsLoadWithTenthPointLabelsAndReadableDiagrams`).
-- [ ] **7. Sửa harness** theo mục 6.
+- [ ] **7. Sửa harness** theo mục 6. Gồm đổi `GradingEvalMetrics.SCORE_TOLERANCE` (đang là 10% điểm tối đa) sang sai số tuyệt đối 0,1 điểm cho bộ `pe-*`, giữ cách tính cũ cho bộ v1 (review PR #181).
 - [ ] **8. Đặt ngưỡng có căn cứ** từ bài báo, commit trước lượt `test`.
 - [ ] **9. Vòng prompt trên `dev`:** lưu từng phiên bản theo mục 4.2, chọn phiên bản tốt nhất.
 - [ ] **10. Lượt `test`:** phiên bản đã chọn, 3 lần, qua gateway của app; chạy bộ độ bền.
