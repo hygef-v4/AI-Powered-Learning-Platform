@@ -94,6 +94,19 @@ class GroupProposalServiceTest {
     }
 
     @Test
+    void invitationCannotBeAcceptedOnceTheProposalIsFull() {
+        when(proposals.listInvitingProposals(classId, invitee.accountId())).thenReturn(List.of(draft));
+        members(member(leader.accountId(), ProposalMember.Status.ACCEPTED, true),
+                member(students.get(2), ProposalMember.Status.ACCEPTED, true),
+                member(invitee.accountId(), ProposalMember.Status.INVITED, false));
+
+        settings(true, 2, 2);
+        assertThat(service.loadMyProposal(invitee, classId).invitations().get(0).canAccept()).isFalse();
+        settings(true, 2, 3);
+        assertThat(service.loadMyProposal(invitee, classId).invitations().get(0).canAccept()).isTrue();
+    }
+
+    @Test
     void creatingMakesTheStudentLeaderOfANewDraft() {
         service.createProposal(leader, classId, new CreateProposalCommand("  Nhóm Mây  "));
 

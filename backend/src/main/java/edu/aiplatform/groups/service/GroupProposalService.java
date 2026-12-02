@@ -448,7 +448,8 @@ public class GroupProposalService {
     private InvitationView buildInvitationView(GroupProposal p, Context ctx, ProposalPeople people, boolean inProposal) {
         long members = ProposalRules.countEffectiveMembers(proposalRepository.listMembers(p.id()),
                 ctx.activeStudents(), ctx.groupedStudents());
-        boolean canAccept = !inProposal && p.status() == Status.DRAFT && ctx.closedReason() == null;
+        boolean canAccept = !inProposal && p.status() == Status.DRAFT && ctx.closedReason() == null
+                && members < ctx.settings().maxSize();
         var leader = people.loadPerson(p.leaderId());
         return new InvitationView(p.id(), p.name(), p.status().name(), leader.name(),
                 (int) members, ctx.closedReason() != null, canAccept, leader.studentCode());
