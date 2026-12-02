@@ -18257,3 +18257,12 @@ Agent 5: White-box + Business Logic + Concurrency.  Dùng agy neon medium"
 **Context**: Build and Test, xử lý review PR.
 
 ---
+
+## Kiểm thử blackbox: xử lý review lần 2 PR #178
+**Timestamp**: 2026-12-02T08:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "[ảnh: đánh giá lại PR #178 tại 9a73613a: 4 điểm trước đã xử lý; mới: khóa deadlineInThePast bị lặp 2 dòng trong en.json và vi.json (1476-1477); ScheduleForm 161-165 ô schedule-closes và schedule-late-until chưa gắn onValidityChange nên lỗi tổng khi lưu vẫn báo Thiếu hạn nộp / Thiếu hạn nộp muộn] review lại"
+**AI Response**: "Xóa dòng khóa deadlineInThePast thêm trùng ở cả hai tệp (khóa có sẵn từ trước), kiểm tra không còn khóa trùng. DateInput thêm onBeforeMinChange; ScheduleForm dùng để lỗi tổng báo Hạn nộp / Hạn nộp trễ đã qua khi ngày ở quá khứ, ngày sai định dạng vẫn báo Thiếu hạn nộp như cũ (giữ test hiện có). Frontend lint, typecheck, 1.390/1.390 test đạt."
+**Context**: Build and Test, xử lý review PR.
+
+---
