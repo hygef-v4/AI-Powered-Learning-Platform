@@ -19,7 +19,7 @@ export function GroupProgressCard({ assignmentId, classId, publishedGroupReceipt
     ? <SlotOutlet slot={studentAssignmentFeedback} props={{ assignmentId, classId }} />
     : null;
   const partTitles = Object.fromEntries(view.sections.map((s) => [s.partId, s.title]));
-  const result = view.lastSubmission && <SlotOutlet slot={studentAssignmentFeedback} props={{ assignmentId, classId, partTitles }} />;
+  const result = (view.lastSubmission || publishedGroupReceipt) && <SlotOutlet slot={studentAssignmentFeedback} props={{ assignmentId, classId, partTitles }} />;
   // Đã nộp và chưa sửa gì sau đó: chỉ còn thẻ Kết quả; sửa sau khi nộp thì bài lại Đang làm, hiện lại Tiến độ.
   if (view.lastSubmission && !view.lastSubmission.changedSince) return result;
   const done = view.sections.filter((s) => s.status === "DONE").length;

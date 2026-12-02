@@ -84,3 +84,16 @@ it("shows the former member's receipt and published result without linking the g
   expect(screen.getByText("sha256:earlier")).toBeInTheDocument();
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
 });
+
+it("a student moved to a new group that has not submitted still sees the earlier published result", async () => {
+  const Result = vi.fn(() => <p>Kết quả đã công bố</p>);
+  studentAssignmentFeedback.register({ key: "test-result-moved", order: 1, component: Result });
+  const body = view();
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => String(input).endsWith("/my-group-doc")
+    ? Promise.resolve(Response.json(body))
+    : Promise.resolve(Response.json([]))));
+  render(<GroupProgressCard assignmentId="as1" classId="c1" publishedGroupReceipt="sha256:earlier" />);
+
+  expect(await screen.findByText("Mục xong")).toBeInTheDocument();
+  expect(screen.getByText("Kết quả đã công bố")).toBeInTheDocument();
+});
