@@ -1473,7 +1473,6 @@
         "saveSchedule": "Lưu lịch",
         "openingDateInThePast": "Ngày giờ mở đã qua. Chọn thời điểm trong tương lai.",
         "lateUntilInThePast": "Hạn nộp trễ đã qua. Chọn thời điểm trong tương lai.",
-        "deadlineInThePast": "Hạn nộp đã qua. Chọn thời điểm trong tương lai.",
         "deadlineInThePast": "Hạn nộp đã qua. Chọn thời điểm trong tương lai."
       },
       "SearchPicker": {
