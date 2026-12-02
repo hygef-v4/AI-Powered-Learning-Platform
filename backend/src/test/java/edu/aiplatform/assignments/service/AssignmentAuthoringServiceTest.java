@@ -262,6 +262,15 @@ class AssignmentAuthoringServiceTest {
     }
 
     @Test
+    void untitledSectionDoesNotBlockReviewBecauseTheEditorNumbersIt() {
+        Assignment untitled = f.put(AssignmentScope.CLASS, AssignmentStatus.DRAFT,
+                new DocumentModel(List.of(heading("H1", ""))), true);
+
+        assertThat(f.authoring.review(f.teacher, untitled.id(), untitled.version()).status())
+                .isEqualTo(AssignmentStatus.REVIEWED);
+    }
+
+    @Test
     void practiceAssignmentWithoutRubricCanBeReviewedButHalfWrittenRubricStillBlocks() {
         Assignment practice = f.put(AssignmentScope.CLASS, AssignmentStatus.DRAFT,
                 new DocumentModel(List.of(heading("H1", "Mục"))), false, GradingMode.PRACTICE);
