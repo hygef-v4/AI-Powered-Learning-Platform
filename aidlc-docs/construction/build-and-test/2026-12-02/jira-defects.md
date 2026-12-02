@@ -44,8 +44,9 @@ Người fix: Khuat Quang Hung. Done = đã sửa và test lại qua trên UI th
 | W4-01 | KAN-293 | Done (đúng thiết kế) |
 | W4-02 | KAN-294 | Done |
 | W4-03 | KAN-295 | Done |
-| W4-04 | KAN-296 | Done (đúng thiết kế) |
-| W4-05 | KAN-297 | To Do (đề xuất) |
-| W4-06 | KAN-298 | To Do (đề xuất) |
+| W4-04 | KAN-296 | Done (đã sửa, R3 PASS) |
+| W4-05 | KAN-297 | Done (đã sửa, R3 PASS) |
+| W4-06 | KAN-298 | Done (đã sửa, R3 PASS) |
 | R1-01 | KAN-299 | Done |
 | R2-01 | KAN-300 | Done |
+| R1-02 | KAN-301 | Done (đã sửa, R3 PASS) |
