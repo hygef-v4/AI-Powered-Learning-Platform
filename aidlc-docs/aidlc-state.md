@@ -1705,4 +1705,4 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 - [x] Soạn bộ đề tình huống: 6 tình huống, 7 loại sơ đồ, 21 task ([exam-set](construction/build-and-test/ai-eval-v2/exam-set.md)). Rubric bước 0,1 cho 21 câu, 182 bài mock (skill comet-uml-drawio), fixture `pe-*` + `manifest.json`, [dataset-review](construction/build-and-test/ai-eval-v2/dataset-review.md); GradingEvalHarnessTest 25/25. Nhãn là bản nháp `AUTHOR_DRAFT`, chờ hai người chấm.
 
 ## U07 tạo đề AI mặc định 10 điểm (2026-12-02)
-- [x] Prompt gửi `defaultTotalPoints=10` khi bài có chấm điểm mà giảng viên không nhập tổng hay điểm từng câu. Test builder 4/4, service 27/27 (Java 17). Chạy AI thật: 4/6 bản nháp đúng tổng 10. Chốt không ép tổng 10 ở validator (2026-12-02). Chưa commit.
+- [x] Prompt gửi `defaultTotalPoints=10` khi bài có chấm điểm mà giảng viên không nhập tổng hay điểm từng câu. Test builder 4/4, service 27/27 (Java 17). Chạy AI thật: 4/6 bản nháp đúng tổng 10. Chốt không ép tổng 10 ở validator (2026-12-02). Đã commit, PR #181 vào staging.
