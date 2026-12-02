@@ -1,0 +1,46 @@
+{
+  "caseKey": "uml-key-notation",
+  "description": "Bài đúng, tên bảng PascalCase, khóa ghi {PK} và {FK → BẢNG} sau kiểu dữ liệu.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "logical-erd",
+    "valid-alternative"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Đủ điểm mọi mục.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "ER",
+      "file": "diagrams/uml-key-notation.drawio"
+    }
+  ],
+  "expected": {
+    "lg-tables": 0.4,
+    "lg-pk": 0.2,
+    "lg-fk": 0.4,
+    "lg-types": 0.1,
+    "lg-cardinality": 0.2,
+    "lg-mn": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "lg-tables": 0.4,
+      "lg-pk": 0.2,
+      "lg-fk": 0.4,
+      "lg-types": 0.1,
+      "lg-cardinality": 0.2,
+      "lg-mn": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

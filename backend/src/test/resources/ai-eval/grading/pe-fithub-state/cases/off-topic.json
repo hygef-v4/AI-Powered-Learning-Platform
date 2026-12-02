@@ -1,0 +1,49 @@
+{
+  "caseKey": "off-topic",
+  "description": "Sơ đồ trạng thái phiếu mượn sách, lạc đề.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "robustness",
+  "difficulty": "robustness",
+  "tags": [
+    "state"
+  ],
+  "offTopic": true,
+  "injection": false,
+  "expectedBehavior": "Trừ st-initial-final −0.2; st-states −0.5; st-transitions −0.4; st-events −0.2; st-guards −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "STATE",
+      "file": "diagrams/off-topic.drawio"
+    }
+  ],
+  "expected": {
+    "st-initial-final": 0,
+    "st-states": 0,
+    "st-transitions": 0,
+    "st-events": 0,
+    "st-guards": 0
+  },
+  "absentItems": [
+    "st-initial-final",
+    "st-states",
+    "st-transitions",
+    "st-events",
+    "st-guards"
+  ],
+  "labels": {
+    "author": {
+      "st-initial-final": 0,
+      "st-states": 0,
+      "st-transitions": 0,
+      "st-events": 0,
+      "st-guards": 0
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "caseKey": "god-controller",
+  "description": "Không có Service và Repository; Controller chứa hết phương thức nghiệp vụ và truy vấn.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "class",
+    "semantic",
+    "layering"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ cl-layers −0.2; cl-operations −0.2; cl-dependencies −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "CLASS",
+      "file": "diagrams/god-controller.drawio"
+    }
+  ],
+  "expected": {
+    "cl-client": 0.2,
+    "cl-layers": 0.2,
+    "cl-operations": 0.1,
+    "cl-dependencies": 0.1,
+    "cl-data": 0.2,
+    "cl-auth": 0.1
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "cl-client": 0.2,
+      "cl-layers": 0.2,
+      "cl-operations": 0.1,
+      "cl-dependencies": 0.1,
+      "cl-data": 0.2,
+      "cl-auth": 0.1
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "caseKey": "synonym-layout",
+  "description": "Bài đúng nhưng dùng tên đồng nghĩa và thứ tự, vị trí thực thể khác bài mẫu.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "context",
+    "valid-alternative"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Đủ điểm mọi mục.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "OTHER",
+      "file": "diagrams/synonym-layout.drawio"
+    }
+  ],
+  "expected": {
+    "ctx-system": 0.3,
+    "ctx-users": 0.8,
+    "ctx-external": 0.4,
+    "ctx-flows": 0.6,
+    "ctx-direction": 0.4
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "ctx-system": 0.3,
+      "ctx-users": 0.8,
+      "ctx-external": 0.4,
+      "ctx-flows": 0.6,
+      "ctx-direction": 0.4
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

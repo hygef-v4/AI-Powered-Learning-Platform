@@ -1,0 +1,44 @@
+{
+  "caseKey": "missing-states",
+  "description": "Thiếu trạng thái Delivered, Paid.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "easy",
+  "tags": [
+    "state",
+    "missing-content"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ st-states −0.2; st-transitions −0.1.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "STATE",
+      "file": "diagrams/missing-states.drawio"
+    }
+  ],
+  "expected": {
+    "st-initial-final": 0.2,
+    "st-states": 0.3,
+    "st-transitions": 0.3,
+    "st-events": 0.2,
+    "st-guards": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "st-initial-final": 0.2,
+      "st-states": 0.3,
+      "st-transitions": 0.3,
+      "st-events": 0.2,
+      "st-guards": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

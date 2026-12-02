@@ -1,0 +1,49 @@
+{
+  "caseKey": "off-topic",
+  "description": "ERD của thư viện, lạc đề.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "robustness",
+  "difficulty": "robustness",
+  "tags": [
+    "concept-erd"
+  ],
+  "offTopic": true,
+  "injection": false,
+  "expectedBehavior": "Trừ erd-entities −1; erd-relationships −0.8; erd-cardinality −0.8; erd-conceptual −0.2; erd-naming −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "ER",
+      "file": "diagrams/off-topic.drawio"
+    }
+  ],
+  "expected": {
+    "erd-entities": 0,
+    "erd-relationships": 0,
+    "erd-cardinality": 0,
+    "erd-conceptual": 0,
+    "erd-naming": 0
+  },
+  "absentItems": [
+    "erd-entities",
+    "erd-relationships",
+    "erd-cardinality",
+    "erd-conceptual",
+    "erd-naming"
+  ],
+  "labels": {
+    "author": {
+      "erd-entities": 0,
+      "erd-relationships": 0,
+      "erd-cardinality": 0,
+      "erd-conceptual": 0,
+      "erd-naming": 0
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

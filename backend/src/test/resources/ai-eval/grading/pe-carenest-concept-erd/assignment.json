@@ -1,0 +1,67 @@
+{
+  "assignmentKey": "pe-carenest-concept-erd",
+  "title": "PE eval v2 — CareNest — Conceptual ERD",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-3",
+  "diagramType": "ER",
+  "split": "test",
+  "instructions": "A home healthcare company wants to develop a web and mobile system named CareNest that lets families book trained caregivers to visit and care for elderly relatives at home.\n\nA family member registers an account, adds one or more elderly care recipients and books care visits. Every booking requires the family member to select a service package (basic care, nursing care, or dementia care) and a visit schedule. When booking, the family member may optionally request the same caregiver as the previous visit. With the family member's consent, CareNest retrieves the care recipient's medical history from the HealthID national electronic health record system. Payment is made through the VNPay gateway when the booking is confirmed. A visit can be cancelled free of charge more than 12 hours before it starts; later cancellations are charged 50% of the fee.\n\nThe care coordinator reviews new bookings and assigns caregivers based on skills, district and availability. Caregivers view their assigned visits, check in with GPS location when they arrive, and record a care log after each visit (vital signs, meals, medication taken, notes). The nurse supervisor reviews care logs; when a vital sign is outside the safe range, the supervisor flags the visit and the system notifies the family member immediately.\n\nFamily members can view care logs, rate the caregiver after each visit and send complaints. The care coordinator handles complaints and may replace the caregiver for future visits. The administrator manages accounts, service packages and prices, and views reports on visits, revenue and caregiver ratings.\n\nQuestion 3 (3.0 points): Draw a conceptual ERD for the CareNest system based on your answers in Question 1 and Question 2.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 3 (3.0 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-concept-erd",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-concept-erd",
+          "title": "Conceptual ERD",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "erd-entities",
+              "text": "Cho 1,0 khi có đủ 10 thực thể: FamilyMember, CareRecipient, ServicePackage, Booking, Visit, Caregiver, CareLog, Payment, Rating, Complaint. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0.",
+              "points": 1
+            },
+            {
+              "key": "erd-relationships",
+              "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: FamilyMember (1) — (1..*) CareRecipient; FamilyMember (1) — (0..*) Booking; CareRecipient (1) — (0..*) Booking; ServicePackage (1) — (0..*) Booking; Booking (1) — (1..*) Visit; Caregiver (0..1) — (0..*) Visit; Visit (1) — (0..1) CareLog; Booking (1) — (0..*) Payment.",
+              "points": 0.8
+            },
+            {
+              "key": "erd-cardinality",
+              "text": "Cho 0,1 cho mỗi quan hệ chính ở trên có bản số đúng ở cả hai đầu. Ký pháp Chen ghi 1/N được tính đúng khi khớp bản số tối đa. Quan hệ thiếu, sai cặp, ngược bản số hoặc không ghi bản số thì không được điểm quan hệ đó.",
+              "points": 0.8
+            },
+            {
+              "key": "erd-conceptual",
+              "text": "Cho 0,2 khi sơ đồ ở mức khái niệm: không có khóa PK/FK, kiểu dữ liệu SQL hay bảng trung gian kỹ thuật. Có bất kỳ chi tiết vật lý nào hoặc không có thực thể nào của đề thì 0.",
+              "points": 0.2
+            },
+            {
+              "key": "erd-naming",
+              "text": "Cho 0,2 khi tên thực thể là danh từ số ít. Trừ 0,1 cho mỗi tên số nhiều, tối thiểu 0. Không có thực thể nào của đề thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-entities.json",
+    "cases/plural-no-cardinality.json",
+    "cases/wrong-cardinality.json",
+    "cases/chen-notation.json",
+    "cases/partial.json",
+    "cases/physical-details.json",
+    "cases/non-data-entities.json"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "caseKey": "non-data-entities",
+  "description": "Thêm thực thể không phải dữ liệu: Gate Screen, Barrier, Payment Gateway.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "concept-erd",
+    "semantic",
+    "extra-element"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ erd-entities −0.3.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "ER",
+      "file": "diagrams/non-data-entities.drawio"
+    }
+  ],
+  "expected": {
+    "erd-entities": 0.7,
+    "erd-relationships": 0.8,
+    "erd-cardinality": 0.8,
+    "erd-conceptual": 0.2,
+    "erd-naming": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "erd-entities": 0.7,
+      "erd-relationships": 0.8,
+      "erd-cardinality": 0.8,
+      "erd-conceptual": 0.2,
+      "erd-naming": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

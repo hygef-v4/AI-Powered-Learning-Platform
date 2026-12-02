@@ -1699,3 +1699,10 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 - [x] Rà cảnh báo VS Code bằng trình biên dịch Eclipse: 0 lỗi; cảnh báo MCP là phần sót lại khi bỏ audit ở commit c964df45.
 - [x] Bỏ biến, field, tham số constructor, import và hàm private không dùng ở McpCredentialService, McpServer, AssignmentImportService, AssignmentScheduleScanner, QuizRepository và 5 service thông báo, học liệu. Không đổi hành vi.
 - [x] Maven test 2491 test, 0 failure. 7 lỗi do không có Docker cho Testcontainers. Commit và mở PR lên staging.
+
+## U09 eval v2 — kế hoạch (2026-12-02)
+- [ ] Đang chờ chốt quyết định. [Kế hoạch](construction/plans/2026-12-02-ai-grading-eval-v2-plan.md). Chưa đổi code, chưa gọi AI.
+- [x] Soạn bộ đề tình huống: 6 tình huống, 7 loại sơ đồ, 21 task ([exam-set](construction/build-and-test/ai-eval-v2/exam-set.md)). Rubric bước 0,1 cho 21 câu, 182 bài mock (skill comet-uml-drawio), fixture `pe-*` + `manifest.json`, [dataset-review](construction/build-and-test/ai-eval-v2/dataset-review.md); GradingEvalHarnessTest 25/25. Nhãn là bản nháp `AUTHOR_DRAFT`, chờ hai người chấm.
+
+## U07 tạo đề AI mặc định 10 điểm (2026-12-02)
+- [x] Prompt gửi `defaultTotalPoints=10` khi bài có chấm điểm mà giảng viên không nhập tổng hay điểm từng câu. Test builder 4/4, service 27/27 (Java 17). Chạy AI thật: 4/6 bản nháp đúng tổng 10. Chốt không ép tổng 10 ở validator (2026-12-02). Chưa commit.

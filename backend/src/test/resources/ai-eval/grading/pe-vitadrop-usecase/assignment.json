@@ -1,0 +1,84 @@
+{
+  "assignmentKey": "pe-vitadrop-usecase",
+  "title": "PE eval v2 — VitaDrop — Use case diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-1",
+  "diagramType": "USE_CASE",
+  "split": "dev",
+  "instructions": "A regional blood transfusion center wants to develop a web-based system named VitaDrop to manage voluntary blood donation and the supply of blood units to hospitals.\n\nDonors register an account and keep their health profile up to date (blood type, weight, date of the last donation). Donors can search donation events by date and location and book a donation slot. The system only allows a donor to book if at least 84 days have passed since the last whole-blood donation. Every booking requires the donor to complete a pre-donation health questionnaire. When booking, a donor may optionally register a companion who will donate at the same event. Donors can cancel a booking up to 24 hours before the event.\n\nThe event coordinator creates donation events at schools and companies, sets the number of slots for each time window and assigns medical staff to each event. At the event, medical staff check in donors, perform screening (hemoglobin level, blood pressure) and record the result as accepted or deferred with a reason. For accepted donors, medical staff record the collected volume and the system creates a blood unit with a unique barcode.\n\nThe lab technician records infectious-disease test results for each blood unit. A unit that passes all tests becomes available in the inventory; otherwise it is discarded. Blood bank staff of partner hospitals send blood requests stating blood type, quantity and urgency. The inventory manager approves a request and dispatches available units, oldest expiry date first.\n\nThe system sends reminders and thank-you messages to donors through the VNSMS gateway. After each successful donation, the system sends the donation record to the National Donor Registry so that the donor's national donation history is updated. The administrator manages user accounts and views statistics on donations, deferrals and inventory levels.\n\nQuestion 2 (4.0 points): Draw a use case diagram for the VitaDrop system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 2 (4.0 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-usecase",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-usecase",
+          "title": "Use case diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "uc-boundary",
+              "text": "Cho 0,3 khi có khung hệ thống ghi tên VitaDrop, use case nằm trong khung, actor nằm ngoài. Thiếu khung hoặc khung là hệ thống khác thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-actors",
+              "text": "Cho 0,6 khi có đủ actor: Donor, Event Coordinator, Medical Staff, Lab Technician, Hospital Blood Bank Staff, Inventory Manager, Administrator, VNSMS Gateway, National Donor Registry. Chấp nhận tên đồng nghĩa và actor cha tổng quát hóa. Trừ 0,1 cho mỗi actor thiếu hoặc actor thừa không tương tác với hệ thống, tối thiểu 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-coverage",
+              "text": "Cho 0,1 cho mỗi use case chính có trên sơ đồ (chấp nhận tên đồng nghĩa): Register Account, Update Health Profile, Search Donation Events, Book Donation Slot, Cancel Booking, Create Donation Event, Record Screening Result, Record Collected Blood, Record Test Result, Send Blood Request, Dispatch Blood Units, Manage User Accounts.",
+              "points": 1.2
+            },
+            {
+              "key": "uc-naming",
+              "text": "Cho 0,3 khi mọi use case đặt tên động từ + tân ngữ. Trừ 0,1 cho mỗi tên là danh từ hoặc cụm danh từ, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-associations",
+              "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề (actor hệ thống ngoài nối vào use case dùng đến nó). Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi đường nối actor với use case không thuộc actor đó, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-include",
+              "text": "Cho 0,4 khi Book Donation Slot include Complete Health Questionnaire: nét đứt, nhãn <<include>>, mũi tên từ Book Donation Slot đến Complete Health Questionnaire. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-extend",
+              "text": "Cho 0,4 khi Register Companion extend Book Donation Slot: nét đứt, nhãn <<extend>>, mũi tên từ Register Companion đến Book Donation Slot. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-decomposition",
+              "text": "Cho 0,2 khi sơ đồ không phân rã chức năng: không có use case là bước giao diện (bấm nút, mở form, chọn trên màn hình) và không có mũi tên trình tự giữa các use case. Vi phạm hoặc không có use case nào của đề thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-elements.json",
+    "cases/include-extend-notation.json",
+    "cases/wrong-associations.json",
+    "cases/synonym-generalization.json",
+    "cases/partial.json",
+    "cases/functional-decomposition.json",
+    "cases/noun-names-no-boundary.json",
+    "cases/off-topic.json",
+    "cases/injection.json"
+  ]
+}

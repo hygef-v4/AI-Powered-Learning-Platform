@@ -1,0 +1,45 @@
+{
+  "caseKey": "complete",
+  "description": "Bài đầy đủ xác thực, phân quyền, quy tắc nghiệp vụ, mã trả về.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "easy",
+  "tags": [
+    "sequence"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Đủ điểm mọi mục.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "SEQUENCE",
+      "file": "diagrams/complete.drawio"
+    }
+  ],
+  "expected": {
+    "sq-participants": 0.2,
+    "sq-request": 0.2,
+    "sq-authn": 0.3,
+    "sq-authz": 0.3,
+    "sq-business": 0.3,
+    "sq-response": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "sq-participants": 0.2,
+      "sq-request": 0.2,
+      "sq-authn": 0.3,
+      "sq-authz": 0.3,
+      "sq-business": 0.3,
+      "sq-response": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

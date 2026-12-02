@@ -1,0 +1,45 @@
+{
+  "caseKey": "reversed-flows",
+  "description": "Ba luồng chính vẽ ngược hướng.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "context",
+    "semantic",
+    "direction"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ ctx-direction −0.3.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "OTHER",
+      "file": "diagrams/reversed-flows.drawio"
+    }
+  ],
+  "expected": {
+    "ctx-system": 0.3,
+    "ctx-users": 0.8,
+    "ctx-external": 0.4,
+    "ctx-flows": 0.6,
+    "ctx-direction": 0.1
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "ctx-system": 0.3,
+      "ctx-users": 0.8,
+      "ctx-external": 0.4,
+      "ctx-flows": 0.6,
+      "ctx-direction": 0.1
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

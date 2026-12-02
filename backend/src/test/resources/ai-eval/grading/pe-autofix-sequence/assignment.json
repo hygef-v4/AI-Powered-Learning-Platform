@@ -1,0 +1,72 @@
+{
+  "assignmentKey": "pe-autofix-sequence",
+  "title": "PE eval v2 — AutoFix — Sequence diagram (REST)",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-3",
+  "diagramType": "SEQUENCE",
+  "split": "test",
+  "instructions": "A car service center wants to develop a system named AutoFix to manage maintenance appointments and repair orders.\n\nCustomers register their cars (license plate, model, year) and book service appointments by choosing a date, a time slot and the requested services. When the car arrives, a service advisor inspects it and creates a repair order listing the tasks and the parts needed, with a cost quote. The quote is sent to the customer, who approves or rejects it in the app. Only the owner of the car can approve or reject its repair order. If the customer does not respond within 48 hours, the repair order is cancelled.\n\nAfter approval, mechanics are assigned to the tasks and update each task as in progress or done. If a needed part is out of stock, the repair order waits for parts until the parts manager receives the part, then work continues. When all tasks are done, the service advisor completes the repair order and the customer pays at the counter or online; the car is then delivered to the customer. The parts manager manages the parts inventory. The center manager views revenue and mechanic productivity reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 4 (1.5 points): DRAW a sequence diagram for the \"approve repair quote\" function between client and server (REST API) with authentication and authorization.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 4 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-sequence",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-sequence",
+          "title": "Sequence diagram (REST)",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "sq-participants",
+              "text": "Cho 0,2 khi có đủ lifeline: giao diện React, Controller, Service, Repository. Trừ 0,1 cho mỗi lifeline thiếu, tối thiểu 0. Lifeline filter/gateway thêm không bị trừ.",
+              "points": 0.2
+            },
+            {
+              "key": "sq-request",
+              "text": "Cho 0,1 khi client gửi đúng request HTTP của chức năng \"approve repair quote\" (POST /api/repair-orders/{orderId}/approval) và 0,1 khi request mang token (Authorization: Bearer JWT hoặc tương đương).",
+              "points": 0.2
+            },
+            {
+              "key": "sq-authn",
+              "text": "Cho 0,2 khi server kiểm token trước khi xử lý nghiệp vụ và 0,1 khi có nhánh token không hợp lệ trả 401 Unauthorized. Trả mã khác 401 cho nhánh này thì không được 0,1.",
+              "points": 0.3
+            },
+            {
+              "key": "sq-authz",
+              "text": "Cho 0,1 khi kiểm vai trò CUSTOMER và 0,1 khi kiểm khách hàng là chủ dữ liệu (order.car.customerId == customerId), cả hai trước bước ghi dữ liệu; 0,1 khi có nhánh không đủ quyền trả 403 Forbidden. Kiểm quyền sau bước ghi thì không được phần kiểm quyền. Trả mã khác 403 cho nhánh này thì không được 0,1.",
+              "points": 0.3
+            },
+            {
+              "key": "sq-business",
+              "text": "Cho 0,1 cho mỗi quy tắc nghiệp vụ được kiểm ở server: order exists, status AwaitingApproval, within 48 hours.",
+              "points": 0.3
+            },
+            {
+              "key": "sq-response",
+              "text": "Cho 0,1 khi trả mã thành công phù hợp (200 OK) cho client và 0,1 khi các message trả về đi ngược đúng thứ tự gọi (Repository → … → giao diện), không nhảy cóc lớp.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-authorization.json",
+    "cases/no-http-details.json",
+    "cases/authorization-after-write.json",
+    "cases/auth-filter-lifeline.json",
+    "cases/partial.json",
+    "cases/no-service-layer.json",
+    "cases/swapped-status-codes.json"
+  ]
+}

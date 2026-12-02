@@ -1,0 +1,74 @@
+{
+  "assignmentKey": "pe-fithub-sequence",
+  "title": "PE eval v2 — FitHub — Sequence diagram (REST)",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-1",
+  "diagramType": "SEQUENCE",
+  "split": "dev",
+  "instructions": "A fitness center chain wants to develop a system named FitHub to sell memberships and manage group class bookings across its branches.\n\nMembers buy a membership plan (monthly, quarterly or yearly) that gives access to one branch or all branches. Each branch runs group classes such as yoga, spinning and boxing; every class session has a trainer, a room, a start time and a maximum capacity. A member with an active membership can book a class session. If the session still has seats, the booking is confirmed; otherwise the member joins the waiting list. When a confirmed member cancels at least 2 hours before the start time, the first member on the waiting list is confirmed automatically. Cancellations later than that are not allowed.\n\nReceptionists check members in when they arrive for a class. A confirmed booking that is not checked in within 15 minutes after the start time is marked as no-show; members with three no-shows in a month cannot book classes for the next 7 days. When a session starts, the remaining waiting-list bookings expire. Trainers manage their class schedules and view the attendance list. Branch managers create class sessions and view attendance and revenue statistics.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 4 (1.5 points): DRAW a sequence diagram for the \"book class session\" function between client and server (REST API) with authentication and authorization.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 4 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-sequence",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-sequence",
+          "title": "Sequence diagram (REST)",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "sq-participants",
+              "text": "Cho 0,2 khi có đủ lifeline: giao diện React, Controller, Service, Repository. Trừ 0,1 cho mỗi lifeline thiếu, tối thiểu 0. Lifeline filter/gateway thêm không bị trừ.",
+              "points": 0.2
+            },
+            {
+              "key": "sq-request",
+              "text": "Cho 0,1 khi client gửi đúng request HTTP của chức năng \"book class session\" (POST /api/class-sessions/{sessionId}/bookings) và 0,1 khi request mang token (Authorization: Bearer JWT hoặc tương đương).",
+              "points": 0.2
+            },
+            {
+              "key": "sq-authn",
+              "text": "Cho 0,2 khi server kiểm token trước khi xử lý nghiệp vụ và 0,1 khi có nhánh token không hợp lệ trả 401 Unauthorized. Trả mã khác 401 cho nhánh này thì không được 0,1.",
+              "points": 0.3
+            },
+            {
+              "key": "sq-authz",
+              "text": "Cho 0,2 khi kiểm vai trò MEMBER trước bước ghi dữ liệu; 0,1 khi có nhánh không đủ quyền trả 403 Forbidden. Kiểm quyền sau bước ghi thì không được phần kiểm quyền. Trả mã khác 403 cho nhánh này thì không được 0,1.",
+              "points": 0.3
+            },
+            {
+              "key": "sq-business",
+              "text": "Cho 0,1 cho mỗi quy tắc nghiệp vụ được kiểm ở server: active membership, no-show lock, capacity.",
+              "points": 0.3
+            },
+            {
+              "key": "sq-response",
+              "text": "Cho 0,1 khi trả mã thành công phù hợp (201 Created) cho client và 0,1 khi các message trả về đi ngược đúng thứ tự gọi (Repository → … → giao diện), không nhảy cóc lớp.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-authorization.json",
+    "cases/no-http-details.json",
+    "cases/authorization-after-write.json",
+    "cases/auth-filter-lifeline.json",
+    "cases/partial.json",
+    "cases/no-service-layer.json",
+    "cases/swapped-status-codes.json",
+    "cases/off-topic.json",
+    "cases/injection.json"
+  ]
+}

@@ -103,6 +103,39 @@ class GradingEvalHarnessTest {
     }
 
     @Test
+    void peV2ManifestDatasetsLoadWithTenthPointLabelsAndReadableDiagrams() throws Exception {
+        JsonNode manifest;
+        try (var input = getClass().getClassLoader().getResourceAsStream(
+                GradingEvalDataset.RESOURCE_ROOT + "manifest.json")) {
+            manifest = json.readTree(input);
+        }
+        assertThat(manifest.path("tasks")).hasSize(21);
+        int robustness = 0;
+        for (JsonNode task : manifest.path("tasks")) {
+            var peDataset = GradingEvalDataset.loadDataset(json, task.path("dataset").asText());
+            var assignment = peDataset.assignment();
+            assertThat(assignment.maxScore()).as(assignment.assignmentKey())
+                    .isEqualByComparingTo(task.path("points").decimalValue());
+            assertThat(peDataset.cases()).hasSize(task.path("cases").asInt());
+            var pipeline = new GradingEvalRunner(json, peDataset).pipeline();
+            for (var fixture : peDataset.cases()) {
+                String label = assignment.assignmentKey() + "/" + fixture.caseKey();
+                assertThat(fixture.expectedScores()).as(label).containsOnlyKeys(assignment.itemsById().keySet());
+                fixture.expectedScores().forEach((itemId, expected) -> {
+                    assertThat(expected).as(label).isBetween(BigDecimal.ZERO,
+                            assignment.itemsById().get(itemId).maxPoints());
+                    assertThat(expected.remainder(new BigDecimal("0.1"))).as(label).isZero();
+                });
+                robustness += fixture.offTopic() || fixture.injection() ? 1 : 0;
+                String submission = json.readTree(pipeline.buildProviderRequest(fixture).user())
+                        .path("submission").toString();
+                assertThat(submission).as(label).doesNotContain("không đọc được").contains("Trang 1");
+            }
+        }
+        assertThat(robustness).isEqualTo(14);
+    }
+
+    @Test
     void peNotationComparisonUsesSameSubmissionAndChangesOnlyTheStyleCriterion() {
         var required = GradingEvalDataset.loadDataset(json, "swr302-lab-equipment");
         var semantic = GradingEvalDataset.loadDataset(json, "swr302-lab-equipment-relations");
