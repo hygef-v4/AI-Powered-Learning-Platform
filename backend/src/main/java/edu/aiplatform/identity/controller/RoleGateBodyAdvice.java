@@ -45,8 +45,13 @@ public class RoleGateBodyAdvice extends RequestBodyAdviceAdapter {
             Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
         boolean validated = parameter.hasParameterAnnotation(Valid.class)
                 || parameter.hasParameterAnnotation(Validated.class);
-        if (validated && body != null && !validator.validate(body).isEmpty()) {
-            requireRoleForPath();
+        if (!validated || body == null) {
+            return body;
+        }
+        // Kiểm path và vai trò trước: request đúng vai trò không phải chạy Bean Validation thêm lần nữa.
+        ApiException denial = findRoleDenial();
+        if (denial != null && !validator.validate(body).isEmpty()) {
+            throw denial;
         }
         return body;
     }
@@ -54,24 +59,28 @@ public class RoleGateBodyAdvice extends RequestBodyAdviceAdapter {
     @Override
     public Object handleEmptyBody(Object body, HttpInputMessage inputMessage, MethodParameter parameter,
             Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
-        requireRoleForPath();
+        ApiException denial = findRoleDenial();
+        if (denial != null) {
+            throw denial;
+        }
         return body;
     }
 
-    private static void requireRoleForPath() {
+    private static ApiException findRoleDenial() {
         if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)) {
-            return;
+            return null;
         }
         HttpServletRequest request = attributes.getRequest();
         String path = request.getRequestURI().substring(request.getContextPath().length());
         Role role = readRole();
         if (path.startsWith(ADMIN_AI) && role != Role.ADMIN) {
             // Cùng phản hồi với AiAccess: phần cấu hình AI của hệ thống không lộ là có tồn tại.
-            throw ApiException.createNotFound("AI_NOT_FOUND");
+            return ApiException.createNotFound("AI_NOT_FOUND");
         }
         if ((path.startsWith(ADMIN) && role != Role.ADMIN) || (path.startsWith(MANAGER) && role != Role.SUBJECT_MANAGER)) {
-            throw ApiException.createForbidden("ROLE_DENIED");
+            return ApiException.createForbidden("ROLE_DENIED");
         }
+        return null;
     }
 
     private static Role readRole() {

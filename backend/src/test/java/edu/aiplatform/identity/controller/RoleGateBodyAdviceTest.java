@@ -2,6 +2,8 @@ package edu.aiplatform.identity.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import edu.aiplatform.identity.contract.Actor;
 import edu.aiplatform.identity.contract.Role;
@@ -64,6 +66,31 @@ class RoleGateBodyAdviceTest {
         call("/api/v1/admin/accounts", Role.ADMIN);
         Body invalid = new Body("");
         assertThat(read(invalid)).isSameAs(invalid); // đúng vai trò: vẫn nhận 400 chi tiết như trước
+    }
+
+    @Test
+    void rightRoleSkipsTheExtraValidationPass() throws Exception {
+        jakarta.validation.Validator validator = mock(jakarta.validation.Validator.class);
+        RoleGateBodyAdvice gate = new RoleGateBodyAdvice(validator);
+        call("/api/v1/manager/classes", Role.SUBJECT_MANAGER);
+        Method method = getClass().getDeclaredMethod("handle", Body.class);
+
+        Body body = new Body("");
+        assertThat(gate.afterBodyRead(body, null, new MethodParameter(method, 0), Body.class, null)).isSameAs(body);
+        verifyNoInteractions(validator);
+    }
+
+    @Test
+    void missingBodyIsDeniedOnlyForTheWrongRole() throws Exception {
+        Method method = getClass().getDeclaredMethod("handle", Body.class);
+        MethodParameter parameter = new MethodParameter(method, 0);
+
+        call("/api/v1/admin/accounts", Role.TEACHER);
+        assertThatThrownBy(() -> advice.handleEmptyBody(null, null, parameter, Body.class, null))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.readCode()).isEqualTo("ROLE_DENIED"));
+
+        call("/api/v1/admin/accounts", Role.ADMIN);
+        assertThat(advice.handleEmptyBody(null, null, parameter, Body.class, null)).isNull();
     }
 
     private Object read(Body body) throws Exception {
