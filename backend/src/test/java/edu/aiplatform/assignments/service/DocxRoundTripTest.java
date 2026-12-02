@@ -350,6 +350,171 @@ class DocxRoundTripTest {
     }
 
     @Test
+    void questionLabelsBecomeSectionsWithoutTheLabelBecauseTheEditorRenumbersThem() {
+        byte[] file = docx(doc -> {
+            para(doc, "Heading1", "Phần I: Phân tích", false);
+            para(doc, "Heading2", "Câu 1: Vẽ use case", false);
+            para(doc, null, "Câu 2. Class diagram", true);
+            para(doc, null, "Câu 3 (2 điểm): Sequence", true);
+            para(doc, "Heading2", "Lưu ý: Nộp đúng mẫu", false);
+            para(doc, "Heading1", "Phần II: Thiết kế", false);
+            para(doc, "Heading2", "Câu 4:", false);
+            para(doc, null, "Đề bài nằm ở đoạn sau nhãn.", false);
+            para(doc, null, "a) Actor", true);
+            para(doc, null, "Câu 5: không in đậm thì là đoạn văn", false);
+            para(doc, "Heading2", "Phần CLI: Giao diện dòng lệnh", false);
+        });
+        DocumentModel model = importer.preview(teacher, file, BlockOrigin.TEACHER, true, ref -> Optional.empty())
+                .document();
+        assertThat(model.blocks()).extracting(b -> b.type() + ":" + (b.type() == BlockType.HEADING
+                        ? b.content().path("style").asText() + " " + b.content().path("text").asText()
+                        : b.content().path("runs").get(0).path("text").asText()))
+                .containsExactly("HEADING:H1 Phân tích", "HEADING:H2 Vẽ use case", "HEADING:H2 Class diagram",
+                        "HEADING:H2 Sequence", "PARAGRAPH:Lưu ý: Nộp đúng mẫu", "HEADING:H1 Thiết kế",
+                        "HEADING:H2 ", "PARAGRAPH:Đề bài nằm ở đoạn sau nhãn.", "HEADING:H3 Actor",
+                        "PARAGRAPH:Câu 5: không in đậm thì là đoạn văn",
+                        "PARAGRAPH:Phần CLI: Giao diện dòng lệnh");
+    }
+
+    @Test
+    void handwrittenNumberFollowedByALabelLosesBoth() {
+        byte[] file = docx(doc -> {
+            para(doc, "Heading1", "1. Câu 1: Vẽ use case", false);
+            para(doc, "Heading1", "2. Question 2:", false);
+        });
+        List<DocumentBlock> blocks = importer.preview(teacher, file, BlockOrigin.TEACHER, true, ref -> Optional.empty())
+                .document().blocks();
+        assertThat(blocks).extracting(b -> b.content().path("style").asText() + " " + b.content().path("text").asText())
+                .containsExactly("H1 Vẽ use case", "H1 ");
+    }
+
+    private static void boldLead(XWPFDocument doc, String bold, String plain) {
+        XWPFParagraph p = doc.createParagraph();
+        var lead = p.createRun();
+        lead.setText(bold);
+        lead.setBold(true);
+        p.createRun().setText(plain);
+    }
+
+    private static String describe(DocumentBlock b) {
+        return b.type() + ":" + (b.type() == BlockType.HEADING
+                ? b.content().path("style").asText() + " " + b.content().path("text").asText()
+                : b.content().path("runs").get(0).path("text").asText());
+    }
+
+    @Test
+    void paragraphWithOnlyABoldLabelBecomesASectionFollowedByItsQuestionText() {
+        String longBold = "Câu 4: " + "x".repeat(250);
+        byte[] file = docx(doc -> {
+            boldLead(doc, "Câu 1:", " Vẽ use case cho hệ thống đặt phòng.");
+            boldLead(doc, "Câu 2: Class diagram.", " Vẽ class diagram.");
+            boldLead(doc, "a)", " Actor chính");
+            boldLead(doc, "Lưu ý:", " nộp đúng mẫu.");
+            para(doc, null, longBold, true);
+            boldLead(doc, "Câu", " 5: số không in đậm.");
+        });
+        List<DocumentBlock> blocks = importer.preview(teacher, file, BlockOrigin.TEACHER, true, ref -> Optional.empty())
+                .document().blocks();
+
+        assertThat(blocks).extracting(DocxRoundTripTest::describe).containsExactly(
+                "HEADING:H1 ", "PARAGRAPH:Vẽ use case cho hệ thống đặt phòng.",
+                "HEADING:H1 Class diagram.", "PARAGRAPH:Vẽ class diagram.",
+                "HEADING:H2 ", "PARAGRAPH:Actor chính",
+                "PARAGRAPH:Lưu ý:", "PARAGRAPH:" + longBold, "PARAGRAPH:Câu");
+        assertThat(blocks.get(1).content().at("/runs/0/bold").asBoolean(false)).as("đề bài giữ chữ thường").isFalse();
+    }
+
+    @Test
+    void boldQuestionNumberWithPointsInPlainTextIsALabel() {
+        byte[] file = docx(doc -> {
+            boldLead(doc, "Question 1", " (0.5 point): Complete all parts.");
+            boldLead(doc, "1.", " Câu 2: Đọc đề.");
+        });
+        List<DocumentBlock> blocks = importer.preview(teacher, file, BlockOrigin.TEACHER, true, ref -> Optional.empty())
+                .document().blocks();
+
+        assertThat(blocks).extracting(DocxRoundTripTest::describe).containsExactly(
+                "HEADING:H1 ", "PARAGRAPH:Complete all parts.", "HEADING:H2 ", "PARAGRAPH:Đọc đề.");
+    }
+
+    @Test
+    void questionLabelKindKeepsTheKeywordAndSubNumbersGoOneLevelDeeper() {
+        assertThat(DocxImporter.parseQuestionLabel("Bài 1.a: State"))
+                .isEqualTo(new DocxImporter.Marker("bài DEC", 1, "State"));
+        assertThat(DocxImporter.parseQuestionLabel("Phần II: Thiết kế"))
+                .isEqualTo(new DocxImporter.Marker("phần ROMAN", 0, "Thiết kế"));
+        assertThat(DocxImporter.parseQuestionLabel("Part A: Analysis"))
+                .isEqualTo(new DocxImporter.Marker("part UPPER", 0, "Analysis"));
+        assertThat(DocxImporter.parseQuestionLabel("Câu b) Vẽ"))
+                .isEqualTo(new DocxImporter.Marker("câu LOWER", 0, "Vẽ"));
+        assertThat(DocxImporter.parseQuestionLabel("Lưu ý: Nộp đúng mẫu")).isNull();
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource(delimiter = '|', value = {
+            "Câu 1: Vẽ use case|Vẽ use case",
+            "CÂU 12 : Vẽ use case|Vẽ use case",
+            "Câu 1：Vẽ use case|Vẽ use case",
+            "Câu hỏi 2: Class|Class",
+            "Bài tập 3.a: State|State",
+            "Bài 1.a): State|State",
+            "Phần II: Thiết kế|Thiết kế",
+            "Phần I. Giới thiệu|Giới thiệu",
+            "Question 3: Sequence|Sequence",
+            "Part A: Analysis|Analysis",
+            "Part A. Analysis|Analysis",
+            "Q4: ERD|ERD",
+            "Q 1: ERD|ERD",
+            "Q1. Use case|Use case",
+            "Q1) Use case|Use case",
+            "Câu 1. Vẽ use case|Vẽ use case",
+            "Câu 1 - Vẽ use case|Vẽ use case",
+            "Câu 1 – Vẽ use case|Vẽ use case",
+            "Q1. A user books a room|A user books a room",
+            "Câu 1 (2 điểm): Vẽ|Vẽ",
+            "Câu 1 (2đ). Vẽ|Vẽ",
+            "Câu 1 [0,5 điểm]: Vẽ|Vẽ",
+            "Question 1 (0.5 point): Complete all parts.|Complete all parts.",
+            "Exercise 1: Use case: Login|Use case: Login",
+            "Câu 1 (tiếp theo): Vẽ|Vẽ",
+            "Câu 1 [xem hình 2]: Vẽ|Vẽ",
+            "Câu 1:|''",
+            "Câu 1|''",
+            "Q1.|''",
+            "Câu 1 -|''",
+            "Câu 1 (2 điểm):|''",
+            "Câu 1 (2 điểm)|''",
+            "Part IV: Use case|Use case",
+            "Phần XXXIX: Ôn tập|Ôn tập",
+            "Phần CLI: Giao diện|Phần CLI: Giao diện",
+            "Task CI: Pipeline|Task CI: Pipeline",
+            "Part civil: Luật|Part civil: Luật",
+            "Câu hỏi: Vẽ gì?|Câu hỏi: Vẽ gì?",
+            "Lưu ý: Nộp đúng mẫu|Lưu ý: Nộp đúng mẫu",
+            "Tasks: Draw|Tasks: Draw",
+            "Bài toán: Đặt phòng|Bài toán: Đặt phòng",
+            "Phần mềm quản lý|Phần mềm quản lý",
+            "Part of speech: noun|Part of speech: noun",
+            "Q&A: hỏi đáp|Q&A: hỏi đáp",
+            "Q4 2025: Kế hoạch|Q4 2025: Kế hoạch",
+            "Q1 Use case|Q1 Use case",
+            "Q1-2 Use case|Q1-2 Use case",
+            "Câu 1.5kg gạo|Câu 1.5kg gạo",
+            "Câu 1.5 Vẽ|Câu 1.5 Vẽ",
+            "Câu 1 (tiếp theo) Vẽ|Câu 1 (tiếp theo) Vẽ",
+            "Use case|Use case"})
+    void stripsOnlyALeadingQuestionLabelFollowedByASeparator(String title, String expected) {
+        assertThat(DocxImporter.stripQuestionLabel(title)).isEqualTo(expected);
+    }
+
+    @Test
+    void decomposedVietnameseLabelIsStillRecognised() {
+        String nfd = java.text.Normalizer.normalize("Câu 1: Vẽ", java.text.Normalizer.Form.NFD);
+
+        assertThat(DocxImporter.stripQuestionLabel(nfd)).isEqualTo("Vẽ");
+    }
+
+    @Test
     void exportedSectionNumbersRoundTripIntoTheSameTree() {
         DocumentModel model = new DocumentModel(List.of(AssignmentFixtures.heading("H1", "Phân tích"),
                 AssignmentFixtures.heading("H2", "Use case"), AssignmentFixtures.heading("H3", "Actor"),

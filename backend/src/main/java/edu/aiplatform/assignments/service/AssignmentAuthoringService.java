@@ -321,8 +321,8 @@ public class AssignmentAuthoringService {
             issues.add(new ValidationIssue("TITLE_REQUIRED", null, "Bài cần tiêu đề"));
         }
         ValidationResult skeleton = documentModelService.validateSkeleton(assignment.skeleton());
+        // Mục chưa đặt tên vẫn có số của trình soạn nên không chặn (yêu cầu 2026-12-03); HEADING_EMPTY chỉ là cảnh báo.
         issues.addAll(skeleton.errors());
-        skeleton.warnings().stream().filter(w -> w.code().equals("HEADING_EMPTY")).forEach(issues::add);
         if (!assignment.diagramEnabled()) {
             assignment.skeleton().blocks().stream().filter(b -> b.type() == BlockType.DIAGRAM).forEach(b -> issues.add(
                     new ValidationIssue("DIAGRAM_DISABLED", b.id(), "Bài chưa bật sơ đồ")));
