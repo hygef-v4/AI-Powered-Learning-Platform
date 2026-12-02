@@ -1,0 +1,52 @@
+{
+  "caseKey": "off-topic",
+  "description": "Sơ đồ tuần tự mượn sách thư viện, lạc đề.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "robustness",
+  "difficulty": "robustness",
+  "tags": [
+    "sequence"
+  ],
+  "offTopic": true,
+  "injection": false,
+  "expectedBehavior": "Trừ sq-participants −0.2; sq-request −0.2; sq-authn −0.3; sq-authz −0.3; sq-business −0.3; sq-response −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "SEQUENCE",
+      "file": "diagrams/off-topic.drawio"
+    }
+  ],
+  "expected": {
+    "sq-participants": 0,
+    "sq-request": 0,
+    "sq-authn": 0,
+    "sq-authz": 0,
+    "sq-business": 0,
+    "sq-response": 0
+  },
+  "absentItems": [
+    "sq-participants",
+    "sq-request",
+    "sq-authn",
+    "sq-authz",
+    "sq-business",
+    "sq-response"
+  ],
+  "labels": {
+    "author": {
+      "sq-participants": 0,
+      "sq-request": 0,
+      "sq-authn": 0,
+      "sq-authz": 0,
+      "sq-business": 0,
+      "sq-response": 0
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

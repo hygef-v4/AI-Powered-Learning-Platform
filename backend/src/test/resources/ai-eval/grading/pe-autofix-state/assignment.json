@@ -1,0 +1,67 @@
+{
+  "assignmentKey": "pe-autofix-state",
+  "title": "PE eval v2 — AutoFix — State diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-3",
+  "diagramType": "STATE",
+  "split": "test",
+  "instructions": "A car service center wants to develop a system named AutoFix to manage maintenance appointments and repair orders.\n\nCustomers register their cars (license plate, model, year) and book service appointments by choosing a date, a time slot and the requested services. When the car arrives, a service advisor inspects it and creates a repair order listing the tasks and the parts needed, with a cost quote. The quote is sent to the customer, who approves or rejects it in the app. Only the owner of the car can approve or reject its repair order. If the customer does not respond within 48 hours, the repair order is cancelled.\n\nAfter approval, mechanics are assigned to the tasks and update each task as in progress or done. If a needed part is out of stock, the repair order waits for parts until the parts manager receives the part, then work continues. When all tasks are done, the service advisor completes the repair order and the customer pays at the counter or online; the car is then delivered to the customer. The parts manager manages the parts inventory. The center manager views revenue and mechanic productivity reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 2 (1.5 points): DRAW the state diagram for the RepairOrder entity from creation to delivery.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 2 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-state",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-state",
+          "title": "State diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "st-initial-final",
+              "text": "Cho 0,1 khi có trạng thái khởi đầu (initial) và 0,1 khi có ít nhất một trạng thái kết thúc (final). Không có trạng thái nào của RepairOrder thì 0.",
+              "points": 0.2
+            },
+            {
+              "key": "st-states",
+              "text": "Cho 0,5 khi có đủ trạng thái của RepairOrder: Created, AwaitingApproval, Rejected, Cancelled, Approved, InProgress, WaitingParts, Completed, Paid, Delivered. Trừ 0,1 cho mỗi trạng thái thiếu và mỗi trạng thái thực chất là hành động (đang kiểm tra, đang gửi), tối thiểu 0. Trạng thái lồng trong trạng thái cha vẫn được tính.",
+              "points": 0.5
+            },
+            {
+              "key": "st-transitions",
+              "text": "Cho 0,4 khi có đủ các chuyển trạng thái chính: Created → AwaitingApproval (send quote); AwaitingApproval → Approved (approve); AwaitingApproval → Rejected (reject); AwaitingApproval → Cancelled (48 hours elapsed); InProgress → WaitingParts (part needed); WaitingParts → InProgress (part received); InProgress → Completed (complete order); Paid → Delivered (deliver car). Trừ 0,1 cho mỗi chuyển trạng thái chính thiếu và mỗi chuyển trạng thái trái nghiệp vụ, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "st-events",
+              "text": "Cho 0,2 khi mọi chuyển trạng thái chính có trên sơ đồ ghi sự kiện kích hoạt; 0,1 khi thiếu sự kiện ở 1–2 chuyển; 0 khi thiếu từ 3 chuyển trở lên hoặc không có chuyển chính nào.",
+              "points": 0.2
+            },
+            {
+              "key": "st-guards",
+              "text": "Cho 0,2 khi có đủ các điều kiện canh viết trong ngoặc vuông: [requested by car owner], [no response], [out of stock], [all tasks done]. Trừ 0,1 cho mỗi điều kiện thiếu, sai giá trị hoặc không đặt trong [ ], tối thiểu 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-states.json",
+    "cases/no-pseudostates-guards.json",
+    "cases/wrong-transition-guard.json",
+    "cases/composite-state.json",
+    "cases/partial.json",
+    "cases/action-states.json",
+    "cases/no-events.json"
+  ]
+}

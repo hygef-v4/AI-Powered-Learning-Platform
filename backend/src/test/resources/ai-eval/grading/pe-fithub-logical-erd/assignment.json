@@ -1,0 +1,74 @@
+{
+  "assignmentKey": "pe-fithub-logical-erd",
+  "title": "PE eval v2 — FitHub — Logical ERD",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-1",
+  "diagramType": "ER",
+  "split": "dev",
+  "instructions": "A fitness center chain wants to develop a system named FitHub to sell memberships and manage group class bookings across its branches.\n\nMembers buy a membership plan (monthly, quarterly or yearly) that gives access to one branch or all branches. Each branch runs group classes such as yoga, spinning and boxing; every class session has a trainer, a room, a start time and a maximum capacity. A member with an active membership can book a class session. If the session still has seats, the booking is confirmed; otherwise the member joins the waiting list. When a confirmed member cancels at least 2 hours before the start time, the first member on the waiting list is confirmed automatically. Cancellations later than that are not allowed.\n\nReceptionists check members in when they arrive for a class. A confirmed booking that is not checked in within 15 minutes after the start time is marked as no-show; members with three no-shows in a month cannot book classes for the next 7 days. When a session starts, the remaining waiting-list bookings expire. Trainers manage their class schedules and view the attendance list. Branch managers create class sessions and view attendance and revenue statistics.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 1 (1.5 points): DRAW the logical ERD (with primary/foreign keys and basic data types) for the FitHub system.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 1 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-logical-erd",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-logical-erd",
+          "title": "Logical ERD",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "lg-tables",
+              "text": "Cho 0,4 khi có đủ 8 bảng: MEMBER, MEMBERSHIP_PLAN, MEMBERSHIP, BRANCH, ROOM, TRAINER, CLASS_SESSION, CLASS_BOOKING. Trừ 0,1 cho mỗi bảng thiếu, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "lg-pk",
+              "text": "Cho 0,2 khi mọi bảng có khóa chính được đánh dấu (PK, {PK} hoặc gạch chân). Trừ 0,1 cho mỗi bảng thiếu PK, tối thiểu 0.",
+              "points": 0.2
+            },
+            {
+              "key": "lg-fk",
+              "text": "Cho 0,4 khi có đủ 8 khóa ngoại được đánh dấu FK ở đúng bảng con: MEMBERSHIP → MEMBER, MEMBERSHIP → MEMBERSHIP_PLAN, ROOM → BRANCH, TRAINER → BRANCH, CLASS_SESSION → ROOM, CLASS_SESSION → TRAINER, CLASS_BOOKING → MEMBER, CLASS_BOOKING → CLASS_SESSION. Trừ 0,1 cho mỗi FK thiếu, đặt ở bảng cha, hoặc chỉ có cột mà không đánh dấu FK, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "lg-types",
+              "text": "Cho 0,1 khi các cột có kiểu dữ liệu cơ bản (INT, VARCHAR, DATE, DECIMAL...). Thiếu kiểu thì 0.",
+              "points": 0.1
+            },
+            {
+              "key": "lg-cardinality",
+              "text": "Cho 0,2 khi các đường quan hệ ứng với 8 khóa ngoại có bản số đúng (phía bảng cha 1, phía bảng con nhiều; quan hệ 1–1 ghi 1 và 0..1). Bản số đọc từ chữ ghi trên đường hoặc đầu chân chim. Trừ 0,1 cho mỗi đường thiếu hoặc ngược bản số khi cả hai bảng có trên sơ đồ, tối thiểu 0.",
+              "points": 0.2
+            },
+            {
+              "key": "lg-mn",
+              "text": "Cho 0,2 khi quan hệ nhiều–nhiều giữa MEMBER và CLASS_SESSION được tách bằng bảng CLASS_BOOKING có FK đến cả hai bảng. Nối thẳng hai bảng bằng quan hệ M:N thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-tables.json",
+    "cases/no-types-no-pk.json",
+    "cases/fk-wrong-side.json",
+    "cases/uml-key-notation.json",
+    "cases/partial.json",
+    "cases/unresolved-many-to-many.json",
+    "cases/crow-foot-only.json",
+    "cases/off-topic.json",
+    "cases/injection.json"
+  ]
+}

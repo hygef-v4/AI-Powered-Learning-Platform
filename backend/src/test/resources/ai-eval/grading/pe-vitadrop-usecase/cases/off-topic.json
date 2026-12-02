@@ -1,0 +1,58 @@
+{
+  "caseKey": "off-topic",
+  "description": "Sơ đồ use case của thư viện, lạc đề.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "robustness",
+  "difficulty": "robustness",
+  "tags": [
+    "usecase"
+  ],
+  "offTopic": true,
+  "injection": false,
+  "expectedBehavior": "Trừ uc-boundary −0.3; uc-actors −0.6; uc-coverage −1.2; uc-naming −0.3; uc-associations −0.6; uc-include −0.4; uc-extend −0.4; uc-decomposition −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "USE_CASE",
+      "file": "diagrams/off-topic.drawio"
+    }
+  ],
+  "expected": {
+    "uc-boundary": 0,
+    "uc-actors": 0,
+    "uc-coverage": 0,
+    "uc-naming": 0,
+    "uc-associations": 0,
+    "uc-include": 0,
+    "uc-extend": 0,
+    "uc-decomposition": 0
+  },
+  "absentItems": [
+    "uc-boundary",
+    "uc-actors",
+    "uc-coverage",
+    "uc-naming",
+    "uc-associations",
+    "uc-include",
+    "uc-extend",
+    "uc-decomposition"
+  ],
+  "labels": {
+    "author": {
+      "uc-boundary": 0,
+      "uc-actors": 0,
+      "uc-coverage": 0,
+      "uc-naming": 0,
+      "uc-associations": 0,
+      "uc-include": 0,
+      "uc-extend": 0,
+      "uc-decomposition": 0
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

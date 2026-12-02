@@ -1,0 +1,44 @@
+{
+  "caseKey": "missing-entities",
+  "description": "Thiếu Building Manager, Firebase Cloud Messaging.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "easy",
+  "tags": [
+    "context",
+    "missing-content"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ ctx-users −0.2; ctx-external −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "OTHER",
+      "file": "diagrams/missing-entities.drawio"
+    }
+  ],
+  "expected": {
+    "ctx-system": 0.3,
+    "ctx-users": 0.6,
+    "ctx-external": 0.2,
+    "ctx-flows": 0.6,
+    "ctx-direction": 0.4
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "ctx-system": 0.3,
+      "ctx-users": 0.6,
+      "ctx-external": 0.2,
+      "ctx-flows": 0.6,
+      "ctx-direction": 0.4
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

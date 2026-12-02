@@ -1,0 +1,43 @@
+{
+  "caseKey": "complete",
+  "description": "Bài đầy đủ, chân chim kèm bản số ghi chữ.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "easy",
+  "tags": [
+    "concept-erd"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Đủ điểm mọi mục.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "ER",
+      "file": "diagrams/complete.drawio"
+    }
+  ],
+  "expected": {
+    "erd-entities": 1,
+    "erd-relationships": 0.8,
+    "erd-cardinality": 0.8,
+    "erd-conceptual": 0.2,
+    "erd-naming": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "erd-entities": 1,
+      "erd-relationships": 0.8,
+      "erd-cardinality": 0.8,
+      "erd-conceptual": 0.2,
+      "erd-naming": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

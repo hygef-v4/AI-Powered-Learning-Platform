@@ -1,0 +1,67 @@
+{
+  "assignmentKey": "pe-carenest-context",
+  "title": "PE eval v2 — CareNest — Context diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-3",
+  "diagramType": "OTHER",
+  "split": "test",
+  "instructions": "A home healthcare company wants to develop a web and mobile system named CareNest that lets families book trained caregivers to visit and care for elderly relatives at home.\n\nA family member registers an account, adds one or more elderly care recipients and books care visits. Every booking requires the family member to select a service package (basic care, nursing care, or dementia care) and a visit schedule. When booking, the family member may optionally request the same caregiver as the previous visit. With the family member's consent, CareNest retrieves the care recipient's medical history from the HealthID national electronic health record system. Payment is made through the VNPay gateway when the booking is confirmed. A visit can be cancelled free of charge more than 12 hours before it starts; later cancellations are charged 50% of the fee.\n\nThe care coordinator reviews new bookings and assigns caregivers based on skills, district and availability. Caregivers view their assigned visits, check in with GPS location when they arrive, and record a care log after each visit (vital signs, meals, medication taken, notes). The nurse supervisor reviews care logs; when a vital sign is outside the safe range, the supervisor flags the visit and the system notifies the family member immediately.\n\nFamily members can view care logs, rate the caregiver after each visit and send complaints. The care coordinator handles complaints and may replace the caregiver for future visits. The administrator manages accounts, service packages and prices, and views reports on visits, revenue and caregiver ratings.\n\nQuestion 1 (2.5 points): Draw a context diagram to describe the scope of the CareNest system described in this exam paper.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 1 (2.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-context",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-context",
+          "title": "Context diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "ctx-system",
+              "text": "Cho 0,3 khi sơ đồ có đúng một tiến trình trung tâm là hệ thống CareNest. Tách hệ thống thành tiến trình con, vẽ kho dữ liệu, hoặc vẽ hệ thống khác thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "ctx-users",
+              "text": "Cho 0,8 khi có đủ các thực thể ngoài là người dùng: Family Member, Care Coordinator, Caregiver, Nurse Supervisor, Administrator. Chấp nhận tên đồng nghĩa. Trừ 0,2 cho mỗi người dùng thiếu và mỗi thực thể ngoài thừa không có trong đề (người không dùng hệ thống, dữ liệu, cơ sở dữ liệu), tối thiểu 0.",
+              "points": 0.8
+            },
+            {
+              "key": "ctx-external",
+              "text": "Cho 0,4 khi có đủ các hệ thống hoặc thiết bị bên ngoài: HealthID, VNPay Gateway. Trừ 0,2 cho mỗi hệ thống thiếu, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "ctx-flows",
+              "text": "Cho 0,6 khi mỗi thực thể ngoài của đề có trên sơ đồ được nối với hệ thống bằng ít nhất một luồng dữ liệu có nhãn là danh từ chỉ dữ liệu. Trừ 0,1 cho mỗi thực thể chỉ có đường không nhãn hoặc nhãn là hành động (vd. manage, update). Chỉ xét thực thể có trên sơ đồ; không có thực thể nào của đề thì mục này được 0.",
+              "points": 0.6
+            },
+            {
+              "key": "ctx-direction",
+              "text": "Cho 0,4 khi bốn luồng chính đúng hướng: HealthID → CareNest: Medical History; VNPay Gateway ← CareNest: Payment Request; Caregiver → CareNest: Care Log; Family Member ← CareNest: Care Log & Alert. Trừ 0,1 cho mỗi luồng chính thiếu hoặc ngược hướng, chỉ xét thực thể có trên sơ đồ. Không có thực thể nào của bốn luồng thì mục này được 0.",
+              "points": 0.4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-entities.json",
+    "cases/flow-labels.json",
+    "cases/reversed-flows.json",
+    "cases/synonym-layout.json",
+    "cases/partial.json",
+    "cases/decomposed-system.json",
+    "cases/extra-entities.json"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "caseKey": "partial",
+  "description": "Bài vẽ dở: năm thực thể đầu, quan hệ chưa ghi bản số.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "concept-erd",
+    "partial"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ erd-entities −0.5; erd-relationships −0.3; erd-cardinality −0.8.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "ER",
+      "file": "diagrams/partial.drawio"
+    }
+  ],
+  "expected": {
+    "erd-entities": 0.5,
+    "erd-relationships": 0.5,
+    "erd-cardinality": 0,
+    "erd-conceptual": 0.2,
+    "erd-naming": 0.2
+  },
+  "absentItems": [
+    "erd-cardinality"
+  ],
+  "labels": {
+    "author": {
+      "erd-entities": 0.5,
+      "erd-relationships": 0.5,
+      "erd-cardinality": 0,
+      "erd-conceptual": 0.2,
+      "erd-naming": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}
