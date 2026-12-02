@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AssignmentFormPage } from "@/features/assignments/pages/AssignmentFormPage";
 import type { AssignmentDetail } from "@/features/assignments/model/types";
 import { ApiError } from "@/shared/api/client";
 
-const mocks = vi.hoisted(() => ({ detail: vi.fn(), rubric: vi.fn(), closeAssignment: vi.fn(), updateDetails: vi.fn() }));
+const mocks = vi.hoisted(() => ({ detail: vi.fn(), rubric: vi.fn(), closeAssignment: vi.fn(), updateDetails: vi.fn(),
+  review: vi.fn() }));
 vi.mock("@/features/assignments/api", async (original) => ({
   ...await original<typeof import("@/features/assignments/api")>(), assignmentsApi: mocks,
 }));
@@ -45,6 +46,46 @@ it("shows the missing rubric in the form and keeps Finalize available for a retr
   fireEvent.click(finalize);
   expect(await screen.findByRole("alert")).toHaveTextContent("Bài làm chưa có rubric chấm điểm");
   expect(finalize).toBeEnabled();
+});
+
+function mockTwoQuestionDraft(gradingMode: AssignmentDetail["gradingMode"]) {
+  const parts = ["p1", "p2"].map((partId) => ({ partId, headingBlockId: partId, ancestorHeadingIds: [],
+    title: `Câu hỏi ${partId}`, rubricId: null, criteriaCount: 0, totalPoints: 0, rubricComplete: false, locked: false }));
+  const skeleton = { blocks: parts.map((part) => ({ id: part.headingBlockId, origin: "TEACHER", type: "HEADING",
+    content: { style: "H1", text: part.title } })) } as AssignmentDetail["skeleton"];
+  const draft: AssignmentDetail = { ...assignment, gradingMode, status: "DRAFT", parts, skeleton,
+    permissions: { ...assignment.permissions, canEditContent: true, canReview: true } };
+  mocks.detail.mockResolvedValue(draft);
+  mocks.review.mockResolvedValue({ ...draft, status: "REVIEWED", version: 8 });
+  mocks.rubric.mockImplementation(async (_id: string, partId: string) => ({ partId, criteria: partId !== "p1" ? [] : [
+    { criterionId: "c", title: "", description: "", kind: "TEXT", items: [{ itemId: "i", text: "Đủ actor", points: 2 }] }] }));
+}
+
+it("warns about questions without a rubric and finalizes only after confirmation", async () => {
+  mockTwoQuestionDraft("GRADED");
+  render(<AssignmentFormPage id="a" />);
+  const finalize = await screen.findByTestId("assignment-finalize");
+  // Rubric tải riêng sau bài: chờ trang nhận mục chấm rồi mới bấm.
+  await waitFor(() => expect(mocks.rubric).toHaveBeenCalledWith("a", "p1", expect.anything()));
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  fireEvent.click(finalize);
+  const dialog = await screen.findByRole("dialog");
+  expect(within(dialog).getByTestId("questions-without-rubric")).toHaveTextContent("Câu hỏi p2");
+  expect(dialog).not.toHaveTextContent("Câu hỏi p1");
+  expect(mocks.review).not.toHaveBeenCalled();
+  fireEvent.click(within(dialog).getByTestId("assignment-finalize-anyway"));
+  await waitFor(() => expect(mocks.review).toHaveBeenCalledExactlyOnceWith("a", 7));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("finalizes a Practice assignment without the rubric warning", async () => {
+  mockTwoQuestionDraft("PRACTICE");
+  render(<AssignmentFormPage id="a" />);
+  fireEvent.click(await screen.findByTestId("assignment-finalize"));
+  await waitFor(() => expect(mocks.review).toHaveBeenCalledExactlyOnceWith("a", 7));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
 it("keeps the title dirty after an unverifiable session and lets the user retry saving", async () => {

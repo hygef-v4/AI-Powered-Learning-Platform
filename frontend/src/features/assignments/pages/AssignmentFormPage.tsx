@@ -146,6 +146,16 @@ export function listRubricIssues(cards: DocumentPart[], criteria: Record<string,
 }
 
 /**
+ * Câu hỏi chưa có điểm rubric trong khi câu khác đã có (BR-U07-32, KAN-302): chỉ nhắc, giảng viên xác nhận thì vẫn hoàn
+ * tất. Chỉ chấm bằng rubric Toàn bài thì không câu nào cần rubric riêng nên không nhắc.
+ */
+export function listPartsWithoutRubric(parts: DocumentPart[],
+  criteria: Record<string, RubricCriterion[]>): DocumentPart[] {
+  const missing = parts.filter((part) => sumRubricTotal(criteria[part.partId] ?? []) <= 0);
+  return missing.length === parts.length ? [] : missing;
+}
+
+/**
  * Thông báo của trang soạn nổi ở góc trên bên phải (yêu cầu 2026-11-05), không chen lên thanh công cụ. Trang này chỉ dùng
  * màu đỏ cho lỗi (chưa lưu được, thiếu nội dung), nên câu màu đỏ ở lại tới khi người dùng đóng.
  */
@@ -200,7 +210,7 @@ export function AssignmentFormPage({ id }: { id: string }) {
   const [sessionSaveBlocked, setSessionSaveBlocked] = useState(false);
   const [activePart, setActivePart] = useState<string | null>(null);
   const proposalId = params.get("proposalId") ?? undefined;
-  const [dialog, setDialog] = useState<"ai" | "import" | "rubricImport" | "retire" | "close" | "delete" | "settings" | "schedule" | null>(null);
+  const [dialog, setDialog] = useState<"ai" | "import" | "rubricImport" | "retire" | "close" | "delete" | "settings" | "schedule" | "rubricWarning" | null>(null);
   const [closing, setClosing] = useState(false);
   /** Tệp đề cũ chọn ở popup tạo bài: mở popup nhập đề và chuyển đổi ngay khi trang tải xong (BR-U07-87). */
   const [importFiles, setImportFiles] = useState<File[] | undefined>(() => {
@@ -628,6 +638,15 @@ export function AssignmentFormPage({ id }: { id: string }) {
    */
   async function finalizeAssignment() {
     if (!(await saveAndCheck())) return;
+    if (settings?.gradingMode !== "PRACTICE" && listPartsWithoutRubric(parts, criteria).length > 0) {
+      setDialog("rubricWarning");
+      return;
+    }
+    await reviewAssignment();
+  }
+
+  async function reviewAssignment() {
+    setDialog(null);
     try {
       const next = await chainTask(queue, () => assignmentsApi.review(id, version.current));
       // Không hiện thông báo nổi: nút đổi thành "Xếp lịch" và nhãn trạng thái thành "Hoàn tất" là đủ.
@@ -885,6 +904,18 @@ export function AssignmentFormPage({ id }: { id: string }) {
               }
             }}>{msg("assignments.pages.AssignmentFormPage.closeSubmissions")}</Button>}>
           <p>{msg("assignments.pages.AssignmentFormPage.studentsCannotEditOrSubmit")}</p>
+        </Dialog>
+      )}
+      {dialog === "rubricWarning" && (
+        <Dialog open title={msg("assignments.pages.AssignmentFormPage.questionsWithoutRubric")} icon="warning" tone="warning" onClose={() => setDialog(null)}
+          footer={<Button variant="primary" data-testid="assignment-finalize-anyway"
+            onClick={() => void reviewAssignment()}>{msg("assignments.pages.AssignmentFormPage.finalizeAnyway")}</Button>}>
+          <p>{msg("assignments.pages.AssignmentFormPage.questionsWithoutRubricNotGraded")}</p>
+          <ul className="mt-2 list-disc pl-5" data-testid="questions-without-rubric">
+            {listPartsWithoutRubric(parts, criteria).map((part) => (
+              <li key={part.partId}>{resolveRubricTitle(part)}</li>
+            ))}
+          </ul>
         </Dialog>
       )}
       {dialog === "delete" && (

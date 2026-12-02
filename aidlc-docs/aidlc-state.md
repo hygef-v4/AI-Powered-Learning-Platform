@@ -1790,3 +1790,9 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 - [x] Prompt gửi `defaultTotalPoints=10` khi bài có chấm điểm mà giảng viên không nhập tổng hay điểm từng câu. Test builder 4/4, service 27/27 (Java 17). Chạy AI thật: 4/6 bản nháp đúng tổng 10. Chốt không ép tổng 10 ở validator (2026-12-02). Đã commit, PR #181 vào staging.
 - [x] Sửa theo review PR #181: merge staging, thêm test nhánh âm (PRACTICE, có điểm từng câu), harness v2 gọi `validateForSave` và kiểm `maxPoints` bội 0,1, `--check` kiểm cả 182 sơ đồ (state dùng một final cho mỗi trạng thái cuối). Builder 7/7, harness 25/25, draft service 27/27.
 - [x] Chạy lại sau merge staging: frontend lint, typecheck, Vitest 1.391/1.391; backend `mvn verify` 2.715 test, sửa `BackupJobHandlerTest` đọc dump bằng UTF-8 (lỗi chỉ gặp trên Windows JDK 17), chạy lại 11/11.
+
+## Sửa các điểm chốt khi chuẩn bị UAT (2026-12-02)
+- [x] KAN-302 (cảnh báo câu chưa có rubric) và KAN-304 (ghi chú điểm ước tính): code, test, BR-U07-32, BR-U08-42. [Kế hoạch](construction/plans/code-generation-plan/2026-12-02-uat-review-findings.md). PR vào staging ngày 2026-12-03, chưa kiểm trên trình duyệt.
+- [x] KAN-305 (nút "Tạo phiên bản mới" cho quiz đã phát hành): code, test, BR-U10-30. PR vào staging ngày 2026-12-03.
+- [x] KAN-303: giữ web, lý do cộng/trừ điểm là tùy chọn (BR-U09-21).
+- [ ] Điểm trùng số câu do thành viên khác sửa.

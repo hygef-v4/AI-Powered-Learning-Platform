@@ -166,7 +166,7 @@ Môn ARCHIVED hoặc lớp ARCHIVED → `409 MATERIAL_SCOPE_READ_ONLY` (BR-U04-0
 
 **Sửa / thay phiên bản / lưu trữ / khôi phục / sắp xếp**: đều qua `requireWritableMaterial` (tìm → kiểm quyền ghi → so version) rồi `saveMaterial` CAS. Đổi `moduleId` = chuyển module (phải cùng môn). Reorder: không cho trùng id, khóa/cập nhật theo thứ tự UUID tránh deadlock.
 
-**Xóa module** ([MaterialModuleService.deleteModule](../../backend/src/main/java/edu/aiplatform/materials/service/MaterialModuleService.java)): còn học liệu ACTIVE → 409; còn học liệu ARCHIVED → dời sang module khác của môn; là module cuối → 409 `MATERIAL_MODULE_LAST`. Quiz bị xóa ở U10 → [QuizDeletionHandler](../../backend/src/main/java/edu/aiplatform/materials/service/QuizDeletionHandler.java) gỡ link trong cùng transaction.
+**Xóa module** ([MaterialModuleService.deleteModule](../../backend/src/main/java/edu/aiplatform/materials/service/MaterialModuleService.java)): còn học liệu ACTIVE → 409; còn học liệu ARCHIVED → dời sang module khác của môn; là module cuối → 409 `MATERIAL_MODULE_LAST`. Quiz bị xóa ở U10 → [QuizModuleHandler](../../backend/src/main/java/edu/aiplatform/materials/service/QuizModuleHandler.java) gỡ link trong cùng transaction.
 
 **Tải tệp**: `POST /download-token` → kiểm quyền đọc → U03 phát link tải có hạn. Khi link được dùng, U03 hỏi lại U13 qua [MaterialDownloadPolicy](../../backend/src/main/java/edu/aiplatform/materials/service/MaterialDownloadPolicy.java) (cài `IArtifactDownloadPolicy`), sinh viên chỉ tải được phiên bản hiện hành.
 

@@ -221,6 +221,11 @@ export function PracticeOverallCard({ state }: { state: PracticeFeedbackState })
     <Card as="section" lifted padding="none" className="flex min-w-0 flex-col gap-3 px-4 py-3.5" aria-labelledby={headingId}>
       {header}
       {scored && <ScoreBar score={body.score!} max={body.maxScore!} className="-mt-1" />}
+      {scored && (
+        <p className="-mt-1.5 text-xs text-muted">
+          {msg("assignmentwork.components.PracticeFeedbackPanel.countsOnlyQuestionsWithRubric")}
+        </p>
+      )}
       {errors}
       <div className="flex flex-col items-start gap-1">
         <p className={cx("text-[13px] leading-relaxed text-body wrap-anywhere", long && !expanded && "line-clamp-3")}>{body.summary}</p>

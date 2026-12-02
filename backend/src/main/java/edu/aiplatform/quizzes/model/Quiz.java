@@ -47,7 +47,7 @@ public record Quiz(UUID id, QuizScope scope, UUID classId, UUID subjectId, UUID 
                 DEFAULT_SETTINGS, false, null, QuizPaperMode.FIXED, QuizStatus.DRAFT, null, null, null, createdBy, now, now, 0);
     }
 
-    /** Quiz chưa lưu trữ sửa được tại chỗ, kể cả đang mở: không tạo phiên bản mới (yêu cầu 2026-10-29). */
+    /** Quiz chưa lưu trữ sửa được tại chỗ, kể cả đang mở; riêng câu hỏi bị khóa khi đã có lượt làm (BR-U10-13). */
     public boolean isEditable() {
         return status == QuizStatus.DRAFT || status == QuizStatus.OPEN;
     }

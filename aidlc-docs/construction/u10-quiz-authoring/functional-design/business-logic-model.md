@@ -97,7 +97,7 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [sto
 
 ### F11 - Nhân bản, version mới, copy (UC 48)
 1. Nhân bản: `POST /api/v1/quizzes/{id}/clone`; version mới: `POST .../versions` (nguồn OPEN hoặc RETIRED có publishedAt thực; kiểm chưa có version đang soạn); copy giữa lớp: `GET /api/v1/classes/{classId}/quiz-copy-sources`, `POST /api/v1/classes/{classId}/quizzes:copy` (kiểm dạy cả hai lớp).
-2. Một transaction: tạo Quiz `DRAFT` theo BR-U10-31 (câu ngân hàng giữ phiên bản ghim, câu riêng sao mới); audit `QUIZ_CLONED`, `QUIZ_VERSION_CREATED` hoặc `QUIZ_COPIED`.
+2. Một transaction: tạo Quiz `DRAFT` theo BR-U10-31 (câu ngân hàng giữ phiên bản ghim, câu riêng sao mới); audit `QUIZ_CLONED`, `QUIZ_VERSION_CREATED` hoặc `QUIZ_COPIED`. Version mới gọi `onVersionCreated`: U13 gắn vào cùng module và vị trí với Quiz nguồn (nguồn không ở module nào thì bỏ qua).
 3. Mở Quiz Detail của Quiz mới.
 
 ### F12 - Xóa Quiz nháp (UC 48)
