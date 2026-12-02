@@ -78,8 +78,9 @@ public class ContentInspector {
             if (channel.read(header, 0) < 8) {
                 return false;
             }
-            long declared = Integer.toUnsignedLong(header.getInt(4)) + 8;
-            return channel.size() >= declared;
+            long riffSize = Integer.toUnsignedLong(header.getInt(4));
+            // Tối thiểu nhãn "WEBP" và một chunk header (8 byte) mới là ảnh có nội dung.
+            return riffSize >= 12 && channel.size() >= riffSize + 8;
         }
     }
 

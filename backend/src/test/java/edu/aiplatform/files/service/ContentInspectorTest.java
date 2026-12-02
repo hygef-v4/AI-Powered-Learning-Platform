@@ -81,6 +81,37 @@ class ContentInspectorTest {
         assertThat(inspector.isIntact(write("cut.webp", cutWebp), FileType.WEBP)).isFalse();
     }
 
+    @Test
+    void checksGifWebpEncryptedPdfAndTruncatedOfficeZip() throws Exception {
+        byte[] gif = {'G', 'I', 'F', '8', '9', 'a', 1, 0, 1, 0, 0, 0, 0, ',', 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 'D', 1, 0, 0x3B};
+        assertThat(inspector.isIntact(write("ok.gif", gif), FileType.GIF)).isTrue();
+        assertThat(inspector.isIntact(write("cut.gif", java.util.Arrays.copyOf(gif, gif.length - 1)), FileType.GIF)).isFalse();
+
+        byte[] webp = {'R', 'I', 'F', 'F', 0x1A, 0, 0, 0, 'W', 'E', 'B', 'P', 'V', 'P', '8', 'L', 0x0D, 0, 0, 0, 0x2F,
+                0, 0, 0, 0x10, 0x07, 0x10, 0x11, 0x11, (byte) 0x88, (byte) 0x88, (byte) 0xFE, 0x07, 0};
+        assertThat(inspector.isIntact(write("ok.webp", webp), FileType.WEBP)).isTrue();
+        byte[] emptyRiff = {'R', 'I', 'F', 'F', 4, 0, 0, 0, 'W', 'E', 'B', 'P'};
+        assertThat(inspector.isIntact(write("empty.webp", emptyRiff), FileType.WEBP)).isFalse();
+
+        assertThat(inspector.isIntact(write("locked.pdf", encryptedPdf()), FileType.PDF)).isTrue();
+
+        byte[] docx = TestFiles.docx();
+        assertThat(inspector.isIntact(write("cut.docx", java.util.Arrays.copyOf(docx, 10)), FileType.DOCX)).isFalse();
+        assertThat(inspector.isIntact(write("half.docx", java.util.Arrays.copyOf(docx, docx.length / 2)), FileType.DOCX))
+                .isFalse();
+    }
+
+    private static byte[] encryptedPdf() throws Exception {
+        try (var document = new org.apache.pdfbox.pdmodel.PDDocument(); var bytes = new java.io.ByteArrayOutputStream()) {
+            document.addPage(new org.apache.pdfbox.pdmodel.PDPage());
+            var policy = new org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy("owner", "user",
+                    new org.apache.pdfbox.pdmodel.encryption.AccessPermission());
+            document.protect(policy);
+            document.save(bytes);
+            return bytes.toByteArray();
+        }
+    }
+
     private Path write(String name, byte[] content) throws Exception {
         return Files.write(dir.resolve(name), content);
     }
