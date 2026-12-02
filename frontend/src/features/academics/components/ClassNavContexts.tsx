@@ -8,8 +8,9 @@ import { useEffect, useState } from "react";
 import { subjectNavEntries } from "@/features/identity/slots";
 import type { NavContext, NavItem, NavLocation } from "@/shared/layout/navigation";
 import { NavTree, type NavTreeNode } from "@/shared/layout/NavTree";
+import type { CourseClassView } from "../model/types";
 import type { IconName } from "@/shared/ui/Icon";
-import { academicsApi, type Scope } from "../api";
+import { academicsApi, listAllClasses, type Scope } from "../api";
 import { msg } from "@/i18n/msg";
 
 const encodeId = encodeURIComponent;
@@ -168,23 +169,33 @@ function SubjectNavTree({ subjectId, itemsFor }: { subjectId: string | null; ite
 
 // Tải lớp theo phạm vi được truyền vào để dựng cây điều hướng đúng vai trò.
 function ClassNavTree({ scope, id, itemsFor }: { scope: ClassScope; id: string | null; itemsFor: (id: string) => NavItem[] }) {
-  const [classes, setClasses] = useState<NavTreeNode[] | null>(null);
+  const [classes, setClasses] = useState<CourseClassView[] | null>(null);
+  const teachingClassId = scope === "teaching" ? id : null;
   useEffect(() => {
     const request = new AbortController();
-    // Lớp không còn tên (yêu cầu 2026-11-02): `mã môn · học kỳ` nhỏ ở trên (D-U04-05), mã lớp ở dưới.
-    academicsApi.listClasses(scope, { size: 100 }, request.signal).then(
-      (list) => setClasses(list.map((item) => ({ id: item.id, code: `${item.subject.code} · ${item.term}`, name: item.code }))),
-      () => setClasses((previous) => previous ?? []),
+    const load = scope === "teaching"
+      ? listAllClasses(scope, request.signal)
+      : academicsApi.listClasses(scope, { size: 100 }, request.signal);
+    load.then(
+      (list) => { if (!request.signal.aborted) setClasses(list); },
+      () => { if (!request.signal.aborted) setClasses((previous) => previous ?? []); },
     );
     return () => request.abort();
-  }, [scope]);
+  }, [scope, teachingClassId]);
   return (
     <NavTree
       label={msg("academics.components.ClassNavContexts.all", { value: String(CLASS_ROOTS[scope].label.toLowerCase()) })}
       placeholder={msg("academics.components.ClassNavContexts.chooseAClass")}
-      nodes={markCurrent(classes ?? [], id)}
+      nodes={markCurrent((classes ?? []).map((item) => ({
+        id: item.id, code: `${item.subject.code} · ${item.term}`, name: item.code,
+      })), id)}
       currentId={id}
-      itemsFor={itemsFor}
+      itemsFor={(classId) => {
+        const items = itemsFor(classId);
+        return scope === "teaching" && classes?.find(item => item.id === classId)?.status !== "OPEN"
+          ? items.filter(item => item.href !== buildTeachingAnnouncements(classId))
+          : items;
+      }}
       loading={classes === null}
     />
   );

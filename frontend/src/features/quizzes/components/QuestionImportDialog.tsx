@@ -4,11 +4,37 @@ import { useId, useState } from "react";
 import { Alert, Button, Dialog, Pill, TableFrame, Td, Th } from "@/shared/ui";
 import { importQuestions } from "../api";
 import { describeError } from "../model/labels";
-import type { ImportResult } from "../model/types";
+import type { ImportResult, Violation } from "../model/types";
 import { msg } from "@/i18n/msg";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 export const TEMPLATE_HREF = "/templates/question-import.xlsx";
+
+const ROW_ERROR_KEYS: Record<string, string> = {
+  TYPE_REQUIRED: "type",
+  TYPE_UNSUPPORTED: "type",
+  DIFFICULTY_INVALID: "difficulty",
+  POINTS_INVALID: "points",
+  QUESTION_DUPLICATE: "duplicateQuestion",
+  REQUIRED: "stemRequired",
+  OPTION_COUNT: "optionCount",
+  OPTION_ID_INVALID: "optionIdInvalid",
+  OPTION_ID_DUPLICATE: "optionIdDuplicate",
+  OPTION_EMPTY: "optionEmpty",
+  OPTION_DUPLICATE: "optionDuplicate",
+  ANSWER_UNKNOWN: "answerUnknown",
+  ANSWER_COUNT: "answerCount",
+  TAG_COUNT: "tagCount",
+  TAG_TOO_LONG: "tagLength",
+};
+const TEXT_LENGTH_KEYS: Record<string, string> = {
+  stem: "stemLength", explanation: "explanationLength", options: "optionLength",
+};
+
+function describeRowViolation({ code, field }: Violation) {
+  const key = code === "TOO_LONG" ? TEXT_LENGTH_KEYS[field] : ROW_ERROR_KEYS[code];
+  return msg(`quizzes.components.QuestionImportDialog.rowErrors.${key ?? "invalid"}`);
+}
 
 type Props = { subjectId: string; onClose: () => void; onImported: (created: number) => void };
 
@@ -89,7 +115,7 @@ export function QuestionImportDialog({ subjectId, onClose, onImported }: Props) 
                     <Td>{row.optionCount}</Td>
                     <Td>{row.valid
                       ? <Pill tone="success">{msg("quizzes.components.QuestionImportDialog.valid2")}</Pill>
-                      : <span className="text-danger">{row.reasons.map((reason) => reason.message).join("; ")}</span>}</Td>
+                      : <span className="text-danger">{[...new Set(row.reasons.map(describeRowViolation))].join(" · ")}</span>}</Td>
                   </tr>
                 ))}
               </tbody>

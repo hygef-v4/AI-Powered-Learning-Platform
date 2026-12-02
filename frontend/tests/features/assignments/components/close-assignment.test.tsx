@@ -4,14 +4,17 @@ import { AssignmentFormPage } from "@/features/assignments/pages/AssignmentFormP
 import type { AssignmentDetail } from "@/features/assignments/model/types";
 import { ApiError } from "@/shared/api/client";
 
-const mocks = vi.hoisted(() => ({ detail: vi.fn(), rubric: vi.fn(), closeAssignment: vi.fn() }));
+const mocks = vi.hoisted(() => ({ detail: vi.fn(), rubric: vi.fn(), closeAssignment: vi.fn(), updateDetails: vi.fn() }));
 vi.mock("@/features/assignments/api", async (original) => ({
   ...await original<typeof import("@/features/assignments/api")>(), assignmentsApi: mocks,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }),
   useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/shared/document", async (original) => ({
-  ...await original<typeof import("@/shared/document")>(), DocumentEditor: () => <div>Đề bài</div>,
+  ...await original<typeof import("@/shared/document")>(),
+  DocumentEditor: ({ titleField }: { titleField: { text: string; onText: (title: string) => void } }) => (
+    <div>Đề bài<input aria-label="Tiêu đề" value={titleField.text} onChange={(event) => titleField.onText(event.target.value)} /></div>
+  ),
 }));
 
 const assignment: AssignmentDetail = {
@@ -33,6 +36,33 @@ beforeEach(() => {
   mocks.closeAssignment.mockResolvedValue({ ...assignment, status: "CLOSED", version: 8 });
 });
 afterEach(cleanup);
+
+it("shows the missing rubric in the form and keeps Finalize available for a retry", async () => {
+  mocks.detail.mockResolvedValue({ ...assignment, status: "DRAFT",
+    permissions: { ...assignment.permissions, canEditContent: true, canReview: true } });
+  render(<AssignmentFormPage id="a" />);
+  const finalize = await screen.findByTestId("assignment-finalize");
+  fireEvent.click(finalize);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Bài làm chưa có rubric chấm điểm");
+  expect(finalize).toBeEnabled();
+});
+
+it("keeps the title dirty after an unverifiable session and lets the user retry saving", async () => {
+  const draft = { ...assignment, status: "DRAFT", permissions: { ...assignment.permissions, canEditContent: true } };
+  mocks.detail.mockResolvedValue(draft);
+  mocks.updateDetails.mockRejectedValueOnce(new ApiError({ status: 403, code: "CSRF_INVALID" }))
+    .mockResolvedValueOnce({ ...draft, title: "Bản sửa chưa lưu", version: 8 });
+  render(<AssignmentFormPage id="a" />);
+  const title = await screen.findByLabelText("Tiêu đề");
+  fireEvent.change(title, { target: { value: "Bản sửa chưa lưu" } });
+  fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+  expect(await screen.findByRole("alert")).toHaveTextContent("Hãy sao chép nội dung chưa lưu");
+  expect(title).toHaveValue("Bản sửa chưa lưu");
+  fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+  await waitFor(() => expect(mocks.updateDetails).toHaveBeenCalledTimes(2));
+  expect(mocks.updateDetails).toHaveBeenLastCalledWith("a", 7, expect.objectContaining({ title: "Bản sửa chưa lưu" }));
+  await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+});
 
 it("confirms closing reception separately from retirement and sends the current version", async () => {
   render(<AssignmentFormPage id="a" />);

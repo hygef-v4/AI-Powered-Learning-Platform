@@ -7,7 +7,7 @@ import { msg } from "@/i18n/msg";
 export const SECTION_STATUS: Record<SectionView["status"], { text: string; tone: Tone }> = {
   OPEN: { text: msg("groupdocs.model.status.notStarted"), tone: "neutral" },
   CLAIMED: { text: msg("groupdocs.model.status.inProgress"), tone: "info" },
-  DONE: { text: "Xong", tone: "success" },
+  DONE: { text: msg("groupdocs.model.status.done"), tone: "success" },
 };
 
 /** Người đang giữ mục, hoặc người viết bản Xong; mục chưa làm thì chưa có ai. */

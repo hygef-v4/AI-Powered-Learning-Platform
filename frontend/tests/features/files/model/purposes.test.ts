@@ -12,6 +12,7 @@ const material: PurposePolicy = {
 describe("checkFile", () => {
   it("nhận tệp đúng đuôi trong giới hạn", () => {
     expect(checkFile({ name: "De Thi.PDF", size: 1024 }, material)).toBeNull();
+    expect(checkFile({ name: "empty.pdf", size: 0 }, material)).toBe("Tệp rỗng. Hãy chọn tệp có nội dung.");
   });
 
   it("từ chối sai đuôi hoặc vượt dung lượng", () => {

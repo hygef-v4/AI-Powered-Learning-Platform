@@ -1774,3 +1774,10 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 
 - [x] Prompt và schema chấm web dùng mã ngắn (R, R.j, P, B) và điểm trong từng mục; backend đổi lại UUID và bảng điểm trước khi kiểm và lưu; MCP, UI, đề xuất lưu không đổi. Sửa theo review PR #176 (mã hợp lệ bị lặp, popup sơ đồ khi blur, bước swimlane trong làn).
 - [x] Backend 2.810 test đạt. Đo localhost: đầu ra không tính reasoning giảm khoảng 33%, thời gian 27–35 s (trước 33–38 s). [Kế hoạch](construction/plans/code-generation-plan/2026-12-01-u09-grading-short-ids.md). Chưa commit.
+
+## 2026-12-02 — Kiểm thử blackbox luồng alt/error trên UI localhost
+
+- [x] Lập kế hoạch: [blackbox-plan](construction/build-and-test/2026-12-02/blackbox-plan.md).
+- [ ] W1 ra đề, W2 nộp bài và chấm điểm, W3 bài nhóm, phân quyền và giao diện (Codex gpt-6.2-sol medium qua Orca); W4 API, bảo mật, fuzzing và W5 white-box, logic, đồng thời (Antigravity gemini-4-neon-medium). Báo cáo ghi vào cùng thư mục.
+- [x] Sửa lỗi và test lại: gộp 3 fixer (W1, W2, W3 + W5) vào nhánh `fix/blackbox-2026-12-02` từ `main`, sửa thêm W4-02, W4-03, R1-01, R2-01. Test lại trên UI thật: R1 23/23 PASS, R2 13/13 PASS. Backend 2.769 test đạt (1 skip), frontend lint, typecheck, 1.388/1.388 test đạt. Jira KAN-256..KAN-300: 43 Done, 2 To Do (đề xuất W4-05, W4-06). [Đối chiếu Jira](construction/build-and-test/2026-12-02/jira-defects.md), [quyết định W4](construction/build-and-test/2026-12-02/fix-w4.md). Đã commit, chưa push; ảnh evidence giữ ở máy, không commit.
+- [x] Sửa các mục còn mở sau PR #178 (nhánh `fix/remaining-security-findings`): W4-06 (KAN-298) chặn dò DTO khi sai vai trò, W4-04 (KAN-296) kiểm cấu trúc tệp upload (`FILE_CORRUPT`), W4-05 (KAN-297) bỏ ký tự điều khiển khỏi tiêu đề bài và tiêu đề email, KAN-301 sidebar trang lịch sử thiếu `classId`. Backend 2.833 test đạt (1 skip), frontend typecheck và test liên quan đạt; kiểm API thật đạt. Test lại trên UI thật (R3, Codex): toàn bộ PASS ([retest-r3](construction/build-and-test/2026-12-02/retest-r3.md)). Jira KAN-296, 297, 298, 301 Done. Chưa commit. [Ghi chú sửa](construction/build-and-test/2026-12-02/fix-remaining.md).

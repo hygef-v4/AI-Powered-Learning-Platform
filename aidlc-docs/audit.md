@@ -18202,3 +18202,103 @@ tôi để hết nên đây r bạn có thay để 1 file txt chứa link để 
 **Context**: Construction, commit và push.
 
 ---
+
+## Kiểm thử blackbox trên UI localhost
+**Timestamp**: 2026-12-02T00:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi lập plan và giao cho codex tắt blackbox toàn bộ usecase, chức năng của hệ thống , tập trung chủ yếu vào các alt, error case, để tìm xem còn lỗi nào nữa ko, đặc biệt là các phần liên quan đến bài tập, ra đề, chấm điểm, bài nhóm, bài luyện tập..., giao diện, bài , bạn tạo 3 cái cli orca codex sol 6.2 medium và giao task test blackbox trên ui thật localhost"
+**AI Response**: "Lập kế hoạch aidlc-docs/construction/build-and-test/2026-12-02/blackbox-plan.md và giao 3 worker Codex gpt-6.2-sol medium qua Orca (run_e707b5cfcb84): W1 ra đề, W2 nộp bài và chấm điểm, W3 bài nhóm, phân quyền và giao diện. Không sửa code."
+**Context**: Build and Test, kiểm thử blackbox luồng alt/error.
+
+---
+
+## Kiểm thử blackbox: khóa AI cho worker
+**Timestamp**: 2026-12-02T00:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "[ảnh: api key open ai sk-proj-…(đã che)] api key ai open ai nếu cần, dùng model gpt luna"
+**AI Response**: "Gửi khóa cho W1 và W2 qua tin nhắn Orca, dặn thêm một lần vào kết nối AI của giảng viên trên giao diện, chọn model luna, không ghi khóa vào báo cáo hay ảnh chụp. Không ghi khóa vào repo."
+**Context**: Build and Test, kiểm thử blackbox. Khóa bị che trong log vì lý do bảo mật.
+
+---
+
+## Kiểm thử: thêm Agent 4 và Agent 5
+**Timestamp**: 2026-12-02T01:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "Agent 4: API + Security + Fuzzing.
+Agent 5: White-box + Business Logic + Concurrency.  Dùng agy neon medium"
+**AI Response**: "Khởi động backend (local,worker, env từ checkout chính vì env worktree thiếu secret) và frontend dev, báo W1-W3 chạy tiếp. Thêm W4 (API, bảo mật, fuzzing) và W5 (white-box, logic nghiệp vụ, đồng thời) trên Antigravity gemini-4-neon-medium, không sửa code, script tạm trong .tmp/."
+**Context**: Build and Test, kiểm thử mở rộng.
+
+---
+
+## Kiểm thử: log defect lên Jira
+**Timestamp**: 2026-12-02T01:35:00Z
+**Requested by:** Quang Hung
+**User Input**: "Nhớ log lại defect lên jira nhé, tên người fix trạng thái" / "Tôi là người fix hết bugs tìm đc trong các phiên này"
+**AI Response**: "Tạo 37 bug KAN-256..KAN-292 (nhãn blackbox, bb-2026-12-02, qa-wN), assignee và Fixer là Khuat Quang Hung; 35 bug In Progress, KAN-274 (W2-07) và KAN-289 (W5-03) Done kèm nhãn by-design. Bảng đối chiếu ở build-and-test/2026-12-02/jira-defects.md. Bug W4 sẽ log khi W4 xong."
+**Context**: Build and Test, quản lý defect.
+
+---
+
+## Kiểm thử blackbox: sửa, test lại và commit
+**Timestamp**: 2026-12-02T06:25:00Z
+**Requested by:** Quang Hung
+**User Input**: "Nếu có lỗi gì thì cứ tìm kế hoạch tốt nhâdt fix mà k ảnh hưởng đến hành vi hiện tại sau đó test lại cho đến khi k còn lỗi" / "Nếu sau đó fix xong tất cả rồi, chạy hết worker rồi thì bạn từ review kĩ tất cả changes hiện tại nếu ok thì commit chưa push, lỗi thì sửa" / "Cứ chủ động làm nhé mai tôi check"
+**AI Response**: "Gộp bản sửa của 3 fixer vào nhánh fix/blackbox-2026-12-02 (từ main), xử lý 11 file xung đột; sửa thêm W4-02 (NulQueryFilter), W4-03 (MultipartException → 400), R1-01 (dịch lý do nguồn AI), R2-01 (chip Xong). W4-01, W4-04 đúng thiết kế; W4-05, W4-06 ghi đề xuất. Test lại trên UI thật R1 23/23, R2 13/13 PASS; backend 2.769 test, frontend 1.388 test đạt. Jira cập nhật. Commit, chưa push."
+**Context**: Build and Test, sửa lỗi và test lại.
+
+---
+
+## Kiểm thử blackbox: xử lý review PR #178
+**Timestamp**: 2026-12-02T07:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "[ảnh: đánh giá PR #178 với 4 điểm biên không chặn merge: GroupProgressCard ẩn kết quả đã công bố khi sinh viên đã sang nhóm mới chưa nộp; submitAutomatically gọi onGroupSubmitted với nhóm rỗng gây rollback; ScheduleForm chỉ ô ngày mở có minError; buildInvitationView chưa kiểm sĩ số tối đa khi tính canAccept]"
+**AI Response**: "Xác minh cả 4 điểm đúng và sửa nhỏ nhất: hiện thẻ kết quả khi có lastSubmission hoặc publishedGroupReceipt; bỏ qua onGroupSubmitted khi nhóm không còn thành viên nhưng vẫn đóng tài liệu; thêm thông báo hạn nộp và hạn nộp trễ đã qua (EN/VI); canAccept chỉ bật khi đề xuất còn chỗ. Mỗi điểm một commit kèm test; test frontend mới được kiểm là fail khi gỡ bản sửa. Test backend liên quan đạt; frontend lint, typecheck, 1.390/1.390 test đạt."
+**Context**: Build and Test, xử lý review PR.
+
+---
+
+## Kiểm thử blackbox: xử lý review lần 2 PR #178
+**Timestamp**: 2026-12-02T08:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "[ảnh: đánh giá lại PR #178 tại 9a73613a: 4 điểm trước đã xử lý; mới: khóa deadlineInThePast bị lặp 2 dòng trong en.json và vi.json (1476-1477); ScheduleForm 161-165 ô schedule-closes và schedule-late-until chưa gắn onValidityChange nên lỗi tổng khi lưu vẫn báo Thiếu hạn nộp / Thiếu hạn nộp muộn] review lại"
+**AI Response**: "Xóa dòng khóa deadlineInThePast thêm trùng ở cả hai tệp (khóa có sẵn từ trước), kiểm tra không còn khóa trùng. DateInput thêm onBeforeMinChange; ScheduleForm dùng để lỗi tổng báo Hạn nộp / Hạn nộp trễ đã qua khi ngày ở quá khứ, ngày sai định dạng vẫn báo Thiếu hạn nộp như cũ (giữ test hiện có). Frontend lint, typecheck, 1.390/1.390 test đạt."
+**Context**: Build and Test, xử lý review PR.
+
+---
+
+## Kiểm thử blackbox: sửa các mục còn mở
+**Timestamp**: 2026-12-02T05:50:00Z
+**Requested by:** Quang Hung
+**User Input**: "[ảnh: bảng W4-05 (KAN-297), W4-06 (KAN-298), W4-04 (KAN-296) và lỗi nhỏ trang lịch sử bài nộp thiếu classId] giúp tôi sửa các lỗi này"
+**AI Response**: "Tạo nhánh fix/remaining-security-findings từ staging. W4-06: RoleGateBodyAdvice trả 403 ROLE_DENIED (404 AI_NOT_FOUND cho /admin/ai) khi body @Valid sai và người gọi không đúng vai trò của /admin, /manager; body hợp lệ giữ luồng, mã lỗi và audit cũ. W4-04: ContentInspector.isIntact kiểm PDF, OOXML, PNG, GIF, WebP; lỗi trả 400 FILE_CORRUPT, thêm câu EN/VI. W4-05: rà DOCX, CSV/XLSX, MCP, email đều đã escape; bỏ ký tự điều khiển khỏi tiêu đề bài và tiêu đề email. KAN-301: sidebar trang lịch sử có lối về danh sách khi thiếu classId. Backend 2.833 test đạt, frontend typecheck và test liên quan đạt, kiểm API thật đạt. Jira: tạo KAN-301, chuyển KAN-296/297/298/301 sang In Progress. Chưa commit."
+**Context**: Build and Test, sửa lỗi.
+
+---
+
+## Kiểm thử blackbox: giao Codex test lại R3
+**Timestamp**: 2026-12-02T05:55:00Z
+**Requested by:** Quang Hung
+**User Input**: "Codex đã hồi token b có thể đẩy cho nó test nếu còn việc"
+**AI Response**: "Giao Codex gpt-6.2-sol medium (Orca dispatch ctx_013b73f823a0) test lại trên UI thật localhost 4 bản sửa và hồi quy liên quan; báo cáo retest-r3.md."
+**Context**: Build and Test, test lại.
+
+---
+
+## Kiểm thử blackbox: kết quả test lại R3
+**Timestamp**: 2026-12-02T06:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "[Thông báo Orca: Codex worker_done R3 và R3 bổ sung]"
+**AI Response**: "R3 lần 1: KAN-301, 297, 298 PASS; KAN-296 có 1 ca FAIL do spec sai (tệp chữ đặt đuôi .docx trả 415 đúng theo BR-U03-03, test rejectsRenamedFileAndAuditsIt). Đã thử đổi sang FILE_CORRUPT nhưng hoàn lại vì đổi hành vi đã duyệt. R3 bổ sung: DOCX đầu PK bị cắt (10 byte, một nửa) trả 400 FILE_CORRUPT kèm thông báo trên UI, DOCX gốc 201: PASS. Jira KAN-296, 297, 298, 301 chuyển Done kèm bình luận. Chưa commit."
+**Context**: Build and Test, test lại.
+
+---
+
+## Kiểm thử blackbox: xử lý review PR #179
+**Timestamp**: 2026-12-02T06:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "[ảnh: đánh giá PR #179 tại e5f7f06d, không chặn merge: RoleGateBodyAdvice gọi validator.validate trước khi kiểm path/vai trò nên mọi request @Valid bị validate hai lần; hasCompleteRiff nhận WebP khai báo kích thước 0 hoặc 4; thiếu test UploadService trả FILE_CORRUPT, test GIF, WebP hợp lệ, PDF có mật khẩu, DOCX/ZIP cắt cụt, và nhánh handleEmptyBody]"
+**AI Response**: "RoleGateBodyAdvice kiểm path và vai trò trước, chỉ validate khi người gọi sai vai trò (request đúng vai trò không còn validate lần hai). WebP yêu cầu kích thước RIFF khai báo tối thiểu 12. Thêm test: upload và inspectFile trả FILE_CORRUPT; GIF hợp lệ/cắt, WebP hợp lệ/rỗng, PDF có mật khẩu, DOCX cắt 10 byte và một nửa; handleEmptyBody; đúng vai trò không gọi validator. RoleGateBodyAdviceTest 5/5, ContentInspectorTest 8/8, UploadServiceTest 15/15."
+**Context**: Build and Test, xử lý review PR.
+
+---

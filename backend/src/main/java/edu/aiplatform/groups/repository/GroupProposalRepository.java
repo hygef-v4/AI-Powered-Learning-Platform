@@ -72,6 +72,12 @@ public class GroupProposalRepository {
 
     // ---- đề xuất ------------------------------------------------------------------------------------------------
 
+    public void lockProposalName(UUID classId, String normalizedName) {
+        jdbc.sql("select 1 from (select pg_advisory_xact_lock(hashtextextended(:key, 0))) locked")
+                .param("key", "group-proposal-name:" + classId + ":" + normalizedName)
+                .query(Integer.class).single();
+    }
+
     public void insertProposal(GroupProposal proposal) {
         jdbc.sql("insert into group_proposals (id, class_id, name, leader_id, status, submitted_at, decided_by, "
                         + "decided_at, decision_reason, approved_group_id, end_reason, created_at, updated_at, version) "

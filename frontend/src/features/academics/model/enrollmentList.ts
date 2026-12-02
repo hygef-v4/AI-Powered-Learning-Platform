@@ -21,8 +21,9 @@ export function parseEnrollmentList(input: string): EnrollmentPreviewRow[] {
     first = false;
     if (rows.length >= 200) throw new Error(msg("academics.model.enrollmentList.theListCanHaveAt"));
     const code = normalizeStudentCode(value);
-    const identifier = !value.includes("@") && isValidStudentCode(code) ? code : value.toLowerCase();
-    const valid = identifier === code || (identifier.length <= 254 && EMAIL_PATTERN.test(identifier));
+    const isStudentCode = isValidStudentCode(code);
+    const identifier = isStudentCode ? code : value.toLowerCase();
+    const valid = isStudentCode || (identifier.length <= 254 && EMAIL_PATTERN.test(identifier));
     const error = !valid ? "INVALID_IDENTIFIER" : seen.has(identifier) ? "DUPLICATE_IN_LIST" : null;
     if (!error) seen.add(identifier);
     rows.push({ line: index + 1, email: identifier, error });

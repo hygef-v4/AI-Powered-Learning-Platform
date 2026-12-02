@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { workApi } from "@/features/assignmentwork/api";
 import { StudentAssignmentDetailPage } from "@/features/assignmentwork/pages/StudentAssignmentDetailPage";
+import { ApiError } from "@/shared/api/client";
 import { attemptResultSources } from "@/features/assignmentwork/slots";
 import type { Attempt, AttemptSummary, Feedback, StudentDetail } from "@/features/assignmentwork/model/types";
 
@@ -27,6 +28,19 @@ describe("student published result entry", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     mocks.push.mockClear();
+  });
+
+  it("explains that the submission window closed after the student loaded the page", async () => {
+    vi.spyOn(workApi, "detail").mockResolvedValue({
+      ...detail, gradingMode: "PRACTICE", latestAttempt: null, inProgressAttemptId: null, canStart: true,
+    });
+    vi.spyOn(workApi, "history").mockResolvedValue([]);
+    vi.spyOn(workApi, "start").mockRejectedValue(new ApiError({ status: 409, code: "SUBMISSION_CLOSED" }));
+    render(<StudentAssignmentDetailPage assignmentId="assignment" />);
+    fireEvent.click(await screen.findByTestId("start-attempt"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Bài tập đã hết thời gian nhận bài.");
+    expect(screen.queryByTestId("start-attempt")).not.toBeInTheDocument();
+    expect(mocks.push).not.toHaveBeenCalled();
   });
 
   it("resumes a subject assignment draft through start before opening the editor", async () => {

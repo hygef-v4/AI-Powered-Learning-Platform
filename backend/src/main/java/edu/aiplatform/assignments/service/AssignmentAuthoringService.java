@@ -477,7 +477,8 @@ public class AssignmentAuthoringService {
     }
 
     static String normalizeTitle(String value) {
-        String title = value == null ? "" : value.strip();
+        // Tiêu đề đi vào tiêu đề email, tên tệp xuất: ký tự điều khiển (xuống dòng, NUL) đổi thành khoảng trắng (W4-05).
+        String title = value == null ? "" : value.replaceAll("\\p{Cntrl}+", " ").strip();
         if (title.isEmpty() || title.length() > Assignment.TITLE_MAX) {
             throw ApiException.createBadRequest("TITLE_INVALID", "Tiêu đề từ 1 đến 200 ký tự");
         }

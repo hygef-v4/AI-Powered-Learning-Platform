@@ -245,6 +245,11 @@ public class ClassGroupService {
                 .filter(entry -> !entry.getValue().equals(after.get(entry.getKey()))).toList();
         Set<UUID> affectedGroups = new HashSet<>();
         departures.forEach(entry -> affectedGroups.add(entry.getValue()));
+        after.forEach((member, groupId) -> {
+            if (!groupId.equals(before.get(member)) && byId.containsKey(groupId)) {
+                affectedGroups.add(groupId);
+            }
+        });
         deleted.forEach(group -> affectedGroups.add(group.id()));
         Map<UUID, List<GroupDocument>> documentsByGroup = new HashMap<>();
         affectedGroups.forEach(groupId -> documentsByGroup.put(groupId, documents.listByGroup(groupId)));

@@ -61,6 +61,24 @@ class GlobalExceptionHandlerTest {
         void file() throws java.io.IOException {
             throw new java.io.IOException("disk failure");
         }
+        @PostMapping("/upload")
+        void upload() {
+            throw new org.springframework.web.multipart.MultipartException("Failed to parse multipart servlet request");
+        }
+        @PostMapping("/upload-too-large")
+        void uploadTooLarge() {
+            throw new org.springframework.web.multipart.MaxUploadSizeExceededException(1);
+        }
+    }
+
+    @Test
+    void unreadableMultipartIsABadRequestWhileOversizedUploadStaysPayloadTooLarge() throws Exception {
+        mvc.perform(post("/upload"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+        mvc.perform(post("/upload-too-large"))
+                .andExpect(status().isPayloadTooLarge())
+                .andExpect(jsonPath("$.code").value("FILE_TOO_LARGE"));
     }
 
     @Test

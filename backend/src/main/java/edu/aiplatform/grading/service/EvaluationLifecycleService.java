@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -122,18 +123,29 @@ public class EvaluationLifecycleService implements ISubmissionListener, IGroupEv
                 .sorted(Comparator.comparing(evaluation -> evaluation.id)).toList();
         var root = previousEvaluations.stream()
                 .filter(evaluation -> evaluation.kind == EvaluationKind.GROUP_DOCUMENT).findFirst();
-        if (root.isPresent() && hash.equals(root.get().submissionHash))
+        var group = root.map(evaluation -> evaluationRepository.lockById(evaluation.id).orElseThrow())
+                .orElse(null);
+        if (group != null && group.hasOfficialGrade()) {
             return;
-
-        // Step 3: Create or reset GROUP_DOCUMENT root evaluation
-        var rubricSnapshot = GradingJson.writeSnapshot(objectMapper,
-                rubric.listRubrics(assignmentId));
-        var maxScore = rubric.maxPoints(assignmentId);
-        var group = root.isPresent() ? evaluationRepository.lockById(root.get().id).orElseThrow()
-                : Evaluation.createPendingEvaluation(null, assignmentId, classId, null, hash,
-                        maxScore, rubricSnapshot, clock.instant());
-        if (group.hasOfficialGrade())
-            return;
+        }
+        boolean sameSubmission = group != null && hash.equals(group.submissionHash);
+        String rubricSnapshot;
+        BigDecimal maxScore;
+        if (sameSubmission) {
+            rubricSnapshot = group.rubricSnapshot;
+            maxScore = group.maxScore;
+        } else {
+            rubricSnapshot = GradingJson.writeSnapshot(objectMapper, rubric.listRubrics(assignmentId));
+            maxScore = rubric.maxPoints(assignmentId);
+            if (group == null) {
+                group = Evaluation.createPendingEvaluation(null, assignmentId, classId, null,
+                        hash, maxScore, rubricSnapshot, clock.instant());
+            }
+            group.kind = EvaluationKind.GROUP_DOCUMENT;
+            group.groupDocumentId = documentId;
+            resetEvaluation(group, hash, maxScore, rubricSnapshot);
+            evaluationRepository.saveEvaluation(group);
+        }
         for (var previous : allEvaluations.stream().sorted(Comparator.comparing(e -> e.id)).toList()) {
             if (previous.kind == EvaluationKind.MEMBER && members.contains(previous.accountId)
                     && !documentId.equals(previous.groupDocumentId)) {
@@ -144,11 +156,6 @@ public class EvaluationLifecycleService implements ISubmissionListener, IGroupEv
                 }
             }
         }
-        group.kind = EvaluationKind.GROUP_DOCUMENT;
-        group.groupDocumentId = documentId;
-        resetEvaluation(group, hash, maxScore, rubricSnapshot);
-        evaluationRepository.saveEvaluation(group);
-
         // Step 4: Synchronize member evaluations (reset retained members, supersede removed ones, add new ones)
         Set<UUID> retained = new HashSet<>();
         for (var previous : previousEvaluations)
@@ -159,11 +166,15 @@ public class EvaluationLifecycleService implements ISubmissionListener, IGroupEv
                     continue;
                 }
                 if (members.contains(evaluation.accountId)) {
-                    resetEvaluation(evaluation, hash, maxScore, rubricSnapshot);
                     retained.add(evaluation.accountId);
-                } else
-                    evaluation.state = EvaluationStatus.SUPERSEDED;
-                evaluationRepository.saveEvaluation(evaluation);
+                    if (!hash.equals(evaluation.submissionHash) || evaluation.state == EvaluationStatus.SUPERSEDED) {
+                        resetEvaluation(evaluation, hash, maxScore, rubricSnapshot);
+                        evaluationRepository.saveEvaluation(evaluation);
+                    }
+                } else if (evaluation.state != EvaluationStatus.SUPERSEDED) {
+                    evaluation.supersedeEvaluation();
+                    evaluationRepository.saveEvaluation(evaluation);
+                }
             }
         for (var member : members)
             if (!retained.contains(member)) {
@@ -173,6 +184,11 @@ public class EvaluationLifecycleService implements ISubmissionListener, IGroupEv
                 evaluation.groupDocumentId = documentId;
                 evaluationRepository.saveEvaluation(evaluation);
             }
+    }
+
+    @Override
+    public Optional<String> findPublishedMemberReceipt(UUID classId, UUID assignmentId, UUID accountId) {
+        return evaluationRepository.findPublishedMemberReceipt(classId, assignmentId, accountId);
     }
 
     /**

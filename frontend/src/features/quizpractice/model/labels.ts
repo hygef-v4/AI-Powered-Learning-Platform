@@ -9,6 +9,8 @@ const ERROR_LABELS: Record<string, string> = {
   QUIZ_NOT_FOUND: msg("quizpractice.model.labels.quizNotFoundOrYou"),
   QUIZ_ATTEMPT_NOT_FOUND: msg("quizpractice.model.labels.attemptNotFound"),
   QUIZ_NOT_OPEN: msg("quizpractice.model.labels.theQuizWasWithdrawnOr"),
+  CLASS_ARCHIVED: msg("quizpractice.model.labels.classArchived"),
+  ANSWER_INVALID: msg("quizpractice.model.labels.answerInvalid"),
   ANSWER_VERSION_CONFLICT: msg("quizpractice.model.labels.answersWereJustSavedFrom"),
   ATTEMPT_TIME_UP: msg("quizpractice.model.labels.timeIsUp"),
   ATTEMPT_SUBMITTED: msg("quizpractice.model.labels.thisAttemptHasBeenSubmitted"),

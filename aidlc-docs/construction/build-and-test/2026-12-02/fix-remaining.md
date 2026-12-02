@@ -1,0 +1,10 @@
+# Sửa các mục còn mở sau PR #178
+
+Người sửa: Khuat Quang Hung. Nhánh `fix/remaining-security-findings` từ `staging` (sau PR #178). Nguyên tắc: request hợp lệ giữ nguyên hành vi; chỉ đổi phản hồi ở trường hợp lỗi.
+
+| Mã | Jira | Thay đổi | Hành vi giữ nguyên | Kiểm thử |
+| --- | --- | --- | --- | --- |
+| W4-06 | KAN-298 | `identity/controller/RoleGateBodyAdvice` (RequestBodyAdvice): body có `@Valid` mà sai, gửi tới `/api/v1/admin/**` khi không phải ADMIN hoặc `/api/v1/manager/**` khi không phải SUBJECT_MANAGER thì trả 403 `ROLE_DENIED`; riêng `/api/v1/admin/ai/**` trả 404 `AI_NOT_FOUND` như `AiAccess`. | Body hợp lệ vẫn vào service: mã lỗi riêng từng unit và audit `ACCESS_DENIED` không đổi. Đúng vai trò mà body sai vẫn nhận 400 chi tiết. | `RoleGateBodyAdviceTest` |
+| W4-04 | KAN-296 | `ContentInspector.isIntact` kiểm cấu trúc sau khi nhận dạng loại: PDF mở được bằng PDFBox (PDF có mật khẩu vẫn nhận), DOCX/PPTX/XLSX là ZIP có `[Content_Types].xml`, PNG kết thúc bằng chunk `IEND`, GIF có byte kết thúc `0x3B`, WebP đủ độ dài khai báo trong RIFF. Lỗi trả 400 `FILE_CORRUPT` ở cả upload và kiểm tệp (BR-U03-99); frontend thêm câu EN/VI. | Nhận dạng loại theo magic bytes (BR-U03-03) không đổi. JPEG cắt cụt vẫn nhận vì trình duyệt hiện được một phần; không giải mã ảnh để tránh tốn bộ nhớ. | `ContentInspectorTest`, `UploadServiceTest` (fixture PNG/PDF đổi thành tệp nguyên vẹn) |
+| W4-05 | KAN-297 | Rà nơi dùng tiêu đề ngoài UI: React, `RichText` escape; DOCX ghi qua POI (chữ thuần); xuất điểm CSV/XLSX đã chặn công thức và escape XML, tên tệp đã lọc `<>`; MCP trả JSON; email gửi chữ thuần. Lỗ hổng còn lại: ký tự điều khiển (CR/LF, NUL) trong tiêu đề đi thẳng vào tiêu đề email. Sửa: `normalizeTitle` đổi ký tự điều khiển thành khoảng trắng; `NotificationEmailText.buildSubject` bỏ ký tự điều khiển. | Tiêu đề có `<`, `>` như `List<T>` vẫn hợp lệ. | `AssignmentAuthoringServiceTest`, `NotificationEmailTextTest` |
+| R1 (nhỏ) | — | Trang lịch sử bài nộp thiếu `classId` hoặc tải lỗi: sidebar hiện lối về "All assignments" như W2-06 thay vì treo "Loading". | Có `classId` thì sidebar như cũ. | `SubmissionHistoryPage.test.tsx` |

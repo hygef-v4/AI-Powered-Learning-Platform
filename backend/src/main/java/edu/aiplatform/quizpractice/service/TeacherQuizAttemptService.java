@@ -2,6 +2,7 @@ package edu.aiplatform.quizpractice.service;
 
 
 import edu.aiplatform.academics.contract.ClassRef;
+import edu.aiplatform.academics.contract.ClassStatus;
 import edu.aiplatform.academics.contract.IClassAccess;
 import edu.aiplatform.assignmentwork.contract.ActivityPolicyState;
 import edu.aiplatform.assignmentwork.contract.ActivitySummary;
@@ -139,6 +140,9 @@ public class TeacherQuizAttemptService {
         access.requireClass(actor, Actions.QUIZ_CLASS_MANAGE, classId, PracticeSupport.ATTEMPT_NOT_FOUND);
         ActivityOutcome outcome = attempts.findAttempt(attemptId).filter(a -> a.classId().equals(classId))
                 .orElseThrow(() -> ApiException.createNotFound(PracticeSupport.ATTEMPT_NOT_FOUND)).outcome();
+        if (support.loadClassRef(classId).status() == ClassStatus.ARCHIVED) {
+            throw ApiException.createConflict("CLASS_ARCHIVED", "Lớp đã lưu trữ, kết quả quiz chỉ xem");
+        }
         String clean = reason == null ? "" : reason.strip();
         if (clean.isEmpty() || clean.codePointCount(0, clean.length()) > MAX_REASON) {
             throw ApiException.createBadRequest("PENALTY_REASON_INVALID", "Cần lý do cho quyết định, tối đa 1.000 ký tự");

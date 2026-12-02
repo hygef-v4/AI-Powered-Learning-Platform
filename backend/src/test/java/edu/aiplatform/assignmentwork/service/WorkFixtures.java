@@ -36,6 +36,7 @@ import edu.aiplatform.assignments.contract.SubmissionWindow;
 import edu.aiplatform.assignments.contract.ValidationResult;
 import edu.aiplatform.assignmentwork.contract.AttemptStatus;
 import edu.aiplatform.assignmentwork.contract.IGroupWorkStatus;
+import edu.aiplatform.grading.contract.IGroupEvaluation;
 import edu.aiplatform.assignmentwork.contract.ISubmissionListener;
 import edu.aiplatform.assignmentwork.contract.SubmitMode;
 import edu.aiplatform.assignmentwork.model.AssignmentAttempt;
@@ -92,6 +93,7 @@ final class WorkFixtures {
     final IDocx docx = mock(IDocx.class);
     final IArtifact artifacts = mock(IArtifact.class);
     final IAiTask aiTasks = mock(IAiTask.class);
+    final IGroupEvaluation groupEvaluation = mock(IGroupEvaluation.class);
     final IGroupWorkStatus groupWork = mock(IGroupWorkStatus.class);
     final ISubmissionListener listener = mock(ISubmissionListener.class);
     @SuppressWarnings("unchecked")
@@ -110,7 +112,7 @@ final class WorkFixtures {
         submitter = new AttemptSubmitter(attempts, assignments, documents, listeners, json);
         attemptService = new AttemptService(access, attempts, submitter, assignments, documents, docx, artifacts,
                 clock, "http://localhost:8088", transactions);
-        studentAssignments = new StudentAssignmentService(access, classes, assignments, groupWork, attempts, feedback,
+        studentAssignments = new StudentAssignmentService(access, classes, assignments, groupWork, groupEvaluation, attempts, feedback,
                 clock);
         feedbackService = new PracticeFeedbackService(access, attempts, feedback, assignments, documents, aiTasks, json, transactions, clock, 20);
         when(authorization.authorize(any(), anyString(), any())).thenReturn(AuthorizationDecision.allow());

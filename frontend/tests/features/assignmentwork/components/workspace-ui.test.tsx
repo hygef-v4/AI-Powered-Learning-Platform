@@ -5,6 +5,7 @@ import { workApi } from "@/features/assignmentwork/api";
 import { ApiError } from "@/shared/api/client";
 import type { Attempt, Saved } from "@/features/assignmentwork/model/types";
 import { computeParts } from "@/shared/document";
+import { AssignmentNav } from "@/features/assignments/components/AssignmentNav";
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -210,21 +211,64 @@ describe("assignment workspace UI", () => {
     expect(vi.mocked(workApi.save).mock.calls[1]![1]).toBe(2);
   });
 
-  it.each([
-    [2, "IN_PROGRESS"], [1, "SUBMITTED"],
-  ] as const)("keeps server content when version/status is %s/%s", async (contentVersion, status) => {
+  it("opens submitted server content and clears the old unsaved draft", async () => {
     const content = structuredClone(attempt.content);
     content.blocks[1] = { id: "answer", origin: "STUDENT", type: "PARAGRAPH", content: {
       runs: [{ text: "Older cached draft" }],
     } };
     sessionStorage.setItem("assignment-work-draft:a", JSON.stringify({ contentVersion: 1, content }));
-    vi.mocked(workApi.attempt).mockResolvedValue({ ...attempt, contentVersion, status });
+    vi.mocked(workApi.attempt).mockResolvedValue({ ...attempt, status: "SUBMITTED" });
     render(<AssignmentWorkspacePage attemptId="a" />);
 
     expect(await screen.findByText("Trả lời")).toBeInTheDocument();
     expect(screen.queryByText("Older cached draft")).toBeNull();
     expect(sessionStorage.getItem("assignment-work-draft:a")).toBeNull();
     expect(workApi.save).not.toHaveBeenCalled();
+  });
+
+  it("keeps a stale Practice draft after reload and prevents overwriting the newer server version", async () => {
+    vi.mocked(workApi.attempt).mockResolvedValue({ ...attempt, gradingMode: "PRACTICE" });
+    vi.mocked(workApi.save).mockRejectedValue(new ApiError({ status: 409, title: "Conflict",
+      code: "CONTENT_VERSION_CONFLICT" }));
+    const { unmount } = render(<AssignmentWorkspacePage attemptId="a" />);
+    const field = await screen.findByRole("textbox", { name: "Đoạn văn" });
+    field.textContent = "Tab B edit";
+    fireEvent.input(field);
+    unmount();
+    await waitFor(() => expect(workApi.save).toHaveBeenCalledTimes(1));
+
+    vi.mocked(workApi.attempt).mockResolvedValue({ ...attempt, gradingMode: "PRACTICE", contentVersion: 2 });
+    render(<AssignmentWorkspacePage attemptId="a" />);
+
+    expect(await screen.findByRole("textbox", { name: "Đoạn văn" })).toHaveTextContent("Tab B edit");
+    expect(screen.getByRole("alert")).toHaveTextContent("Một tab khác đã lưu bản mới hơn.");
+    expect(screen.getByRole("button", { name: "Bỏ chỉnh sửa ở tab này và mở bản mới nhất" })).toBeEnabled();
+    fireEvent.click(screen.getByTestId("open-submit"));
+    fireEvent.click(screen.getByTestId("confirm-submit"));
+    expect(await screen.findByText("Bài chưa lưu")).toBeInTheDocument();
+    expect(workApi.save).toHaveBeenCalledTimes(1);
+    expect(workApi.submit).not.toHaveBeenCalled();
+  });
+
+  it("stops the sidebar loading indicator and links back when the attempt is unavailable", async () => {
+    vi.mocked(workApi.attempt).mockRejectedValue(new ApiError({ status: 404, title: "Not Found" }));
+    render(<><AssignmentNav /><AssignmentWorkspacePage attemptId="a" /></>);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không tìm thấy hoặc bạn không có quyền.");
+    expect(screen.queryByText("Đang tải…")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Tất cả bài tập" })).toHaveAttribute("href", "/my-assignments");
+  });
+
+  it("clears a stale local copy if the same edit was already saved on the server", async () => {
+    sessionStorage.setItem("assignment-work-draft:a", JSON.stringify({
+      contentVersion: 1, content: attempt.content,
+    }));
+    vi.mocked(workApi.attempt).mockResolvedValue({ ...attempt, contentVersion: 2 });
+    render(<AssignmentWorkspacePage attemptId="a" />);
+
+    expect(await screen.findByRole("textbox", { name: "Đoạn văn" })).toHaveTextContent("Trả lời");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(sessionStorage.getItem("assignment-work-draft:a")).toBeNull();
   });
 
   it("opens the server content when a cached draft is malformed", async () => {
@@ -305,6 +349,27 @@ describe("assignment workspace UI", () => {
       vi.unstubAllGlobals();
       vi.useRealTimers();
     }
+  });
+
+  it("warns about a blank answer found while saving before allowing a second confirmation", async () => {
+    let finish!: (value: Saved) => void;
+    vi.mocked(workApi.save).mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    render(<AssignmentWorkspacePage attemptId="a" />);
+    const field = await screen.findByRole("textbox", { name: "Đoạn văn" });
+    field.textContent = " ";
+    fireEvent.input(field);
+    fireEvent.click(screen.getByTestId("open-submit"));
+    fireEvent.click(screen.getByTestId("confirm-submit"));
+    const content = vi.mocked(workApi.save).mock.calls[0]![2];
+    await act(async () => {
+      finish({ attemptId: "a", contentVersion: 2, lastSavedAt: attempt.serverTime, content,
+        submitIssues: [{ code: "SUBMISSION_EMPTY", blockId: null, message: "Server message" }] });
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Bạn chưa nhập câu trả lời.");
+    expect(workApi.submit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("confirm-submit"));
+    await waitFor(() => expect(workApi.submit).toHaveBeenCalledWith("a", 2));
   });
 
   it("submit still confirms and waits for the newest draft to save", async () => {

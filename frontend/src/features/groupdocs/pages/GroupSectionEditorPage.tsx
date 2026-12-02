@@ -231,6 +231,14 @@ export function GroupSectionEditorPage({ documentId, focusPart = null }: { docum
   const headings = editorDocument?.blocks.filter((b) => b.type === "HEADING") ?? [];
   const headingKey = headings.map((b) => b.id).join(",");
   useEffect(() => {
+    if (loadError && !view) {
+      publishOutline({
+        backHref: "/classes",
+        backLabel: msg("groupdocs.components.groupDocNav.backToClasses"),
+        entries: null,
+      });
+      return;
+    }
     if (!view || !editorDocument) return;
     const entries = buildOutline(editorDocument.blocks).map((entry) => {
       const number = numbers[entry.id] ?? entry.number;
@@ -240,7 +248,7 @@ export function GroupSectionEditorPage({ documentId, focusPart = null }: { docum
     publishOutline({ assignmentId: view.assignmentId, backHref: workspaceHref, backLabel: msg("groupdocs.pages.GroupSectionEditorPage.groupDocument"), entries });
     // Chỉ đăng lại khi đổi các phần, không đăng lại mỗi lần gõ.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, headingKey, workspaceHref, numbers]);
+  }, [view, headingKey, workspaceHref, numbers, loadError]);
   useEffect(() => () => publishOutline(null), []);
 
   // Mở từ "Soạn tiếp" của một mục: chuyển tới đúng mục đó.
@@ -311,7 +319,7 @@ export function GroupSectionEditorPage({ documentId, focusPart = null }: { docum
   const actions = Object.fromEntries(mine.map((s) => [s.partId, (
     <div key={s.id} role="group" aria-label={s.title} className="flex items-center gap-1.5">
       <Button size="sm" variant="ghost" icon="upload_file" disabled={!editable || busy !== null} onClick={() => setImporting(s)}>{msg("groupdocs.pages.GroupSectionEditorPage.importDocx")}</Button>
-      <Button size="sm" variant="primary" icon="check" disabled={!editable || busy !== null} onClick={() => void markSectionDone(s)}>Xong</Button>
+      <Button size="sm" variant="primary" icon="check" disabled={!editable || busy !== null} onClick={() => void markSectionDone(s)}>{msg("groupdocs.pages.GroupSectionEditorPage.completeSection")}</Button>
     </div>
   )]));
   const header = (

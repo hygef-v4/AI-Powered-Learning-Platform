@@ -25,6 +25,7 @@ const ERROR_LABELS: Record<string, string> = {
   CLASS_NOT_FOUND: msg("quizzes.model.labels.classNotFoundOrYou"),
   QUIZ_VERSION_CONFLICT: msg("quizzes.model.labels.theQuizWasChangedIn"),
   QUIZ_NOT_EDITABLE: msg("quizzes.model.labels.publishedQuizzesCannotBeEdited"),
+  QUIZ_HAS_ATTEMPTS: msg("quizzes.model.labels.quizQuestionsLockedByAttempts"),
   QUIZ_DELETE_BLOCKED: msg("quizzes.model.labels.publishedQuizzesCannotBeDeleted"),
   QUIZ_VERSION_EXISTS: msg("quizzes.model.labels.thisQuizAlreadyHasA"),
   CLASS_NOT_OPEN: msg("quizzes.model.labels.theClassIsNotOpen"),

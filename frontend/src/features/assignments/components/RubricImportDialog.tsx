@@ -5,7 +5,7 @@ import { sumRubricTotal, type RubricCriterion } from "@/shared/document";
 import { Alert, Button, Dialog, Icon, IconButton, cx, matchesAccept } from "@/shared/ui";
 import { msg } from "@/i18n/msg";
 import { assignmentsApi } from "../api";
-import { describeError } from "../model/format";
+import { describeError, readProblemCode } from "../model/format";
 import type { RubricImport, RubricImportWarning } from "../model/types";
 
 /** Một thẻ rubric trên trang soạn: tên như trên thẻ, mục chấm đang có, đã khóa (đã phát hành) thì không nhập đè. */
@@ -69,7 +69,9 @@ export function RubricImportDialog({ assignmentId, targets, prepare, onApply, on
       await prepare();
       setResult(await assignmentsApi.importRubric(assignmentId, next));
     } catch (cause) {
-      setError(describeError(cause));
+      setError(readProblemCode(cause) === "DOCX_INVALID"
+        ? msg("assignments.components.RubricImportDialog.invalidDocx")
+        : describeError(cause));
     } finally {
       setBusy(false);
     }

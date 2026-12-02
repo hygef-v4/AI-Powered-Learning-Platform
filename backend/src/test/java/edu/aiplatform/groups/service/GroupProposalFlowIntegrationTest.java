@@ -45,6 +45,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterAll;
@@ -52,6 +53,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
@@ -239,6 +242,39 @@ class GroupProposalFlowIntegrationTest {
                 .isIn("STUDENT_IN_PROPOSAL", "GROUP_PROPOSAL_NOT_FOUND");
         assertThat(app.sql("select count(*) from group_proposal_members where account_id = ? and active")
                 .param(student(2)).query(Long.class).single()).isEqualTo(1);
+    }
+
+    @Test
+    void onlyOneConcurrentCreateCanUseTheSameNameIgnoringCase() throws Exception {
+        TransactionTemplate transactions = new TransactionTemplate(new DataSourceTransactionManager(appDataSource));
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(3);
+        List<Future<String>> results = new ArrayList<>();
+        try {
+            for (int i = 0; i < 3; i++) {
+                Actor student = students.get(i);
+                String name = i == 0 ? "Nhóm Mây" : "nhóm mây";
+                results.add(pool.submit(() -> {
+                    start.await();
+                    try {
+                        transactions.executeWithoutResult(status ->
+                                proposalService.createProposal(student, classId, new CreateProposalCommand(name)));
+                        return "OK";
+                    } catch (ApiException exception) {
+                        return exception.readCode();
+                    }
+                }));
+            }
+            start.countDown();
+            List<String> outcomes = new ArrayList<>();
+            for (Future<String> result : results) {
+                outcomes.add(result.get(10, TimeUnit.SECONDS));
+            }
+            assertThat(outcomes).containsExactlyInAnyOrder("OK", "GROUP_NAME_DUPLICATE", "GROUP_NAME_DUPLICATE");
+            assertThat(proposalRepository.listActiveProposals(classId)).hasSize(1);
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     private UUID submittedProposal(Actor leader, String name, Actor member) {

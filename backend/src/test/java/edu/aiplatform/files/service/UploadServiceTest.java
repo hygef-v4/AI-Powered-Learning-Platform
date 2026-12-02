@@ -87,6 +87,14 @@ class UploadServiceTest {
     }
 
     @Test
+    void rejectsEmptyMaterialBeforeStoringIt() {
+        assertThatThrownBy(() -> service.upload(teacher, ArtifactPurpose.MATERIAL, upload("empty.pdf", new byte[0])))
+                .isInstanceOf(ApiException.class).extracting("code").isEqualTo("FILE_EMPTY");
+        verify(storage, never()).putFile(any(), any(), any());
+        assertThat(dir.resolve("tmp")).isEmptyDirectory();
+    }
+
+    @Test
     void adminCannotUploadAndTheDenialIsAudited() {
         Actor admin = new Actor(UUID.randomUUID(), Role.ADMIN);
 
@@ -100,6 +108,17 @@ class UploadServiceTest {
 
         assertThatThrownBy(() -> service.upload(teacher, ArtifactPurpose.MATERIAL, upload("a.pdf", TestFiles.PDF)))
                 .isInstanceOf(ApiException.class).extracting("status").isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @Test
+    void rejectsEmptyDocumentImageBeforeStorage() {
+        assertThatThrownBy(() -> service.upload(teacher, ArtifactPurpose.DOCUMENT_IMAGE,
+                upload("empty.png", new byte[0])))
+                .isInstanceOfSatisfying(ApiException.class, error -> {
+                    assertThat(error.readStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(error.readCode()).isEqualTo("FILE_EMPTY");
+                });
+        verify(storage, never()).putFile(any(), any(), any());
     }
 
     @Test
@@ -154,6 +173,20 @@ class UploadServiceTest {
     void rejectsRenamedFileAndAuditsIt() {
         assertThatThrownBy(() -> service.upload(teacher, ArtifactPurpose.MATERIAL, upload("anh.pdf", TestFiles.PNG)))
                 .isInstanceOf(ApiException.class).extracting("status").isEqualTo(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    @Test
+    void uploadAndInspectRejectBrokenFilesAsCorrupt() {
+        byte[] broken = "%PDF-1.7 garbage".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+
+        assertThatThrownBy(() -> service.upload(teacher, ArtifactPurpose.MATERIAL, upload("de.pdf", broken)))
+                .isInstanceOfSatisfying(ApiException.class, e -> {
+                    assertThat(e.readStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(e.readCode()).isEqualTo("FILE_CORRUPT");
+                });
+        assertThatThrownBy(() -> service.inspectFile(teacher, ArtifactPurpose.ASSIGNMENT_IMPORT, "de.pdf", broken))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.readCode()).isEqualTo("FILE_CORRUPT"));
+        verify(storage, never()).putFile(any(), any(), any());
     }
 
     @Test

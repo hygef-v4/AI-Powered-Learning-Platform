@@ -249,6 +249,32 @@ class GradingProposalServiceTest {
     }
 
     @Test
+    void listsActualSourceForAnOlderAutoProposalWithoutChangingItsRequestSource() {
+        var transactions = mock(GradingProposalTransactions.class);
+        var aiTask = mock(IAiTask.class);
+        var evaluations = mock(IEvaluationRepository.class);
+        var proposals = mock(IGradingProposalRepository.class);
+        var service = new GradingProposalService(transactions, aiTask, evaluations, proposals,
+                mock(GradingAccess.class));
+        var evaluation = new Evaluation();
+        evaluation.id = UUID.randomUUID();
+        var proposal = new GradingProposal();
+        proposal.status = "READY";
+        proposal.source = "AUTO";
+        proposal.taskId = UUID.randomUUID();
+        when(evaluations.findById(evaluation.id)).thenReturn(Optional.of(evaluation));
+        when(proposals.findForEvaluation(evaluation.id)).thenReturn(List.of(proposal));
+        when(aiTask.loadTask(proposal.taskId)).thenReturn(Optional.of(new AiTaskView(
+                proposal.taskId, AiTaskState.READY, AiSource.PERSONAL, AiProvider.GEMINI,
+                "gemini-2.5-flash", ApplyOutcome.APPLIED, null, null)));
+
+        var listed = service.listProposals(new Actor(UUID.randomUUID(), Role.TEACHER), evaluation.id).get(0);
+
+        assertThat(listed.resolvedSource).isEqualTo(AiSource.PERSONAL);
+        assertThat(listed.source).isEqualTo("AUTO");
+    }
+
+    @Test
     void listPopulatesLiveTaskStateWithoutWritingWhilePendingAndReconcilesRejectedOrFailedTasks() {
         var tx = mock(GradingProposalTransactions.class);
         var ai = mock(IAiTask.class);

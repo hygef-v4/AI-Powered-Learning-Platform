@@ -84,3 +84,19 @@ describe("GroupProgressTable", () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+it("reloads group progress on the new group-set version from a save", async () => {
+  let groupName = "Nhóm trước khi nhập";
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => String(input).endsWith("/progress")
+    ? json([{ groupId: "g1", groupName, leaderId: "u1", done: 0, claimed: 0, open: 1, sections: [] }])
+    : json([{ assignmentId: "a1", title: "Bài nhóm", status: "OPEN" }])));
+  const { rerender } = render(<GroupProgressTable classId="c1" set={set} />);
+  expect(await screen.findByText(groupName)).toBeInTheDocument();
+
+  groupName = "Nhóm sau khi nhập";
+  rerender(<GroupProgressTable classId="c1" set={{ ...set, version: 2 }} />);
+  expect(await screen.findByText(groupName)).toBeInTheDocument();
+  expect(screen.queryByText("Nhóm trước khi nhập")).not.toBeInTheDocument();
+  expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith("/progress"))).toHaveLength(2);
+  vi.unstubAllGlobals();
+});

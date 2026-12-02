@@ -285,9 +285,15 @@ export function QuizDetailPage({ id, classId }: { id: string; classId?: string |
 
       {dialog === "publish" && (
         <Dialog open onClose={() => setDialog(null)} title={msg("quizzes.pages.QuizDetailPage.publishQuiz")} tone="warning"
-          footer={<Button variant="primary" disabled={busy} onClick={publish} data-testid="quiz-detail-publish-confirm">{msg("quizzes.pages.QuizDetailPage.publish")}</Button>}>
-          <p className="text-[13px]" data-testid="quiz-detail-publish-summary">
+          footer={<Button variant="primary" disabled={busy || questionCount === 0} onClick={publish}
+            data-testid="quiz-detail-publish-confirm">{msg("quizzes.pages.QuizDetailPage.publish")}</Button>}>
+          {questionCount === 0 ? (
+            <p className="text-[13px]" role="status">{generated
+              ? msg("quizzes.pages.QuizDetailPage.addDrawRuleBeforePublishing")
+              : msg("quizzes.model.labels.violationItemsRequired")}</p>
+          ) : <p className="text-[13px]" data-testid="quiz-detail-publish-summary">
             {generated ? msg("quizzes.pages.QuizDetailPage.eachAttemptGetsANew", { questionCount: String(questionCount) }) : msg("quizzes.pages.QuizDetailPage.theQuizHasQuestions", { questionCount: String(questionCount) })}{msg("quizzes.pages.QuizDetailPage.total")}{formatPoints(detail.maxScore)} {msg("quizzes.pages.QuizDetailPage.pointsAfterPublishingStudentsOf")}</p>
+          }
         </Dialog>
       )}
       {dialog === "preview" && <QuizPreviewDialog title={quiz.title} items={detail.items} onClose={() => setDialog(null)} />}
