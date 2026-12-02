@@ -52,6 +52,10 @@ class GradebookServiceTest {
             assertThat(grade.contributionReason()).isEqualTo("Thiếu luồng lỗi");
             assertThat(grade.score()).isEqualByComparingTo("7");
         });
+        var pendingElsewhere = Evaluation.createPendingEvaluation(null, mine.assignmentId, classId, studentId,
+                "new-group-hash", BigDecimal.TEN, "[]", mine.createdAt.plusSeconds(1));
+        pendingElsewhere.kind = EvaluationKind.MEMBER;
+        when(repo.findForClass(classId)).thenReturn(List.of(mine, other, pendingElsewhere));
         mine.contributionLevel = ContributionLevel.MEETS_EXPECTATIONS;
         mine.adjustmentReason = "Đã xác minh hoàn thành";
         assertThat(service.listMyGrades(actor, classId)).singleElement().satisfies(grade -> {

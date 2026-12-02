@@ -43,7 +43,10 @@ export function GroupProgressTable({ classId, set }: { classId: string; set: Gro
     let active = true;
     getProgress(classId, selected).then(
       (list) => {
-        if (active) setRows(list);
+        if (active) {
+          setRows(list);
+          setError(null);
+        }
       },
       () => {
         if (active) setError(msg("groups.components.GroupProgressTable.couldNotLoadGroupAssignment"));
@@ -52,7 +55,7 @@ export function GroupProgressTable({ classId, set }: { classId: string; set: Gro
     return () => {
       active = false;
     };
-  }, [classId, selected]);
+  }, [classId, selected, set.version]);
 
   if (assignments !== null && assignments.length === 0) return null;
 

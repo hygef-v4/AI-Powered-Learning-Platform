@@ -175,6 +175,9 @@ public class GroupProposalService {
             throw createInProposalError();
         }
         Instant now = clock.instant();
+        long accepted = ProposalRules.countEffectiveMembers(locked.members(),
+                ctx.activeStudents(), ctx.groupedStudents());
+        requireCapacity(ctx, accepted + 1);
         try {
             proposalRepository.updateMember(proposalId, actor.accountId(), ProposalMember.Status.ACCEPTED, true, now);
         } catch (DataIntegrityViolationException e) {
@@ -235,6 +238,7 @@ public class GroupProposalService {
         if (members < ctx.settings().minSize()) {
             throw ApiException.createConflict("PROPOSAL_BELOW_MIN", "Đề xuất chưa đủ sĩ số tối thiểu");
         }
+        requireCapacity(ctx, members);
         proposalRepository.closeInvitations(proposalId, ProposalMember.Status.REVOKED, now);
         GroupProposal submitted = proposal.markSubmitted(now);
         proposalRepository.updateProposal(submitted);
@@ -328,13 +332,11 @@ public class GroupProposalService {
         }
         List<ClassGroup> groups = groupRepository.listGroups(classId);
         Set<UUID> grouped = new HashSet<>();
-        Set<String> groupNames = new HashSet<>();
         for (ClassGroup group : groups) {
             grouped.addAll(group.memberIds());
-            groupNames.add(ProposalRules.normalizeNameKey(group.name()));
         }
         Instant now = clock.instant();
-        return new Context(ref, settings, settings.resolveClosedReason(ref.status(), now), active, grouped, groupNames);
+        return new Context(ref, settings, settings.resolveClosedReason(ref.status(), now), active, grouped);
     }
 
     private static void requireOpen(Context ctx) {
@@ -347,6 +349,12 @@ public class GroupProposalService {
     private static void requireEligible(Context ctx, UUID accountId) {
         if (ctx.groupedStudents().contains(accountId)) {
             throw createAlreadyGroupedError();
+        }
+    }
+
+    private static void requireCapacity(Context ctx, long members) {
+        if (members > ctx.settings().maxSize()) {
+            throw ApiException.createConflict("PROPOSAL_FULL", "Đề xuất đã đủ sĩ số tối đa");
         }
     }
 
@@ -369,9 +377,12 @@ public class GroupProposalService {
 
     private void requireUniqueName(Context ctx, String name, UUID ownProposalId) {
         String key = ProposalRules.normalizeNameKey(name);
-        boolean taken = ctx.groupNames().contains(key)
-                || proposalRepository.listActiveProposals(ctx.ref().classId()).stream()
-                .anyMatch(p -> !p.id().equals(ownProposalId) && ProposalRules.normalizeNameKey(p.name()).equals(key));
+        UUID classId = ctx.ref().classId();
+        proposalRepository.lockProposalName(classId, key);
+        boolean taken = proposalRepository.listActiveProposals(classId).stream()
+                .anyMatch(p -> !p.id().equals(ownProposalId) && ProposalRules.normalizeNameKey(p.name()).equals(key))
+                || groupRepository.listGroups(classId).stream()
+                .anyMatch(group -> ProposalRules.normalizeNameKey(group.name()).equals(key));
         if (taken) {
             throw ApiException.createConflict("GROUP_NAME_DUPLICATE", "Tên nhóm đã được dùng trong lớp");
         }
@@ -437,7 +448,8 @@ public class GroupProposalService {
     private InvitationView buildInvitationView(GroupProposal p, Context ctx, ProposalPeople people, boolean inProposal) {
         long members = ProposalRules.countEffectiveMembers(proposalRepository.listMembers(p.id()),
                 ctx.activeStudents(), ctx.groupedStudents());
-        boolean canAccept = !inProposal && p.status() == Status.DRAFT && ctx.closedReason() == null;
+        boolean canAccept = !inProposal && p.status() == Status.DRAFT && ctx.closedReason() == null
+                && members < ctx.settings().maxSize();
         var leader = people.loadPerson(p.leaderId());
         return new InvitationView(p.id(), p.name(), p.status().name(), leader.name(),
                 (int) members, ctx.closedReason() != null, canAccept, leader.studentCode());
@@ -469,7 +481,7 @@ public class GroupProposalService {
     // ---- kiểu dữ liệu ----------------------------------------------------------------------------------------
 
     private record Context(ClassRef ref, GroupFormationSettings settings, ClosedReason closedReason,
-                           Set<UUID> activeStudents, Set<UUID> groupedStudents, Set<String> groupNames) {
+                           Set<UUID> activeStudents, Set<UUID> groupedStudents) {
     }
 
     private record Locked(GroupProposal proposal, Context ctx, List<ProposalMember> members) {

@@ -123,6 +123,22 @@ class StudentAssignmentServiceTest {
     }
 
     @Test
+    void groupDetailReturnsTheStudentsPublishedReceiptWithoutAWorkspace() {
+        var group = new AssignmentView(f.assignmentId, AssignmentScope.CLASS, f.classId, f.subjectId,
+                1, "Bài nhóm", SubmissionMode.GROUP, GradingMode.GRADED, false,
+                AssignmentStatus.CLOSED, NOW.minusSeconds(60), NOW, null, null, false, null, List.of());
+        when(f.assignments.loadAssignment(f.assignmentId)).thenReturn(java.util.Optional.of(group));
+        when(f.groupEvaluation.findPublishedMemberReceipt(f.classId, f.assignmentId, f.student.accountId()))
+                .thenReturn(java.util.Optional.of("graded-receipt"));
+
+        var detail = f.studentAssignments.loadAssignment(f.student, f.assignmentId, f.classId);
+
+        assertThat(detail.publishedGroupReceipt()).isEqualTo("graded-receipt");
+        assertThat(detail.latestAttempt()).isNull();
+        assertThat(detail.canStart()).isFalse();
+    }
+
+    @Test
     void teachersCannotUseStudentScreens() {
         try {
             f.studentAssignments.listAssignments(new Actor(UUID.randomUUID(), Role.TEACHER), null);

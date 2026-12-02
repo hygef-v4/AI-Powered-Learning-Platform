@@ -250,6 +250,7 @@ describe("AiDraftDialog", () => {
     await confirmAiSource();
 
     expect(await screen.findByTestId("ai-progress")).toHaveTextContent("Đang tạo bản nháp");
+    expect(screen.getByTestId("ai-progress")).toHaveTextContent("trước khi gửi yêu cầu");
     expect(screen.queryByRole("textbox", { name: "Yêu cầu" })).toBeNull();
     await act(async () => { fail(new Error("Máy chủ AI không phản hồi")); });
 

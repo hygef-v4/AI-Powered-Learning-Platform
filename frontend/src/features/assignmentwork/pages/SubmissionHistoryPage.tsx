@@ -63,7 +63,8 @@ export function SubmissionHistoryPage({ assignmentId }: { assignmentId: string }
         const submitted = value.gradingMode === "PRACTICE" ? all
           : canOpenHistory(value, all.length > 0) ? listHistoryVersions(all) : all.filter((a) => a.graded);
         setAttempts(submitted);
-        setSelected(submitted.find((a) => a.attemptId === wanted)?.attemptId ?? submitted[0]?.attemptId ?? null);
+        setSelected(wanted === null ? submitted[0]?.attemptId ?? null
+          : submitted.find((a) => a.attemptId === wanted)?.attemptId ?? null);
       }, (e) => { if (!controller.signal.aborted) setError(e); });
     return () => controller.abort();
   }, [assignmentId, classId, wanted]);
@@ -93,6 +94,9 @@ export function SubmissionHistoryPage({ assignmentId }: { assignmentId: string }
   if (!classId) return <Alert tone="danger" role="alert">{msg("assignmentwork.pages.SubmissionHistoryPage.theAssignmentsClassIsMissing")}</Alert>;
   if (error) return <PageLoadError>{describeError(error)}</PageLoadError>;
   if (!detail || !attempts) return <PageLoading label={msg("assignmentwork.pages.SubmissionHistoryPage.loadingSubmissionHistory")} />;
+  if (wanted !== null && !attempts.some((item) => item.attemptId === wanted)) {
+    return <Alert tone="danger" role="alert">{msg("assignmentwork.model.format.notFoundOrYouDo")}</Alert>;
+  }
 
   // Quay lại nằm ở sidebar mục lục của bài (về trang Bài tập, đúng tab đang chứa bài).
   const renderShell = (bar: ReactNode, body: ReactNode) => (

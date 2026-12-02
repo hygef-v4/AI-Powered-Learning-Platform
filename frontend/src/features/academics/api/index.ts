@@ -138,6 +138,16 @@ export const academicsApi = {
     ),
 };
 
+// Ghép các trang lớp đến khi API trả về ít hơn giới hạn một trang.
+export async function listAllClasses(scope: Scope, signal: AbortSignal) {
+  const rows: CourseClassView[] = [];
+  for (let page = 1; ; page++) {
+    const next = await academicsApi.listClasses(scope, { page, size: 100 }, signal);
+    rows.push(...next);
+    if (next.length < 100) return rows;
+  }
+}
+
 /**
  * Chọn danh sách lớp theo role của phiên. Không gọi thử `/me/classes` rồi lùi về `/teaching/classes`:
  * lần gọi thử bị 403 làm backend ghi nhầm ACCESS_DENIED cho giảng viên chỉ mở danh sách lớp.

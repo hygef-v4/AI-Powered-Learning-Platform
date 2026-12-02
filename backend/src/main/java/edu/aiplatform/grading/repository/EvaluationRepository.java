@@ -66,6 +66,18 @@ public class EvaluationRepository implements IEvaluationRepository {
                 EvaluationRepository::mapEvaluation);
     }
 
+    @Override
+    public Optional<String> findPublishedMemberReceipt(UUID classId, UUID assignmentId, UUID accountId) {
+        return namedParameterJdbcTemplate.queryForList("""
+                select submission_hash from evaluations
+                where class_id=:classId and assignment_id=:assignmentId and account_id=:accountId
+                  and kind='MEMBER' and status='PUBLISHED'
+                order by coalesce(grading_document->>'gradedAt', grading_document->>'createdAt') desc nulls last, id
+                limit 1
+                """, Map.of("classId", classId, "assignmentId", assignmentId, "accountId", accountId),
+                String.class).stream().findFirst();
+    }
+
     /** Lists evaluations in a class. */
     public List<Evaluation> findForClass(UUID classId) {
         return namedParameterJdbcTemplate.query(

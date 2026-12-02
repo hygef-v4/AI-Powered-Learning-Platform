@@ -19,6 +19,7 @@ import edu.aiplatform.assignmentwork.contract.IGroupWorkStatus;
 import edu.aiplatform.assignmentwork.model.AssignmentAttempt;
 import edu.aiplatform.assignmentwork.repository.AttemptRepository;
 import edu.aiplatform.assignmentwork.repository.PracticeFeedbackRepository;
+import edu.aiplatform.grading.contract.IGroupEvaluation;
 import edu.aiplatform.identity.contract.Actor;
 import edu.aiplatform.identity.contract.Role;
 import edu.aiplatform.shared.error.ApiException;
@@ -44,17 +45,20 @@ public class StudentAssignmentService {
     private final IClassAccess classes;
     private final IAssignmentQuery assignments;
     private final IGroupWorkStatus groupWork;
+    private final IGroupEvaluation groupEvaluation;
     private final AttemptRepository attempts;
     private final PracticeFeedbackRepository feedback;
     private final Clock clock;
 
     public StudentAssignmentService(WorkAccess access, IClassAccess classes, IAssignmentQuery assignments,
-                                    IGroupWorkStatus groupWork, AttemptRepository attempts,
+                                    IGroupWorkStatus groupWork, IGroupEvaluation groupEvaluation,
+                                    AttemptRepository attempts,
                                     PracticeFeedbackRepository feedback, Clock clock) {
         this.access = access;
         this.classes = classes;
         this.assignments = assignments;
         this.groupWork = groupWork;
+        this.groupEvaluation = groupEvaluation;
         this.attempts = attempts;
         this.feedback = feedback;
         this.clock = clock;
@@ -131,13 +135,16 @@ public class StudentAssignmentService {
                         scores.get(list.get(0).id()));
         BigDecimal maxPoints = content.rubrics().stream().map(RubricView::maxPoints)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+        String publishedGroupReceipt = view.submissionMode() == SubmissionMode.GROUP
+                ? groupEvaluation.findPublishedMemberReceipt(classId, assignmentId, actor.accountId()).orElse(null)
+                : null;
         return new WorkViews.Detail(view.assignmentId(), ref.classId(), ref.code(), ref.subjectCode(), view.scope(),
                 view.title(), view.submissionMode(), view.gradingMode(), view.diagramEnabled(), view.status(),
                 view.opensAt(), view.closesAt(), view.lateUntil(), view.maxAttempts(), countTopLevelParts(content.parts(), content.rubrics()), maxPoints,
                 content.requiredDiagrams(), view.activityMonitoringEnabled(),
                 view.activityMonitoringEnabled() ? view.activityNotice() : null, view.referenceMaterialIds(),
                 list.size(), latest, inProgress == null ? null : inProgress.id(),
-                inProgress != null || blocked == null, blocked, window, now);
+                inProgress != null || blocked == null, blocked, window, now, publishedGroupReceipt);
     }
 
     /** F8: các lượt của mình, lượt được chấm, số phản hồi AI (BR-U08-30, 31). */

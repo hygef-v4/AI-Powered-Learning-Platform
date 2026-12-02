@@ -263,7 +263,27 @@ class GroupSubmissionServiceTest {
         assertThat(saved.getValue().submittedDocument()).isEqualTo(submitted.submittedDocument());
         assertThat(saved.getValue().receiptHash()).isEqualTo(receipt.receiptHash());
         assertThat(saved.getValue().submitMode()).isEqualTo(GroupDocument.SubmitMode.MANUAL);
-        verifyNoInteractions(evaluation, events);
+        verify(evaluation).onGroupSubmitted(document.id(), receipt.receiptHash(), assignmentId, classId, group.memberIds());
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void autoCloseOfSubmittedDocumentStillClosesWhenTheGroupHasNoMembersLeft() {
+        when(documents.listSections(document.id())).thenReturn(List.of());
+        service.submit(leader, document.id(), 0L);
+        ArgumentCaptor<GroupDocument> saved = ArgumentCaptor.forClass(GroupDocument.class);
+        verify(documents).updateDocument(saved.capture());
+        ClassGroup emptied = new ClassGroup(group.id(), classId, group.name(), null, null, NOW, NOW, List.of());
+        when(groups.findGroup(group.id())).thenReturn(Optional.of(emptied));
+        stubSchedule(AssignmentStatus.CLOSED, NOW.plusSeconds(60), null);
+        when(documents.lockDocument(document.id())).thenReturn(Optional.of(saved.getValue()));
+        when(documents.lockSections(document.id())).thenReturn(List.of());
+        clearInvocations(documents, evaluation, events, sse);
+
+        assertThat(service.submitAutomatically(document.id())).isEmpty();
+
+        verify(documents).updateDocument(argThat(d -> d.status() == GroupDocument.Status.CLOSED));
+        verifyNoInteractions(evaluation);
     }
 
     @Test
@@ -337,7 +357,8 @@ class GroupSubmissionServiceTest {
         assertThat(saved.getValue().submittedDocument()).isEqualTo(submitted.submittedDocument());
         assertThat(saved.getValue().receiptHash()).isEqualTo(receipt.receiptHash());
         assertThat(saved.getValue().submitMode()).isEqualTo(GroupDocument.SubmitMode.MANUAL);
-        verifyNoInteractions(evaluation, events);
+        verify(evaluation).onGroupSubmitted(document.id(), receipt.receiptHash(), assignmentId, classId, group.memberIds());
+        verifyNoInteractions(events);
         verify(sse).publish(eq(GroupSectionService.buildChannel(document.id())),
                 eq(java.util.Map.of("type", "document.closed", "documentId", document.id().toString())));
     }

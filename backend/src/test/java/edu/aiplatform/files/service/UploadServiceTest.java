@@ -87,6 +87,14 @@ class UploadServiceTest {
     }
 
     @Test
+    void rejectsEmptyMaterialBeforeStoringIt() {
+        assertThatThrownBy(() -> service.upload(teacher, ArtifactPurpose.MATERIAL, upload("empty.pdf", new byte[0])))
+                .isInstanceOf(ApiException.class).extracting("code").isEqualTo("FILE_EMPTY");
+        verify(storage, never()).putFile(any(), any(), any());
+        assertThat(dir.resolve("tmp")).isEmptyDirectory();
+    }
+
+    @Test
     void adminCannotUploadAndTheDenialIsAudited() {
         Actor admin = new Actor(UUID.randomUUID(), Role.ADMIN);
 
@@ -100,6 +108,17 @@ class UploadServiceTest {
 
         assertThatThrownBy(() -> service.upload(teacher, ArtifactPurpose.MATERIAL, upload("a.pdf", TestFiles.PDF)))
                 .isInstanceOf(ApiException.class).extracting("status").isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @Test
+    void rejectsEmptyDocumentImageBeforeStorage() {
+        assertThatThrownBy(() -> service.upload(teacher, ArtifactPurpose.DOCUMENT_IMAGE,
+                upload("empty.png", new byte[0])))
+                .isInstanceOfSatisfying(ApiException.class, error -> {
+                    assertThat(error.readStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(error.readCode()).isEqualTo("FILE_EMPTY");
+                });
+        verify(storage, never()).putFile(any(), any(), any());
     }
 
     @Test

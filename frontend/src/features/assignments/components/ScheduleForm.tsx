@@ -16,6 +16,12 @@ type Props = {
 
 type When = { date: string; time: string };
 
+const GROUP_ERROR_KEYS: Record<string, string> = {
+  CLASS_WITHOUT_GROUP: "classWithoutGroup",
+  GROUP_WITHOUT_LEADER: "groupWithoutLeader",
+  GROUP_WITHOUT_MEMBER: "groupWithoutMember",
+};
+
 function split(iso: string | null, time: string): When {
   const local = toLocalInput(iso);
   return local ? { date: local.slice(0, 10), time: local.slice(11, 16) } : { date: "", time };
@@ -41,13 +47,17 @@ function isPast(when: When): boolean {
  * Ngày và giờ tách hai ô: chọn ngày là đủ, giờ có sẵn mặc định. Không chọn được ngày đã qua; hôm nay thì không chọn được
  * giờ đã qua (yêu cầu 2026-11-26).
  */
-function DateTime({ id, label, value, disabled, onChange }: { id: string; label: string; value: When; disabled?: boolean; onChange: (value: When) => void }) {
+function DateTime({ id, label, value, disabled, onChange, minError, onValidityChange, onBeforeMinChange }: {
+  id: string; label: string; value: When; disabled?: boolean; onChange: (value: When) => void;
+  minError?: string; onValidityChange?: (valid: boolean) => void; onBeforeMinChange?: (beforeMin: boolean) => void;
+}) {
   const now = nowLocal();
   return (
     <Field label={label} htmlFor={id}>
       <div className="flex gap-2">
         <DateInput id={id} aria-label={msg("assignments.components.ScheduleForm.date", { label: String(label) })} value={value.date} disabled={disabled} wrapperClassName="flex-1"
-          min={now.date} onChange={(date) => onChange({ ...value, date })} />
+          min={now.date} minError={minError} onValidityChange={onValidityChange} onBeforeMinChange={onBeforeMinChange}
+          onChange={(date) => onChange({ ...value, date })} />
         <TextInput type="time" aria-label={msg("assignments.components.ScheduleForm.time", { label: String(label) })} value={value.time} disabled={disabled} wrapperClassName="w-28"
           min={value.date === now.date ? now.time : undefined} invalid={!disabled && isPast(value)}
           onChange={(e) => onChange({ ...value, time: e.target.value })} />
@@ -66,9 +76,12 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
   const practice = assignment.gradingMode === "PRACTICE";
   const [scheduled, setScheduled] = useState(mode === "change" && !!assignment.opensAt);
   const [opens, setOpens] = useState<When>(split(assignment.opensAt, "00:00"));
+  const [openingDateValid, setOpeningDateValid] = useState(true);
   const [closes, setCloses] = useState<When>(split(assignment.closesAt, "00:00"));
   const [allowLate, setAllowLate] = useState(!!assignment.lateUntil);
   const [late, setLate] = useState<When>(split(assignment.lateUntil, "00:00"));
+  const [closesPast, setClosesPast] = useState(false);
+  const [latePast, setLatePast] = useState(false);
   const [maxAttempts, setMaxAttempts] = useState(String(assignment.maxAttempts ?? 1));
   const [confirmGroups, setConfirmGroups] = useState(false);
   const [groupWarnings, setGroupWarnings] = useState<string[]>([]);
@@ -77,7 +90,7 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
 
   function validateSchedule(): string | null {
     const close = join(closes);
-    if (!close) return msg("assignments.components.ScheduleForm.missingDeadline");
+    if (!close) return msg(closesPast ? "assignments.components.ScheduleForm.deadlineInThePast" : "assignments.components.ScheduleForm.missingDeadline");
     const start = scheduled ? join(opens) : new Date().toISOString();
     if (!start) return msg("assignments.components.ScheduleForm.missingOpeningDate");
     // Bài đang mở giữ ngày mở cũ; còn lại ngày mở hẹn giờ không được ở quá khứ.
@@ -87,7 +100,7 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
     if (new Date(close) <= new Date(start)) return msg("assignments.components.ScheduleForm.theDeadlineMustBeAfter");
     if (allowLate) {
       const until = join(late);
-      if (!until) return msg("assignments.components.ScheduleForm.missingLateDeadline");
+      if (!until) return msg(latePast ? "assignments.components.ScheduleForm.lateUntilInThePast" : "assignments.components.ScheduleForm.missingLateDeadline");
       const gap = new Date(until).getTime() - new Date(close).getTime();
       if (gap <= 0) return msg("assignments.components.ScheduleForm.theLateDeadlineMustBe");
       if (gap > 30 * 24 * 3600 * 1000) return msg("assignments.components.ScheduleForm.theLateDeadlineIsMore");
@@ -98,6 +111,10 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
   }
 
   async function submit() {
+    if (scheduled && !open && !openingDateValid) {
+      setError(null);
+      return;
+    }
     const problem = validateSchedule();
     setError(problem);
     if (problem) return;
@@ -116,7 +133,14 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
     } catch (e) {
       const problem = e instanceof ApiError ? (e.problem as { code?: string; warnings?: string[]; errors?: string[] }) : null;
       if (problem?.code === "GROUP_CONFIRMATION_REQUIRED") setGroupWarnings(problem.warnings ?? []);
-      setError(problem?.errors?.length ? `${describeError(e)}: ${problem.errors.join(", ")}` : describeError(e));
+      if (problem?.code === "GROUP_NOT_READY") {
+        const messages = (problem.errors ?? []).map((code) => msg(
+          `assignments.components.ScheduleForm.${GROUP_ERROR_KEYS[code] ?? "groupsNotReady"}`,
+        ));
+        setError(messages.join(" ") || msg("assignments.components.ScheduleForm.groupsNotReady"));
+      } else {
+        setError(describeError(e));
+      }
     } finally {
       setBusy(false);
     }
@@ -127,14 +151,21 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
       {error && <Alert tone="danger" role="alert">{error}</Alert>}
       {!(mode === "change" && open) && (
         <label className="flex items-center gap-2 text-[13px]">
-          <input type="checkbox" checked={scheduled} onChange={(e) => setScheduled(e.target.checked)} data-testid="schedule-later" />{msg("assignments.components.ScheduleForm.scheduleOpening")}</label>
+          <input type="checkbox" checked={scheduled} onChange={(e) => {
+            setScheduled(e.target.checked);
+            setOpeningDateValid(true);
+          }} data-testid="schedule-later" />{msg("assignments.components.ScheduleForm.scheduleOpening")}</label>
       )}
       {/* Ngày mở tùy chọn: chỉ hiện khi tích "Hẹn giờ mở"; bài đang mở thì không còn gì để chọn nên ẩn hẳn. */}
-      {scheduled && !open && <DateTime id="schedule-opens" label={msg("assignments.components.ScheduleForm.opensAt")} value={opens} onChange={setOpens} />}
-      <DateTime id="schedule-closes" label={msg("assignments.components.ScheduleForm.deadline")} value={closes} onChange={setCloses} />
+      {scheduled && !open && <DateTime id="schedule-opens" label={msg("assignments.components.ScheduleForm.opensAt")}
+        value={opens} onChange={setOpens} onValidityChange={setOpeningDateValid}
+        minError={msg("assignments.components.ScheduleForm.openingDateInThePast")} />}
+      <DateTime id="schedule-closes" label={msg("assignments.components.ScheduleForm.deadline")} value={closes} onChange={setCloses}
+        minError={msg("assignments.components.ScheduleForm.deadlineInThePast")} onBeforeMinChange={setClosesPast} />
       <label className="flex items-center gap-2 text-[13px]">
         <input type="checkbox" checked={allowLate} onChange={(e) => setAllowLate(e.target.checked)} data-testid="schedule-late" />{msg("assignments.components.ScheduleForm.allowLateSubmission")}</label>
-      {allowLate && <DateTime id="schedule-late-until" label={msg("assignments.components.ScheduleForm.lateSubmissionUntil")} value={late} onChange={setLate} />}
+      {allowLate && <DateTime id="schedule-late-until" label={msg("assignments.components.ScheduleForm.lateSubmissionUntil")} value={late} onChange={setLate}
+        minError={msg("assignments.components.ScheduleForm.lateUntilInThePast")} onBeforeMinChange={setLatePast} />}
       {practice && (
         <Field label={msg("assignments.components.ScheduleForm.attempts")} htmlFor="schedule-attempts">
           <TextInput id="schedule-attempts" type="number" min={1} max={10} value={maxAttempts} disabled={open} wrapperClassName="w-24"
@@ -143,7 +174,6 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
       )}
       {groupWarnings.length > 0 && (
         <Alert tone="warning" title={msg("assignments.components.ScheduleForm.someStudentsHaveNoGroup")}>
-          <ul className="list-disc pl-4">{groupWarnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
           <label className="mt-1 flex items-center gap-2"><input type="checkbox" checked={confirmGroups} onChange={(e) => setConfirmGroups(e.target.checked)} />{msg("assignments.components.ScheduleForm.publishAnyway")}</label>
         </Alert>
       )}

@@ -60,6 +60,9 @@ final class GradingProposalCallbackSupport {
     private static void attachTaskMetadata(GradingProposal proposal, AiTaskView task,
             ObjectMapper objectMapper) {
         proposal.taskId = task.taskId();
+        if (task.source() != null) {
+            proposal.resolvedSource = task.source();
+        }
         if (task.model() != null) {
             proposal.model = task.model();
         }

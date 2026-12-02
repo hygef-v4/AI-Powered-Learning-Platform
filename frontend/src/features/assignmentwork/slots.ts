@@ -41,10 +41,10 @@ export const attemptResultSources = createRegistry<{ key: string; order?: number
 );
 
 /** Nút mở bài nhóm trong thẻ Làm bài của Assignment Detail (U12). */
-export const groupWorkEntries = createSlot<{ assignmentId: string; classId: string }>("GroupWorkEntry");
+export const groupWorkEntries = createSlot<{ assignmentId: string; classId: string; publishedGroupReceipt?: string | null }>("GroupWorkEntry");
 
 /** Thẻ Tiến độ bài nhóm dưới thẻ Thông tin của Assignment Detail (U12); nhóm đã nộp thì là thẻ Kết quả. */
-export const groupProgressSections = createSlot<{ assignmentId: string; classId: string }>("GroupProgressSection");
+export const groupProgressSections = createSlot<{ assignmentId: string; classId: string; publishedGroupReceipt?: string | null }>("GroupProgressSection");
 
 /** Tài liệu tham khảo gắn kèm trên Assignment Detail (U13). */
 export const assignmentMaterialSections = createSlot<{ classId: string; materialIds: string[] }>(

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/shared/api/client";
+import * as i18n from "@/i18n/msg";
 import {
   activateQuestion, approveQuestion, bulkQuestions, getDuplicateQuestions, getManagedSubjects, getQuestion, getQuestions, importQuestions,
   openDraft, rejectQuestion, retireQuestion, updateQuestion,
@@ -168,6 +169,26 @@ describe("QuestionListPage (UC 46)", () => {
 });
 
 describe("QuestionImportDialog (UC 47)", () => {
+  it("localizes answer and duplicate errors in the English preview", async () => {
+    const translation = vi.spyOn(i18n, "msg").mockImplementation(i18n.buildTranslator("en"));
+    try {
+      const reason = "Đáp án đúng phải là một lựa chọn của câu";
+      vi.mocked(importQuestions).mockResolvedValueOnce({ dryRun: true, total: 2, valid: 0, invalid: 2, created: 0, rows: [
+        { row: 2, stem: "Invalid answer", optionCount: 2, valid: false,
+          reasons: [{ field: "correctOptionIds", code: "ANSWER_UNKNOWN", message: reason }] },
+        { row: 3, stem: "Duplicate", optionCount: 2, valid: false,
+          reasons: [{ field: "noi_dung", code: "QUESTION_DUPLICATE", message: "Câu hỏi trùng" }] },
+      ] });
+      render(<QuestionImportDialog subjectId="s1" onClose={vi.fn()} onImported={vi.fn()} />);
+      fireEvent.change(screen.getByTestId("question-import-file"), { target: { files: [new File(["x"], "questions.xlsx")] } });
+      expect(await screen.findByText(/Each correct answer must refer to/)).toBeInTheDocument();
+      expect(screen.getByText(/This question duplicates another question/)).toBeInTheDocument();
+      expect(screen.queryByText(reason)).not.toBeInTheDocument();
+    } finally {
+      translation.mockRestore();
+    }
+  });
+
   it("kiểm tệp trước rồi mới nhập các dòng hợp lệ", async () => {
     vi.mocked(importQuestions)
       .mockResolvedValueOnce({ dryRun: true, total: 2, valid: 1, invalid: 1, created: 0, rows: [
@@ -183,7 +204,7 @@ describe("QuestionImportDialog (UC 47)", () => {
 
     fireEvent.change(screen.getByTestId("question-import-file"), { target: { files: [file] } });
 
-    expect(await screen.findByText("Cần 2–6 lựa chọn")).toBeInTheDocument();
+    expect(await screen.findByText("Cần 2–6 lựa chọn.")).toBeInTheDocument();
     expect(importQuestions).toHaveBeenCalledWith("s1", file, true);
     fireEvent.click(screen.getByTestId("question-import-commit"));
     await waitFor(() => expect(onImported).toHaveBeenCalledWith(1));

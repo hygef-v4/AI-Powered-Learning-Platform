@@ -3,7 +3,7 @@
 import {useCallback, useEffect, useRef, useState, type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import {ApiError} from "@/shared/api/client";
-import {academicsApi, loadClassCapability, type Scope} from "../api";
+import {academicsApi, listAllClasses, loadClassCapability, type Scope} from "../api";
 import {ClassDashboardPage} from "./ClassDashboardPage";
 import {ClassListPage} from "./ClassListPage";
 import {ReadOnlyClassPage} from "./ReadOnlyClassPage";
@@ -11,9 +11,9 @@ import {ManagedClassPage, type ManagedClassActions} from "./ManagedClassPage";
 import {ManagerDashboardPage, MySubjectPage} from "./ManagerDashboardPage";
 import {ClassFormDialog} from "../components/ClassFormDialog";
 import {ReopenConflictError} from "../components/ClassDialogs";
-import { EmptyState } from "@/shared/ui";
+import { ButtonLink, EmptyState } from "@/shared/ui";
 import { formatOperationError } from "../model/format";
-import type {SubjectView, CourseClassView, EnrollmentView} from "../model/types";
+import type {SubjectView, EnrollmentView} from "../model/types";
 import styles from "../styles/academics.module.css";
 import { PageLoadError, PageLoading } from "@/shared/ui/PageStatus";
 import { msg } from "@/i18n/msg";
@@ -60,16 +60,6 @@ function useResource<T>(load: ResourceLoader<T>) {
   }, [load]);
 
   return {...(state.key === load ? state : {loading: true}), refresh};
-}
-
-// Ghép các trang lớp đến khi API trả về ít hơn giới hạn một trang.
-async function listAllClasses(scope: Scope, signal: AbortSignal) {
-  const rows: CourseClassView[] = [];
-  for (let page = 1; ; page++) {
-    const next = await academicsApi.listClasses(scope, {page, size: 100}, signal);
-    rows.push(...next);
-    if (next.length < 100) return rows;
-  }
 }
 
 // Ghép mọi trang ghi danh của lớp đang xem, dùng cùng tín hiệu hủy.
@@ -126,6 +116,13 @@ export function ClassDetailRoute({id, scope}: {id: string; scope: Scope}) {
   // Giới hạn tìm tài khoản cho ghi danh vào lớp đang mở.
   const loadCandidates = useCallback((q: string, signal: AbortSignal) => academicsApi.listStudentCandidates(id, q, signal), [id]);
   const [mutationConflict, setMutationConflict] = useState<{classId: string; message: string} | null>(null);
+  if (scope === "me" && state.error instanceof ApiError && [403, 404].includes(state.error.problem.status)) {
+    return <PageLoadError action={<ButtonLink href="/classes" variant="primary">
+      {msg("academics.pages.ClassRoutes.backToMyClasses")}
+    </ButtonLink>}>
+      {msg("academics.pages.ClassRoutes.classUnavailable")}
+    </PageLoadError>;
+  }
   if (!state.data) return <Pending error={state.error} retry={state.refresh}/>;
 
   // Tải lại dữ liệu sau khi ghi và làm mới bản đang xem trước khi báo xung đột version.

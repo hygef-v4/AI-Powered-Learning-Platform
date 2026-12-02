@@ -3,6 +3,8 @@
 import { formatStudentLabel } from "@/shared/studentCode";
 import { useState } from "react";
 import { ApiError } from "@/shared/api/client";
+import { describeApiProblem } from "@/shared/api/errorMessages";
+import { readProblemIssues } from "@/features/assignmentwork/model/format";
 import { SearchPicker } from "@/features/assignments/components/SearchPicker";
 import { Alert, Button, Dialog, Field, Pill, TableFrame, Td, Th } from "@/shared/ui";
 import { SECTION_STATUS } from "../model/status";
@@ -95,6 +97,9 @@ export function SubmitGroupDialog({
 }) {
   const [busy, setBusy] = useState(false);
   const undone = view.sections.filter((s) => s.status !== "DONE");
+  const isEmpty = !view.sections.some((section) =>
+    section.status === "DONE" && !!section.publishedBlocks?.length);
+  const emptyMessage = describeApiProblem({ status: 400, code: "SUBMISSION_EMPTY" });
   const resolveName = (id: string | null) => {
     const member = view.members.find((m) => m.accountId === id);
     return formatStudentLabel({ name: member?.name ?? msg("groupdocs.components.SectionDialogs.unclaimed"), studentCode: member?.studentCode });
@@ -104,10 +109,14 @@ export function SubmitGroupDialog({
     try {
       onSubmitted(await submitDocument(view.documentId, view.version));
     } catch (e) {
-      const problem = e instanceof ApiError ? (e.problem as ApiError["problem"] & { issues?: { blockId?: string }[] }) : undefined;
-      const blockIds = (problem?.issues ?? []).map((i) => i.blockId ?? "").filter(Boolean);
-      const invalid = problem?.issues !== undefined;
-      onFailed(invalid ? msg("groupdocs.components.SectionDialogs.cannotSubmitYetBecauseSome") : describeProblem(e, msg("groupdocs.components.SectionDialogs.couldNotSubmitPleaseTry")), blockIds);
+      const issues = readProblemIssues(e);
+      const blockIds = issues.flatMap((issue) => issue.blockId ? [issue.blockId] : []);
+      const message = issues.length > 0
+        ? [...new Set(issues.map((issue) => describeApiProblem({ status: 400, code: issue.code })))].join(" ")
+        : e instanceof ApiError
+          ? describeApiProblem(e.problem)
+          : msg("groupdocs.components.SectionDialogs.couldNotSubmitPleaseTry");
+      onFailed(message, blockIds);
     }
   };
   return (
@@ -122,12 +131,17 @@ export function SubmitGroupDialog({
         <>
           <Button onClick={onClose} disabled={busy}>
             {msg("groupdocs.components.SectionDialogs.back")}</Button>
-          <Button variant="primary" onClick={() => void submit()} disabled={busy}>
+          <Button variant="primary" onClick={() => void submit()} disabled={busy || isEmpty}>
             {undone.length ? msg("groupdocs.components.SectionDialogs.submitAnyway") : msg("groupdocs.components.SectionDialogs.submit")}
           </Button>
         </>
       }
     >
+      {isEmpty
+        ? <Alert tone="warning">{emptyMessage}</Alert>
+        : undone.length > 0 && <Alert tone="warning">
+          {msg("groupdocs.components.SectionDialogs.unfinishedSectionsOmitted")}
+        </Alert>}
       {undone.length > 0 && (
         <TableFrame filledHead className="[&_table]:table-fixed">
           <colgroup><col /><col className="w-[32%]" /><col className="w-[140px]" /></colgroup><thead>

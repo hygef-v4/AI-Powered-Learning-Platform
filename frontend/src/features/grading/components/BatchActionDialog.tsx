@@ -6,7 +6,7 @@ import type { SourceChoice } from "@/shared/ai";
 import { gradingApi } from "../api";
 import { useGradingAiRequest } from "../hooks/useGradingAiRequest";
 import { readGradingAiAccount, readGradingAiSessionRevision, resumeGradingPolling } from "../model/gradingAiTasks";
-import { formatErrorMessage } from "../model/format";
+import { ASSIGNMENT_OPEN_MESSAGE, formatErrorMessage } from "../model/format";
 import type { BatchResult, ItemVersion } from "../model/types";
 import { msg } from "@/i18n/msg";
 import { formatNumber } from "@/i18n/number";
@@ -17,7 +17,7 @@ const OUTCOME_CODE_MESSAGES: Record<string, string> = {
   INVALID_GRADE_STATE: msg("grading.components.BatchActionDialog.theSubmissionStatusHasChanged"),
   GRADE_VERSION_CONFLICT: msg("grading.components.BatchActionDialog.theGradingWasUpdatedReload"),
   GRADING_CLASS_READ_ONLY: msg("grading.components.BatchActionDialog.theClassIsArchivedOr"),
-  GRADING_ASSIGNMENT_OPEN: msg("grading.components.BatchActionDialog.theAssignmentIsStillAccepting"),
+  GRADING_ASSIGNMENT_OPEN: ASSIGNMENT_OPEN_MESSAGE,
   DUPLICATE_ITEM: msg("grading.components.BatchActionDialog.aSubmissionWasSelectedTwice"),
   INCOMPLETE_BATCH_RESULT: msg("grading.components.BatchActionDialog.notAllResultsWereReceived"),
   STRUCTURED_FEEDBACK_REVIEW_REQUIRED:

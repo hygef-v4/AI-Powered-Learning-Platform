@@ -15,6 +15,7 @@ import type {
   StructuredFeedback,
 } from "../model/types";
 import { msg } from "@/i18n/msg";
+import { formatNumber } from "@/i18n/number";
 
 /** Yêu cầu AI: không chọn nguồn thì hệ thống tự chọn (API chung nếu đủ hạn mức, không thì khóa cá nhân; 2026-11-05). */
 export function buildAiRequest(choice?: SourceChoice): AiRequest {
@@ -313,7 +314,15 @@ export function AiProposalPanel({
       {visibleProposals.map((p, index) => {
         const baseMeta = STATUS_META[p.status] ?? { label: msg("grading.components.AiProposalPanel.notAvailableYet"), tone: "neutral" as Tone, icon: "•" };
         const meta = p.status === "PENDING" ? { ...baseMeta, label: describePendingStage(p.taskState) } : baseMeta;
-        const sourceLabel = msg("grading.components.AiProposalPanel.run", { versionNo: String(p.versionNo), value: String(p.origin === "MCP" ? (p.agentLabel ?? "Agent") : p.source === "PERSONAL" ? msg("grading.components.AiProposalPanel.personalApi") : msg("grading.components.AiProposalPanel.schoolApi")) });
+        const source = p.resolvedSource ?? p.source;
+        let sourceName = msg("grading.components.AiProposalPanel.sourceUnavailable");
+        if (p.origin === "MCP") sourceName = p.agentLabel ?? msg("grading.components.AiProposalPanel.agent");
+        else if (p.status === "READY" && !p.taskId) sourceName = msg("grading.components.AiProposalPanel.noAiTask");
+        else if (source === "PERSONAL") sourceName = msg("grading.components.AiProposalPanel.personalApi");
+        else if (source === "SHARED") sourceName = msg("grading.components.AiProposalPanel.schoolApi");
+        const sourceLabel = msg("grading.components.AiProposalPanel.run", {
+          versionNo: formatNumber(p.versionNo), value: sourceName,
+        });
         const createdAt = p.createdAt && Number.isFinite(Date.parse(p.createdAt))
           ? <time dateTime={p.createdAt} className="block text-xs font-normal text-muted">{msg("grading.components.AiProposalPanel.createdAt")}{formatDateTime(p.createdAt)}</time>
           : null;

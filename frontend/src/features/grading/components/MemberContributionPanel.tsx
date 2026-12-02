@@ -103,7 +103,7 @@ export function MemberContributionPanel({
             onClick={() => handleSelect(members[selectedIndex - 1]!.accountId!)}>{msg("grading.components.MemberContributionPanel.previous")}</Button>
           <span className="text-xs text-muted">{selectedIndex + 1} / {members.length}</span>
           <Button size="sm" icon="chevron_right" aria-label={msg("grading.components.MemberContributionPanel.nextMember")} disabled={selectedIndex >= members.length - 1}
-            onClick={() => handleSelect(members[selectedIndex + 1]!.accountId!)}>Sau</Button>
+            onClick={() => handleSelect(members[selectedIndex + 1]!.accountId!)}>{msg("grading.components.MemberContributionPanel.next")}</Button>
         </div>
       </div>}
       <ul className="mt-3 divide-y divide-line-soft border-t border-line-soft">

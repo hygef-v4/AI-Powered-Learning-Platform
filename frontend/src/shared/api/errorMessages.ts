@@ -10,6 +10,7 @@ export type ProblemText = {
 /** Mã lỗi có câu riêng; mã khác dùng câu chung theo HTTP status (quy ước mã nguồn, mục 9). */
 const CODE_KEYS: Record<string, string> = {
   FILE_TYPE_NOT_ALLOWED: "fileTypeNotAllowed",
+  FILE_EMPTY: "fileEmpty",
   FILE_TOO_LARGE: "fileTooLarge",
   FILE_REF_EXPIRED: "fileRefExpired",
   FILE_REF_INVALID: "fileRefInvalid",
@@ -23,6 +24,9 @@ const CODE_KEYS: Record<string, string> = {
   MATERIAL_MODULE_INVALID: "materialModuleInvalid",
   MATERIAL_FILE_INVALID: "materialFileInvalid",
   MATERIAL_VERSION_CONFLICT: "conflict",
+  SUBMISSION_EMPTY: "submissionEmpty",
+  REQUIRED_DIAGRAMS_MISSING: "requiredDiagramsMissing",
+  DIAGRAM_EMPTY: "diagramEmpty",
   ANNOUNCEMENT_INVALID: "announcementInvalid",
   ANNOUNCEMENT_EMAIL_INVALID: "announcementEmailInvalid",
   ANNOUNCEMENT_STALE: "conflict",

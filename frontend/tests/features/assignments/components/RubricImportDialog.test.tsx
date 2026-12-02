@@ -79,4 +79,15 @@ describe("RubricImportDialog", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Chỉ nhận tệp Word (.docx).");
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("explains how to replace a DOCX the server cannot read", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+      Response.json({ code: "DOCX_INVALID", detail: "Không đọc được tệp DOCX" }, { status: 400 }),
+    ));
+    render(<RubricImportDialog assignmentId="a1" targets={targets} prepare={vi.fn(async () => true)} onApply={vi.fn()} onClose={vi.fn()} />);
+    const file = new File(["plain text"], "broken.docx");
+    fireEvent.change(screen.getByTestId("rubric-import-input"), { target: { files: [file] } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Hãy chọn tệp Word (.docx) hợp lệ.");
+    expect(screen.getByTestId("rubric-import-apply")).toBeDisabled();
+  });
 });

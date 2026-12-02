@@ -119,6 +119,14 @@ export function GroupWorkspacePage({ documentId }: { documentId: string }) {
 
   // Sidebar mục lục như trang làm bài cá nhân: đăng dàn ý của khung đề, lối về Bài tập.
   useEffect(() => {
+    if (error && !view) {
+      publishOutline({
+        backHref: "/classes",
+        backLabel: msg("groupdocs.components.groupDocNav.backToClasses"),
+        entries: null,
+      });
+      return;
+    }
     if (!view) return;
     const backHref = view.role.teacher
       ? `/teaching/classes/${encodeURIComponent(view.classId)}?tab=students`
@@ -128,7 +136,7 @@ export function GroupWorkspacePage({ documentId }: { documentId: string }) {
       entry.number && entry.title.startsWith(entry.number) ? { ...entry, title: entry.title.slice(entry.number.length).trim() } : entry,
     );
     publishOutline({ assignmentId: view.assignmentId, backHref, backLabel: msg("groupdocs.pages.GroupWorkspacePage.assignment"), entries });
-  }, [view]);
+  }, [view, error]);
   useEffect(() => () => publishOutline(null), []);
 
   // Soạn ở trang riêng (mọi mục mình giữ), mở đúng mục vừa bấm.
@@ -232,7 +240,11 @@ export function GroupWorkspacePage({ documentId }: { documentId: string }) {
               )}
             </div>
           )}
-          {failed.has(s.id) && <p className="text-xs text-danger">{msg("groupdocs.pages.GroupWorkspacePage.thisSectionIsNotDone")}</p>}
+          {failed.has(s.id) && <p className="text-xs text-danger">
+            {s.status === "DONE"
+              ? msg("groupdocs.pages.GroupWorkspacePage.reviewSection")
+              : msg("groupdocs.pages.GroupWorkspacePage.thisSectionIsNotDone")}
+          </p>}
         </section>
       ),
     };

@@ -120,6 +120,12 @@ public class GroupSubmissionService {
         boolean finalized = closeSections(documentId, now);
         if (document.hasSubmitted() || (!finalized && !document.hasChangedSinceSubmit())) {
             if (documents.updateDocument(document.markClosed())) {
+                if (document.hasSubmitted()) {
+                    // Nhóm đã hết thành viên thì không còn ai để đối chiếu; vẫn đóng tài liệu.
+                    groups.findGroup(document.groupId()).filter(group -> !group.memberIds().isEmpty()).ifPresent(group ->
+                            evaluation.onGroupSubmitted(document.id(), document.receiptHash(),
+                                    document.assignmentId(), document.classId(), group.memberIds()));
+                }
                 push(document, "document.closed", null);
             }
             return Optional.empty();

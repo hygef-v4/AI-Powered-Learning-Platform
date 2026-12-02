@@ -1,6 +1,7 @@
 package edu.aiplatform.grading.contract;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -12,4 +13,9 @@ public interface IGroupEvaluation {
     /** Creates or resets group and member evaluations after a group submission. */
     void onGroupSubmitted(UUID groupDocumentId, String submissionHash, UUID assignmentId,
             UUID classId, List<UUID> memberIds);
+
+    /** Receipt hash of a student's published member grade; the caller checks access to the class. */
+    default Optional<String> findPublishedMemberReceipt(UUID classId, UUID assignmentId, UUID accountId) {
+        return Optional.empty();
+    }
 }

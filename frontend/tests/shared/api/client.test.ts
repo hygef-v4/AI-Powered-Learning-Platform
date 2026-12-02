@@ -45,6 +45,14 @@ describe("fetchApi", () => {
     expect((error as ApiError).problem).toMatchObject({ status: 409, detail: "Version lệch" });
   });
 
+  it("gives localized recovery instructions when the browser cannot send an AI request", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(fetchApi("/api/v1/assignments/a/ai-drafts", { method: "POST" }))
+      .rejects.toThrow("Không thể kết nối. Hãy kiểm tra mạng và thử lại.");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("gửi header CSRF cho request đổi trạng thái, không gửi cho GET", async () => {
     document.cookie = "XSRF-TOKEN=abc";
     const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(json({})));

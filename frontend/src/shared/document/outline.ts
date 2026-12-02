@@ -13,7 +13,10 @@ import { blockText, buildDocumentTree, formatSectionNumber, segmentKey, type Doc
  */
 export type OutlineEntry = { id: string; depth: number; title: string; number: string; loose?: boolean };
 /** {@code editable}: người soạn đang sửa được bài, sidebar có nút "+" thêm mục. */
-export type AssignmentOutline = { assignmentId: string; backHref: string; backLabel: string; entries: OutlineEntry[]; editable?: boolean };
+export type AssignmentOutline = { backHref: string; backLabel: string } & (
+  | { assignmentId: string; entries: OutlineEntry[]; editable?: boolean }
+  | { assignmentId?: never; entries: null; editable?: never }
+);
 
 let current: AssignmentOutline | null = null;
 const listeners = new Set<() => void>();

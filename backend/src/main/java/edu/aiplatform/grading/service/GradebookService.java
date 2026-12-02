@@ -288,7 +288,8 @@ public class GradebookService {
         // Step 2: Filter the student's latest non-superseded evaluation for each assignment
         for (var evaluation : evaluationRepository.findForClass(classId))
             if (actor.accountId().equals(evaluation.accountId)
-                    && evaluation.state != EvaluationStatus.SUPERSEDED) {
+                    && evaluation.state != EvaluationStatus.SUPERSEDED
+                    && (evaluation.kind != EvaluationKind.MEMBER || evaluation.state == EvaluationStatus.PUBLISHED)) {
                 var previous = latest.get(evaluation.assignmentId);
                 if (previous == null || gradeTime(evaluation).isAfter(gradeTime(previous)))
                     latest.put(evaluation.assignmentId, evaluation);
