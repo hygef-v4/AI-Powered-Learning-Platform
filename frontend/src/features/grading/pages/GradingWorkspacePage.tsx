@@ -20,7 +20,7 @@ import {
 } from "@/shared/document";
 import { Alert, Button, Pill, showErrorToast, showToast } from "@/shared/ui";
 import { RubricChecklist } from "../components/RubricChecklistPanel";
-import { calculateChecklistPoints } from "../model/rubricScores";
+import { calculateChecklistPoints, hasInvalidItemScores } from "../model/rubricScores";
 import { useSubmissionContext } from "../hooks/useSubmissionContext";
 import { useSubmissionDirectory } from "../hooks/useSubmissionDirectory";
 import { gradingApi } from "../api";
@@ -390,7 +390,7 @@ function Workspace({
     return ids;
   }, [detail]);
 
-  const total = Math.min(
+  const total = hasInvalidItemScores(detail.rubrics, form.itemScores) ? null : Math.min(
     Number(evaluation.maxScore),
     Math.max(
       0,

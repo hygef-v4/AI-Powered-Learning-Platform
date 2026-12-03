@@ -68,11 +68,13 @@ export function listNoteCriteria(rubric: Rubric): RubricCriterion[] {
   }));
 }
 
-/** Thẻ Tổng điểm tạm tính bên lề trang chấm; dáng chung từ `TotalScoreCard`. */
-export function TotalCard({ total, maxScore }: { total: number; maxScore: number }) {
+/** Thẻ Tổng điểm tạm tính bên lề trang chấm; có mục nhập sai thì `total` là null và thẻ báo cần sửa. */
+export function TotalCard({ total, maxScore }: { total: number | null; maxScore: number }) {
   return (
     <TotalScoreCard score={total} maxScore={maxScore} ariaLabel={msg("grading.components.GradingWorkspaceHeader.provisionalScore")}
-      format={(value) => (value ?? 0).toFixed(2)} />
+      format={(value) => value == null ? "—" : value.toFixed(2)}>
+      {total == null && <p role="status" className="mt-2 text-xs text-danger">{msg("grading.components.GradingWorkspaceHeader.fixItemPoints")}</p>}
+    </TotalScoreCard>
   );
 }
 

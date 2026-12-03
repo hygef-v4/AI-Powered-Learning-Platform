@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { uploadFile } from "@/features/files/api";
 import { formatDateTime } from "@/features/groups/model/format";
 import { ApiError } from "@/shared/api/client";
+import { fitsKeepalive } from "@/shared/api/keepalive";
 import { useActivityTracker, type ActivityEventInput } from "@/shared/activity/useActivityTracker";
 import { DocumentEditor, DocxImportDialog } from "@/shared/document";
 import { buildOutline, publishOutline } from "@/shared/document/outline";
@@ -22,8 +23,6 @@ import { WorkspaceTopBar } from "@/shared/layout/WorkspaceTopBar";
 import { msg } from "@/i18n/msg";
 
 export const AUTOSAVE_MS = 10_000;
-/** Trình duyệt giới hạn body của yêu cầu `keepalive` khoảng 64 KB; mục lớn hơn thì gửi bằng yêu cầu thường. */
-const KEEPALIVE_MAX = 60_000;
 
 type Drafts = Record<string, DocumentBlock[]>;
 type HeldSection = Pick<SectionView, "title" | "version" | "claimedAt">;
@@ -210,7 +209,7 @@ export function GroupSectionEditorPage({ documentId, focusPart = null }: { docum
         const blocks = latest.current.drafts[id];
         const claim = held.current.get(id);
         if (!blocks || !claim) continue;
-        const keepalive = JSON.stringify({ version: claim.version, blocks }).length < KEEPALIVE_MAX;
+        const keepalive = fitsKeepalive({ version: claim.version, blocks });
         void saveDraft(documentId, id, claim.version, blocks, keepalive).catch(NOOP);
       }
     };

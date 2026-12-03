@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/shared/api/client";
 import {
-  acceptBankDraft, acceptQuizDraft, getBankDrafts, getQuizDraft, getQuizDrafts, getQuizMaterials, getSubjectMaterials, requestBankDraft, requestQuizDraft,
+  acceptBankDraft, acceptQuizDraft, discardQuizDraft, getBankDrafts, getQuizDraft, getQuizDrafts, getQuizMaterials, getSubjectMaterials, requestBankDraft, requestQuizDraft,
 } from "@/features/quizzes/api";
 import { QuestionAiDraftDialog, QuizAiDraftPanel } from "@/features/quizzes/components/AiDraftTargets";
 import type { AiDraft, QuestionContent, QuizDetail } from "@/features/quizzes/model/types";
@@ -242,6 +242,24 @@ describe("QuizAiDraftPanel (F8, F13)", () => {
     expect(screen.queryByTestId("ai-draft-view")).not.toBeInTheDocument();
     fireEvent.click(await screen.findByRole("button", { name: "Xem" }));
     expect(await screen.findByTestId("ai-draft-view")).toBeInTheDocument();
+  });
+
+  it("removes a discarded proposal from the list and opens the same proposal again with View (KAN-311)", async () => {
+    const proposal = draft({ target: "QUIZ", quizId: "z1" });
+    vi.mocked(getQuizDrafts).mockResolvedValue([proposal]);
+    vi.mocked(getQuizDraft).mockResolvedValue(proposal);
+    vi.mocked(getQuizMaterials).mockResolvedValue([]);
+    vi.mocked(discardQuizDraft).mockResolvedValue({ ...proposal, status: "DISCARDED" });
+    render(<QuizAiDraftPanel inline detail={quiz} disabled={false} onConflict={vi.fn()} onQuizChange={vi.fn()} />);
+    fireEvent.click(await screen.findByTestId("quiz-ai-draft-view"));
+    fireEvent.click(await screen.findByTestId("ai-draft-new"));
+    expect(screen.queryByTestId("ai-draft-view")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("quiz-ai-draft-view"));
+    expect(await screen.findByTestId("ai-draft-view")).toBeInTheDocument();
+
+    vi.mocked(getQuizDrafts).mockResolvedValue([]);
+    fireEvent.click(screen.getByTestId("ai-draft-discard"));
+    await waitFor(() => expect(screen.queryByTestId("quiz-ai-draft-list")).not.toBeInTheDocument());
   });
 
   it("keeps unsaved edits when collapse or another proposal is canceled", async () => {

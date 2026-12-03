@@ -23,3 +23,7 @@ it("translates the grading banner received from the server and the member naviga
   expect(msg("grading.components.MemberContributionPanel.next")).toBe("Next");
   expect(msg("groupdocs.pages.GroupSectionEditorPage.completeSection")).toBe("Complete section");
 });
+
+it.each([["1", "Add 1 student"], ["2", "Add 2 students"]])("uses the right noun form for %s student(s)", (valid, text) => {
+  expect(msg("academics.components.EnrollmentPanel.addStudents2", { valid })).toBe(text);
+});

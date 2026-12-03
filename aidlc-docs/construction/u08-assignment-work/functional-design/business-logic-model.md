@@ -54,7 +54,7 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [sto
 
 ### F4 - Làm bài và tự lưu (UC 39)
 1. Workspace dùng `DocumentEditor` của U07 ở chế độ người học (lần đầu đề hiện ra): chữ của người soạn nhạt, không sửa được; người học viết trong ruột trắng của các phần lá (đoạn, danh sách, bảng, ảnh, sơ đồ), bấm vào sơ đồ của đề trong phần để vẽ bằng Draw.io ở cột phải, điền thẳng vào bảng của đề trong phần; không thấy rubric. Định dạng chữ theo vùng bôi đen như trang soạn.
-2. 10 giây sau lần sửa cuối hoặc khi rời trang, frontend gọi `PUT /api/v1/attempts/{attemptId}/content` kèm `contentVersion` (nén gzip).
+2. Mỗi 5 phút khi có thay đổi (bài lớn hơn 60.000 byte: mỗi 10 giây) hoặc khi rời trang, frontend gọi `PUT /api/v1/attempts/{attemptId}/content` kèm `contentVersion` (nén gzip).
 3. Kiểm chủ lượt, `IN_PROGRESS`, chưa quá `deadlineAt` cộng 30 giây, còn ghi danh; `validateForSave` (BR-U08-14).
 4. Lệch `contentVersion` thì `409`; đạt thì lưu, tăng `contentVersion`, trả "Đã lưu lúc …".
 5. Ảnh tải qua U03 (`store`) và được gắn (`attach`) khi lưu.

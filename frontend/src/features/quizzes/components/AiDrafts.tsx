@@ -44,11 +44,12 @@ const listEntries = (draft: AiDraft): ProposalEntry[] => draft.questions.map((q)
  * Popup "Tạo nháp bằng AI" (F4, F8): gửi yêu cầu, chờ AI, rồi sửa, bỏ, chấp nhận từng câu (BR-U10-41).
  * Mở lại thì hiện đề xuất đang chờ hoặc đã xong gần nhất; AI không tự thêm câu.
  */
-export function AiDraftDialog({ api, initialDraftId, onClose, onAccepted, inline = false, onDirtyChange, onBusyChange, onDraftShown }: {
+export function AiDraftDialog({ api, initialDraftId, onClose, onAccepted, onDiscarded, inline = false, onDirtyChange, onBusyChange, onDraftShown }: {
   api: DraftTargetApi;
   initialDraftId?: string | null;
   onClose: () => void;
   onAccepted: (count: number) => void;
+  onDiscarded?: () => void;
   inline?: boolean;
   onDirtyChange?: (dirty: boolean) => void;
   onBusyChange?: (busy: boolean) => void;
@@ -157,6 +158,7 @@ export function AiDraftDialog({ api, initialDraftId, onClose, onAccepted, inline
   };
   const discard = () => draft && void runAction(async () => {
     await api.discard(draft.id);
+    onDiscarded?.();
     setRequest(null);
     showDraft(null);
   });

@@ -597,6 +597,25 @@ describe("ScheduleForm", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it("bỏ tích hẹn giờ mở thì không còn báo thiếu ngày mở", async () => {
+    render(<ScheduleForm assignment={reviewed} mode="publish" onSubmit={vi.fn()} />);
+    fireEvent.click(screen.getByTestId("schedule-later"));
+    fireEvent.change(screen.getByLabelText("Hạn nộp (ngày)"), { target: { value: "01/11/2099" } });
+    fireEvent.click(screen.getByTestId("schedule-submit"));
+    expect(await screen.findByText("Thiếu ngày mở")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("schedule-later"));
+    expect(screen.queryByText("Thiếu ngày mở")).not.toBeInTheDocument();
+  });
+
+  it("còn sinh viên chưa có nhóm thì chỉ hỏi xác nhận, không báo thêm lỗi dữ liệu đã đổi", async () => {
+    const submit = vi.fn().mockRejectedValue(new ApiError({ status: 409, code: "GROUP_CONFIRMATION_REQUIRED", warnings: ["STUDENTS_WITHOUT_GROUP"] } as never));
+    render(<ScheduleForm assignment={reviewed} mode="publish" onSubmit={submit} />);
+    fireEvent.change(screen.getByLabelText("Hạn nộp (ngày)"), { target: { value: "01/11/2099" } });
+    fireEvent.click(screen.getByTestId("schedule-submit"));
+    expect(await screen.findByText("Vẫn phát hành")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("explains how to create groups after publication is blocked", async () => {
     const problem = { status: 409, code: "GROUP_NOT_READY", detail: "Conflict", errors: ["CLASS_WITHOUT_GROUP"] };
     const submit = vi.fn().mockRejectedValue(new ApiError(problem));

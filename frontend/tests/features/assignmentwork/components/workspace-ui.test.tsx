@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AUTOSAVE_MS, AssignmentWorkspacePage } from "@/features/assignmentwork/pages/AssignmentWorkspacePage";
+import { AUTOSAVE_MS, AssignmentWorkspacePage, LARGE_AUTOSAVE_MS } from "@/features/assignmentwork/pages/AssignmentWorkspacePage";
 import { workApi } from "@/features/assignmentwork/api";
 import { ApiError } from "@/shared/api/client";
 import type { Attempt, Saved } from "@/features/assignmentwork/model/types";
@@ -105,6 +105,48 @@ describe("assignment workspace UI", () => {
       unmount();
       vi.useRealTimers();
     }
+  });
+
+  it.each([
+    ["chữ không dấu, nhỏ", "a".repeat(1_000), false],
+    ["chữ có dấu: dưới 60.000 ký tự nhưng trên 60.000 byte", "ế".repeat(25_000), true],
+  ])("saves every 10 seconds and warns before the tab closes only when the work is too large for keepalive (%s)", async (_label, text, large) => {
+    vi.useFakeTimers();
+    vi.mocked(workApi.save).mockImplementation(async (_id, version, content) => ({
+      attemptId: "a", contentVersion: version + 1, lastSavedAt: attempt.serverTime, content,
+    }));
+    const closeTab = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const { unmount } = render(<AssignmentWorkspacePage attemptId="a" />);
+    try {
+      await act(async () => {});
+      expect(closeTab()).toBe(false);
+      const field = screen.getByRole("textbox", { name: "Đoạn văn" });
+      field.textContent = text;
+      fireEvent.input(field);
+      expect(closeTab()).toBe(large);
+      await act(() => vi.advanceTimersByTimeAsync(LARGE_AUTOSAVE_MS));
+      expect(workApi.save).toHaveBeenCalledTimes(large ? 1 : 0);
+      expect(closeTab()).toBe(false);
+    } finally {
+      unmount();
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not send a departure save by keepalive when Vietnamese text passes the byte limit", async () => {
+    vi.mocked(workApi.save).mockResolvedValue({ attemptId: "a", contentVersion: 2, lastSavedAt: attempt.serverTime, content: attempt.content });
+    render(<AssignmentWorkspacePage attemptId="a" />);
+    const field = await screen.findByRole("textbox", { name: "Đoạn văn" });
+    field.textContent = "ế".repeat(25_000);
+    fireEvent.input(field);
+
+    fireEvent(window, new Event("pagehide"));
+
+    await waitFor(() => expect(workApi.save).toHaveBeenCalledWith("a", 1, expect.anything(), false));
   });
 
   it.each([false, true])("flushes dirty content on in-app unmount (save failure: %s)", async (fails) => {

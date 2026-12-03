@@ -175,6 +175,11 @@ function MemberRow({
   // Gửi điểm riêng theo version đang sửa và báo bản mới cho màn hình cha.
   async function handleSave() {
     if (disabled) return;
+    const maxScore = Number(member.maxScore);
+    if (Number(score) < 0 || Number(score) > maxScore) {
+      setError(msg("grading.components.MemberContributionPanel.scoreOutOfRange", { max: String(maxScore) }));
+      return;
+    }
     setError("");
     setBusy(true);
     try {

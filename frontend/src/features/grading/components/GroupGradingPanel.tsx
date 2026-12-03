@@ -34,7 +34,7 @@ export function GroupGradingPanel({ mode, onModeChange, open, onClose, rubric, c
       if (!wide && event.key === "Escape") { event.stopPropagation(); onClose(); }
     }}
     className={wide ? "min-w-0 rounded-xl border border-line bg-surface p-3"
-      : "fixed inset-x-3 bottom-3 z-40 max-h-[75dvh] overflow-y-auto rounded-xl border border-line-strong bg-surface p-3 shadow-xl"}>
+      : "fixed inset-x-3 bottom-3 z-40 md:left-auto md:w-[28rem] max-h-[75dvh] overflow-y-auto rounded-xl border border-line-strong bg-surface p-3 shadow-xl"}>
     <div className="flex items-center gap-2">
       <Tabs items={[{ key: "rubric", label: msg("grading.components.GroupGradingPanel.groupRubric") }, { key: "members", label: msg("grading.components.GroupGradingPanel.members") }]}
         value={mode} onChange={onModeChange} label={msg("grading.components.GroupGradingPanel.groupGrading")} className="min-w-0 flex-1 gap-4" panelId="group-grading-content" />

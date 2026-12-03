@@ -66,6 +66,8 @@ export function QuizAiDraftPanel({ detail, onQuizChange, onConflict, disabled, o
   const [drafts, setDrafts] = useState<AiDraft[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<{ draftId: string | null } | null>(() => requestOpen ? { draftId: null } : null);
+  /** Tăng mỗi lần bấm Xem để popup nạp lại đề xuất, kể cả đề xuất vừa xem trước đó (KAN-311). */
+  const [viewKey, setViewKey] = useState(0);
   const [viewedDraftId, setViewedDraftId] = useState<string | null>(null);
   const draftDirty = useRef(false);
   const updateDirty = useCallback((dirty: boolean) => {
@@ -153,7 +155,9 @@ export function QuizAiDraftPanel({ detail, onQuizChange, onConflict, disabled, o
               <Button size="sm" className="ml-auto" disabled={disabled} aria-expanded={expanded} onClick={() => {
                 if (expanded) { close(); return; }
                 const viewDraft = () => {
-                  if (!onRequestOpen || onRequestOpen()) setOpen({ draftId: draft.id });
+                  if (onRequestOpen && !onRequestOpen()) return;
+                  setOpen({ draftId: draft.id });
+                  setViewKey((k) => k + 1);
                 };
                 if (draftDirty.current) {
                   requestConfirm(msg("quizzes.components.AiDraftTargets.discardUnsavedEditsToView"), viewDraft);
@@ -168,7 +172,8 @@ export function QuizAiDraftPanel({ detail, onQuizChange, onConflict, disabled, o
         </ul>
       )}
       {open && requestOpen !== false && (
-        <AiDraftDialog inline={inline} api={api} initialDraftId={open.draftId} onClose={close} onAccepted={complete}
+        <AiDraftDialog key={viewKey} inline={inline} api={api} initialDraftId={open.draftId} onClose={close} onAccepted={complete}
+          onDiscarded={() => setReloadKey((k) => k + 1)}
           onDirtyChange={updateDirty} onBusyChange={onBusyChange} onDraftShown={setViewedDraftId} />
       )}
       {confirmDialog}

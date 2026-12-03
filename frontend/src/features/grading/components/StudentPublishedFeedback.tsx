@@ -1,7 +1,7 @@
 "use client";
 import { useCallback } from "react";
-import { PublishedFeedback, PublishedRubricItems } from "@/features/assignmentwork/components/PublishedFeedback";
-import { formatPoints } from "@/features/assignmentwork/model/attemptResult";
+import { PublishedAdjustment, PublishedFeedback, PublishedRubricItems } from "@/features/assignmentwork/components/PublishedFeedback";
+import { calculateAdjustment, formatPoints } from "@/features/assignmentwork/model/attemptResult";
 import { gradingApi } from "../api";
 import { useResource } from "../hooks/useResource";
 import { Button, Section } from "@/shared/ui";
@@ -22,6 +22,7 @@ export function StudentPublishedFeedback({ classId, assignmentId, partTitles }: 
   if (error) return <p role="alert">{error} <Button size="sm" onClick={() => void refresh().catch(() => {})}>{msg("grading.components.StudentPublishedFeedback.retry")}</Button></p>;
   if (!grade || grade.score == null) return null;
   const items = (grade.rubricItems ?? []).map(item => ({ ...item, awarded: Number(item.awardedPoints), max: Number(item.maxPoints) }));
+  const adjustment = calculateAdjustment(grade.score, items, grade.memberOverride);
   const order = Object.keys(partTitles ?? {});
   const parts = new Map<string, { title: string; awarded: number; max: number }>();
   for (const item of items) {
@@ -49,6 +50,7 @@ export function StudentPublishedFeedback({ classId, assignmentId, partTitles }: 
             <span className="text-muted"> / {formatPoints(part.max)}</span>
           </span>
         </li>)}
+        {adjustment !== 0 && <li className="flex items-center justify-between gap-4 py-2.5 text-[13.5px]"><PublishedAdjustment value={adjustment} /></li>}
       </ul>}
     </div>
     {grade.memberOverride && <p className="text-xs text-muted">{msg("grading.components.StudentPublishedFeedback.yourIndividualScoreWasAdjusted")}</p>}

@@ -396,10 +396,8 @@
         "removeStudent": "Remove student",
         "areYouSureYouWant": "Are you sure you want to remove ",
         "fromTheClass": " from the class?",
-        "addedStudents": "Added {added} students",
+        "addedStudents": "Added {added, plural, one {# student} other {# students}}",
         "studentsAdded": "Students added",
-        "add": "Add ",
-        "students": " students",
         "findStudents": "Find students",
         "searchByNameEmailOr": "Search by name, email or student ID",
         "selectAllFilteredResults": "Select all filtered results (",
@@ -422,7 +420,7 @@
         "errors": " errors",
         "checkResults": "Check results",
         "valid2": "Valid",
-        "addStudents2": "Add {valid} students",
+        "addStudents2": "Add {valid, plural, one {# student} other {# students}}",
         "studentCode": "Student ID",
         "rowNumber": "No."
       },
@@ -936,7 +934,7 @@
         "noPermission": "No permission",
         "unknownResult": "Unknown result",
         "cancelled": "Cancelled",
-        "draftAssignment": "Draft assignment",
+        "draftAssignment": "Draft or edit assignment",
         "draftQuestion": "Draft question",
         "gradingProposal": "Grading proposal",
         "practiceFeedback": "Practice feedback",
@@ -1686,6 +1684,7 @@
         "showLess": "Show less"
       },
       "PublishedFeedback": {
+        "bonusPenaltyPoints": "Bonus/penalty points",
         "strengths": "Strengths",
         "toImprove": "To improve",
         "nextSteps": "Next steps"
@@ -2317,6 +2316,7 @@
         "estimatedAboutTokens": "Estimated about {value} tokens.",
         "couldNotEstimateTokens": "Could not estimate tokens.",
         "couldNotPerformTheAction": "Could not perform the action. Reload the list and try again.",
+        "notSentBecauseAnEarlierRequestFailed": "Not sent because an earlier AI request in this batch failed.",
         "submission": "Submission ",
         "succeeded": "Succeeded",
         "aiRequestSent": "AI request sent",
@@ -2446,6 +2446,7 @@
         "forReferenceOnlyThePlatform": "For reference only; the platform does not conclude cheating or change scores by itself."
       },
       "GradingWorkspaceHeader": {
+        "fixItemPoints": "Check each item''s points: from 0 to the item''s maximum, with at most 2 decimal places.",
         "provisionalScore": "Provisional score",
         "chooseAStudent": "Choose a student",
         "findStudents": "Find students",
@@ -2477,6 +2478,7 @@
         "groupScore": "Group score: ",
         "notGraded": "Not graded",
         "membersReceiveTheGroupScore": "Members receive the group score by default; the lecturer can adjust each one.",
+        "scoreOutOfRange": "The score must be from 0 to {max}.",
         "howToAssess": "How to assess",
         "level1IsTheHighest": "Level 1 is the highest, level 5 the lowest. Levels are not converted into points automatically.",
         "gradeTheGroupWorkAgainst": "Grade the group work against the rubric first. Compare the assigned work, the product, the recorded contributions and the presentation/oral defense to choose a level; enter an individual score from 0 to the assignment''s maximum and give specific grounds when adjusting.",
@@ -4906,6 +4908,7 @@
         "notFound": "Not found or you do not have access.",
         "invalidRequest": "The request is not valid. Check the information and try again.",
         "settingDependency": "This setting depends on another one. Set the required setting before turning this on, and turn this off before clearing the setting it needs.",
+        "questionDuplicate": "An identical question is already in the question bank.",
         "aiRequestTooLong": "The request can contain up to 10,000 characters. Shorten it before sending.",
         "aiPromptTooLarge": "The combined AI input is too long. Shorten the request or reduce the attachments.",
         "aiSourceUnavailable": "The AI source is unavailable. Check its connection or quota.",

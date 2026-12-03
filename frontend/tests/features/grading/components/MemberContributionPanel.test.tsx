@@ -33,6 +33,14 @@ it("starts unassessed and saves the selected level without changing the inherite
   expect(mocks.saveMemberGrade).toHaveBeenCalledWith("root", "student", 3, "8", "Thiếu luồng lỗi", "PARTIALLY_MEETS");
 });
 
+it.each(["20", "-1"])("names the allowed range instead of sending the out-of-range member score %s", async (score) => {
+  renderPanel();
+  fireEvent.change(screen.getByLabelText("Điểm cá nhân"), { target: { value: score } });
+  fireEvent.click(screen.getByRole("button", { name: "Lưu điểm thành viên" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Điểm phải từ 0 đến 10.");
+  expect(mocks.saveMemberGrade).not.toHaveBeenCalled();
+});
+
 it("restores the saved level and personal reason, and allows clearing the level", async () => {
   mocks.saveMemberGrade.mockResolvedValue({});
   renderPanel({ contributionLevel: "MEETS_EXPECTATIONS", memberOverride: true, adjustmentReason: "Hoàn thành API" });

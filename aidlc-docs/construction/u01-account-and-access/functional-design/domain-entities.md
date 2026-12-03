@@ -255,7 +255,7 @@ Không có luồng gán MSSV hàng loạt nên không có kiểu kết quả nà
 | Contract | Thay đổi |
 |---|---|
 | `AccountContact` | Thêm trường `studentCode`, có thể rỗng. Các trường cũ giữ nguyên |
-| `IAccountLookup.findStudents`, `findAccounts` | `query` khớp thêm MSSV |
+| `IAccountLookup.findStudents`, `findAccounts` | `query` khớp thêm MSSV; `findStudents` trả sinh viên `ACTIVE` và `PENDING` (BR-U05-20, KAN-312) |
 | `IAccountLookup.findByStudentCodes(codes)` | Hàm mới, cho U05 dùng. Chỉ trả tài khoản role `STUDENT`. Nhận các mã đã chuẩn hóa và trả `AccountContact` của những mã tìm thấy; mã không tìm thấy thì bỏ qua. Cài đặt mặc định trên interface trả danh sách rỗng |
 | `getContacts`, `getContact`, `lockContact` | Trả thêm `studentCode`, vẫn chỉ chạy một truy vấn |
 

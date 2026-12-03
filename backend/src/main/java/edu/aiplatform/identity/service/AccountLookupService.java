@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AccountLookupService implements IAccountLookup {
 
     public static final int MAX_RESULTS = 20;
+    private static final Set<AccountStatus> ENROLLABLE_STATUSES = Set.of(AccountStatus.ACTIVE, AccountStatus.PENDING);
 
     @Override
     public List<AccountContact> listActiveAdmins(UUID afterId,int limit) {
@@ -41,17 +42,18 @@ public class AccountLookupService implements IAccountLookup {
         this.accounts = accounts;
     }
 
-    /** Sinh viên đang hoạt động (U05 thêm vào lớp; chỉ Student ACTIVE được ghi danh). */
+    /** Sinh viên U05 thêm được vào lớp: đang hoạt động hoặc chờ kích hoạt (BR-U05-20); tài khoản đã vô hiệu hóa thì không. */
     @Override
     public List<AccountContact> findStudents(String query, int limit) {
-        return accounts.findForLookup(query, Set.of(Role.STUDENT), AccountStatus.ACTIVE, limit < 1 ? 20 : Math.min(limit, 200)).stream()
+        return accounts.findForLookup(query, Set.of(Role.STUDENT), ENROLLABLE_STATUSES,
+                        limit < 1 ? 20 : Math.min(limit, 200)).stream()
                 .map(AccountLookupService::buildContact).toList();
     }
 
     /** Mọi trạng thái; người gọi tự lọc theo {@code status} khi cần (ví dụ chỉ nhận ACTIVE, MSG30). */
     @Override
     public List<AccountContact> findAccounts(String query, Set<Role> roles, int limit) {
-        return accounts.findForLookup(query, roles == null ? Set.of() : roles, null, clamp(limit)).stream()
+        return accounts.findForLookup(query, roles == null ? Set.of() : roles, Set.of(), clamp(limit)).stream()
                 .map(AccountLookupService::buildContact).toList();
     }
 

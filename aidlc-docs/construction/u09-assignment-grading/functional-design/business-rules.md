@@ -53,7 +53,7 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [sto
 | Mã | Rule | Nguồn |
 |---|---|---|
 | BR-U09-20 | Chấm theo rubric snapshot đã khóa. Điểm mỗi tiêu chí từ 0 đến mức tối đa, với tối đa hai chữ số thập phân. Ô điểm tiêu chí tăng giảm theo bước 0,1. Tổng điểm phần và bài tính từ các tiêu chí. Điểm tường minh được ưu tiên, dữ liệu checkbox cũ vẫn tương thích. Công bố điểm do giảng viên xác nhận. | UC 44, BR-U07-22 |
-| BR-U09-21 | Điều chỉnh tùy chọn (cộng hoặc trừ, ví dụ trừ nộp trễ) có ghi chú thay đổi tùy chọn, không bắt buộc lý do (bỏ bắt buộc theo yêu cầu 2026-11-10, chốt lại khi chuẩn bị UAT 2026-12-02, KAN-303); điểm cuối kẹp trong 0 tới tổng điểm. Hệ thống không tự trừ điểm trễ. | FR-008 |
+| BR-U09-21 | Điều chỉnh tùy chọn (cộng hoặc trừ, ví dụ trừ nộp trễ) có ghi chú thay đổi tùy chọn, không bắt buộc lý do (bỏ bắt buộc theo yêu cầu 2026-11-10, chốt lại khi chuẩn bị UAT 2026-12-02, KAN-303); điểm cuối kẹp trong 0 tới tổng điểm. Hệ thống không tự trừ điểm trễ. Kết quả của sinh viên có dòng Điểm cộng/trừ (điểm cuối trừ tổng điểm rubric) khi khác 0; điểm thành viên chấm riêng chỉ có câu báo điều chỉnh riêng. Có mục nhập ngoài khoảng cho phép thì tổng điểm tạm tính hiện "—" và báo cần sửa (UAT 2026-12-03, SC-19). | FR-008 |
 | BR-U09-22 | Nhận xét tùy chọn, ≤ 10.000 ký tự. Lưu trước công bố tạo hoặc cập nhật DRAFT, ghi người chấm và thời điểm. Người học thấy kết quả sau công bố. Lưu sửa PUBLISHED theo BR-U09-42. | US-GRD-003 S3 |
 | BR-U09-23 | Hiển thị "x / tổng điểm", 2 chữ số thập phân, không quy đổi thang 10. | Thiết kế |
 
