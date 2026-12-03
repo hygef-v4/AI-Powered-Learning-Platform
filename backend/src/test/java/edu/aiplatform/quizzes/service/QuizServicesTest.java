@@ -93,6 +93,7 @@ class QuizServicesTest {
     private final List<DomainEvent> events = new ArrayList<>();
     private final List<UUID> retiredNotices = new ArrayList<>();
     private final List<UUID> deletingNotices = new ArrayList<>();
+    private final List<List<UUID>> versionNotices = new ArrayList<>();
     private boolean subjectActive = true;
     private InMemoryQuizStore store;
     private QuizAuthoringService authoring;
@@ -137,6 +138,11 @@ class QuizServicesTest {
             public void onDeleting(UUID quizId) {
                 deletingNotices.add(quizId);
             }
+
+            @Override
+            public void onVersionCreated(UUID sourceQuizId, UUID newQuizId) {
+                versionNotices.add(List.of(sourceQuizId, newQuizId));
+            }
         };
         when(listeners.orderedStream()).thenAnswer(call -> Stream.of(listener));
 
@@ -148,7 +154,8 @@ class QuizServicesTest {
                 clock, listeners);
         papers = new QuizPaperService(store.quizRepository, store.questionRepository, support, clock);
         publication = new QuizPublicationService(store.quizRepository, support, papers, listeners, events::add, clock);
-        copies = new QuizCopyService(store.quizRepository, store.questionRepository, classScope, support, access, clock);
+        copies = new QuizCopyService(store.quizRepository, store.questionRepository, classScope, support, access, listeners,
+                clock);
         scorer = new QuizScorer(store.quizRepository, store.questionRepository);
         query = new QuizQueryService(store.quizRepository, store.questionRepository, classes, papers);
     }
@@ -500,6 +507,8 @@ class QuizServicesTest {
         QuizDetail v2 = copies.createNewVersion(teacher, v1.quiz().id());
         assertThat(v2.quiz().versionNo()).isEqualTo(2);
         assertThat(api(() -> copies.createNewVersion(teacher, v1.quiz().id())).readCode()).isEqualTo("QUIZ_VERSION_EXISTS");
+        assertThat(versionNotices).as("báo một lần, kèm quiz nguồn để gắn vào cùng module")
+                .containsExactly(List.of(v1.quiz().id(), v2.quiz().id()));
 
         published(v2);
 

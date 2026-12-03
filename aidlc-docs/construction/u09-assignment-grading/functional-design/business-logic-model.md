@@ -59,8 +59,8 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [sto
 
 ### F4 - Chấm tay (UC 44)
 1. Giảng viên tích mục đạt của từng phần; điểm phần và điểm bài tự tính qua GradingJson item scores (partial0..max, checkbox-compatible).
-2. Tùy chọn nhập điều chỉnh (kèm lý do) và nhận xét.
-3. Lưu: `PUT /api/v1/evaluations/{id}` kèm `version`; kiểm quyền, đánh giá không `SUPERSEDED`, mục thuộc rubric, điều chỉnh có lý do, điểm cuối trong 0 tới tổng.
+2. Tùy chọn nhập điều chỉnh (ghi chú tùy chọn) và nhận xét.
+3. Lưu: `PUT /api/v1/evaluations/{id}` kèm `version`; kiểm quyền, đánh giá không `SUPERSEDED`, mục thuộc rubric, điểm cuối trong 0 tới tổng.
 4. Bản PENDING, DRAFT hoặc FINALIZED cũ lưu thành DRAFT. Bản PUBLISHED lưu theo F10. Ghi người chấm, thời điểm và audit GRADE_SAVED.
 5. Tự mở bài kế.
 

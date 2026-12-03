@@ -6,6 +6,7 @@ import edu.aiplatform.identity.contract.Actor;
 import edu.aiplatform.identity.contract.IClassScope;
 import edu.aiplatform.quizzes.service.QuizViews.QuizDetail;
 import edu.aiplatform.quizzes.service.QuizViews.QuizRow;
+import edu.aiplatform.quizzes.contract.IQuizLifecycleListener;
 import edu.aiplatform.quizzes.contract.QuizScope;
 import edu.aiplatform.quizzes.contract.QuizStatus;
 import edu.aiplatform.quizzes.repository.IQuestionRepository;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,15 +42,18 @@ public class QuizCopyService {
     private final IClassScope classScope;
     private final QuizSupport support;
     private final QuizAccess access;
+    private final ObjectProvider<IQuizLifecycleListener> listeners;
     private final Clock clock;
 
     public QuizCopyService(IQuizRepository quizzes, IQuestionRepository questions, IClassScope classScope,
-                           QuizSupport support, QuizAccess access, Clock clock) {
+                           QuizSupport support, QuizAccess access,
+                           ObjectProvider<IQuizLifecycleListener> listeners, Clock clock) {
         this.quizzes = quizzes;
         this.questions = questions;
         this.classScope = classScope;
         this.support = support;
         this.access = access;
+        this.listeners = listeners;
         this.clock = clock;
     }
 
@@ -76,6 +81,7 @@ public class QuizCopyService {
         } catch (DuplicateKeyException exists) {
             throw ApiException.createConflict("QUIZ_VERSION_EXISTS", "Quiz này đã có một version mới đang soạn");
         }
+        listeners.orderedStream().forEach(listener -> listener.onVersionCreated(id, copy.id()));
         return support.buildDetail(copy, true);
     }
 

@@ -43,7 +43,7 @@ U09 không sở hữu: bài nộp (U08, U12), bài và rubric (U07), lượt Qui
 | `submissionHash` | chuỗi | Hash của bài nộp được chấm |
 | `maxScore` | số (6,2) | Tổng điểm rubric |
 | `rubricChecks` | JSON | Theo phần: mục đạt, điểm phần |
-| `adjustment`, `adjustmentReason` | số, chuỗi | Tùy chọn; có điều chỉnh thì bắt buộc lý do |
+| `adjustment`, `adjustmentReason` | số, chuỗi | Tùy chọn; lý do không bắt buộc |
 | `score` | số (6,2) | 0 ≤ `score` ≤ `maxScore` |
 | `feedback` | chuỗi ≤ 10.000 | |
 | `contributionLevel` | enum tùy chọn | Mức đóng góp do giảng viên chọn cho bản MEMBER, độc lập với điểm |

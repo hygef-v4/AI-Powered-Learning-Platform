@@ -51,7 +51,7 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [sto
 
 | Mã | Rule | Nguồn |
 |---|---|---|
-| BR-U10-30 | Nhân bản (cùng lớp hoặc môn), version mới (từ Quiz `OPEN` hoặc `RETIRED`; mỗi Quiz nguồn tối đa một version đang `DRAFT`), copy giữa lớp (chỉ Quiz của lớp; giảng viên phải dạy cả hai lớp). | FR-028 |
+| BR-U10-30 | Nhân bản (cùng lớp hoặc môn), version mới (từ Quiz `OPEN` hoặc `RETIRED`; mỗi Quiz nguồn tối đa một version đang `DRAFT`; nút "Tạo phiên bản mới" trên Quiz Detail của Quiz đã phát hành; version mới vào cùng module với Quiz nguồn, KAN-305 ngày 2026-12-02, thay yêu cầu 2026-10-29 "không tạo phiên bản mới"), copy giữa lớp (chỉ Quiz của lớp; giảng viên phải dạy cả hai lớp). | FR-028 |
 | BR-U10-31 | Cả ba cách sao tiêu đề, hướng dẫn, cài đặt, theo dõi hoạt động và câu (Quiz không gắn tài liệu, BR-U10-11) (câu ngân hàng giữ phiên bản đã ghim, câu riêng sao thành câu riêng mới). Không sao lượt làm, kết quả, đề xuất AI. | FR-028 |
 
 ## 5. AI và MCP

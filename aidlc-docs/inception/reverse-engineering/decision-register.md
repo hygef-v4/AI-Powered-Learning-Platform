@@ -51,7 +51,7 @@ User request: “sửa toàn bộ 26 bug trên”, then “sửa doc toàn dự 
 | Delta | Previous documentation | Current implementation | Disposition |
 |---|---|---|---|
 | R01 BR-U03-07 | Unattached uploads kept, no cleanup job | Unattached uploads tracked in Redis and deleted 10 minutes after FileRef expiry; attach needs Redis | Supersedes the earlier design decision |
-| R02 D10 / BR-U10-13 | OPEN edit stays OPEN | OPEN edit stays OPEN only while no attempt exists; question edits after an attempt return 409 `QUIZ_HAS_ATTEMPTS` | Refines D10; new version required for question changes |
+| R02 D10 / BR-U10-13 | OPEN edit stays OPEN | OPEN edit stays OPEN only while no attempt exists; question edits after an attempt return 409 `QUIZ_HAS_ATTEMPTS` | Refines D10; new version required for question changes; "Create new version" button restored 2026-12-02 (KAN-305) |
 | R03 BR-U10-23 | Reopen RETIRED to OPEN when published | Rejected with 409 `QUIZ_OTHER_VERSION_OPEN` while another version of the chain is OPEN | Refines reopen |
 | R04 BR-U06-22 | Redelivery with dispatch mark goes UNKNOWN | Stays RUNNING inside `requestTimeout` + 30 s, UNKNOWN after | Avoids losing an in-flight result |
 | R05 BR-U11-12 | Enrollment checked when the attempt starts | Enrollment re-checked for get/save/submit/activity; results stay readable | BR-U11-20 unchanged |

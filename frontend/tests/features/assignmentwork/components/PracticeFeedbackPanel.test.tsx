@@ -33,6 +33,7 @@ it("thẻ Tổng quan gọn ở đầu cột bên lề: điểm cùng dòng tên
   expect(overall).toHaveAttribute("data-anchor", "");
   expect(within(overall).getByRole("heading", { name: "Tổng quan" })).toBeInTheDocument();
   expect(overall).toHaveTextContent("6.5/ 10");
+  expect(overall).toHaveTextContent("Chỉ tính các câu có rubric.");
   expect(within(overall).queryByText("Sơ đồ rõ")).toBeNull();
   fireEvent.click(within(overall).getByRole("button", { name: /Điểm mạnh/ }));
   expect(within(overall).getByRole("list", { name: "Điểm mạnh" })).toHaveTextContent("Sơ đồ rõ");
@@ -56,6 +57,14 @@ it("phần AI bỏ sót (server thêm với điểm 0, nhận xét rỗng) ghi r
   const card = await screen.findByTestId("practice-part-q2");
   expect(card).toHaveTextContent("0 / 6");
   expect(card).toHaveTextContent("AI chưa nhận xét phần này.");
+});
+
+it("không có điểm ước tính thì không ghi chú về rubric", async () => {
+  mocks.feedback.mockResolvedValue([{ ...ready, feedback: { ...ready.feedback!, score: null, maxScore: null } }]);
+  render(<Cards />);
+  expect(await screen.findByText("Tổng quan")).toBeInTheDocument();
+  expect(await screen.findByRole("button", { name: /Điểm mạnh/ })).toBeInTheDocument();
+  expect(screen.queryByText("Chỉ tính các câu có rubric.")).toBeNull();
 });
 
 it("chưa có góp ý thì có nút Nhận góp ý AI; lỗi thì xin lại được", async () => {
