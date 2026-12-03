@@ -18667,3 +18667,57 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: UAT dry run data.
 
 ---
+
+## UAT staging seed
+**Timestamp**: 2026-12-02T17:34:30Z
+**Requested by:** Hải Nam
+**User Input**: "tôi đã chạy như này rồi thì sao" (with pasted output of the all command on staging, account names redacted: set1 complete, set2 11/23 accounts activated, stopped with Ctrl+C while waiting for the OTP limit)
+**AI Response**: Nothing is broken; set1 is complete. Re-run to resume, with the same common password.
+**Context**: UAT dry run data.
+
+---
+
+## UAT staging seed
+**Timestamp**: 2026-12-02T17:36:20Z
+**Requested by:** Hải Nam
+**User Input**: "sửa file hướng dẫn theo cách mỗi người tự chạy script"
+**AI Response**: Updated UAT_DryRun_Huong-dan.md (each member runs their own set) and packed UAT_seed_script.zip.
+**Context**: UAT dry run data.
+
+---
+
+## UAT review findings: check PR
+**Timestamp**: 2026-12-02T17:38:39Z
+**Requested by:** Hải Nam
+**User Input**: "check pr"
+**AI Response**: PR 183 is open with no conflicts, no reviews and no CI run; GitHub reports an outage. Reviewed the code diff, found no problem.
+**Context**: PR 183.
+
+---
+
+## UAT review findings: reopen PR
+**Timestamp**: 2026-12-02T17:41:12Z
+**Requested by:** Hải Nam
+**User Input**: "đóng pr r mở lại xem nào"
+**AI Response**: Closed and reopened PR 183 to trigger CI.
+**Context**: PR 183.
+
+---
+
+## UAT review findings: check CI and conflicts
+**Timestamp**: 2026-12-03T01:53:59Z
+**Requested by:** Hải Nam
+**User Input**: "check ci, xem thử có conflict khi merge pr vào staging ko"
+**AI Response**: CI passed. Two documentation files conflict with PR 184 (audit.md and U07 business-rules.md); no code conflict.
+**Context**: PR 183.
+
+---
+
+## UAT review findings: resolve PR conflicts
+**Timestamp**: 2026-12-03T01:54:53Z
+**Requested by:** Hải Nam
+**User Input**: "PR #183 (https://github.com/hygef-v4/AI-Powered-Learning-Platform/pull/183) has merge conflicts with its base branch. Merge the base branch in, resolve the conflicts, and push."
+**AI Response**: Merged origin/staging, kept both sides in audit.md and BR-U07-32, re-ran tests, pushed.
+**Context**: PR 183.
+
+---
