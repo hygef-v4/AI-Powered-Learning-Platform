@@ -18419,6 +18419,67 @@ bạn thử tìm hiểu cách test ai của thầy xem"
 
 ---
 
+## Nhập đề DOCX: loại bỏ nhãn câu hỏi trùng với số mục
+**Timestamp**: 2026-12-02T18:52:41Z
+**Requested by:** max2min
+**User Input**: "Khi nhập đề từ tệp DOCX, loại bỏ nhãn câu hỏi (ví dụ "Câu 1:") ở đầu tiêu đề mục, do trình soạn thảo đã tự đánh số mục; nhãn được nhận diện bằng cách đối chiếu phần đứng trước dấu hai chấm với mẫu nhãn câu hỏi. Bổ sung kiểm thử tự động và thực hiện kiểm thử."
+**AI Response**: "Nguyên nhân: DocxImporter giữ nguyên nhãn câu hỏi trong tiêu đề mục, trong khi trình soạn thảo tự đánh số mục, dẫn đến số câu hỏi hiển thị hai lần. Biện pháp: DocxImporter loại bỏ nhãn câu hỏi đứng trước dấu hai chấm đầu tiên của tiêu đề mục có đánh số (Câu 1, Câu hỏi 2, Bài 1.a, Phần II, Question 3, Part A, Q4); tiêu đề được giữ nguyên khi phần trước dấu hai chấm không phải nhãn câu hỏi (Lưu ý:, Câu hỏi:, Tasks:) hoặc có kèm điểm (Câu 1 (2 điểm):); đoạn in đậm không có số mục vẫn được nhập là đoạn văn thường. Kết quả kiểm thử: bổ sung các ca kiểm thử trong DocxRoundTripTest; module assignments đạt 249/249."
+**Context**: Construction / U07 — Nhập đề từ tệp DOCX
+
+---
+
+## Nhập đề DOCX: mở rộng các dấu phân cách sau nhãn câu hỏi
+**Timestamp**: 2026-12-02T20:48:22Z
+**Requested by:** max2min
+**User Input**: "Mở rộng việc nhận diện nhãn câu hỏi cho các dạng như "Q1.", đồng thời hạn chế tối đa việc nhận diện nhầm. Không nhận diện dòng in đậm là mục câu hỏi, vì toàn bộ đề có thể được in đậm."
+**AI Response**: "Nguyên nhân: phiên bản trước chỉ nhận diện nhãn đứng trước dấu hai chấm, nên các tiêu đề dạng "Q1. Use case" hoặc "Câu 1 - Vẽ" vẫn giữ nhãn. Biện pháp: nhãn câu hỏi ở đầu tiêu đề mục có số được loại bỏ khi theo sau là dấu hai chấm (':' hoặc '：'), dấu '.', ')' hoặc gạch ngang kèm khoảng trắng, hoặc khi nhãn đứng một mình; điểm trong ngoặc được loại bỏ cùng nhãn nếu ngoặc chứa số (Câu 1 (2 điểm):). Tiêu đề được giữ nguyên khi không có dấu phân cách hoặc ngoặc không chứa số (Q1 Use case, Q1-2, Câu 1.5kg, Câu 1 (tiếp theo):, Bài toán:, Part of speech:). Cách nhận diện mục câu hỏi không thay đổi và không phát sinh cảnh báo mới. Kết quả kiểm thử: DocxRoundTripTest đạt 57/57; module assignments đạt 275/275."
+**Context**: Construction / U07 — Nhập đề từ tệp DOCX
+
+---
+
+## Nhập đề DOCX: xử lý ngoặc trước dấu hai chấm và nhãn không kèm đề bài
+**Timestamp**: 2026-12-02T21:16:54Z
+**Requested by:** max2min
+**User Input**: "Loại bỏ toàn bộ nội dung trong ngoặc đứng giữa nhãn câu hỏi và dấu hai chấm, bao gồm cả điểm số. Xử lý trường hợp tiêu đề mục chỉ gồm nhãn và không kèm đề bài."
+**AI Response**: "Biện pháp: khi nhãn kết thúc bằng dấu hai chấm, mọi nội dung trong ngoặc sau nhãn được loại bỏ cùng nhãn (Câu 1 (tiếp theo): Vẽ → Vẽ); với các dấu phân cách khác, ngoặc chỉ được loại bỏ khi chứa số. Với tiêu đề chỉ gồm nhãn và đề bài nằm ở đoạn kế tiếp (Câu 1:, Q1., Câu 1 -), nhãn được giữ làm tiêu đề và dấu phân cách cuối bị loại bỏ, nhằm tránh mục trống phát sinh lỗi HEADING_EMPTY chặn việc hoàn tất và phát hành bài. Kết quả kiểm thử: DocxRoundTripTest đạt 62/62; module assignments đạt 280/280."
+**Context**: Construction / U07 — Nhập đề từ tệp DOCX
+
+---
+
+## Nhập đề DOCX: loại bỏ nhãn câu hỏi theo định dạng chung của toàn đề
+**Timestamp**: 2026-12-02T21:27:03Z
+**Requested by:** max2min
+**User Input**: "Xác định định dạng nhãn câu hỏi dựa trên toàn bộ đề, do các câu hỏi trong cùng một đề có cùng định dạng, nhằm giảm việc nhận diện nhầm."
+**AI Response**: "Nguyên nhân: việc xét từng tiêu đề riêng lẻ có thể nhận diện nhầm các từ viết tắt (CLI, CI) hoặc nội dung như "Q1" mang nghĩa quý. Biện pháp: DocxImporter loại bỏ nhãn sau khi đọc toàn bộ đề, gom các mục cùng cấp và cùng từ khóa nhãn; nhãn chỉ được loại bỏ khi nhóm có từ hai mục trở lên và số thứ tự tăng dần trong cùng mục cha (được đánh lại từ đầu khi sang mục cha mới); số La Mã trong nhãn chỉ được nhận từ I đến XXXIX. Các mục đơn lẻ như "Q1: Doanh thu quý 1", "Phần CLI: ..." được giữ nguyên. Kết quả kiểm thử: DocxRoundTripTest đạt 67/67; module assignments đạt 285/285."
+**Context**: Construction / U07 — Nhập đề từ tệp DOCX
+
+---
+
+## Nhập đề DOCX: loại bỏ nhãn đối với đề chỉ có một câu hỏi
+**Timestamp**: 2026-12-02T21:30:29Z
+**Requested by:** max2min
+**User Input**: "Đối với đề chỉ có một câu hỏi, nhãn câu hỏi vẫn phải được loại bỏ."
+**AI Response**: "Biện pháp: nhóm nhãn chỉ gồm một mục được loại bỏ nhãn khi số thứ tự là 1, I hoặc a và mục đứng đầu trong mục cha; các mục đơn lẻ khác (Câu 2: ..., "2. Q1: Doanh thu quý 1") được giữ nguyên. Kết quả kiểm thử: DocxRoundTripTest đạt 68/68; module assignments đạt 286/286."
+**Context**: Construction / U07 — Nhập đề từ tệp DOCX
+
+---
+
+## Nhập đề DOCX: nhận diện nhãn câu hỏi là dấu mục; cho phép mục không có tiêu đề
+**Timestamp**: 2026-12-02T21:47:28Z
+**Requested by:** max2min
+**User Input**: "Nhận diện nhãn câu hỏi là dấu mục kể cả khi đầu dòng không có số viết tay; từ khóa của nhãn là tùy chọn, bao gồm cả các dạng "1.", "2.". Gỡ bỏ cơ chế xét định dạng chung của toàn đề do quá phức tạp. Cho phép nhập các mục không còn tiêu đề sau khi loại bỏ nhãn, vì mục đã được trình soạn thảo đánh số."
+**AI Response**: "Biện pháp: (1) DocxImporter nhận diện dòng có kiểu Heading hoặc in đậm toàn dòng (tối đa 200 ký tự) bắt đầu bằng nhãn có từ khóa (Câu 1:, Q1., Phần II -) là mục, tương tự dòng bắt đầu bằng 1., I., a); kiểu mục bao gồm từ khóa nên "Phần" và "Câu" thuộc hai cấp khác nhau, số con (Bài 1.a) sâu thêm một cấp; số La Mã trong nhãn chỉ được nhận từ I đến XXXIX; sau số viết tay, nhãn vẫn bị loại bỏ (1. Câu 1: Vẽ → Vẽ); nhãn không kèm đề bài cho tiêu đề trống. (2) Gỡ bỏ cơ chế xét định dạng chung của toàn đề. (3) AssignmentAuthoringService không còn coi HEADING_EMPTY là lỗi chặn hoàn tất và phát hành bài; quy tắc được bổ sung vào BR-U07-32. Kết quả kiểm thử: DocxRoundTripTest đạt 69/69; AssignmentAuthoringServiceTest đạt 24/24; module assignments đạt 288/288."
+**Context**: Construction / U07 — Nhập đề từ tệp DOCX; quy tắc duyệt bài
+
+---
+
+## Nhập đề DOCX: nhận diện đoạn văn chỉ in đậm phần nhãn là mục
+**Timestamp**: 2026-12-02T21:53:01Z
+**Requested by:** max2min
+**User Input**: "Nhận diện đoạn văn có phần nhãn câu hỏi in đậm, theo sau là đề bài không in đậm, là một mục câu hỏi."
+**AI Response**: "Nguyên nhân: DocxImporter chỉ xét các đoạn được in đậm toàn bộ, nên đoạn có dạng nhãn in đậm kèm đề bài chữ thường bị nhập thành đoạn văn thường và không tạo mục tương ứng. Biện pháp: đoạn văn thường có phần số của nhãn nằm trong phần in đậm ở đầu đoạn (Câu 1:, Question 1, 1., a)) được tách thành một mục; phần chữ in đậm còn lại sau nhãn trở thành tiêu đề mục; phần chữ thường sau nhãn (đã loại bỏ điểm trong ngoặc và dấu phân cách) trở thành đoạn đề bài và giữ nguyên định dạng. Quy tắc không áp dụng khi số của nhãn không in đậm, khi toàn đoạn được in đậm (không còn đề bài chữ thường) hoặc khi đoạn có chứa hình ảnh. Kết quả kiểm thử: DocxRoundTripTest đạt 71/71; module assignments đạt 290/290."
+**Context**: Construction / U07 — Nhập đề từ tệp DOCX
+
 ## UAT: phạm vi, tiêu chí và danh sách case cho GVHD
 **Timestamp**: 2026-12-02T13:17:47Z
 **Requested by:** Hải Nam
