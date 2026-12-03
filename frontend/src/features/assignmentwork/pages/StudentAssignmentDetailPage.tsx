@@ -168,6 +168,9 @@ export function StudentAssignmentDetailPage({ assignmentId }: { assignmentId: st
                   ? msg("assignmentwork.pages.StudentAssignmentDetailPage.editAndResubmit")
                   : msg("assignmentwork.pages.StudentAssignmentDetailPage.startWorking")}
             </Button>
+          ) : !submissionClosed && detail.startBlockedReason === "SUBMISSION_CLOSED" ? (
+            // Hết nhận bài thì nói rõ, thay cho thẻ Làm bài trống (KAN-307).
+            <p className="text-[13px] text-muted">{msg("assignmentwork.pages.StudentAssignmentDetailPage.submissionClosed")}</p>
           ) : null}
           {/* Bài cá nhân, nhóm: lịch sử chỉ có khi đã nộp và qua hạn nộp đúng giờ (yêu cầu 2026-11-10). */}
           {canOpenHistory(detail, submitted || !!attempts?.some((a) => a.status === "SUBMITTED")) && (

@@ -43,6 +43,20 @@ describe("student published result entry", () => {
     expect(mocks.push).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["SUBMISSION_CLOSED", true],
+    ["ATTEMPTS_EXHAUSTED", false],
+  ])("says the assignment no longer accepts submissions when starting is blocked by %s: %s", async (startBlockedReason, shown) => {
+    vi.spyOn(workApi, "detail").mockResolvedValue({
+      ...detail, latestAttempt: null, inProgressAttemptId: null, canStart: false, startBlockedReason,
+    });
+    vi.spyOn(workApi, "history").mockResolvedValue([]);
+    render(<StudentAssignmentDetailPage assignmentId="assignment" />);
+    await screen.findByTestId("assignment-info");
+    expect(screen.queryByText("Bài tập đã hết thời gian nhận bài.") !== null).toBe(shown);
+    expect(screen.queryByTestId("start-attempt")).not.toBeInTheDocument();
+  });
+
   it("resumes a subject assignment draft through start before opening the editor", async () => {
     vi.spyOn(workApi, "detail").mockResolvedValue({ ...detail, scope: "SUBJECT" });
     vi.spyOn(workApi, "history").mockResolvedValue([draft]);
@@ -78,6 +92,19 @@ describe("student published result entry", () => {
     }
   });
 
+  it("shows the lecturer's penalty in the result so the parts add up to the total", async () => {
+    vi.spyOn(workApi, "detail").mockResolvedValue(detail);
+    vi.spyOn(workApi, "history").mockResolvedValue([submitted]);
+    vi.spyOn(workApi, "attempt").mockResolvedValue({ parts: [] } as unknown as Attempt);
+    const item = (partId: string, awarded: number) => ({ rubricId: partId, partId, criterionTitle: partId, itemText: "", awarded, max: 5, evidence: null, reason: null, suggestion: null });
+    const load = vi.fn().mockResolvedValue({ score: 3, maxScore: 10, items: [item("Q1", 3), item("Q2", 1)] });
+    vi.spyOn(attemptResultSources, "entries").mockReturnValue([{ key: "test", load }]);
+
+    render(<StudentAssignmentDetailPage assignmentId="assignment" />);
+
+    expect((await screen.findByText("Điểm cộng/trừ")).closest("li")).toHaveTextContent("-1");
+  });
+
   it("shows the practice result card like a graded result, from the newest scored attempt", async () => {
     const first = { attemptId: "p1", attemptNo: 1, status: "SUBMITTED", graded: false, practiceScore: { score: 6, maxScore: 10 } } as AttemptSummary;
     const second = { attemptId: "p2", attemptNo: 2, status: "SUBMITTED", graded: false, practiceScore: null } as AttemptSummary;
@@ -103,6 +130,7 @@ describe("student published result entry", () => {
     expect(scores).toHaveTextContent("/ 10");
     expect(await screen.findByText("Sequence Diagram")).toBeInTheDocument();
     expect(scores).toHaveTextContent("4 / 7");
+    expect(screen.queryByText("Điểm cộng/trừ")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Xem chi tiết chấm điểm" })).toHaveAttribute(
       "href", "/my-assignments/assignment/history?classId=c1&from=all&attempt=p1",
     );

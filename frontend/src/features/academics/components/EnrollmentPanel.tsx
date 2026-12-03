@@ -22,7 +22,7 @@ const NO_GROUP = "__none";
 export function EnrollmentResultTable({ rows }: { rows: EnrollmentRowResult[] }) {
   return <TableFrame filledHead className="[&_table]:table-fixed">
     <caption className="sr-only">{msg("academics.components.EnrollmentPanel.perRowResults")}</caption>
-    <colgroup><col className="w-[72px]" /><col /><col className="w-[200px]" /></colgroup><thead><tr><Th className="w-16">{msg("academics.components.EnrollmentPanel.row")}</Th><Th>{msg("academics.components.EnrollmentPanel.emailOrStudentId")}</Th><Th>{msg("academics.components.EnrollmentPanel.result")}</Th></tr></thead>
+    <colgroup><col className="w-[72px]" /><col /><col className="w-[300px]" /></colgroup><thead><tr><Th className="w-16">{msg("academics.components.EnrollmentPanel.row")}</Th><Th>{msg("academics.components.EnrollmentPanel.emailOrStudentId")}</Th><Th>{msg("academics.components.EnrollmentPanel.result")}</Th></tr></thead>
     <tbody>{rows.map((row) => <tr key={row.line}>
       <Td className="text-muted">{row.line}</Td>
       <Td>{row.email}</Td>
@@ -186,7 +186,7 @@ function AddStudentDialog({ candidates, students, loadCandidates, onEnroll, onBa
     } catch (cause) { setError(formatOperationError(cause)); } finally { setBusy(false); }
   }
   return <Dialog open title={msg("academics.components.EnrollmentPanel.addStudents")} size="lg" onClose={onClose} dismissible={!busy}
-    footer={<Button variant="primary" disabled={busy || !selected.length || selected.length > 200} onClick={() => void addStudent()} data-testid="enrollment-add-submit">{msg("academics.components.EnrollmentPanel.add")}{selected.length} {msg("academics.components.EnrollmentPanel.students")}</Button>}>
+    footer={<Button variant="primary" disabled={busy || !selected.length || selected.length > 200} onClick={() => void addStudent()} data-testid="enrollment-add-submit">{msg("academics.components.EnrollmentPanel.addStudents2", { valid: String(selected.length) })}</Button>}>
     <TextInput type="search" icon="search" aria-label={msg("academics.components.EnrollmentPanel.findStudents")} placeholder={msg("academics.components.EnrollmentPanel.searchByNameEmailOr")} value={query} disabled={busy} onChange={event => setQuery(event.target.value)} />
     <label className="flex items-center gap-3 text-sm">
       <input type="checkbox" className="size-4 accent-primary" checked={allSelected} disabled={busy || options.loading || !rows.length}
@@ -289,7 +289,7 @@ function BatchEnrollPanel({ onBatch, onClose }: { onBatch: (text: string) => Pro
         {preview.length > valid && <Pill tone="danger">{preview.length - valid} {msg("academics.components.EnrollmentPanel.errors")}</Pill>}
       </div>
       <TableFrame filledHead className="[&_table]:table-fixed">
-        <colgroup><col className="w-[72px]" /><col /><col className="w-[220px]" /></colgroup><thead><tr><Th className="w-16">{msg("academics.components.EnrollmentPanel.row")}</Th><Th>{msg("academics.components.EnrollmentPanel.emailOrStudentId")}</Th><Th>{msg("academics.components.EnrollmentPanel.checkResults")}</Th></tr></thead>
+        <colgroup><col className="w-[72px]" /><col /><col className="w-[300px]" /></colgroup><thead><tr><Th className="w-16">{msg("academics.components.EnrollmentPanel.row")}</Th><Th>{msg("academics.components.EnrollmentPanel.emailOrStudentId")}</Th><Th>{msg("academics.components.EnrollmentPanel.checkResults")}</Th></tr></thead>
         <tbody>{shown.map((row) => <tr key={row.line}>
           <Td className="text-muted">{row.line}</Td>
           <Td>{row.email}</Td>

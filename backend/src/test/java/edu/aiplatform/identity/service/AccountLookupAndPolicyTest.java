@@ -31,22 +31,23 @@ class AccountLookupAndPolicyTest {
     private final AccountLookupService lookup = new AccountLookupService(accounts);
 
     @Test
-    void studentsAreActiveOnlyAndBoundedForBulkSelection() {
-        Account student = IdentityTestData.account(Role.STUDENT, AccountStatus.ACTIVE, "hash");
-        when(accounts.findForLookup("tai", Set.of(Role.STUDENT), AccountStatus.ACTIVE, 200)).thenReturn(List.of(student));
+    void studentsIncludeThoseAwaitingActivationAndAreBoundedForBulkSelection() {
+        Account student = IdentityTestData.account(Role.STUDENT, AccountStatus.PENDING, null);
+        when(accounts.findForLookup("tai", Set.of(Role.STUDENT), Set.of(AccountStatus.ACTIVE, AccountStatus.PENDING), 200))
+                .thenReturn(List.of(student));
 
         List<AccountContact> found = lookup.findStudents("tai", 1000);
 
         assertThat(found).singleElement().satisfies(c -> {
             assertThat(c.email()).isEqualTo("taivm@fpt.edu.vn");
-            assertThat(c.status()).isEqualTo(AccountStatus.ACTIVE);
+            assertThat(c.status()).isEqualTo(AccountStatus.PENDING);
         });
     }
 
     @Test
     void emptyRolesFindNothing() {
         lookup.findAccounts("a", null, 5);
-        verify(accounts).findForLookup(eq("a"), eq(Set.of()), eq(null), anyInt());
+        verify(accounts).findForLookup(eq("a"), eq(Set.of()), eq(Set.of()), anyInt());
     }
 
     @Test

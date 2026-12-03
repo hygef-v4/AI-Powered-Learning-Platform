@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { useRouter } from "next/navigation";
 import { uploadFile } from "@/features/files/api";
 import { ApiError } from "@/shared/api/client";
+import { fitsKeepalive } from "@/shared/api/keepalive";
 import { useActivityTracker, type ActivityEventInput } from "@/shared/activity/useActivityTracker";
 import {
   DocumentEditor,
@@ -26,8 +27,11 @@ import { msg } from "@/i18n/msg";
 
 /** Tự lưu mỗi 5 phút khi có thay đổi (yêu cầu 2026-11-05), và khi rời trang, trước khi nộp. */
 export const AUTOSAVE_MS = 5 * 60_000;
-/** Trình duyệt giới hạn body của yêu cầu {@code keepalive} khoảng 64 KB; bài lớn hơn thì lưu bằng yêu cầu thường. */
-const KEEPALIVE_MAX = 60_000;
+/**
+ * Bài quá lớn cho {@code keepalive} (thường là bài có sơ đồ) không gửi kịp lúc đóng tab, nên không chờ 5 phút: cứ 10 giây
+ * lưu một lần khi có thay đổi (KAN-306).
+ */
+export const LARGE_AUTOSAVE_MS = 10_000;
 /** Departure saves still running after unmount; reopening the same attempt waits so it loads their version. */
 const departures = new Map<string, Promise<boolean>>();
 
@@ -175,8 +179,8 @@ export function AssignmentWorkspacePage({ attemptId }: { attemptId: string }) {
       const startEdits = edits.current;
       const body = latest.current.content;
       try {
-        const small = keepalive && JSON.stringify(body).length < KEEPALIVE_MAX;
-        const saved = await workApi.save(attemptId, version.current, body, small);
+        const canKeepAlive = keepalive && fitsKeepalive({ contentVersion: version.current, content: body });
+        const saved = await workApi.save(attemptId, version.current, body, canKeepAlive);
         version.current = saved.contentVersion;
         setSavedAt(saved.lastSavedAt);
         emptySubmission.current = saved.submitIssues?.some((issue) => issue.code === "SUBMISSION_EMPTY") ?? false;
@@ -237,6 +241,26 @@ export function AssignmentWorkspacePage({ attemptId }: { attemptId: string }) {
     }, AUTOSAVE_MS);
     return () => clearTimeout(timer);
   }, [dirty, autosaveCycle, save]);
+
+  // Bài quá lớn cho keepalive: lưu thường xuyên hơn, và còn thay đổi chưa lưu thì trình duyệt hỏi lại trước khi đóng tab.
+  useEffect(() => {
+    if (!dirty) return;
+    const isTooLargeToLeave = () => latest.current.dirty && halt.current !== "closed"
+      && !fitsKeepalive({ contentVersion: version.current, content: latest.current.content });
+    const timer = setInterval(() => {
+      if (!halt.current && !inflight.current && isTooLargeToLeave()) void save();
+    }, LARGE_AUTOSAVE_MS);
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!isTooLargeToLeave()) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [dirty, save]);
 
   useEffect(() => {
     const leave = () => {

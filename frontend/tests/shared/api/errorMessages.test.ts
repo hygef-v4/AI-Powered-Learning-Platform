@@ -71,6 +71,14 @@ describe("fetchApi error text", () => {
   });
 });
 
+describe("duplicate question (KAN-310)", () => {
+  it("names the duplicate instead of asking the user to reload the page", async () => {
+    const { describeApiProblem } = await loadFor("en");
+    expect(describeApiProblem({ status: 409, code: "QUESTION_DUPLICATE", detail: "Trùng câu" }))
+      .toBe("An identical question is already in the question bank.");
+  });
+});
+
 describe("describeAiFailure (KAN-232)", () => {
   it("translates known AI failure reasons in the English UI", async () => {
     const { describeAiFailure, describeApiProblem } = await loadFor("en");

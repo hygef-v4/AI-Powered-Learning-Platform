@@ -6,11 +6,11 @@ import { DocumentEditor, ToolbarButton, buildOutline, publishOutline, type Docum
 import { Alert, Card, Menu, MenuItem, ScoreMeter, TotalScoreCard, showErrorToast } from "@/shared/ui";
 import { PageLoadError, PageLoading } from "@/shared/ui/PageStatus";
 import { attemptImageUrl, downloadAttemptDocx, workApi } from "../api";
-import { formatPoints, groupResultByPart, useAttemptResult, type ResultPart } from "../model/attemptResult";
+import { calculateAdjustment, formatPoints, groupResultByPart, useAttemptResult, type ResultPart } from "../model/attemptResult";
 import { describeError, formatDateTime, canOpenHistory, listHistoryVersions } from "../model/format";
 import { practiceFeedbackCards, usePracticeFeedback } from "../components/PracticeFeedbackPanel";
 import { studentGradeDistributions, type AttemptResult } from "../slots";
-import { PublishedFeedback, PublishedRubricItems } from "../components/PublishedFeedback";
+import { PublishedAdjustment, PublishedFeedback, PublishedRubricItems } from "../components/PublishedFeedback";
 import type { Attempt, AttemptSummary, StudentDetail } from "../model/types";
 import { NOOP } from "@/shared/noop";
 import { WorkspaceTopBar } from "@/shared/layout/WorkspaceTopBar";
@@ -196,8 +196,10 @@ function scoreCards(result: AttemptResult, attempt: Attempt): DocumentComment[] 
 }
 
 function TotalCard({ result }: { result: AttemptResult }) {
+  const adjustment = calculateAdjustment(result.score, result.items, result.memberOverride);
   return (
     <TotalScoreCard score={result.score} maxScore={result.maxScore} format={formatPoints}>
+      {adjustment !== 0 && <p className="mt-2 flex items-center justify-between gap-3 text-[13px]"><PublishedAdjustment value={adjustment} /></p>}
       <div className="mt-3"><PublishedFeedback feedback={result.feedback} summary={result.summary} /></div>
       {result.memberOverride && <p className="mt-2 text-xs text-muted">{msg("assignmentwork.pages.SubmissionHistoryPage.yourIndividualScoreWasAdjusted")}</p>}
     </TotalScoreCard>

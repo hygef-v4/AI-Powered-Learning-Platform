@@ -132,8 +132,10 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
       });
     } catch (e) {
       const problem = e instanceof ApiError ? (e.problem as { code?: string; warnings?: string[]; errors?: string[] }) : null;
-      if (problem?.code === "GROUP_CONFIRMATION_REQUIRED") setGroupWarnings(problem.warnings ?? []);
-      if (problem?.code === "GROUP_NOT_READY") {
+      if (problem?.code === "GROUP_CONFIRMATION_REQUIRED") {
+        // Chỉ cần xác nhận, không phải lỗi: khung cảnh báo bên dưới đã nói rõ.
+        setGroupWarnings(problem.warnings ?? []);
+      } else if (problem?.code === "GROUP_NOT_READY") {
         const messages = (problem.errors ?? []).map((code) => msg(
           `assignments.components.ScheduleForm.${GROUP_ERROR_KEYS[code] ?? "groupsNotReady"}`,
         ));
@@ -154,6 +156,8 @@ export function ScheduleForm({ assignment, mode, onSubmit }: Props) {
           <input type="checkbox" checked={scheduled} onChange={(e) => {
             setScheduled(e.target.checked);
             setOpeningDateValid(true);
+            // Báo lỗi cũ (ví dụ thiếu ngày mở) không còn đúng với lựa chọn mới.
+            setError(null);
           }} data-testid="schedule-later" />{msg("assignments.components.ScheduleForm.scheduleOpening")}</label>
       )}
       {/* Ngày mở tùy chọn: chỉ hiện khi tích "Hẹn giờ mở"; bài đang mở thì không còn gì để chọn nên ẩn hẳn. */}

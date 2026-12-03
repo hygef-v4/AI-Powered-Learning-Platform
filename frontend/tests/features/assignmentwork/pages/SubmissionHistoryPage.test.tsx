@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "@/shared/ui";
 import { workApi } from "@/features/assignmentwork/api";
-import { groupResultByPart } from "@/features/assignmentwork/model/attemptResult";
+import { calculateAdjustment, formatAdjustment, groupResultByPart } from "@/features/assignmentwork/model/attemptResult";
 import { SubmissionHistoryPage } from "@/features/assignmentwork/pages/SubmissionHistoryPage";
 import { useAssignmentOutline } from "@/shared/document/outline";
 import type { Attempt, AttemptSummary, Feedback, StudentDetail } from "@/features/assignmentwork/model/types";
@@ -243,6 +243,38 @@ describe("SubmissionHistoryPage (yêu cầu 2026-11-10)", () => {
     render(<SubmissionHistoryPage assignmentId="x" />);
     expect(await screen.findByText("Bạn chưa nộp bài nào.")).toBeInTheDocument();
   });
+});
+
+describe("calculateAdjustment", () => {
+  it("là phần chênh giữa điểm cuối và tổng điểm rubric", () => {
+    expect(calculateAdjustment(3, [{ awarded: 3 }, { awarded: 1 }])).toBe(-1);
+    expect(calculateAdjustment("0.30", [{ awarded: 0.1 }, { awarded: 0.2 }])).toBe(0);
+    expect(calculateAdjustment(10, [{ awarded: 9.5 }])).toBe(0.5);
+  });
+
+  it("không có mục rubric, chưa có điểm hoặc chấm riêng thành viên thì không có điểm cộng/trừ", () => {
+    expect(calculateAdjustment(3, [])).toBe(0);
+    expect(calculateAdjustment(null, [{ awarded: 1 }])).toBe(0);
+    expect(calculateAdjustment(3, [{ awarded: 4 }], true)).toBe(0);
+  });
+
+  it("luôn kèm dấu", () => {
+    expect([formatAdjustment(0.5), formatAdjustment(-1)]).toEqual(["+0.5", "-1"]);
+  });
+});
+
+it("shows the lecturer's penalty on the total card so the parts add up to the total", async () => {
+  vi.spyOn(workApi, "detail").mockResolvedValue({ ...pastDeadline, serverTime: "2026-11-10T00:01:00Z" });
+  vi.spyOn(workApi, "history").mockResolvedValue([summary({ graded: true })]);
+  vi.spyOn(workApi, "attempt").mockResolvedValue(attempt("a1"));
+  vi.spyOn(attemptResultSources, "entries").mockReturnValue([{ key: "test", load: async () => ({
+    score: 3, maxScore: 10, publishedAt: "2026-11-10T00:00:00Z", updated: false, memberOverride: false,
+    feedback: null, summary: null,
+    items: [{ rubricId: "r", partId: "q1", criterionTitle: "Q1", itemText: "Mục", awarded: 4, max: 10, evidence: null, reason: null, suggestion: null }],
+  }) }]);
+  render(<SubmissionHistoryPage assignmentId="x" />);
+  expect((await screen.findByText("Điểm cộng/trừ")).parentElement).toHaveTextContent("-1");
+  vi.restoreAllMocks();
 });
 
 describe("groupResultByPart", () => {
