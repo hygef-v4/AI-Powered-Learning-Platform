@@ -19097,3 +19097,12 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction – Code Generation (bug fixes after UAT dry run)
 
 ---
+
+## UAT dry run – pull request base branch
+**Timestamp**: 2026-12-03T11:33:41Z
+**Requested by:** Hải Nam
+**User Input**: "staging (Recommended)"
+**AI Response**: "Opened the pull request into staging."
+**Context**: Construction – Code Generation (bug fixes after UAT dry run); answer to the base branch question
+
+---
