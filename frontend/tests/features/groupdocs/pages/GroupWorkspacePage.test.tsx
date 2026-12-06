@@ -147,7 +147,7 @@ describe("GroupWorkspacePage", () => {
     expect(within(item("Mục s2")).getByText("Bạn")).toBeInTheDocument();
     expect(within(item("Mục s3")).getByText("Chưa ai nhận")).toBeInTheDocument();
     // Thẻ ghi số câu như thẻ rubric.
-    expect(within(item("Mục s1")).getByText("I.1. Mục s1")).toBeInTheDocument();
+    expect(within(item("Mục s1")).getByText("1. Mục s1")).toBeInTheDocument();
     expect(within(node("Mục s1")).getByText("Xong")).toBeInTheDocument();
     expect(within(node("Mục s3")).getByText("Chưa làm")).toBeInTheDocument();
     expect(within(node("Mục s3")).getByRole("button", { name: "Lịch sử" })).toBeInTheDocument();

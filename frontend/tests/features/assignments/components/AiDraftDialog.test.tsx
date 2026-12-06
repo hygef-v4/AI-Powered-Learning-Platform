@@ -332,7 +332,7 @@ describe("AiDraftDialog", () => {
     await confirmAiSource();
     await waitFor(() => expect(requestAiDraft).toHaveBeenCalledWith("with-template", expect.objectContaining({
       options: { profile: "AUTO", language: "EN", questionCount: undefined, targetPoints: 10 },
-      formatText: ["I. Phân tích", "I.1. Use case", "II. Thiết kế"].join("\n"),
+      formatText: ["I. Phân tích", "1. Use case", "II. Thiết kế"].join("\n"),
       templateAssignmentId: undefined,
     })));
   });
