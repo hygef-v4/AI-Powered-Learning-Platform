@@ -74,13 +74,14 @@ final class DocxImporter {
             "source code pro", "roboto mono", "jetbrains mono", "fira code");
     /**
      * Dấu đánh số đầu mục viết tay (yêu cầu 2026-11-05): "1.1", "1.1.2" (có hoặc không dấu chấm cuối), "I.", "1.", "1)",
-     * "a.", "A)"; và số câu hỏi của trình soạn "I.1.", "I.1.a.", "I.1.a.aa." (yêu cầu 2026-11-10). Sau dấu là khoảng trắng
+     * "a.", "A)", "aa." (tầng 4 trình soạn xuất ra, yêu cầu 2026-12-06); và số ghép kiểu cũ "I.1.", "I.1.a.", "I.1.a.aa."
+     * (yêu cầu 2026-11-10). Sau dấu là khoảng trắng
      * hoặc hết dòng, để không nhầm "1.5kg".
      */
     private static final String MARKER_NUMBER =
             "(?:(?<multi>\\d{1,2}(?:\\.\\d{1,2})+)\\.?|(?<compound>[IVXLC]{1,6}\\.\\d{1,3}(?:\\.[a-z]{1,3}(?:\\.[a-z]{2,6})?)?)\\.?"
                     + "|(?<roman>[IVXLC]{1,6})[.)]|(?<lroman>[ivx]{2,6})[.)]"
-                    + "|(?<dec>\\d{1,2})[.)]|(?<letter>[A-Za-z])[.)])";
+                    + "|(?<dec>\\d{1,2})[.)]|(?<letter>[A-Za-z])[.)]|(?<pair>(?<pairChar>[a-z])\\k<pairChar>)[.)])";
     static final Pattern MARKER = Pattern.compile("^\\s*" + MARKER_NUMBER + "(?:\\s+(?<rest>\\S.*))?$");
     /** Dấu đánh số viết tay ở đầu một đoạn dài hơn (đoạn chỉ in đậm phần số). */
     private static final Pattern MARKER_START = Pattern.compile("^\\s*" + MARKER_NUMBER + "(?=\\s|$)");
@@ -104,8 +105,12 @@ final class DocxImporter {
                     + "(?:\\s*[(\\[][^()\\[\\]:：]{0,60}[)\\]]\\s*[.)]?\\s*[:：]\\s*"
                     + "|(?:\\s*[(\\[]\\s*\\d+(?:[.,]\\d+)?\\s*(?:điểm|đ|points?|pts?|marks?)?\\s*[)\\]])?"
                     + "(?:\\s*[.)]?\\s*[:：]\\s*|\\s*[.)]\\s+|\\s*[-–—]\\s+|\\s*[.):：\\-–—]?\\s*$))");
-    /** Một số con trong nhãn câu hỏi (".a" của "Bài 1.a"). */
-    private static final Pattern SUB_NUMBER = Pattern.compile("[.)]\\s*(?:\\d{1,3}|[a-z])", Pattern.CASE_INSENSITIVE);
+    /**
+     * Số hoặc dấu kiểu danh sách gõ tay ở đầu dòng ("1.", "a)", "(2)", "•", "-"), chỉ bỏ qua khi ngay sau là một pattern
+     * mục: nhãn có từ khóa ("1. Q1 (0.5 point):") hoặc số nhiều cấp ("1. 2.1.") (yêu cầu 2026-12-06).
+     */
+    private static final Pattern LIST_PREFIX = Pattern.compile(
+            "^\\s*(?:(?:\\d{1,2}|[IVXLC]{1,6}|[ivx]{1,6}|[A-Za-z])[.)]|\\(\\d{1,2}\\)|[•●○◦▪■·*\\-–—➢➤❖✓✔])\\s+");
     static final int MAX_LEVEL = edu.aiplatform.assignments.model.SectionNumbering.MAX_DEPTH;
     private static final int MAX_MARKED_CHARS = 200;
     private static final String W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -186,8 +191,8 @@ final class DocxImporter {
         private final Map<String, Integer> unsupported = new LinkedHashMap<>();
         private ObjectNode list;
         private BigInteger listId;
-        /** Thứ bậc của từng kiểu đánh số theo lần đầu gặp: kiểu gặp trước là mục cha (I. rồi 1. rồi a.). */
-        private final Map<String, Integer> kindRank = new LinkedHashMap<>();
+        /** Các mục đang mở từ ngoài vào trong, để xếp cấp mục mới theo số của nhãn (yêu cầu 2026-12-06). */
+        private final List<OpenSection> open = new ArrayList<>();
         private int skippedImages;
         private boolean truncated;
 
@@ -248,12 +253,13 @@ final class DocxImporter {
             countUnsupported(p.getCTP().getDomNode());
             String heading = resolveHeadingStyle(p);
             String text = p.getText() == null ? "" : p.getText().replaceAll("\\s+", " ").strip();
-            // Mục có đánh số (I., 1., 1.1, a. viết tay, nhãn "Câu 1:" hoặc đánh số tự động của Word) thành mục của cây;
-            // bỏ số gốc và nhãn vì trình soạn tự đánh 1., 1.1. (yêu cầu 2026-11-05, 2026-12-03).
+            // Mục có đánh số (I., 1., 2.1. viết tay, nhãn "Câu 1:"; số đầu dòng kiểu danh sách trước pattern được bỏ qua)
+            // thành mục của cây;
+            // bỏ số gốc và nhãn vì trình soạn tự đánh 1., 1.1. (yêu cầu 2026-11-05, 2026-12-03, 2026-12-06).
             Marker marker = detectMarker(p, heading != null, text);
             if (marker != null) {
                 endList();
-                int level = resolveMarkerLevel(marker);
+                int level = placeSection(marker);
                 {
                     // Mục chưa đặt tên ("2." đứng riêng) vẫn là một mục.
                     ObjectNode content = JsonNodeFactory.instance.objectNode();
@@ -278,8 +284,11 @@ final class DocxImporter {
                 return;
             }
             if (p.getNumID() != null) {
-                listItem(p);
-                readPictures(p);
+                alignOf(p);
+                if (findLabel(text) == null || !readBoldLabel(p)) {
+                    listItem(p);
+                    readPictures(p);
+                }
                 return;
             }
             endList();
@@ -309,32 +318,50 @@ final class DocxImporter {
         }
 
         /**
-         * Dấu đánh số của đoạn nếu đoạn là đầu mục: đoạn kiểu tiêu đề có số; hoặc đoạn thường ngắn, in đậm cả đoạn, có số
-         * (đề thi hay viết "I. PHẦN 1" in đậm mà không dùng kiểu tiêu đề).
+         * Dấu mục của một dòng, chỉ theo pattern ở đầu dòng (yêu cầu 2026-12-06: nhiều người không dùng kiểu tiêu đề):
+         * <ul>
+         * <li>Nhãn có từ khóa ("Câu 1:", "Question 2 (3 points) –", "Q 3:") là mục kể cả không in đậm, không có kiểu
+         * tiêu đề. Dòng có chữ in đậm xen kẽ để {@link #readBoldLabel} tách tên mục và đề bài.</li>
+         * <li>Số nhiều cấp ("2.1.") là mục con khi mục cha có số đó đang mở ("2.1." dưới "Q2"), kể cả chữ thường.</li>
+         * <li>Số một cấp ("1.", "I.", "a)") phải in đậm cả dòng hoặc nằm trong đoạn kiểu tiêu đề, để các ý liệt kê viết
+         * thường trong đề không thành mục. Kiểu tiêu đề chỉ là dấu nhấn như in đậm; cấp của mục vẫn theo số.</li>
+         * </ul>
          */
         private Marker detectMarker(XWPFParagraph p, boolean heading, String text) {
-            boolean candidate = heading || (isAllBold(p) && text.length() <= MAX_MARKED_CHARS);
-            if (!candidate || text.isEmpty()) {
+            if (text.isEmpty()) {
                 return null;
             }
-            if (p.getNumID() != null) {
-                String kind = classifyFormat(p.getNumFmt());
-                if (kind == null) {
-                    return null;
-                }
-                int ilvl = p.getNumIlvl() == null ? 0 : p.getNumIlvl().intValue();
-                String levelText = p.getNumLevelText();
-                int extra = levelText != null && levelText.chars().filter(c -> c == '%').count() > 1 ? ilvl : 0;
-                return new Marker(kind, extra, stripQuestionLabel(text));
+            // Đánh số tự động của Word không còn là dấu mục (yêu cầu 2026-12-06): số đó không nằm trong chữ, nên chỉ
+            // xét chữ phía sau ("1. Q1 (0.5 point):" tự động là mục theo "Q1"); không có pattern thì là danh sách.
+            boolean emphasized = heading || (isAllBold(p) && text.length() <= MAX_MARKED_CHARS);
+            if (emphasized) {
+                return parseMarker(text);
             }
-            return parseMarker(text);
+            if (text.length() > MAX_MARKED_CHARS || hasBold(p)) {
+                return null;
+            }
+            Marker marker = parseMarker(text);
+            if (marker == null) {
+                return null;
+            }
+            return marker.keyword() || (marker.path().size() > 1 && findParent(marker.path()) != null) ? marker : null;
+        }
+
+        private boolean hasBold(XWPFParagraph p) {
+            for (XWPFRun run : p.getRuns()) {
+                String t = run.text();
+                if (t != null && !t.isBlank() && run.isBold()) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /**
-         * Đoạn chỉ in đậm phần nhãn ("<b>Câu 1:</b> Vẽ use case ...", "<b>Question 1</b> (0.5 point): ...") thành mục,
-         * phần chữ thường sau nhãn thành đoạn đề bài; chữ in đậm còn lại sau nhãn là tên mục (yêu cầu 2026-12-03). Số
-         * của nhãn phải nằm trong phần in đậm, và phải còn đề bài không in đậm, để đoạn in đậm cả đoạn không thành mục
-         * chỉ vì dài hơn {@link #MAX_MARKED_CHARS}. Đoạn có ảnh giữ cách đọc cũ.
+         * Đoạn bắt đầu bằng nhãn và còn đề bài phía sau ("<b>Câu 1:</b> Vẽ use case ...", "<b>Question 1</b> (0.5 point):
+         * ...") thành mục, phần chữ thường sau nhãn thành đoạn đề bài; chữ in đậm còn lại sau nhãn là tên mục (yêu cầu
+         * 2026-12-03). Nhãn có từ khóa không cần in đậm (yêu cầu 2026-12-06); số viết tay ("1.") phải in đậm. Đoạn in đậm
+         * cả đoạn mà dài thì mục không có tên, cả phần sau nhãn là đề bài. Đoạn có ảnh giữ cách đọc cũ.
          */
         private boolean readBoldLabel(XWPFParagraph p) {
             if (p.getRuns().stream().anyMatch(run -> !run.getEmbeddedPictures().isEmpty())) {
@@ -355,16 +382,20 @@ final class DocxImporter {
                 boldEnd += inBold ? nfc.length() : 0;
             }
             LabelSpan label = findLabel(raw.toString());
-            int bodyStart = label == null ? 0 : Math.max(label.end(), boldEnd);
-            if (label == null || label.numberEnd() > boldEnd || raw.substring(bodyStart).isBlank()) {
+            if (label == null || (!label.marker().keyword() && label.numberEnd() > boldEnd)) {
                 return false;
             }
+            // In đậm hết cả đoạn thì không tách được tên mục: mục không tên, phần sau nhãn là đề bài.
+            int titleEnd = boldEnd >= raw.length() ? label.end() : Math.max(label.end(), boldEnd);
+            if (raw.substring(titleEnd).isBlank()) {
+                return false;
+            }
+            endList();
             ObjectNode content = JsonNodeFactory.instance.objectNode();
-            content.put("style", "H" + resolveMarkerLevel(label.marker()));
-            content.put("text", limitHeading(boldEnd > label.end()
-                    ? raw.substring(label.end(), boldEnd).replaceAll("\\s+", " ").strip() : ""));
+            content.put("style", "H" + placeSection(label.marker()));
+            content.put("text", limitHeading(raw.substring(label.end(), titleEnd).replaceAll("\\s+", " ").strip()));
             addBlock(BlockType.HEADING, content);
-            flushParagraph(dropLeadingText(runs, bodyStart));
+            flushParagraph(dropLeadingText(runs, titleEnd));
             return true;
         }
 
@@ -383,9 +414,52 @@ final class DocxImporter {
             return any;
         }
 
-        private int resolveMarkerLevel(Marker marker) {
-            int rank = kindRank.computeIfAbsent(marker.kind(), k -> kindRank.size());
-            return Math.max(1, Math.min(MAX_LEVEL, rank + marker.extra() + 1));
+        /**
+         * Cấp của mục mới theo số của nhãn (yêu cầu 2026-12-06), rồi mở mục đó:
+         * <ol>
+         * <li>Số nhiều cấp tìm mục cha có số trùng phần đầu: "2.1." nằm dưới mục số 2 ("Q2", "Câu 2", "2."), "2.1.a"
+         * nằm dưới "2.1".</li>
+         * <li>Không có mục cha như vậy thì mục đang mở cùng kiểu nhãn và cùng số cấp là mục anh em: "Q2" sau "Q1",
+         * "2.2." sau "2.1.".</li>
+         * <li>Kiểu nhãn mới thì là mục con của mục trong cùng đang mở ("a)" dưới "Q2", "Câu 1" dưới "Phần I").</li>
+         * </ol>
+         */
+        private int placeSection(Marker marker) {
+            int level = Math.max(1, Math.min(MAX_LEVEL, resolveLevel(marker)));
+            while (!open.isEmpty() && open.get(open.size() - 1).level() >= level) {
+                open.remove(open.size() - 1);
+            }
+            open.add(new OpenSection(marker.kind(), marker.path(), level));
+            return level;
+        }
+
+        private int resolveLevel(Marker marker) {
+            List<String> path = marker.path();
+            OpenSection parent = findParent(path);
+            if (parent != null) {
+                return parent.level() + path.size() - parent.path().size();
+            }
+            for (int i = open.size() - 1; i >= 0; i--) {
+                OpenSection section = open.get(i);
+                if (section.kind().equals(marker.kind()) && section.path().size() == path.size()) {
+                    return section.level();
+                }
+            }
+            return open.isEmpty() ? 1 : open.get(open.size() - 1).level() + 1;
+        }
+
+        /** Mục đang mở trong cùng có số là phần đầu của {@code path} ("2" của "2.1"); null nếu không có. */
+        private OpenSection findParent(List<String> path) {
+            if (path.size() < 2) {
+                return null;
+            }
+            for (int i = open.size() - 1; i >= 0; i--) {
+                List<String> own = open.get(i).path();
+                if (!own.isEmpty() && own.size() < path.size() && path.subList(0, own.size()).equals(own)) {
+                    return open.get(i);
+                }
+            }
+            return null;
         }
 
         private void flushParagraph(ArrayNode runs) {
@@ -816,48 +890,111 @@ final class DocxImporter {
         return text.length() > DocumentModelService.MAX_HEADING ? text.substring(0, DocumentModelService.MAX_HEADING) : text;
     }
 
-    /** Một dấu đánh số: kiểu (ROMAN, DEC, UPPER, LOWER, LROMAN), số cấp thêm ("1.2" sâu hơn "1." một cấp), chữ sau dấu. */
-    record Marker(String kind, int extra, String text) {
+    /**
+     * Một dấu mục: kiểu (ROMAN, DEC, UPPER, LOWER, LROMAN; nhãn có từ khóa thêm từ khóa phía trước như "question DEC"),
+     * chữ sau dấu và đường số đã chuẩn hóa ("Question 2" là [2], "2.1." là [2, 1], "II.1.a" là [2, 1, a]; số La Mã đổi
+     * thành số, chữ cái viết thường). Đánh số tự động của Word không có đường số.
+     */
+    record Marker(String kind, String text, List<String> path) {
+
+        /** Nhãn có từ khóa ("Câu 1", "Q2"): là mục kể cả khi không in đậm. */
+        boolean keyword() {
+            return kind.indexOf(' ') > 0;
+        }
+    }
+
+    /** Một mục đang mở khi đọc tệp: kiểu nhãn, đường số và cấp. */
+    private record OpenSection(String kind, List<String> path, int level) {
+    }
+
+    /** Số của nhãn thành khóa so sánh: "02" thành "2", số La Mã thành số, chữ cái viết thường. */
+    static String numberKey(String token, boolean roman) {
+        String value = token.strip();
+        if (!value.isEmpty() && value.chars().allMatch(Character::isDigit)) {
+            return String.valueOf(Integer.parseInt(value));
+        }
+        return roman ? String.valueOf(romanValue(value)) : value.toLowerCase(Locale.ROOT);
+    }
+
+    static int romanValue(String roman) {
+        int total = 0;
+        int previous = 0;
+        for (int i = roman.length() - 1; i >= 0; i--) {
+            int value = switch (Character.toUpperCase(roman.charAt(i))) {
+                case 'I' -> 1;
+                case 'V' -> 5;
+                case 'X' -> 10;
+                case 'L' -> 50;
+                case 'C' -> 100;
+                default -> 0;
+            };
+            total += value < previous ? -value : value;
+            previous = Math.max(previous, value);
+        }
+        return total;
+    }
+
+    /** Các số con sau số đầu ("2.1.a" thành [1, a]). */
+    private static List<String> subKeys(String dotted) {
+        List<String> keys = new ArrayList<>();
+        for (String part : dotted.split("[.)]")) {
+            if (!part.isBlank()) {
+                keys.add(numberKey(part, false));
+            }
+        }
+        return keys;
     }
 
     /**
      * Dấu mục ở đầu dòng: số viết tay ("1.", "I.", "a)") theo {@link #MARKER}, hoặc nhãn câu hỏi có từ khóa ("Câu 1:",
-     * "Q1.", "Part II -") theo {@link #QUESTION_LABEL} (yêu cầu 2026-12-03). Sau số viết tay mà còn nhãn câu hỏi
-     * ("1. Câu 1: Vẽ") thì bỏ luôn nhãn, vì trình soạn tự đánh số mục.
+     * "Q1.", "Part II -") theo {@link #QUESTION_LABEL} (yêu cầu 2026-12-03). Số kiểu danh sách trước một pattern
+     * ("1. Câu 1: Vẽ", "• 2.1.") chỉ là trang trí: mục theo pattern phía sau (yêu cầu 2026-12-06).
      */
     static Marker parseMarker(String text) {
+        int prefix = listPrefixEnd(text);
+        if (prefix > 0) {
+            return parseMarker(text.substring(prefix));
+        }
         Matcher m = MARKER.matcher(text);
         if (!m.matches()) {
             return parseQuestionLabel(text);
         }
         String rest = stripQuestionLabel(m.group("rest") == null ? "" : m.group("rest").strip());
         if (m.group("compound") != null) {
-            return new Marker("ROMAN", (int) m.group("compound").chars().filter(c -> c == '.').count(), rest);
+            String compound = m.group("compound");
+            int dot = compound.indexOf('.');
+            List<String> path = new ArrayList<>(List.of(numberKey(compound.substring(0, dot), true)));
+            path.addAll(subKeys(compound.substring(dot)));
+            return new Marker("ROMAN", rest, List.copyOf(path));
         }
         if (m.group("multi") != null) {
-            return new Marker("DEC", (int) m.group("multi").chars().filter(c -> c == '.').count(), rest);
+            return new Marker("DEC", rest, List.copyOf(subKeys(m.group("multi"))));
         }
         if (m.group("dec") != null) {
-            return new Marker("DEC", 0, rest);
+            return new Marker("DEC", rest, List.of(numberKey(m.group("dec"), false)));
         }
         if (m.group("roman") != null) {
             String roman = m.group("roman");
             // Một chữ cái khác I, V, X (ví dụ "C.") là chữ cái, không phải số La Mã.
             if (roman.length() == 1 && "IVX".indexOf(roman.charAt(0)) < 0) {
-                return new Marker("UPPER", 0, rest);
+                return new Marker("UPPER", rest, List.of(numberKey(roman, false)));
             }
-            return new Marker("ROMAN", 0, rest);
+            return new Marker("ROMAN", rest, List.of(numberKey(roman, true)));
         }
         if (m.group("lroman") != null) {
-            return new Marker("LROMAN", 0, rest);
+            return new Marker("LROMAN", rest, List.of(numberKey(m.group("lroman"), true)));
+        }
+        if (m.group("pair") != null) {
+            return new Marker("PAIR", rest, List.of(numberKey(m.group("pairChar"), false)));
         }
         String letter = m.group("letter");
-        return new Marker(Character.isUpperCase(letter.charAt(0)) ? "UPPER" : "LOWER", 0, rest);
+        return new Marker(Character.isUpperCase(letter.charAt(0)) ? "UPPER" : "LOWER", rest,
+                List.of(numberKey(letter, false)));
     }
 
     /**
      * Nhãn câu hỏi có từ khóa thành dấu mục. Kiểu gồm cả từ khóa, để "Phần I" và "Câu 1" thành hai cấp; số con
-     * ("Bài 1.a") sâu thêm một cấp như "1.1".
+     * ("Bài 1.a") nằm trong đường số nên sâu thêm một cấp như "1.1".
      */
     static Marker parseQuestionLabel(String text) {
         String normalized = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC);
@@ -870,8 +1007,10 @@ final class DocxImporter {
         String number = word == null ? "DEC"
                 : word.length() > 1 || "IVXivx".indexOf(word.charAt(0)) >= 0 ? "ROMAN"
                 : Character.isUpperCase(word.charAt(0)) ? "UPPER" : "LOWER";
-        int extra = (int) SUB_NUMBER.matcher(label.group("sub")).results().count();
-        return new Marker(keyword + " " + number, extra, normalized.substring(label.end()).strip());
+        List<String> path = new ArrayList<>();
+        path.add(word == null ? numberKey(label.group("dec"), false) : numberKey(word, "ROMAN".equals(number)));
+        path.addAll(subKeys(label.group("sub")));
+        return new Marker(keyword + " " + number, normalized.substring(label.end()).strip(), List.copyOf(path));
     }
 
     /** Nhãn ở đầu một đoạn: dấu mục, vị trí hết phần số (phải in đậm) và vị trí hết cả nhãn, kể cả dấu ngăn. */
@@ -880,6 +1019,11 @@ final class DocxImporter {
 
     /** Nhãn ở đầu đoạn: số viết tay ("1.", "a)"), có thể kèm nhãn có từ khóa sau đó, hoặc nhãn có từ khóa ("Câu 1:"). */
     static LabelSpan findLabel(String raw) {
+        int prefix = listPrefixEnd(raw);
+        if (prefix > 0) {
+            LabelSpan inner = findLabel(raw.substring(prefix));
+            return new LabelSpan(inner.marker(), prefix + inner.numberEnd(), prefix + inner.end());
+        }
         Matcher number = MARKER_START.matcher(raw);
         if (number.lookingAt()) {
             Marker marker = parseMarker(raw.substring(0, number.end()).strip());
@@ -896,6 +1040,20 @@ final class DocxImporter {
         }
         int numberEnd = label.end(label.group("dec") != null ? "dec" : "word");
         return new LabelSpan(parseQuestionLabel(raw.substring(0, label.end())), numberEnd, label.end());
+    }
+
+    /** Độ dài số kiểu danh sách ở đầu dòng ({@link #LIST_PREFIX}) khi sau nó là một pattern mục; 0 nếu không. */
+    static int listPrefixEnd(String text) {
+        Matcher prefix = LIST_PREFIX.matcher(text);
+        if (!prefix.lookingAt()) {
+            return 0;
+        }
+        String rest = text.substring(prefix.end());
+        if (QUESTION_LABEL.matcher(java.text.Normalizer.normalize(rest, java.text.Normalizer.Form.NFC)).lookingAt()) {
+            return prefix.end();
+        }
+        Matcher number = MARKER_START.matcher(rest);
+        return number.lookingAt() && (number.group("multi") != null || number.group("compound") != null) ? prefix.end() : 0;
     }
 
     /** Bỏ {@code count} ký tự đầu của các run (giữ định dạng phần còn lại) và khoảng trắng đầu đoạn còn lại. */
@@ -924,20 +1082,6 @@ final class DocxImporter {
         String normalized = java.text.Normalizer.normalize(title, java.text.Normalizer.Form.NFC);
         Matcher label = QUESTION_LABEL.matcher(normalized);
         return label.lookingAt() ? normalized.substring(label.end()).strip() : title;
-    }
-
-    static String classifyFormat(String numFmt) {
-        if (numFmt == null) {
-            return null;
-        }
-        return switch (numFmt) {
-            case "upperRoman" -> "ROMAN";
-            case "lowerRoman" -> "LROMAN";
-            case "decimal", "decimalZero" -> "DEC";
-            case "upperLetter" -> "UPPER";
-            case "lowerLetter" -> "LOWER";
-            default -> null;
-        };
     }
 
     private static boolean looksLikeSvg(byte[] data) {

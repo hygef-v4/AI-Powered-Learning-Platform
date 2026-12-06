@@ -58,7 +58,7 @@ Nguồn: `211927b0`, `4ff7a0da`, `6a787e3f` (PR #60). Phần này thay mô tả 
 - `CreateAssignmentDialog`: tên bài bắt buộc; "Cách tạo" gồm Đề mới (tệp DOCX mẫu), Đề có sẵn (`SearchPicker` tìm theo tên; đề mẫu của môn đứng đầu, rồi bài các lớp mình dạy) và Tạo từ AI (Ngôn ngữ, Mẫu đề, Tài liệu tham khảo, Yêu cầu, tiến độ AI ngay trong popup); mỗi lựa chọn có một câu gợi ý. API thêm `GET .../assignment-materials`, `GET .../assignments/materials`, `GET .../ai-drafts/templates`; copy gửi kèm `title`. Bỏ `templateStore` (ghi nhớ mẫu đề).
 - `SubjectAssignmentListPage`: tiêu đề "Đề mẫu bài tập", tạo đề mẫu; không có phát hành.
 - `AssignmentFormPage`: bỏ nút Soạn bằng AI trên thanh công cụ; `AiDraftDialog` chỉ mở khi duyệt đề xuất có sẵn; `AiReviseChat` giữ nguyên.
-- `DocumentEditor`: mục là câu hỏi, đánh số `I.`/`I.1.`/`I.1.a.`/`I.1.a.aa.` (`SectionNumber`, bốn tầng); thanh "+ Thêm câu hỏi" và "+ Thêm ý" luôn hiện; nút "+ Câu hỏi" trên thanh công cụ thêm vào cuối khi không có con trỏ; nút Cả trang / Từng phần luôn hiện kể cả khi chưa có câu hỏi; placeholder ngắn cho mô tả, tên câu hỏi, dòng rubric và ô trả lời của sinh viên.
+- `DocumentEditor`: mục là câu hỏi, đánh số `I.`/`1.`/`a.`/`aa.` (`SectionNumber`, bốn tầng, mỗi câu chỉ ghi số tầng mình); thanh "+ Thêm câu hỏi" và "+ Thêm ý" luôn hiện; nút "+ Câu hỏi" trên thanh công cụ thêm vào cuối khi không có con trỏ; nút Cả trang / Từng phần luôn hiện kể cả khi chưa có câu hỏi; placeholder ngắn cho mô tả, tên câu hỏi, dòng rubric và ô trả lời của sinh viên.
 - `AssignmentSettingsPanel`: gợi ý một dòng và info tip; công tắc phân bố điểm (U09 `GradeDistributionSettings`) không còn ghi "ẩn danh".
 - `ScheduleForm`: ô "Số lượt làm" chỉ hiện với bài Luyện tập; bài có chấm gửi `maxAttempts = null`.
 

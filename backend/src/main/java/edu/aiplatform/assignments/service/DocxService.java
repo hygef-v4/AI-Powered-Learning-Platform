@@ -123,6 +123,16 @@ public class DocxService implements IDocx {
             out.add(new RubricTarget(part.partId(), numbered.getOrDefault(part.headingBlockId(), title),
                     List.of(title, last)));
         }
+        // Số chỉ ghi tầng của mục (yêu cầu 2026-12-06) nên hai phần có thể cùng tiêu đề ("1." dưới I và dưới II): phần trùng
+        // dùng tên đầy đủ có mục cha ("I. › 1.") để tệp rubric vẫn khớp đúng phần.
+        Map<String, Long> counts = out.stream().collect(java.util.stream.Collectors.groupingBy(
+                target -> RubricDocxReader.normalize(target.title()), java.util.stream.Collectors.counting()));
+        for (int i = 0; i < out.size(); i++) {
+            RubricTarget target = out.get(i);
+            if (counts.get(RubricDocxReader.normalize(target.title())) > 1 && !target.aliases().isEmpty()) {
+                out.set(i, new RubricTarget(target.partId(), target.aliases().get(0), target.aliases()));
+            }
+        }
         return out;
     }
 
@@ -188,16 +198,21 @@ public class DocxService implements IDocx {
                 }
             }
         }
-        // Tên câu đã đổi: khớp theo số đầu tiêu đề (I., I.1., 1.2.a.).
+        // Tên câu đã đổi: khớp theo số đầu tiêu đề (I., 1., a.). Mỗi mục chỉ ghi số tầng mình (yêu cầu 2026-12-06) nên
+        // "1." có thể nằm dưới nhiều mục cha: số trùng nhiều phần thì không đoán, để người soạn thấy cảnh báo.
         String number = leadingNumber(wanted);
+        RubricTarget found = null;
         if (number != null) {
             for (RubricTarget target : targets) {
                 if (number.equals(leadingNumber(RubricDocxReader.normalize(target.title())))) {
-                    return target;
+                    if (found != null) {
+                        return null;
+                    }
+                    found = target;
                 }
             }
         }
-        return null;
+        return found;
     }
 
     private static String leadingNumber(String normalized) {
@@ -207,7 +222,7 @@ public class DocxService implements IDocx {
                 ? token : null;
     }
 
-    /** Tiêu đề từng câu hỏi kèm số như trong tệp đề (I., I.1.); câu chưa đặt tên chỉ có số. */
+    /** Tiêu đề từng câu hỏi kèm số như trong tệp đề (I., 1.); câu chưa đặt tên chỉ có số. */
     private static Map<UUID, String> numberHeadings(Assignment assignment) {
         Map<UUID, String> out = new java.util.HashMap<>();
         if (assignment.skeleton() == null || assignment.skeleton().blocks() == null) {

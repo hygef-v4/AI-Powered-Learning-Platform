@@ -67,6 +67,6 @@ class PartCalculatorTest {
         assertThat(PartCalculator.compute(new DocumentModel(List.of(heading("H2", " ")))).get(0).title())
                 .isEqualTo("I.");
         var parts = PartCalculator.compute(new DocumentModel(List.of(heading("H1", "Bài"), heading("H2", ""), heading("H2", " "))));
-        assertThat(parts).extracting(DocumentPart::title).containsExactly("Bài › I.1.", "Bài › I.2.");
+        assertThat(parts).extracting(DocumentPart::title).containsExactly("Bài › 1.", "Bài › 2.");
     }
 }
