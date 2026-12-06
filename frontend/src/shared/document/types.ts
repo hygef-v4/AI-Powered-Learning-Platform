@@ -250,7 +250,7 @@ export function computeParts(document: DocumentModel): DocumentPart[] {
   if (headings.length === 0) return [{ partId: WHOLE_DOCUMENT, headingBlockId: null, ancestorHeadingIds: [], title: msg("shared.document.types.wholeAssignment") }];
   const parts: DocumentPart[] = [];
   const branch: (typeof headings[number] & { label: string })[] = [];
-  // Số thứ tự như trong trang (I., I.1.): câu hỏi chưa đặt tên thì gọi bằng số của nó.
+  // Số thứ tự như trong trang (I., 1.): câu hỏi chưa đặt tên thì gọi bằng số của nó.
   const counters: number[] = [];
   headings.forEach((heading, index) => {
     while (branch.length > 0 && branch[branch.length - 1]!.level >= heading.level) branch.pop();
@@ -282,7 +282,7 @@ export function numberSections(document: DocumentModel, parts: DocumentPart[]): 
   return sections;
 }
 
-/** Câu hỏi lồng tối đa 4 tầng: I., I.1., I.1.a., I.1.a.aa. (yêu cầu 2026-11-10, thay 3 tầng của 2026-11-04). */
+/** Câu hỏi lồng tối đa 4 tầng: I., 1., a., aa. (yêu cầu 2026-11-10, thay 3 tầng của 2026-11-04). */
 export const MAX_SECTION_DEPTH = 4;
 
 const ROMAN: [number, string][] = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"],
@@ -314,14 +314,15 @@ function formatLetters(n: number): string {
 
 /**
  * Số câu hỏi theo thứ tự ở từng tầng (yêu cầu 2026-11-10), giống SectionNumbering của backend: tầng 1 số La Mã, tầng 2
- * số, tầng 3 chữ thường, tầng 4 chữ thường gấp đôi: [1] → "I.", [1, 2] → "I.2.", [1, 2, 1] → "I.2.a.", [1, 2, 1, 3] → "I.2.a.cc.".
+ * số, tầng 3 chữ thường, tầng 4 chữ thường gấp đôi. Chỉ ghi số của tầng trong cùng, không ghép số mục cha (yêu cầu
+ * 2026-12-06): [1] → "I.", [1, 2] → "2.", [1, 2, 1] → "a.", [1, 2, 1, 3] → "cc.".
  */
 export function formatSectionNumber(counters: number[]): string {
-  return counters.map((count, depth) => {
-    const n = Math.max(1, count);
-    const part = depth === 0 ? formatRoman(n) : depth === 1 ? String(n) : depth === 2 ? formatLetters(n) : formatLetters(n).repeat(2);
-    return `${part}.`;
-  }).join("");
+  const depth = counters.length - 1;
+  if (depth < 0) return "";
+  const n = Math.max(1, counters[depth]!);
+  const part = depth === 0 ? formatRoman(n) : depth === 1 ? String(n) : depth === 2 ? formatLetters(n) : formatLetters(n).repeat(2);
+  return `${part}.`;
 }
 
 /** Cấp mục mà đoạn {@code block} quay về (đoạn viết ở dòng cuối của mục cha), null nếu là đoạn thường. */

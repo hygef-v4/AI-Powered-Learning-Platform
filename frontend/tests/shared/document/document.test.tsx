@@ -190,7 +190,7 @@ describe("DocumentEditor", () => {
     expect(problemBox.querySelector('[data-section="q1"]')).not.toBeNull();
     expect(screen.getByTestId("tail-q1")).toBeInTheDocument();
     expect(screen.getByTestId("number-t1")).toHaveTextContent("I.");
-    expect(screen.getByTestId("number-q1")).toHaveTextContent("I.1.");
+    expect(screen.getByTestId("number-q1")).toHaveTextContent("1.");
     fireEvent.focus(within(screen.getByTestId("tail-end-t1")).getByLabelText("Dòng cuối"));
     const problemRow = screen.getByTestId("quick-add-t1");
     expect(problemRow.parentElement).toBe(problemBox);

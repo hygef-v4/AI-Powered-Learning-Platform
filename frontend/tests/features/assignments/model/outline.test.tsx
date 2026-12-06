@@ -16,12 +16,12 @@ const blocks: DocumentBlock[] = [
 
 afterEach(() => { act(() => publishOutline(null)); });
 
-it("dàn ý theo cây câu hỏi, đánh số I., I.1., I.2.a. như trong trang; đoạn văn không ghi", () => {
+it("dàn ý theo cây câu hỏi, đánh số I., 1., a. như trong trang (mỗi câu chỉ số tầng mình); đoạn văn không ghi", () => {
   expect(outlineOf(blocks)).toEqual([
     { id: "p1", depth: 1, title: "Hệ thống thư viện", number: "I." },
-    { id: "q1", depth: 2, title: "Vẽ use case", number: "I.1." },
-    { id: "q2", depth: 2, title: "", number: "I.2." },
-    { id: "q2a", depth: 3, title: "Ý a", number: "I.2.a." },
+    { id: "q1", depth: 2, title: "Vẽ use case", number: "1." },
+    { id: "q2", depth: 2, title: "", number: "2." },
+    { id: "q2a", depth: 3, title: "Ý a", number: "a." },
     { id: "p2", depth: 1, title: "Đề phụ", number: "II." },
   ]);
 });
@@ -34,7 +34,7 @@ it("sidebar của bài: lối về Bài tập, mỗi phần một dòng; bấm t
   expect(screen.getByRole("link", { name: /Bài tập/ })).toHaveAttribute("href", "/teaching/classes/c1?tab=evals");
   const problem = screen.getByRole("button", { name: /Hệ thống thư viện/ });
   expect(problem).toHaveClass("font-semibold");
-  expect(screen.getByRole("button", { name: /^I\.2\.\s*I\.2\.$/ })).not.toHaveClass("font-semibold");
+  expect(screen.getByRole("button", { name: /^2\.\s*2\.$/ })).not.toHaveClass("font-semibold");
   const shown = vi.fn();
   window.addEventListener("document:show-part", shown);
   fireEvent.click(screen.getByRole("button", { name: /Vẽ use case/ }));
@@ -52,8 +52,8 @@ it("sidebar có header Câu hỏi với nút + thêm câu hỏi ngoài cùng; m�
   fireEvent.click(screen.getByRole("button", { name: "Thêm câu hỏi" }));
   fireEvent.click(screen.getByRole("button", { name: "Thêm ý vào I." }));
   expect(added.mock.calls.map((call) => (call[0] as CustomEvent).detail)).toEqual([{ parentId: null }, { parentId: "p1" }]);
-  // Tầng 3 (I.2.a.) vẫn thêm được ý tầng 4.
-  expect(screen.getByRole("button", { name: "Thêm ý vào I.2.a." })).toBeInTheDocument();
+  // Tầng 3 (a.) vẫn thêm được ý tầng 4.
+  expect(screen.getByRole("button", { name: "Thêm ý vào a." })).toBeInTheDocument();
   window.removeEventListener("document:add-part", added);
   act(() => publishOutline({ assignmentId: "a1", backHref: "/x", backLabel: "Bài tập", entries: outlineOf(blocks), editable: false }));
   expect(screen.queryByRole("button", { name: "Thêm câu hỏi" })).toBeNull();
