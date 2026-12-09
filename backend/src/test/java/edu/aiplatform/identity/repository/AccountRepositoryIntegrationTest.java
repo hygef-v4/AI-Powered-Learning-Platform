@@ -337,12 +337,14 @@ class AccountRepositoryIntegrationTest {
         insertAll(pending("b@fpt.edu.vn", Role.TEACHER, "Bình"), active("a@fpt.edu.vn", Role.TEACHER),
                 pending("c@fpt.edu.vn", Role.STUDENT, "Chi"));
 
-        assertThat(repository.findForLookup(null, Set.of(Role.TEACHER), null, 10))
+        assertThat(repository.findForLookup(null, Set.of(Role.TEACHER), Set.of(), 10))
                 .extracting(Account::schoolEmail).containsExactlyInAnyOrder("a@fpt.edu.vn", "b@fpt.edu.vn");
         assertThat(repository.findForLookup("bìn", Set.of(Role.TEACHER, Role.STUDENT),
-                AccountStatus.PENDING, 10)).extracting(Account::schoolEmail).containsExactly("b@fpt.edu.vn");
-        assertThat(repository.findForLookup(null, Set.of(Role.TEACHER), null, 1)).hasSize(1);
-        assertThat(repository.findForLookup(null, Set.of(), null, 10)).isEmpty();
+                Set.of(AccountStatus.PENDING), 10)).extracting(Account::schoolEmail).containsExactly("b@fpt.edu.vn");
+        assertThat(repository.findForLookup(null, Set.of(Role.TEACHER), Set.of(), 1)).hasSize(1);
+        assertThat(repository.findForLookup(null, Set.of(Role.TEACHER),
+                Set.of(AccountStatus.ACTIVE, AccountStatus.PENDING), 10)).hasSize(2);
+        assertThat(repository.findForLookup(null, Set.of(), Set.of(), 10)).isEmpty();
     }
 
     @Test
@@ -471,7 +473,7 @@ class AccountRepositoryIntegrationTest {
         assertThat(repository.findStudentsByCodes(List.of("SE000001", "SE000009")))
                 .extracting(Account::id).containsExactly(coded.id());
         assertThat(names(search(null, null, "se0000"))).containsExactly(coded.displayName());
-        assertThat(repository.findForLookup("SE000001", Set.of(Role.STUDENT), null, 20))
+        assertThat(repository.findForLookup("SE000001", Set.of(Role.STUDENT), Set.of(), 20))
                 .extracting(Account::id).containsExactly(coded.id());
 
         assertThat(repository.updateAccountDetails(legacy.id(), "Tên mới", null, "SE000005",

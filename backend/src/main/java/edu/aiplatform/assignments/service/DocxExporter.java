@@ -121,7 +121,7 @@ final class DocxExporter {
     }
 
     /**
-     * Số câu hỏi như trình soạn hiển thị (I., I.1., I.1.a., I.1.a.aa.; yêu cầu 2026-11-10), ghi vào đầu tiêu đề để mở lại
+     * Số câu hỏi như trình soạn hiển thị (I., 1., a., aa.; yêu cầu 2026-11-10, 2026-12-06), ghi vào đầu tiêu đề để mở lại
      * tệp vẫn dựng đúng cây câu hỏi (yêu cầu 2026-11-05: nhập DOCX lấy cây theo số đầu mục).
      */
     static final class SectionNumbers {

@@ -31,7 +31,7 @@ public final class PartCalculator {
         }
         List<DocumentPart> parts = new ArrayList<>();
         Deque<Heading> branch = new ArrayDeque<>();
-        // Số thứ tự như trên trang (I., I.1., I.1.a.): mục chưa đặt tên gọi bằng số của nó (yêu cầu 2026-11-04, 2026-11-10).
+        // Số thứ tự như trên trang (I., 1., a.): mục chưa đặt tên gọi bằng số của nó (yêu cầu 2026-11-04, 2026-11-10).
         List<Integer> counters = new ArrayList<>();
         for (int i = 0; i < headings.size(); i++) {
             Heading raw = headings.get(i);

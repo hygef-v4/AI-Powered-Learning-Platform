@@ -9,7 +9,7 @@ import { ApiError } from "@/shared/api/client";
 import { FormattedTextView } from "@/shared/document/FormattedTextView";
 import { SlotOutlet } from "@/shared/slots/SlotOutlet";
 import { Alert, Button, Dialog, Menu, MenuItem, PageHeader, Pill, Section, showToast } from "@/shared/ui";
-import { addInlineQuestion, getQuiz, proposeQuestion, reopenQuiz, publishQuiz, saveQuizItems, updateInlineQuestion, updateQuizDetails } from "../api";
+import { addInlineQuestion, createQuizVersion, getQuiz, proposeQuestion, reopenQuiz, publishQuiz, saveQuizItems, updateInlineQuestion, updateQuizDetails } from "../api";
 import { QuizAiDraftPanel } from "../components/AiDraftTargets";
 import { BankQuestionPicker } from "../components/BankQuestionPicker";
 import { DrawRulesPanel } from "../components/DrawRulesPanel";
@@ -35,7 +35,7 @@ const isValidPoints = (value: string) => /^\d+([.,]\d{1,2})?$/.test(value.trim()
  * Màn #22 Quiz Detail (UC 48), cùng bố cục trang chi tiết học liệu: tên module nhỏ phía trên tên quiz, Sửa (cùng popup Tạo
  * học liệu) và Xóa (Quiz nháp) hoặc Lưu trữ như ở danh sách học liệu. Cột trái: cách lập đề, câu hỏi rồi mô tả; cột phải: cấu hình rồi lượt làm
  * của sinh viên; cuối trang là mục trước / sau trong danh sách module (sidebar cũng là danh sách module). Quiz chưa lưu trữ sửa được tại chỗ, kể cả đang
- * mở (không tạo phiên bản mới). Giảng viên mở quiz của môn từ lớp (`classId`) thì chỉ xem. Quiz sinh đề dùng quy tắc thay cho
+ * mở khi chưa có lượt làm; quiz đã phát hành tạo được phiên bản mới để sửa câu (BR-U10-30). Giảng viên mở quiz của môn từ lớp (`classId`) thì chỉ xem. Quiz sinh đề dùng quy tắc thay cho
  * danh sách câu (BR-U10-17).
  */
 export function QuizDetailPage({ id, classId }: { id: string; classId?: string | null }) {
@@ -180,6 +180,15 @@ export function QuizDetailPage({ id, classId }: { id: string; classId?: string |
     notifyOutlineChanged();
   });
 
+  // Quiz đã có lượt làm không sửa câu được (BR-U10-13): soạn tiếp trên bản nháp của phiên bản mới (BR-U10-30).
+  const createVersion = () => quiz && confirmDiscard() && void runAction(async () => {
+    const created = await createQuizVersion(quiz.id);
+    showToast(msg("quizzes.pages.QuizDetailPage.newVersionCreated"));
+    notifyOutlineChanged();
+    const newQuizPath = `/quizzes/${encodeURIComponent(created.quiz.id)}`;
+    router.push(classId ? `${newQuizPath}?classId=${encodeURIComponent(classId)}` : newQuizPath);
+  });
+
   // Giảng viên gửi câu riêng vào ngân hàng của môn để Chủ nhiệm môn duyệt (BR-U10-09); câu trong quiz giữ nguyên.
   const propose = (item: QuizItemView) => quiz?.classId && void runAction(async () => {
     await proposeQuestion(quiz.classId as string, item.question);
@@ -205,7 +214,8 @@ export function QuizDetailPage({ id, classId }: { id: string; classId?: string |
   return (
     <>
       <PageHeader
-        title={<><span className="min-w-0 [overflow-wrap:anywhere]">{quiz.title}</span><Pill tone={QUIZ_STATUS_TONES[quiz.status]}>{QUIZ_STATUS_LABELS[quiz.status]}</Pill></>}
+        title={<><span className="min-w-0 [overflow-wrap:anywhere]">{quiz.title}</span><Pill tone={QUIZ_STATUS_TONES[quiz.status]}>{QUIZ_STATUS_LABELS[quiz.status]}</Pill>
+          {quiz.versionNo > 1 && <Pill tone="neutral">{msg("quizzes.pages.QuizDetailPage.versionNumber", { versionNo: String(quiz.versionNo) })}</Pill>}</>}
         breadcrumb={place.moduleTitle ? [{ label: place.moduleTitle }, { label: quiz.title }] : undefined}
         actions={<>
           {!generated && <Button icon="visibility" disabled={busy} onClick={() => chooseDialog("preview")} data-testid="quiz-detail-preview">{msg("quizzes.pages.QuizDetailPage.preview")}</Button>}
@@ -217,6 +227,9 @@ export function QuizDetailPage({ id, classId }: { id: string; classId?: string |
           {detail.canManage && quiz.status === "RETIRED" && (
             <Button variant="primary" icon="lock_open" disabled={busy} data-testid="quiz-detail-reopen"
               onClick={() => void runAction(async () => { show(await reopenQuiz(quiz.id, quiz.version)); showToast(msg("quizzes.pages.QuizDetailPage.quizReopened")); notifyOutlineChanged(); })}>{msg("quizzes.pages.QuizDetailPage.reopen")}</Button>
+          )}
+          {detail.canManage && quiz.status !== "DRAFT" && quiz.publishedAt && (
+            <Button icon="copy" disabled={busy} onClick={createVersion} data-testid="quiz-detail-new-version">{msg("quizzes.pages.QuizDetailPage.createNewVersion")}</Button>
           )}
           {editable && <>
             <Button icon="edit" disabled={busy} onClick={() => chooseDialog("edit")} data-testid="quiz-detail-edit">{msg("quizzes.pages.QuizDetailPage.edit")}</Button>
@@ -294,6 +307,9 @@ export function QuizDetailPage({ id, classId }: { id: string; classId?: string |
           ) : <p className="text-[13px]" data-testid="quiz-detail-publish-summary">
             {generated ? msg("quizzes.pages.QuizDetailPage.eachAttemptGetsANew", { questionCount: String(questionCount) }) : msg("quizzes.pages.QuizDetailPage.theQuizHasQuestions", { questionCount: String(questionCount) })}{msg("quizzes.pages.QuizDetailPage.total")}{formatPoints(detail.maxScore)} {msg("quizzes.pages.QuizDetailPage.pointsAfterPublishingStudentsOf")}</p>
           }
+          {questionCount > 0 && quiz.origin === "NEW_VERSION" && (
+            <p className="mt-2 text-[13px]" data-testid="quiz-detail-publish-replaces">{msg("quizzes.pages.QuizDetailPage.publishingArchivesOpenVersion")}</p>
+          )}
         </Dialog>
       )}
       {dialog === "preview" && <QuizPreviewDialog title={quiz.title} items={detail.items} onClose={() => setDialog(null)} />}

@@ -178,16 +178,16 @@ public class AccountRepository {
      * Tìm tài khoản cho unit khác chọn người (U04 Chủ nhiệm môn, U05 giảng viên/sinh viên): theo email hoặc tên,
      * lọc role và (nếu có) trạng thái, sắp theo tên, tối đa {@code limit} dòng.
      */
-    public List<Account> findForLookup(String query, Set<Role> roles, AccountStatus status, int limit) {
+    public List<Account> findForLookup(String query, Set<Role> roles, Set<AccountStatus> statuses, int limit) {
         if (roles.isEmpty()) {
             return List.of();
         }
         StringBuilder sql = new StringBuilder("select " + COLUMNS + " from accounts where role in (:roles)");
         Map<String, Object> params = new HashMap<>();
         params.put("roles", roles.stream().map(Role::name).toList());
-        if (status != null) {
-            sql.append(" and status = :status");
-            params.put("status", status.name());
+        if (!statuses.isEmpty()) {
+            sql.append(" and status in (:statuses)");
+            params.put("statuses", statuses.stream().map(AccountStatus::name).toList());
         }
         if (query != null && !query.isBlank()) {
             sql.append(" and (school_email ilike :q escape '\\' or display_name ilike :q escape '\\'"

@@ -49,6 +49,21 @@ export function groupResultByPart(items: AttemptResultItem[], parts: DocumentPar
   return [...groups.values()].sort((a, b) => (order.get(a.key) ?? Infinity) - (order.get(b.key) ?? Infinity));
 }
 
+/**
+ * Điểm cộng/trừ của giảng viên: phần chênh giữa điểm cuối và tổng điểm rubric (BR-U09-21). Không có mục rubric, hoặc điểm
+ * thành viên được chấm riêng (đã có câu báo riêng), thì không có dòng này.
+ */
+export function calculateAdjustment(score: number | string | null, items: { awarded: number }[], memberOverride = false) {
+  if (score == null || items.length === 0 || memberOverride) return 0;
+  const rubricCents = items.reduce((sum, item) => sum + Math.round(item.awarded * 100), 0);
+  return (Math.round(Number(score) * 100) - rubricCents) / 100;
+}
+
+/** Điểm cộng/trừ luôn kèm dấu: 1 → +1, -1 → -1. */
+export function formatAdjustment(value: number) {
+  return `${value > 0 ? "+" : ""}${formatPoints(value)}`;
+}
+
 /** Điểm làm tròn 2 chữ số, bỏ số 0 thừa ở cuối: 7.50 → 7.5, 10.00 → 10. */
 export function formatPoints(value: number | string | null | undefined) {
   return value == null ? "—" : String(Number(Number(value).toFixed(2)));

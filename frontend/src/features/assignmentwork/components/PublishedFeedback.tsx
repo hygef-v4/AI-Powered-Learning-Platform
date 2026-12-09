@@ -1,5 +1,5 @@
 import type { AttemptResult, AttemptResultItem } from "../slots";
-import { formatPoints } from "../model/attemptResult";
+import { formatAdjustment, formatPoints } from "../model/attemptResult";
 import { msg } from "@/i18n/msg";
 
 export function PublishedFeedback({ feedback, summary }: Pick<AttemptResult, "feedback" | "summary">) {
@@ -12,6 +12,14 @@ export function PublishedFeedback({ feedback, summary }: Pick<AttemptResult, "fe
       <ul className="list-disc space-y-1 pl-4">{lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
     </section>)}
   </div>;
+}
+
+/** Nhãn và giá trị điểm cộng/trừ, dùng chung cho thẻ Kết quả và lịch sử nộp bài. */
+export function PublishedAdjustment({ value }: { value: number }) {
+  return <>
+    <span className="min-w-0 truncate text-ink">{msg("assignmentwork.components.PublishedFeedback.bonusPenaltyPoints")}</span>
+    <span className="shrink-0 font-semibold text-ink tabular-nums">{formatAdjustment(value)}</span>
+  </>;
 }
 
 export function PublishedRubricItems({ items }: { items: AttemptResultItem[] }) {

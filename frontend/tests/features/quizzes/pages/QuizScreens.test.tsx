@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/shared/api/client";
 import {
-  addInlineQuestion, createSubjectQuiz, getBankQuestionsForQuiz, getBankTags, getClassQuizzes, getManagedSubjects, getQuiz, getSubjectQuizzes, previewRandomItems,
+  addInlineQuestion, createQuizVersion, createSubjectQuiz, getBankQuestionsForQuiz, getBankTags, getClassQuizzes, getManagedSubjects, getQuiz, getSubjectQuizzes, previewRandomItems,
   previewPaper, proposeQuestion, publishQuiz, reopenQuiz, saveDrawRules, saveQuizItems, updateQuizDetails,
 } from "@/features/quizzes/api";
 import { BankQuestionPicker } from "@/features/quizzes/components/BankQuestionPicker";
@@ -425,6 +425,54 @@ describe("QuizDetailPage", () => {
     fireEvent.click(reopen);
     await waitFor(() => expect(reopenQuiz).toHaveBeenCalledWith("z1", 3));
     expect(await screen.findByTestId("quiz-detail-edit")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["đang mở", { status: "OPEN", publishedAt: "2026-10-20T09:00:00Z" }],
+    ["đã lưu trữ sau khi phát hành", { status: "RETIRED", publishedAt: "2026-10-20T09:00:00Z", retiredAt: "2026-10-21T09:00:00Z" }],
+  ] as [string, Partial<QuizInfo>][])("quiz %s tạo được phiên bản mới và mở bản nháp đó (KAN-305)", async (_, quiz) => {
+    vi.mocked(getQuiz).mockResolvedValue(detail(quiz));
+    vi.mocked(createQuizVersion).mockResolvedValue(detail({ id: "z2", origin: "NEW_VERSION", versionNo: 2 }));
+    render(<QuizDetailPage id="z1" classId="c1" />);
+    fireEvent.click(await screen.findByTestId("quiz-detail-new-version"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/quizzes/z2?classId=c1"));
+    expect(createQuizVersion).toHaveBeenCalledWith("z1");
+  });
+
+  it.each([
+    ["nháp", { status: "DRAFT" }, true],
+    ["lưu trữ khi chưa phát hành", { status: "RETIRED", retiredAt: "2026-10-21T09:00:00Z" }, true],
+    ["chỉ được xem", { status: "OPEN", publishedAt: "2026-10-20T09:00:00Z" }, false],
+  ] as [string, Partial<QuizInfo>, boolean][])("quiz %s không có nút tạo phiên bản mới", async (_, quiz, canManage) => {
+    vi.mocked(getQuiz).mockResolvedValue(detail(quiz, canManage));
+    render(<QuizDetailPage id="z1" />);
+    await screen.findByTestId("quiz-detail-preview");
+    expect(screen.queryByTestId("quiz-detail-new-version")).not.toBeInTheDocument();
+  });
+
+  it("đã có bản nháp của phiên bản mới thì báo rõ và ở lại trang", async () => {
+    vi.mocked(getQuiz).mockResolvedValue(detail({ status: "OPEN", publishedAt: "2026-10-20T09:00:00Z" }));
+    vi.mocked(createQuizVersion).mockRejectedValue(new ApiError({ status: 409, code: "QUIZ_VERSION_EXISTS" }));
+    render(<QuizDetailPage id="z1" />);
+    fireEvent.click(await screen.findByTestId("quiz-detail-new-version"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("đang soạn");
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("phiên bản mới hiện số phiên bản và báo trước khi phát hành sẽ lưu trữ bản cũ", async () => {
+    vi.mocked(getQuiz).mockResolvedValue(detail({ origin: "NEW_VERSION", versionNo: 2 }));
+    render(<QuizDetailPage id="z1" />);
+    expect(await screen.findByText("Phiên bản 2")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("quiz-detail-publish"));
+    expect(await screen.findByTestId("quiz-detail-publish-replaces")).toHaveTextContent("được lưu trữ");
+  });
+
+  it("mở lại bản cũ khi phiên bản khác đang mở thì báo rõ lý do", async () => {
+    vi.mocked(getQuiz).mockResolvedValue(detail({ status: "RETIRED", publishedAt: "2026-10-20T09:00:00Z", retiredAt: "2026-10-21T09:00:00Z" }));
+    vi.mocked(reopenQuiz).mockRejectedValue(new ApiError({ status: 409, code: "QUIZ_OTHER_VERSION_OPEN" }));
+    render(<QuizDetailPage id="z1" />);
+    fireEvent.click(await screen.findByTestId("quiz-detail-reopen"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Phiên bản khác của quiz này đang mở");
   });
 
   it("giảng viên xem quiz của môn từ lớp thì chỉ xem", async () => {

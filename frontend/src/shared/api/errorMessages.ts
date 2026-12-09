@@ -56,6 +56,7 @@ const CODE_KEYS: Record<string, string> = {
   AI_OUTPUT_UNUSABLE: "aiOutputUnusable",
   TEMPLATE_TITLE_DUPLICATE: "templateTitleDuplicate",
   SETTING_DEPENDENCY: "settingDependency",
+  QUESTION_DUPLICATE: "questionDuplicate",
 };
 
 /** Lý do lỗi AI mà backend lưu vào `safeError` (tiếng Việt, không kèm mã); khớp nguyên văn câu của server. */

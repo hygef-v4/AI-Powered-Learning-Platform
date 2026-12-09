@@ -23,3 +23,13 @@ it("does not expose an unpublished group grade or query its distribution", async
   expect(container).toBeEmptyDOMElement();
   expect(mocks.loadMyGradeDistribution).not.toHaveBeenCalled();
 });
+
+it.each([[false, true], [true, false]])("shows the group penalty line only without a member override, override=%s", async (memberOverride, shown) => {
+  mocks.listMyGrades.mockResolvedValue([{ assignmentId: "a", score: 4, maxScore: 10, feedback: "Đã duyệt", structuredSummary: null, memberOverride,
+    rubricItems: [{ rubricId: "r", partId: "p", criterionTitle: "Câu 1", itemId: "i", itemText: "Mục", awardedPoints: "5.00", maxPoints: "10.00" }] }]);
+  mocks.loadMyGradeDistribution.mockResolvedValue([]);
+  render(<StudentPublishedFeedback classId="c" assignmentId="a" />);
+  expect(await screen.findByText("Đã duyệt")).toBeInTheDocument();
+  if (shown) expect(screen.getByText("Điểm cộng/trừ").closest("li")).toHaveTextContent("-1");
+  else expect(screen.queryByText("Điểm cộng/trừ")).not.toBeInTheDocument();
+});

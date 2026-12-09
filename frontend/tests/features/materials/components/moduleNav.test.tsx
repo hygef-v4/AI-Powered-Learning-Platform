@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
-import { fetchApi } from "@/shared/api/client";
+import { ApiError, fetchApi } from "@/shared/api/client";
 import { resolveModuleContext } from "@/features/materials/components/ModuleNav";
 
 vi.mock("@/shared/api/client", async (importOriginal) => ({
@@ -57,6 +57,20 @@ it("Quiz của môn vẫn dùng module của môn", async () => {
     "href",
     "/manager/materials?subjectId=s1",
   );
+});
+
+it.each([
+  ["Quiz của môn", "", "/api/v1/quizzes/"],
+  ["danh sách module của lớp", "classId=c2", "/modules"],
+])("không đọc được %s thì sidebar không báo đang tải mãi (KAN-309)", async (_label, search, refused) => {
+  vi.mocked(fetchApi).mockImplementation(async (path) => {
+    if (String(path).includes(refused)) throw new ApiError({ status: 404, code: "MATERIAL_NOT_FOUND" });
+    return [];
+  });
+  nav(search);
+
+  expect(screen.getByText("Đang tải…")).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByText("Đang tải…")).not.toBeInTheDocument());
 });
 
 it("có classId trên URL thì không cần đọc Quiz", async () => {

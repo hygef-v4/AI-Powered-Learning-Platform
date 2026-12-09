@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Alert, Button, Dialog, showToast } from "@/shared/ui";
 import { buildAiRequest } from "./AiProposalPanel";
 import type { SourceChoice } from "@/shared/ai";
+import { describeAiFailure } from "@/shared/api/errorMessages";
 import { gradingApi } from "../api";
 import { useGradingAiRequest } from "../hooks/useGradingAiRequest";
 import { readGradingAiAccount, readGradingAiSessionRevision, resumeGradingPolling } from "../model/gradingAiTasks";
@@ -19,6 +20,7 @@ const OUTCOME_CODE_MESSAGES: Record<string, string> = {
   GRADING_CLASS_READ_ONLY: msg("grading.components.BatchActionDialog.theClassIsArchivedOr"),
   GRADING_ASSIGNMENT_OPEN: ASSIGNMENT_OPEN_MESSAGE,
   DUPLICATE_ITEM: msg("grading.components.BatchActionDialog.aSubmissionWasSelectedTwice"),
+  AI_SOURCE_UNAVAILABLE: msg("grading.components.BatchActionDialog.notSentBecauseAnEarlierRequestFailed"),
   INCOMPLETE_BATCH_RESULT: msg("grading.components.BatchActionDialog.notAllResultsWereReceived"),
   STRUCTURED_FEEDBACK_REVIEW_REQUIRED:
     msg("grading.components.BatchActionDialog.someFeedbackItemsStillNeed"),
@@ -29,6 +31,12 @@ const OUTCOME_CODE_MESSAGES: Record<string, string> = {
 // Phân biệt bản đã hoàn tất từ trước với các trường hợp bị bỏ qua khác.
 function isAlreadyCompleted(row: BatchResult["items"][number]) {
   return row.outcome === "SKIPPED" && (row.code === "ALREADY_FINALIZED" || row.code === "ALREADY_PUBLISHED");
+}
+
+// Lỗi AI của từng bài về dưới dạng câu có sẵn (không phải mã): dịch câu đã biết, còn lại dùng câu chung.
+function describeOutcome(code: string) {
+  const fallback = msg("grading.components.BatchActionDialog.couldNotPerformTheAction");
+  return OUTCOME_CODE_MESSAGES[code] ?? (/^[A-Z0-9_]+$/.test(code) ? fallback : describeAiFailure(code, fallback));
 }
 
 // Hiện thao tác theo lô và kết quả riêng cho mỗi bản chấm được chọn.
@@ -166,7 +174,7 @@ export function BatchActionDialog({
       {result && (
         <ul className="flex flex-col">
           {result.items.map((r, index) => {
-            const detailMsg = r.code ? OUTCOME_CODE_MESSAGES[r.code] ?? msg("grading.components.BatchActionDialog.couldNotPerformTheAction") : undefined;
+            const detailMsg = r.code ? describeOutcome(r.code) : undefined;
             return (
               <li key={`${r.evaluationId}-${index}`} className="border-b border-line py-2 last:border-b-0">
                 <p>

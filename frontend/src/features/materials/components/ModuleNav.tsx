@@ -132,7 +132,9 @@ function ModuleNav({ source, classId }: { source: Source; classId?: string }) {
     subjectId,
     classId ?? (quiz?.scope === "CLASS" ? quiz.classId : null),
   );
-  const { outline } = useModuleOutline(scope);
+  const { outline, error: outlineError } = useModuleOutline(scope);
+  // Không đọc được (ví dụ không có quyền): trang chính đã báo lỗi, sidebar không báo đang tải mãi (KAN-309).
+  const failed = !!(owner.error ?? outlineError);
   const [dialog, setDialog] = useState<Dialogs | null>(null);
   const { collapsed, toggle } = useModuleCollapse("nav");
   const back = scope ? buildBoardHref(scope) : "/manager/materials";
@@ -159,7 +161,7 @@ function ModuleNav({ source, classId }: { source: Source; classId?: string }) {
         aria-label={msg("materials.components.ModuleNav.moduleList")}
         className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
       >
-        {!outline && (
+        {!outline && !failed && (
           <span className={cx("px-2.5 py-2 text-[13px] text-muted", FADE_LABEL)}>{msg("materials.components.ModuleNav.loading")}</span>
         )}
         {scope && outline && outline.length > 0 && (

@@ -833,6 +833,19 @@ it("shows a live score and named sections while AI is unavailable, without savin
 });
 
 
+it("hides the provisional total and asks for a fix while an item score is above its maximum", async () => {
+  mocks.loadEvaluation.mockResolvedValue({ ...detail,
+    rubrics: [{ rubricId: "r", partId: "q", maxPoints: 1, criteria: [{ criterionId: "c", title: "Thiết kế", items: [{ itemId: "i", text: "Đúng chủ đề", points: 1 }] }] }] });
+  render(<GradingWorkspacePage evaluationId="e" />);
+  const input = await screen.findByRole("spinbutton", { name: /Đúng chủ đề/ });
+  fireEvent.change(input, { target: { value: "5" } });
+  expect(screen.getByLabelText("Điểm tạm tính")).toHaveTextContent("— / 10.00");
+  expect(screen.getByText(/Kiểm tra điểm từng mục/)).toBeInTheDocument();
+  fireEvent.change(input, { target: { value: "1" } });
+  expect(screen.getByLabelText("Điểm tạm tính")).toHaveTextContent("1.00 / 10.00");
+  expect(screen.queryByText(/Kiểm tra điểm từng mục/)).not.toBeInTheDocument();
+});
+
 it("treats a saved fractional point as not achieved (checklist only) and ticking the item saves full points", async () => {
   const partialDetail = { ...detail, evaluation: { ...detail.evaluation, rubricItemScores: { r: { i: 0.5 } } },
     rubrics: [{ rubricId: "r", partId: "q", maxPoints: 1, criteria: [{ criterionId: "c", title: "Thiết kế", items: [{ itemId: "i", text: "Đạt một phần", points: 1 }] }] }] };

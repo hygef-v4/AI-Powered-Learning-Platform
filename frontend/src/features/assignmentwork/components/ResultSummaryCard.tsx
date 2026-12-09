@@ -5,7 +5,8 @@ import type { DocumentPart } from "@/shared/document";
 import { ButtonLink, Section } from "@/shared/ui";
 import { workApi } from "../api";
 import type { Feedback } from "../model/types";
-import { formatPoints, groupResultByPart, useAttemptResult, type ResultPart } from "../model/attemptResult";
+import { calculateAdjustment, formatPoints, groupResultByPart, useAttemptResult, type ResultPart } from "../model/attemptResult";
+import { PublishedAdjustment } from "./PublishedFeedback";
 import type { AttemptResultItem } from "../slots";
 import { msg } from "@/i18n/msg";
 
@@ -38,7 +39,8 @@ export function ResultSummaryCard({ attemptId, detailsHref }: { attemptId: strin
       {failed ? <p role="alert" className="text-[13px] text-danger">{msg("assignmentwork.components.ResultSummaryCard.couldNotLoadTheResult")}</p>
         : loading ? <p role="status" className="text-[13px] text-muted">{msg("assignmentwork.components.ResultSummaryCard.loadingResult")}</p>
         : result?.score == null ? <p className="text-[13px] text-muted">{msg("assignmentwork.components.ResultSummaryCard.noPublishedGradeYet")}</p>
-        : <ResultScores score={result.score} maxScore={result.maxScore} groups={groups} detailsHref={detailsHref} />}
+        : <ResultScores score={result.score} maxScore={result.maxScore} groups={groups}
+          adjustment={calculateAdjustment(result.score, result.items, result.memberOverride)} detailsHref={detailsHref} />}
     </Section>
   );
 }
@@ -79,10 +81,11 @@ export function PracticeResultCard({ attemptId, detailsHref }: { attemptId: stri
   );
 }
 
-function ResultScores({ score, maxScore, groups, detailsHref }: {
+function ResultScores({ score, maxScore, groups, adjustment = 0, detailsHref }: {
   score: number | string;
   maxScore: number | string | null;
   groups: ResultPart[];
+  adjustment?: number;
   detailsHref: string;
 }) {
   return (
@@ -104,6 +107,7 @@ function ResultScores({ score, maxScore, groups, detailsHref }: {
                       </span>
                     </li>
                   ))}
+                  {adjustment !== 0 && <li className="flex items-center justify-between gap-4 py-2.5 text-[13.5px]"><PublishedAdjustment value={adjustment} /></li>}
                 </ul>
               )}
             </div>

@@ -38,16 +38,16 @@ it("soạn từ trống: + Mục trên thanh công cụ thêm mục con tại co
   typeInto(screen.getByTestId(`tail-${bai1}`), "Mô tả bài 1");
   fireEvent.click(screen.getByTestId("add-block"));
   const cau1a = sectionIds()[1]!;
-  expect(screen.getByTestId(`number-${cau1a}`)).toHaveTextContent("I.1.");
+  expect(screen.getByTestId(`number-${cau1a}`)).toHaveTextContent("1.");
   // Con trỏ ở dòng cuối của cả tài liệu → mục ngoài cùng 2.
   focusLine("tail-end-DOCUMENT");
   fireEvent.click(screen.getByTestId("add-block"));
-  // Con trỏ trong I.1 → ý I.1.a, rồi I.1.a.aa; tầng 4 thì nút "+ Câu hỏi" khóa (đánh số I., I.1., I.1.a., I.1.a.aa.).
+  // Con trỏ trong I.1 → ý I.1.a, rồi I.1.a.aa; tầng 4 thì nút "+ Câu hỏi" khóa (đánh số I., 1., a., aa.: mỗi câu chỉ ghi số tầng mình).
   typeInto(screen.getByTestId(`tail-${cau1a}`), "Nội dung 1.1");
   fireEvent.click(screen.getByTestId("add-block"));
   typeInto(screen.getByTestId(`tail-${sectionIds()[2]!}`), "Nội dung I.1.a");
   fireEvent.click(screen.getByTestId("add-block"));
-  expect(sectionIds().map((id) => screen.getByTestId(`number-${id}`).textContent)).toEqual(["I.", "I.1.", "I.1.a.", "I.1.a.aa.", "II."]);
+  expect(sectionIds().map((id) => screen.getByTestId(`number-${id}`).textContent)).toEqual(["I.", "1.", "a.", "aa.", "II."]);
   // Con trỏ ở tiêu đề câu hỏi: "+ Câu hỏi" vẫn bấm được, thêm câu hỏi xuống cuối (yêu cầu 2026-11-10).
   expect(screen.getByTestId("add-block")).toBeEnabled();
   typeInto(screen.getByTestId(`tail-${sectionIds()[3]!}`), "Nội dung I.1.a.aa");
@@ -55,7 +55,7 @@ it("soạn từ trống: + Mục trên thanh công cụ thêm mục con tại co
   // "+" ở đáy ô văn bản của mục 1 → mục con 1.2 ở cuối mục 1.
   focusLine(`tail-end-${bai1}`);
   fireEvent.click(within(screen.getByTestId(`quick-add-${bai1}`)).getByRole("button", { name: "Thêm ý" }));
-  expect(sectionIds().map((id) => screen.getByTestId(`number-${id}`).textContent)).toEqual(["I.", "I.1.", "I.1.a.", "I.1.a.aa.", "I.2.", "II."]);
+  expect(sectionIds().map((id) => screen.getByTestId(`number-${id}`).textContent)).toEqual(["I.", "1.", "a.", "aa.", "2.", "II."]);
 
   // Mục 1 đã có mục con: dòng cuối ở giữa (trên 1.1) mất, giữa 1.1 và 1.2 không có "+"; chữ "Mô tả bài 1" vẫn còn.
   expect(screen.queryByTestId(`tail-${bai1}`)).toBeNull();
@@ -360,7 +360,7 @@ it("chữ viết ở cuối rồi thêm câu hỏi / ý mới nằm giữa hai m
   typeInto(screen.getByTestId(`tail-end-${bai1}`), "Chữ giữa I.1 và I.2");
   fireEvent.click(within(screen.getByTestId(`quick-add-${bai1}`)).getByRole("button", { name: "Thêm ý" }));
   const y2 = sectionIds()[2]!;
-  expect(screen.getByTestId(`number-${y2}`)).toHaveTextContent("I.2.");
+  expect(screen.getByTestId(`number-${y2}`)).toHaveTextContent("2.");
   const inner = within(sec(bai1) as HTMLElement).getByText("Chữ giữa I.1 và I.2");
   expect(position(sec(y1), inner)).toBeTruthy();
   expect(position(inner, sec(y2))).toBeTruthy();

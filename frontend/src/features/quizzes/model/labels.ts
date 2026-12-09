@@ -27,6 +27,7 @@ const ERROR_LABELS: Record<string, string> = {
   QUIZ_NOT_EDITABLE: msg("quizzes.model.labels.publishedQuizzesCannotBeEdited"),
   QUIZ_HAS_ATTEMPTS: msg("quizzes.model.labels.quizQuestionsLockedByAttempts"),
   QUIZ_DELETE_BLOCKED: msg("quizzes.model.labels.publishedQuizzesCannotBeDeleted"),
+  QUIZ_OTHER_VERSION_OPEN: msg("quizzes.model.labels.anotherQuizVersionIsOpen"),
   QUIZ_VERSION_EXISTS: msg("quizzes.model.labels.thisQuizAlreadyHasA"),
   CLASS_NOT_OPEN: msg("quizzes.model.labels.theClassIsNotOpen"),
   CLASS_ARCHIVED: msg("quizzes.model.labels.theClassIsArchivedIts"),

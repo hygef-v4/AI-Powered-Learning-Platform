@@ -97,6 +97,7 @@ stateDiagram-v2
 | Contract | Phương thức | Unit cài | Dùng để |
 |---|---|---|---|
 | `IQuizLifecycleListener` | `onRetired(quizId)` | U11 | Tự nộp lượt đang làm trong cùng transaction ngưng Quiz hoặc phát hành version mới |
+| `IQuizLifecycleListener` | `onVersionCreated(sourceQuizId, newQuizId)` | U13 (`QuizModuleHandler`) | Gắn version mới vào module của Quiz nguồn trong cùng transaction (KAN-305) |
 | `IQuizAttemptPresence` | `hasAttempts(quizId)` | U11 (`QuizAttemptPresence`) | Chặn sửa câu của Quiz `OPEN` đã có lượt làm (BR-U10-13); thêm 2026-11-01 |
 | Slot frontend `QuizDetailSection` | - | U11 | Lượt làm và dữ liệu hoạt động của lượt trên Quiz Detail cho giảng viên |
 | Slot frontend `QuizRowAction` | - | U11 | Số sinh viên đã làm trên dòng Quiz ở tab Đánh giá |

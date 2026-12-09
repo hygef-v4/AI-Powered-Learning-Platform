@@ -40,5 +40,5 @@ Nhánh: `fix/review-bugs-2026-11-01`, commit `1cd58c02`. Phạm vi: 26 lỗi tì
 
 ## Lưu ý còn lại
 
-- Giao diện chỉ hiện lỗi `QUIZ_HAS_ATTEMPTS`, chưa có nút tạo version mới ngay trong thông báo.
+- Giao diện chỉ hiện lỗi `QUIZ_HAS_ATTEMPTS`, chưa có nút tạo version mới ngay trong thông báo. Đã thêm nút trên Quiz Detail ngày 2026-12-02 (KAN-305).
 - `pptx-preview` chèn chữ slide bằng `innerHTML`; CSP chặn được script nhưng nên cân nhắc thay thư viện.

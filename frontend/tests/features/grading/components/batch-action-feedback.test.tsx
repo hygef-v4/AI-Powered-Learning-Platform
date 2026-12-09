@@ -5,13 +5,14 @@ import { Toaster } from "@/shared/ui";
 import { BatchActionDialog } from "@/features/grading/components/BatchActionDialog";
 import type { BatchResult, ItemVersion } from "@/features/grading/model/types";
 
-const mocks = vi.hoisted(() => ({ finalizeGrades: vi.fn(), publishGrades: vi.fn(), loadEvaluation: vi.fn(), done: vi.fn() }));
+const mocks = vi.hoisted(() => ({ finalizeGrades: vi.fn(), publishGrades: vi.fn(), loadEvaluation: vi.fn(), done: vi.fn(),
+  estimateProposalTokens: vi.fn(), requestProposals: vi.fn() }));
 vi.mock("@/features/grading/api", () => ({ gradingApi: mocks }));
 
 const items = [{ evaluationId: "e1", version: 3 }, { evaluationId: "e2", version: 8 }];
 const success: BatchResult = { items: items.map((item) => ({ ...item, outcome: "SUCCESS", code: null, newVersion: item.version + 1 })) };
 
-function Harness({ action, selected = items }: { action: "finalize" | "publish"; selected?: ItemVersion[] }) {
+function Harness({ action, selected = items }: { action: "finalize" | "publish" | "ai"; selected?: ItemVersion[] }) {
   const [open, setOpen] = useState(true);
   return <><Toaster />{open && <BatchActionDialog action={action} items={selected} onClose={() => setOpen(false)} onDone={mocks.done} />}
     <button>Trang chấm bài</button></>;
@@ -122,6 +123,19 @@ describe("grade action success feedback", () => {
   });
 });
 
+
+it("tells the teacher the three-request limit was reached and which submissions were not sent (KAN-308)", async () => {
+  mocks.estimateProposalTokens.mockResolvedValue({ estimatedTokens: 10 });
+  const limit = "Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại";
+  mocks.requestProposals.mockResolvedValue({ items: [
+    { evaluationId: "e1", outcome: "FAILED", code: limit, newVersion: null },
+    { evaluationId: "e2", outcome: "SKIPPED", code: "AI_SOURCE_UNAVAILABLE", newVersion: null },
+  ] });
+  render(<Harness action="ai" />);
+  fireEvent.click(screen.getByRole("button", { name: "Xác nhận" }));
+  expect(await screen.findByText(limit)).toBeInTheDocument();
+  expect(screen.getByText("Chưa gửi vì một yêu cầu AI trước đó trong lượt này bị lỗi.")).toBeInTheDocument();
+});
 
 it("publishes directly and retains review errors without a finalize retry", async () => {
   mocks.publishGrades.mockResolvedValue({ items: [success.items[0], {

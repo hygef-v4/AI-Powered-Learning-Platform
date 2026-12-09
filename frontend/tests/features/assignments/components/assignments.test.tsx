@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { RubricNote, isRubricComplete, sumRubricTotal, type DocumentModel, type RubricCriterion } from "@/shared/document";
 import { assignmentsApi } from "@/features/assignments/api";
 import { AssignmentListCard } from "@/features/assignments/components/AssignmentListCard";
-import { WHOLE_PART, filterCardIssues, hasWholePart, listRestoredCriteria, mergeSaved, describeMissing, findReappearedParts, listRubricIssues } from "@/features/assignments/pages/AssignmentFormPage";
+import { WHOLE_PART, filterCardIssues, hasWholePart, listRestoredCriteria, mergeSaved, describeMissing, findReappearedParts, listPartsWithoutRubric, listRubricIssues } from "@/features/assignments/pages/AssignmentFormPage";
 import { CreateAssignmentDialog } from "@/features/assignments/components/CreateAssignmentDialog";
 import { clearPendingImport, peekPendingImport } from "@/features/assignments/model/pendingImports";
 import { fromLocalInput, toLocalInput } from "@/features/assignments/model/format";
@@ -520,6 +520,23 @@ describe("listRubricIssues", () => {
   });
 });
 
+describe("listPartsWithoutRubric", () => {
+  const part = (id: string) => ({ partId: id, headingBlockId: `h-${id}`, ancestorHeadingIds: [], title: id });
+  const parts = [part("p1"), part("p2"), part("p3")];
+  const rubric = (points: number) => [{ criterionId: "c", title: "", description: "", kind: "TEXT" as const,
+    items: [{ itemId: "i", text: "Đủ actor", points }] }];
+
+  it("liệt kê câu chưa có điểm khi câu khác đã có rubric", () => {
+    expect(listPartsWithoutRubric(parts, { p1: rubric(2), p2: [] }).map((p) => p.partId)).toEqual(["p2", "p3"]);
+    expect(listPartsWithoutRubric(parts, { p1: rubric(2), p2: rubric(1), p3: rubric(1) })).toEqual([]);
+  });
+
+  it("chỉ có rubric Toàn bài thì không nhắc; có thêm rubric câu thì nhắc câu còn lại", () => {
+    expect(listPartsWithoutRubric(parts, { ASSIGNMENT: rubric(10) })).toEqual([]);
+    expect(listPartsWithoutRubric(parts, { ASSIGNMENT: rubric(5), p1: rubric(2) }).map((p) => p.partId)).toEqual(["p2", "p3"]);
+  });
+});
+
 describe("ScheduleForm", () => {
   it("rejects an invalid date edit instead of submitting the previous closing date", () => {
     const submit = vi.fn();
@@ -578,6 +595,25 @@ describe("ScheduleForm", () => {
     fireEvent.click(screen.getByTestId("schedule-submit"));
     expect(await screen.findByRole("alert")).toHaveTextContent("quá 30 ngày");
     expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("bỏ tích hẹn giờ mở thì không còn báo thiếu ngày mở", async () => {
+    render(<ScheduleForm assignment={reviewed} mode="publish" onSubmit={vi.fn()} />);
+    fireEvent.click(screen.getByTestId("schedule-later"));
+    fireEvent.change(screen.getByLabelText("Hạn nộp (ngày)"), { target: { value: "01/11/2099" } });
+    fireEvent.click(screen.getByTestId("schedule-submit"));
+    expect(await screen.findByText("Thiếu ngày mở")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("schedule-later"));
+    expect(screen.queryByText("Thiếu ngày mở")).not.toBeInTheDocument();
+  });
+
+  it("còn sinh viên chưa có nhóm thì chỉ hỏi xác nhận, không báo thêm lỗi dữ liệu đã đổi", async () => {
+    const submit = vi.fn().mockRejectedValue(new ApiError({ status: 409, code: "GROUP_CONFIRMATION_REQUIRED", warnings: ["STUDENTS_WITHOUT_GROUP"] } as never));
+    render(<ScheduleForm assignment={reviewed} mode="publish" onSubmit={submit} />);
+    fireEvent.change(screen.getByLabelText("Hạn nộp (ngày)"), { target: { value: "01/11/2099" } });
+    fireEvent.click(screen.getByTestId("schedule-submit"));
+    expect(await screen.findByText("Vẫn phát hành")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("explains how to create groups after publication is blocked", async () => {
