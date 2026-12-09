@@ -19432,3 +19432,21 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction / U09 eval v2 — merge staging, giải conflict
 
 ---
+
+## U09 AI Eval v2 - Đọc review PR #187
+**Timestamp**: 2026-12-09T09:28:17Z
+**Requested by:** Quang Hung
+**User Input**: "đọc review trên pr xem"
+**AI Response**: "Đọc 2 comment review của hygef-v4 (ec2479cf và re-review 94862915). CI pass hết, PR CLEAN. Còn 3 góp ý: (1) minItems trên structuredFeedback.items chưa bị bỏ trong HttpProviderGateway.omitGeminiArrayMaxima, rủi ro 400 trên Gemini; (2) DiagramXml.describeNotation kiểm label thô nên nhãn HTML rỗng mất [tô đặc], HEX_COLOR không khớp #rgb; (3) eval-v2-rounds-viewer.html 15,9 MB commit vào git. Đã đối chiếu code, cả 3 điểm đúng. Chưa sửa, chờ người dùng quyết định."
+**Context**: Construction - Build and Test, review PR
+
+---
+
+## U09 AI Eval v2 - Sửa theo review PR #187
+**Timestamp**: 2026-12-09T09:34:10Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa theo đề xuất"
+**AI Response**: "Sửa 2 điểm review: HttpProviderGateway.omitGeminiArrayMaxima bỏ thêm minItems khỏi schema gửi Gemini; DiagramXml.describeNotation kiểm clean(label) và HEX_COLOR nhận #rgb (mở rộng thành #rrggbb). Thêm kiểm tra minItems trong HttpProviderGatewayTest và 3 hình (#000, nhãn <div><br></div>, #fff) trong DocumentModelServiceTest. Giữ eval-v2-rounds-viewer.html. Chạy mvn test, commit fix(grading) và push lên PR #187."
+**Context**: Construction - Build and Test, sửa theo review PR
+
+---

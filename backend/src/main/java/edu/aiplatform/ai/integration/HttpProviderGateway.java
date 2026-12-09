@@ -368,12 +368,13 @@ public class HttpProviderGateway implements IProviderGateway {
         return head + " (" + reason + (why == null ? "" : ": " + why) + ")";
     }
 
-    /** Large nested array maxima exceed Gemini's decoding complexity limit.
+    /** Large nested array bounds (maxItems and minItems) exceed Gemini's decoding complexity limit.
      * Only the wire copy is relaxed; AiTaskJobHandler validates the original schema after generation.
      */
     private static void omitGeminiArrayMaxima(JsonNode schema) {
         if (schema instanceof ObjectNode object && "array".equals(object.path("type").asText())) {
             object.remove("maxItems");
+            object.remove("minItems");
         }
         schema.forEach(HttpProviderGateway::omitGeminiArrayMaxima);
     }

@@ -58,7 +58,7 @@ final class DiagramXml {
             "async", "oval", "circle", "diamond", "diamondThin", "doubleBlock");
 
     private static final Pattern MULTIPLICITY = Pattern.compile("(?:\\d+|\\*|[mMnN])(?:\\s*\\.\\.\\s*(?:\\d+|\\*))?");
-    private static final Pattern HEX_COLOR = Pattern.compile("#[0-9a-fA-F]{6}");
+    private static final Pattern HEX_COLOR = Pattern.compile("#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}");
     private static final Pattern LABEL_ITALICS = Pattern.compile(
             "<(?:i|em)(?:\\s|>)|font-style\\s*:\\s*italic", Pattern.CASE_INSENSITIVE);
     private static final Pattern LABEL_UNDERLINE = Pattern.compile(
@@ -559,7 +559,7 @@ final class DiagramXml {
             notation.add("góc bo");
         }
         // Chấm initial và thanh fork/join chỉ khác hình thường ở màu tô; hình có chữ tô màu chỉ là trang trí.
-        if (label.isBlank() && isDarkFill(style.get("fillColor"))) {
+        if (clean(label).isBlank() && isDarkFill(style.get("fillColor"))) {
             notation.add("tô đặc");
         }
         if ("swimlane".equals(shape) && style.containsKey("horizontal")) {
@@ -573,7 +573,7 @@ final class DiagramXml {
         return String.join(", ", notation);
     }
 
-    /** Màu tô #rrggbb có độ sáng dưới 0,25 hoặc "black"; none, default và màu lạ không tính là tô đặc. */
+    /** Màu tô #rgb hoặc #rrggbb có độ sáng dưới 0,25 hoặc "black"; none, default và màu lạ không tính là tô đặc. */
     private static boolean isDarkFill(String color) {
         if ("black".equalsIgnoreCase(color)) {
             return true;
@@ -581,7 +581,8 @@ final class DiagramXml {
         if (color == null || !HEX_COLOR.matcher(color).matches()) {
             return false;
         }
-        int rgb = Integer.parseInt(color.substring(1), 16);
+        String hex = color.length() == 4 ? color.substring(1).replaceAll("(.)", "$1$1") : color.substring(1);
+        int rgb = Integer.parseInt(hex, 16);
         double brightness = 0.299 * (rgb >> 16 & 0xFF) + 0.587 * (rgb >> 8 & 0xFF) + 0.114 * (rgb & 0xFF);
         return brightness < 0.25 * 255;
     }

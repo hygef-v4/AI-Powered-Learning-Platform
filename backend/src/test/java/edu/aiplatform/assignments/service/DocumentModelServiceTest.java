@@ -568,6 +568,10 @@ class DocumentModelServiceTest {
                   <mxCell id="1" parent="0"/>
                   <mxCell id="initial" vertex="1" parent="1" value="" style="ellipse;fillColor=#000000;"/>
                   <mxCell id="bar" vertex="1" parent="1" value="" style="fillColor=black;"/>
+                  <mxCell id="short" vertex="1" parent="1" value="" style="ellipse;fillColor=#000;"/>
+                  <mxCell id="emptyHtml" vertex="1" parent="1" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;"
+                      style="html=1;fillColor=#000000;"/>
+                  <mxCell id="light" vertex="1" parent="1" value="" style="ellipse;fillColor=#fff;"/>
                   <mxCell id="plain" vertex="1" parent="1" value="" style="ellipse;fillColor=#FFFFFF;"/>
                   <mxCell id="none" vertex="1" parent="1" value="" style="ellipse;fillColor=none;"/>
                   <mxCell id="titled" vertex="1" parent="1" value="Header" style="fillColor=#1A1A1A;"/>
@@ -575,8 +579,10 @@ class DocumentModelServiceTest {
                 """;
 
         assertThat(service.compactDiagramXml(xml))
-                .contains("hình initial (ellipse) [tô đặc]", "hình bar (chữ nhật) [tô đặc]")
-                .doesNotContain("hình plain (ellipse) [", "hình none (ellipse) [", "Header [tô đặc]");
+                .contains("hình initial (ellipse) [tô đặc]", "hình bar (chữ nhật) [tô đặc]",
+                        "hình short (ellipse) [tô đặc]", "hình emptyHtml (chữ nhật) [tô đặc]")
+                .doesNotContain("hình plain (ellipse) [", "hình none (ellipse) [", "hình light (ellipse) [",
+                        "Header [tô đặc]");
     }
 
     @Test
