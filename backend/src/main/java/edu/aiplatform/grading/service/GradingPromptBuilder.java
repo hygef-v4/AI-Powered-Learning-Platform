@@ -31,7 +31,11 @@ public class GradingPromptBuilder {
             + ":{\"type\":\"string\",\"format\":\"uuid\"},\"uniqueItems\":true}},\"score\":{\"type\":\"string"
             + "\"},\"feedback\":{\"type\":[\"string\",\"null\"],\"maxLength\":10000},\"sections\":{\"type\":\""
             + "array\",\"items\":{\"type\":\"object\",\"required\":[\"partId\",\"feedback\"]}},\"structuredFeedback\":{\"type\":\"object\"}}}";
-    /** Hướng dẫn chấm theo rubric; ký pháp sơ đồ nằm trong {@link UmlGradingGuide#TEXT} nối ngay sau. */
+    /**
+     * Hướng dẫn chấm theo rubric; ký pháp sơ đồ nằm trong {@link UmlGradingGuide#TEXT} nối ngay sau.
+     * Giữ nguyên câu gradingInstructions/MCP ở cuối đoạn đầu: eval v2 vòng 5 (2026-12-03) cho thấy bỏ hoặc viết lại
+     * câu này làm gpt-6-luna suy nghĩ ít hơn và chấm lệch nhiều hơn.
+     */
     static final String GRADING_INSTRUCTIONS = """
             You propose a grade for one submission using only the locked rubric checklist. A lecturer finalizes it: \
             never finalize grades, and do not assess personal group contributions. Return JSON matching the schema. \
@@ -49,11 +53,19 @@ public class GradingPromptBuilder {
             3. Topic-dependent items: a different system or topic earns zero even when the structure is correct; \
             explain the mismatch in reason. Topic-independent items (notation, structure) are graded as written.
             4. Read evidence for an item from that item's rubric part. Do not carry a defect into another item unless \
-            it violates that item's own requirement, so one root cause loses points once.
+            it violates that item's own requirement, so one root cause loses points once. When several items could \
+            cover a defect, deduct it only under the item whose text names that kind of defect (for example plural \
+            names under the naming item), never also under a broader item. A missing element (table, \
+            entity, state, actor, use case, layer, relationship) loses points only under the item that requires that \
+            element. Items about properties of elements (keys, cardinality, labels, direction, responses, notation) \
+            grade only the elements that are drawn and do not deduct again for the missing ones (for example the \
+            relationship lines of a table that is not drawn).
             5. Award itemScoresByRubric between zero and the item's maximum, with at most two decimal places. When \
             the item splits its points, award each part independently and write the sum; use zero only when no part \
-            earns points. Without a split, give partial credit in proportion to the proven fulfillment. A missing \
-            point split alone does not require review.
+            earns points. When the item states an amount per instance (for example 0.1 for each missing element), \
+            apply exactly that amount for each instance and never split it into smaller fractions. Without a split, \
+            give partial credit in proportion to the proven fulfillment. A missing point split alone does not \
+            require review.
             6. Full credit requires evidence for every mandatory condition. A required element that is absent or wrong \
             earns zero for that requirement, or the rubric's own deduction. Absent notation earns no credit unless the \
             rubric says it is optional or conditional; if the rubric makes an element optional or conditional, follow \
@@ -285,7 +297,9 @@ public class GradingPromptBuilder {
     // Ràng buộc phản hồi từng tiêu chí và giới hạn tổng số mục theo rubric.
     private void addFeedbackItemsSchema(ObjectNode sfProps, List<RubricView> rubrics,
             int totalItems) {
-        var items = sfProps.putObject("items").put("type", "array").put("maxItems", totalItems);
+        // minItems chặn output rỗng (items: []) mà validator chắc chắn loại; mỗi mục rubric cần đúng một phản hồi.
+        var items = sfProps.putObject("items").put("type", "array").put("minItems", totalItems)
+                .put("maxItems", totalItems);
         var itemObj = items.putObject("items").put("type", "object")
                 .put("additionalProperties", false);
         itemObj.putArray("required").add("rubricId").add("itemId").add("evidence").add("reason")

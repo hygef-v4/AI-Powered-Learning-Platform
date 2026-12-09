@@ -561,6 +561,47 @@ class DocumentModelServiceTest {
     }
 
     @Test
+    void compactDiagramXmlMarksUnlabelledDarkFilledShapesAsSolid() {
+        String xml = """
+                <mxGraphModel><root>
+                  <mxCell id="0"/>
+                  <mxCell id="1" parent="0"/>
+                  <mxCell id="initial" vertex="1" parent="1" value="" style="ellipse;fillColor=#000000;"/>
+                  <mxCell id="bar" vertex="1" parent="1" value="" style="fillColor=black;"/>
+                  <mxCell id="plain" vertex="1" parent="1" value="" style="ellipse;fillColor=#FFFFFF;"/>
+                  <mxCell id="none" vertex="1" parent="1" value="" style="ellipse;fillColor=none;"/>
+                  <mxCell id="titled" vertex="1" parent="1" value="Header" style="fillColor=#1A1A1A;"/>
+                </root></mxGraphModel>
+                """;
+
+        assertThat(service.compactDiagramXml(xml))
+                .contains("hình initial (ellipse) [tô đặc]", "hình bar (chữ nhật) [tô đặc]")
+                .doesNotContain("hình plain (ellipse) [", "hình none (ellipse) [", "Header [tô đặc]");
+    }
+
+    @Test
+    void compactDiagramXmlSpellsOutCrowsFootCardinalityPerEnd() {
+        String xml = """
+                <mxGraphModel><root>
+                  <mxCell id="0"/>
+                  <mxCell id="1" parent="0"/>
+                  <mxCell id="d" vertex="1" parent="1" value="Donor"/>
+                  <mxCell id="b" vertex="1" parent="1" value="Booking"/>
+                  <mxCell id="e" edge="1" parent="1" source="d" target="b"
+                      style="startArrow=ERzeroToMany;endArrow=ERmandOne;"/>
+                  <mxCell id="plain" edge="1" parent="1" source="d" target="b" style="endArrow=open;"/>
+                </root></mxGraphModel>
+                """;
+
+        String compact = service.compactDiagramXml(xml);
+
+        assertThat(compact).contains("đầu \"Donor\" [d]: ER không hoặc nhiều; đầu \"Booking\" [b]: ER bắt buộc một; "
+                + "mỗi \"Booking\" [b] có 0..* \"Donor\" [d]; mỗi \"Donor\" [d] có 1 \"Booking\" [b]) [cạnh e]");
+        assertThat(compact.lines().filter(line -> line.contains("[cạnh plain]")).findFirst().orElseThrow())
+                .doesNotContain("mỗi");
+    }
+
+    @Test
     void compactDiagramXmlShowsWhichShapesLieInsideTheSystemBoundary() {
         // Khung system boundary thường chỉ nằm đè lên use case (cùng parent="1"), nên phải xét theo tọa độ.
         String model = "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>"

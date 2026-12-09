@@ -1,4 +1,4 @@
-# UML and requirements diagram grading guide v0.2.0
+# UML and requirements diagram grading guide v0.2.2
 
 This reference covers SWR302 (Software Requirements) and SWD392 (Software Design).
 Rule IDs match the Vietnamese `uml-grading-skill/SKILL.md`, which has longer explanations. The
@@ -66,6 +66,10 @@ Page numbers refer to the printed pages. Source links and figures are for human 
 - '[y nguồn/đích …]' gives vertical coordinates of a sequence message on its page. Compare coordinates within the
   same sequence and operand. A lower y is above a higher y. XML and output line order do not establish message order.
   'khung X' identifies a containing frame when known. Overlapping or missing positions do not prove an order.
+- 'mỗi "B" có X "A"' inside a crow's-foot edge states the cardinality those end symbols mean: each B
+  relates to X instances of A. Use it as written; do not derive the direction again.
+- '[tô đặc]' after an unlabelled shape means a solid dark fill. An unlabelled filled ellipse is a filled dot
+  (initial node or initial pseudostate, SM-02, AC-01); a filled rectangle or line is a fork/join bar.
 - 'nhãn in nghiêng', 'nhãn gạch chân' and their 'có đoạn' forms describe visible font styling. A partially formatted
   label does not prove the whole label uses that style. Table and relative x/y hints describe positions, not roles.
 - 'chưa rõ thứ tự dọc', 'không thấy hình', 'nhãn rời, chưa gắn đầu cạnh' and the hidden-element notice identify
@@ -233,7 +237,14 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - ERD-02 MUST — Draw entities as rectangles with singular nouns. [WIE] p. 246.
 - ERD-03 MUST in Chen — Draw a relationship as a named diamond linked to its entities. [WIE] fig. 13-1 p. 247.
 - ERD-04 MUST in Chen — Place cardinality such as 1, M or an explicit count on the lines. [WIE] fig. 13-1 p. 247.
+  Chen 1/N/M states only the maximum: 1 satisfies a required 0..1 or 1, and N or M satisfies 0..* or 1..*. Do not
+  deduct a missing minimum unless the rubric requires it.
 - ERD-05 MUST in crow's foot — Put the relationship name on the line. A bar means one, a crow's foot means many and a circle allows zero. [WIE] fig. 13-2 p. 247.
+  The symbol at an end counts the entity at that end per one instance of the other entity: in a summary line
+  'đầu "A": ER không hoặc nhiều; đầu "B": ER bắt buộc một', one B has zero or more A, and each A has exactly one B.
+  Check both ends against the business rule; symbols swapped between the ends are a reversed cardinality.
+  In a logical or physical model, which table is the parent and which is the child follows the assignment and
+  rubric (the table that should hold the FK), not the FK the student drew.
 - ERD-06 MAY — A UML class diagram with operations omitted may model data when the task does not disallow it. [WIE] fig. 13-3 p. 248.
 - ERD-07 TASK — A conceptual ERD represents business data. Logical and physical models specify database structure at the level requested. [WIE] pp. 245–246.
 - ERD-08 TASK — Show PKs, FKs and basic types in the logical ERD when required. Accept labels, underlines or clear key icons. SWD392 PE part 1.3, original SKILL.md Appendix B.

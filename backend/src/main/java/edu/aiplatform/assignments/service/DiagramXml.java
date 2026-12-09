@@ -50,11 +50,15 @@ final class DiagramXml {
             Map.entry("ERone", "ER một"), Map.entry("ERmandOne", "ER bắt buộc một"),
             Map.entry("ERmany", "ER nhiều"), Map.entry("ERoneToMany", "ER một hoặc nhiều"),
             Map.entry("ERzeroToOne", "ER không hoặc một"), Map.entry("ERzeroToMany", "ER không hoặc nhiều"));
+    /** Bản số của marker chân chim Draw.io. */
+    private static final Map<String, String> ER_CARDINALITY = Map.of("ERone", "1", "ERmandOne", "1",
+            "ERzeroToOne", "0..1", "ERmany", "nhiều", "ERoneToMany", "1..*", "ERzeroToMany", "0..*");
     /** Marker có dạng đặc và rỗng; Draw.io chỉ vẽ rỗng khi startFill/endFill bằng 0. */
     private static final Set<String> FILLABLE_MARKERS = Set.of("classic", "classicThin", "block", "blockThin",
             "async", "oval", "circle", "diamond", "diamondThin", "doubleBlock");
 
     private static final Pattern MULTIPLICITY = Pattern.compile("(?:\\d+|\\*|[mMnN])(?:\\s*\\.\\.\\s*(?:\\d+|\\*))?");
+    private static final Pattern HEX_COLOR = Pattern.compile("#[0-9a-fA-F]{6}");
     private static final Pattern LABEL_ITALICS = Pattern.compile(
             "<(?:i|em)(?:\\s|>)|font-style\\s*:\\s*italic", Pattern.CASE_INSENSITIVE);
     private static final Pattern LABEL_UNDERLINE = Pattern.compile(
@@ -280,9 +284,25 @@ final class DiagramXml {
         if (!sourceShown && !targetShown) {
             out.append("; không đầu nào có ký hiệu");
         }
+        appendErReading(out, edge.style(), source, target);
         out.append(')');
         if (!middleLabels.isEmpty()) {
             out.append(": ").append(String.join(" | ", middleLabels));
+        }
+    }
+
+    /**
+     * Chân chim ở đầu A cho biết mỗi B ứng với bao nhiêu A. Ghi thẳng câu đó vì model hay đọc ngược chiều (eval v2
+     * vòng 2: bản số ngược vẫn được đủ điểm dù hướng dẫn chấm đã giải thích).
+     */
+    private static void appendErReading(StringBuilder out, Map<String, String> style, String source, String target) {
+        String atSource = ER_CARDINALITY.get(style.getOrDefault("startArrow", "none"));
+        String atTarget = ER_CARDINALITY.get(style.getOrDefault("endArrow", "classic"));
+        if (atSource != null) {
+            out.append("; mỗi ").append(target).append(" có ").append(atSource).append(' ').append(source);
+        }
+        if (atTarget != null) {
+            out.append("; mỗi ").append(source).append(" có ").append(atTarget).append(' ').append(target);
         }
     }
 
@@ -538,6 +558,10 @@ final class DiagramXml {
         if ("1".equals(style.get("rounded"))) {
             notation.add("góc bo");
         }
+        // Chấm initial và thanh fork/join chỉ khác hình thường ở màu tô; hình có chữ tô màu chỉ là trang trí.
+        if (label.isBlank() && isDarkFill(style.get("fillColor"))) {
+            notation.add("tô đặc");
+        }
         if ("swimlane".equals(shape) && style.containsKey("horizontal")) {
             notation.add("horizontal=" + ("0".equals(style.get("horizontal")) ? "0" : "1"));
         }
@@ -547,6 +571,19 @@ final class DiagramXml {
                             border(style, "bottom"), border(style, "left"))));
         }
         return String.join(", ", notation);
+    }
+
+    /** Màu tô #rrggbb có độ sáng dưới 0,25 hoặc "black"; none, default và màu lạ không tính là tô đặc. */
+    private static boolean isDarkFill(String color) {
+        if ("black".equalsIgnoreCase(color)) {
+            return true;
+        }
+        if (color == null || !HEX_COLOR.matcher(color).matches()) {
+            return false;
+        }
+        int rgb = Integer.parseInt(color.substring(1), 16);
+        double brightness = 0.299 * (rgb >> 16 & 0xFF) + 0.587 * (rgb >> 8 & 0xFF) + 0.114 * (rgb & 0xFF);
+        return brightness < 0.25 * 255;
     }
 
     private static String border(Map<String, String> style, String side) {
