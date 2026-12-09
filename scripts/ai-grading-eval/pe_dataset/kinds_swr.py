@@ -26,11 +26,13 @@ def build_context_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
     rubric = [
         {"key": "ctx-system", "points": D("0.3"),
          "text": f"Cho 0,3 khi sơ đồ có đúng một tiến trình trung tâm là hệ thống {system}. Tách hệ thống thành "
-                 "tiến trình con, vẽ kho dữ liệu, hoặc vẽ hệ thống khác thì mục này được 0."},
+                 "tiến trình con hoặc vẽ kho dữ liệu bên trong hệ thống (thành DFD mức 1), hoặc vẽ hệ thống khác thì mục này "
+                 "được 0. Cơ sở dữ liệu vẽ thành thực thể ngoài đã trừ ở mục người dùng, không trừ ở mục này."},
         {"key": "ctx-users", "points": D("0.8"),
          "text": f"Cho 0,8 khi có đủ các thực thể ngoài là người dùng: {users}. Chấp nhận tên đồng nghĩa. Trừ 0,2 "
                  "cho mỗi người dùng thiếu và mỗi thực thể ngoài thừa không có trong đề (người không dùng hệ thống, "
-                 "dữ liệu, cơ sở dữ liệu), tối thiểu 0."},
+                 "dữ liệu, cơ sở dữ liệu vẽ thành thực thể ngoài), tối thiểu 0. Tiến trình con và kho dữ liệu bên trong "
+                 "hệ thống đã trừ ở mục tiến trình trung tâm, không tính là thực thể thừa."},
         {"key": "ctx-external", "points": D("0.4"),
          "text": f"Cho 0,4 khi có đủ các hệ thống hoặc thiết bị bên ngoài: {externals}. Trừ 0,2 cho mỗi hệ thống "
                  "thiếu, tối thiểu 0."},
@@ -41,8 +43,9 @@ def build_context_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
                  "của đề thì mục này được 0."},
         {"key": "ctx-direction", "points": D("0.4"),
          "text": f"Cho 0,4 khi bốn luồng chính đúng hướng: {key_flows}. Trừ 0,1 cho mỗi luồng chính thiếu hoặc "
-                 "ngược hướng, chỉ xét thực thể có trên sơ đồ. Không có thực thể nào của bốn luồng thì mục này "
-                 "được 0."},
+                 "ngược hướng, chỉ xét thực thể có trên sơ đồ. Luồng nhận theo thực thể và hướng; nhãn thiếu hoặc là "
+                 "hành động đã trừ ở mục luồng dữ liệu, không trừ lại ở mục này. Không có thực thể nào của bốn luồng thì "
+                 "mục này được 0."},
     ]
 
     def score(model: dict) -> dict:
@@ -193,6 +196,11 @@ def build_usecase_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
         (key, name, alt, "external") for key, name, alt in context["externals"]]
     ucs = {key: (name, alt, expected, core) for key, name, alt, expected, core in data["ucs"]}
     core = [key for key, (_, _, _, is_core) in ucs.items() if is_core]
+    # uc-coverage cho 1,2 điểm, 0,1 mỗi use case chính: bối cảnh phải có đúng 12 use case chính.
+    assert len(core) == 12, (scenario["code"], len(core))
+    external_links = "; ".join(
+        f"{name} — " + ", ".join(uc_name for uc_name, _, expected, _ in ucs.values() if key in expected)
+        for key, name, _ in context["externals"])
     base_key, included_key = data["include"]
     extension_key, extended_key, condition = data["extend"]
     rubric = [
@@ -210,8 +218,8 @@ def build_usecase_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
          "text": "Cho 0,3 khi mọi use case đặt tên động từ + tân ngữ. Trừ 0,1 cho mỗi tên là danh từ hoặc cụm "
                  "danh từ, tối thiểu 0. Không có use case nào của đề thì mục này được 0."},
         {"key": "uc-associations", "points": D("0.6"),
-         "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề (actor hệ thống ngoài nối vào use case "
-                 "dùng đến nó). Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi "
+         "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề. Actor hệ thống ngoài nối đúng các use "
+                 "case: " + external_links + ". Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi "
                  "đường nối actor với use case không thuộc actor đó, tối thiểu 0. Không có use case nào của đề thì "
                  "mục này được 0."},
         {"key": "uc-include", "points": D("0.4"),
@@ -410,14 +418,17 @@ def build_concept_erd_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
     data = scenario["erd"]
     names = {key: name for key, name, _ in data["entities"]}
     rels = {key: (a, b, card_a, card_b, label) for key, a, b, card_a, card_b, label in data["rels"]}
+    # erd-entities 1,0 và erd-relationships 0,8 tính 0,1 mỗi phần tử: đúng 10 thực thể, 8 quan hệ chính.
+    assert len(names) == 10 and len(rels) == 8, (scenario["code"], len(names), len(rels))
     rel_text = "; ".join(f"{names[a]} ({card_a}) — ({card_b}) {names[b]}" for a, b, card_a, card_b, _ in rels.values())
     rubric = [
         {"key": "erd-entities", "points": D("1.0"),
          "text": "Cho 1,0 khi có đủ 10 thực thể: " + ", ".join(names.values()) + ". Chấp nhận tên đồng nghĩa. Trừ "
                  "0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, "
-                 "thiết bị, hệ thống), tối thiểu 0."},
+                 "thiết bị, hệ thống), tối thiểu 0. Tên số nhiều vẫn tính là có thực thể (cách đặt tên chấm ở mục đặt tên)."},
         {"key": "erd-relationships", "points": D("0.8"),
-         "text": f"Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: {rel_text}."},
+         "text": f"Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: {rel_text}. Thiếu bản số chấm ở mục bản "
+                 "số, không trừ ở mục này."},
         {"key": "erd-cardinality", "points": D("0.8"),
          "text": "Cho 0,1 cho mỗi quan hệ chính ở trên có bản số đúng ở cả hai đầu. Ký pháp Chen ghi 1/N được tính "
                  "đúng khi khớp bản số tối đa. Quan hệ thiếu, sai cặp, ngược bản số hoặc không ghi bản số thì không "

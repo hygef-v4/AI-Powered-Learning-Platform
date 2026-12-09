@@ -36,7 +36,7 @@
             },
             {
               "key": "st-transitions",
-              "text": "Cho 0,4 khi có đủ các chuyển trạng thái chính: Created → AwaitingApproval (send quote); AwaitingApproval → Approved (approve); AwaitingApproval → Rejected (reject); AwaitingApproval → Cancelled (48 hours elapsed); InProgress → WaitingParts (part needed); WaitingParts → InProgress (part received); InProgress → Completed (complete order); Paid → Delivered (deliver car). Trừ 0,1 cho mỗi chuyển trạng thái chính thiếu và mỗi chuyển trạng thái trái nghiệp vụ, tối thiểu 0.",
+              "text": "Cho 0,4 khi có đủ các chuyển trạng thái chính: Created → AwaitingApproval (send quote); AwaitingApproval → Approved (approve); AwaitingApproval → Rejected (reject); AwaitingApproval → Cancelled (48 hours elapsed); InProgress → WaitingParts (part needed); WaitingParts → InProgress (part received); InProgress → Completed (complete order); Paid → Delivered (deliver car). Trừ 0,1 cho mỗi chuyển trạng thái chính thiếu và mỗi chuyển trạng thái trái nghiệp vụ, tối thiểu 0. Chuyển vào hoặc ra trạng thái thực chất là hành động đã trừ ở mục trạng thái, không trừ lại ở mục này.",
               "points": 0.4
             },
             {

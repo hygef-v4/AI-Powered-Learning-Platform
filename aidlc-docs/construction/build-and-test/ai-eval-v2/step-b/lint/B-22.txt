@@ -1,0 +1,3 @@
+== [LOI] EventHub - Context Diagram: 10 hinh, 19 canh | 1 loi, 1 canh bao, 0 ghi chu
+  ERROR: Canh 'Records' (1.0 Manage Events->D1 Event Database) di xuyen qua hinh '2.0 Sell Tickets'.
+  WARN : nhan canh 'Records' de len hinh '2.0 Sell Tickets'.

@@ -1,0 +1,67 @@
+{
+  "assignmentKey": "pe-homefix-concept-erd",
+  "title": "PE eval v2 — HomeFix — Conceptual ERD",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-7",
+  "diagramType": "ER",
+  "split": "test3",
+  "instructions": "A home services company wants a mobile system named HomeFix that connects households with repair technicians (electrical, plumbing, air conditioning).\n\nCustomers register, save their service addresses and submit repair requests by choosing a service category and describing the problem; a customer who has photos of the damage may attach them to the request. Dispatchers review open requests and assign a technician; when assigning, the system always estimates the travel distance between the technician and the job address using the Google Maps API. The system notifies customers about job updates by SMS through an SMS gateway.\n\nThe assigned technician inspects the problem and sends a price quote; the customer approves the quote before the work starts. When the work is done the technician completes the job with photos, the customer pays the bill through the VietQR payment service and rates the technician. A customer who is unhappy can file a complaint, which a support agent resolves. Technicians buy spare parts from suppliers by phone, outside the system. The administrator manages the service catalog and views revenue reports.\n\nQuestion 3 (3.0 points): Draw a conceptual ERD for the HomeFix system based on your answers in Question 1 and Question 2.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 3 (3.0 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-concept-erd",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-concept-erd",
+          "title": "Conceptual ERD",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "erd-entities",
+              "text": "Cho 1,0 khi có đủ 10 thực thể: Customer, ServiceAddress, ServiceCategory, RepairRequest, Technician, RepairJob, Quote, Payment, Rating, Complaint. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0. Tên số nhiều vẫn tính là có thực thể (cách đặt tên chấm ở mục đặt tên).",
+              "points": 1
+            },
+            {
+              "key": "erd-relationships",
+              "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: Customer (1) — (1..*) ServiceAddress; Customer (1) — (0..*) RepairRequest; ServiceCategory (1) — (0..*) RepairRequest; RepairRequest (1) — (0..1) RepairJob; Technician (1) — (0..*) RepairJob; RepairJob (1) — (0..*) Quote; RepairJob (1) — (0..1) Payment; RepairJob (1) — (0..1) Rating. Thiếu bản số chấm ở mục bản số, không trừ ở mục này.",
+              "points": 0.8
+            },
+            {
+              "key": "erd-cardinality",
+              "text": "Cho 0,1 cho mỗi quan hệ chính ở trên có bản số đúng ở cả hai đầu. Ký pháp Chen ghi 1/N được tính đúng khi khớp bản số tối đa. Quan hệ thiếu, sai cặp, ngược bản số hoặc không ghi bản số thì không được điểm quan hệ đó.",
+              "points": 0.8
+            },
+            {
+              "key": "erd-conceptual",
+              "text": "Cho 0,2 khi sơ đồ ở mức khái niệm: không có khóa PK/FK, kiểu dữ liệu SQL hay bảng trung gian kỹ thuật. Có bất kỳ chi tiết vật lý nào hoặc không có thực thể nào của đề thì 0.",
+              "points": 0.2
+            },
+            {
+              "key": "erd-naming",
+              "text": "Cho 0,2 khi tên thực thể là danh từ số ít. Trừ 0,1 cho mỗi tên số nhiều, tối thiểu 0. Không có thực thể nào của đề thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-entities.json",
+    "cases/plural-no-cardinality.json",
+    "cases/wrong-cardinality.json",
+    "cases/chen-notation.json",
+    "cases/partial.json",
+    "cases/physical-details.json",
+    "cases/non-data-entities.json"
+  ]
+}

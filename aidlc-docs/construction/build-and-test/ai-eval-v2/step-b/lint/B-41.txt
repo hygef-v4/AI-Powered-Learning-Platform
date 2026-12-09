@@ -1,0 +1,2 @@
+== [OK] JobLink - Class Diagram (withdraw application): 2 hinh, 1 canh | 0 loi, 0 canh bao, 1 ghi chu
+  INFO : Stereotype «controller» khong nam trong danh muc UML/COMET quen thuoc.

@@ -1,0 +1,49 @@
+{
+  "caseKey": "complete",
+  "description": "Bài đầy đủ, đúng include/extend.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "easy",
+  "tags": [
+    "usecase"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Đủ điểm mọi mục.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "USE_CASE",
+      "file": "diagrams/complete.drawio"
+    }
+  ],
+  "expected": {
+    "uc-boundary": 0.3,
+    "uc-actors": 0.6,
+    "uc-coverage": 1.2,
+    "uc-naming": 0.3,
+    "uc-associations": 0.6,
+    "uc-include": 0.4,
+    "uc-extend": 0.4,
+    "uc-decomposition": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "uc-boundary": 0.3,
+      "uc-actors": 0.6,
+      "uc-coverage": 1.2,
+      "uc-naming": 0.3,
+      "uc-associations": 0.6,
+      "uc-include": 0.4,
+      "uc-extend": 0.4,
+      "uc-decomposition": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

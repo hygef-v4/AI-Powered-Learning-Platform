@@ -1,0 +1,82 @@
+{
+  "assignmentKey": "pe-pawcare-usecase",
+  "title": "PE eval v2 — PawCare — Use case diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-4",
+  "diagramType": "USE_CASE",
+  "split": "test2",
+  "instructions": "A veterinary clinic chain wants a web and mobile system named PawCare to manage pet appointments, medical records and grooming services.\n\nPet owners register an account, add profiles for their pets (name, species, breed, birth date) and book appointments. Every appointment requires the owner to select a service (general check-up, vaccination, surgery consultation). When booking, the owner may optionally add a grooming service to the same visit. An appointment can be cancelled up to 4 hours before its start. Owners pay the service fee online through the VNPay gateway after the visit.\n\nAt the clinic, the receptionist checks pets in when they arrive and views the daily appointment list. Veterinarians view the pet's medical history, record the diagnosis and issue prescriptions; every vaccination is recorded in the pet's record. Groomers view their grooming schedule and update the grooming status (waiting, in progress, done) so that owners can follow it. The system sends vaccination reminders and appointment confirmations to owners through the Zalo OA notification service. The clinic manager sets service prices and working schedules and views revenue reports.\n\nQuestion 2 (4.0 points): Draw a use case diagram for the PawCare system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 2 (4.0 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-usecase",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-usecase",
+          "title": "Use case diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "uc-boundary",
+              "text": "Cho 0,3 khi có khung hệ thống ghi tên PawCare, use case nằm trong khung, actor nằm ngoài. Thiếu khung hoặc khung là hệ thống khác thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-actors",
+              "text": "Cho 0,6 khi có đủ actor: Pet Owner, Receptionist, Veterinarian, Groomer, Clinic Manager, Zalo OA Service, VNPay Gateway. Chấp nhận tên đồng nghĩa và actor cha tổng quát hóa. Trừ 0,1 cho mỗi actor thiếu hoặc actor thừa không tương tác với hệ thống, tối thiểu 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-coverage",
+              "text": "Cho 0,1 cho mỗi use case chính có trên sơ đồ (chấp nhận tên đồng nghĩa): Register Account, Add Pet Profile, Book Appointment, Cancel Appointment, Pay Service Fee, Check In Pet, Record Diagnosis, View Medical History, Update Grooming Status, Send Vaccination Reminder, Manage Service Prices, View Revenue Report.",
+              "points": 1.2
+            },
+            {
+              "key": "uc-naming",
+              "text": "Cho 0,3 khi mọi use case đặt tên động từ + tân ngữ. Trừ 0,1 cho mỗi tên là danh từ hoặc cụm danh từ, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-associations",
+              "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề. Actor hệ thống ngoài nối đúng các use case: Zalo OA Service — Send Vaccination Reminder; VNPay Gateway — Pay Service Fee. Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi đường nối actor với use case không thuộc actor đó, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-include",
+              "text": "Cho 0,4 khi Book Appointment include Select Service: nét đứt, nhãn <<include>>, mũi tên từ Book Appointment đến Select Service. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-extend",
+              "text": "Cho 0,4 khi Add Grooming Service extend Book Appointment: nét đứt, nhãn <<extend>>, mũi tên từ Add Grooming Service đến Book Appointment. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-decomposition",
+              "text": "Cho 0,2 khi sơ đồ không phân rã chức năng: không có use case là bước giao diện (bấm nút, mở form, chọn trên màn hình) và không có mũi tên trình tự giữa các use case. Vi phạm hoặc không có use case nào của đề thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-elements.json",
+    "cases/include-extend-notation.json",
+    "cases/wrong-associations.json",
+    "cases/synonym-generalization.json",
+    "cases/partial.json",
+    "cases/functional-decomposition.json",
+    "cases/noun-names-no-boundary.json"
+  ]
+}

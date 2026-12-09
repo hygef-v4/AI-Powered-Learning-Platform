@@ -100,6 +100,7 @@ class GradingPromptSchemaTest {
         assertThat(schema.at("/properties/itemScoresByRubric/properties/" + rubricId + "/properties/" + itemId + "/maximum").decimalValue())
                 .isEqualByComparingTo("2.5");
         assertThat(schema.path("required")).hasSize(6);
+        assertThat(schema.at("/properties/structuredFeedback/properties/items/minItems").asInt()).isEqualTo(1);
         assertThat(schema.at("/properties/structuredFeedback/properties/items/maxItems").asInt()).isEqualTo(1);
         assertThat(schema.at("/properties/structuredFeedback/properties/items/items/properties/rubricId/enum/0").asText())
                 .isEqualTo(rubricId);

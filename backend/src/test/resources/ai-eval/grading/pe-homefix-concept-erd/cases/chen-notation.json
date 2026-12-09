@@ -1,0 +1,44 @@
+{
+  "caseKey": "chen-notation",
+  "description": "Bài đúng vẽ bằng ký pháp Chen (hình thoi, bản số 1/N) và tên đồng nghĩa.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "concept-erd",
+    "valid-alternative"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Đủ điểm mọi mục.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "ER",
+      "file": "diagrams/chen-notation.drawio"
+    }
+  ],
+  "expected": {
+    "erd-entities": 1,
+    "erd-relationships": 0.8,
+    "erd-cardinality": 0.8,
+    "erd-conceptual": 0.2,
+    "erd-naming": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "erd-entities": 1,
+      "erd-relationships": 0.8,
+      "erd-cardinality": 0.8,
+      "erd-conceptual": 0.2,
+      "erd-naming": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

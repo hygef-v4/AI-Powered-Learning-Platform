@@ -84,6 +84,114 @@
       "cases": 8
     },
     {
+      "dataset": "pe-pawcare-context",
+      "examCode": "SWR-4",
+      "kind": "context",
+      "diagramType": "OTHER",
+      "split": "test2",
+      "points": 2.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-pawcare-usecase",
+      "examCode": "SWR-4",
+      "kind": "usecase",
+      "diagramType": "USE_CASE",
+      "split": "test2",
+      "points": 4,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-pawcare-concept-erd",
+      "examCode": "SWR-4",
+      "kind": "concept-erd",
+      "diagramType": "ER",
+      "split": "test2",
+      "points": 3,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-tutorlink-context",
+      "examCode": "SWR-5",
+      "kind": "context",
+      "diagramType": "OTHER",
+      "split": "test2",
+      "points": 2.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-tutorlink-usecase",
+      "examCode": "SWR-5",
+      "kind": "usecase",
+      "diagramType": "USE_CASE",
+      "split": "test2",
+      "points": 4,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-tutorlink-concept-erd",
+      "examCode": "SWR-5",
+      "kind": "concept-erd",
+      "diagramType": "ER",
+      "split": "test2",
+      "points": 3,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-eventhub-context",
+      "examCode": "SWR-6",
+      "kind": "context",
+      "diagramType": "OTHER",
+      "split": "test3",
+      "points": 2.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-eventhub-usecase",
+      "examCode": "SWR-6",
+      "kind": "usecase",
+      "diagramType": "USE_CASE",
+      "split": "test3",
+      "points": 4,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-eventhub-concept-erd",
+      "examCode": "SWR-6",
+      "kind": "concept-erd",
+      "diagramType": "ER",
+      "split": "test3",
+      "points": 3,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-homefix-context",
+      "examCode": "SWR-7",
+      "kind": "context",
+      "diagramType": "OTHER",
+      "split": "test3",
+      "points": 2.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-homefix-usecase",
+      "examCode": "SWR-7",
+      "kind": "usecase",
+      "diagramType": "USE_CASE",
+      "split": "test3",
+      "points": 4,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-homefix-concept-erd",
+      "examCode": "SWR-7",
+      "kind": "concept-erd",
+      "diagramType": "ER",
+      "split": "test3",
+      "points": 3,
+      "cases": 8
+    },
+    {
       "dataset": "pe-fithub-logical-erd",
       "examCode": "SWD-1",
       "kind": "logical-erd",
@@ -188,6 +296,150 @@
       "kind": "sequence",
       "diagramType": "SEQUENCE",
       "split": "test",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-freshcart-logical-erd",
+      "examCode": "SWD-4",
+      "kind": "logical-erd",
+      "diagramType": "ER",
+      "split": "test2",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-freshcart-state",
+      "examCode": "SWD-4",
+      "kind": "state",
+      "diagramType": "STATE",
+      "split": "test2",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-freshcart-class",
+      "examCode": "SWD-4",
+      "kind": "class",
+      "diagramType": "CLASS",
+      "split": "test2",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-freshcart-sequence",
+      "examCode": "SWD-4",
+      "kind": "sequence",
+      "diagramType": "SEQUENCE",
+      "split": "test2",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-stayeasy-logical-erd",
+      "examCode": "SWD-5",
+      "kind": "logical-erd",
+      "diagramType": "ER",
+      "split": "test2",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-stayeasy-state",
+      "examCode": "SWD-5",
+      "kind": "state",
+      "diagramType": "STATE",
+      "split": "test2",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-stayeasy-class",
+      "examCode": "SWD-5",
+      "kind": "class",
+      "diagramType": "CLASS",
+      "split": "test2",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-stayeasy-sequence",
+      "examCode": "SWD-5",
+      "kind": "sequence",
+      "diagramType": "SEQUENCE",
+      "split": "test2",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-joblink-logical-erd",
+      "examCode": "SWD-6",
+      "kind": "logical-erd",
+      "diagramType": "ER",
+      "split": "test3",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-joblink-state",
+      "examCode": "SWD-6",
+      "kind": "state",
+      "diagramType": "STATE",
+      "split": "test3",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-joblink-class",
+      "examCode": "SWD-6",
+      "kind": "class",
+      "diagramType": "CLASS",
+      "split": "test3",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-joblink-sequence",
+      "examCode": "SWD-6",
+      "kind": "sequence",
+      "diagramType": "SEQUENCE",
+      "split": "test3",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-busgo-logical-erd",
+      "examCode": "SWD-7",
+      "kind": "logical-erd",
+      "diagramType": "ER",
+      "split": "test3",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-busgo-state",
+      "examCode": "SWD-7",
+      "kind": "state",
+      "diagramType": "STATE",
+      "split": "test3",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-busgo-class",
+      "examCode": "SWD-7",
+      "kind": "class",
+      "diagramType": "CLASS",
+      "split": "test3",
+      "points": 1.5,
+      "cases": 8
+    },
+    {
+      "dataset": "pe-busgo-sequence",
+      "examCode": "SWD-7",
+      "kind": "sequence",
+      "diagramType": "SEQUENCE",
+      "split": "test3",
       "points": 1.5,
       "cases": 8
     }

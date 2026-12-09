@@ -1,0 +1,47 @@
+{
+  "caseKey": "crow-foot-only",
+  "description": "Bài đúng, bản số chỉ thể hiện bằng đầu chân chim, không ghi chữ trên đường.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "logical-erd",
+    "valid-alternative",
+    "style-only-cardinality"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Đủ điểm mọi mục.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "ER",
+      "file": "diagrams/crow-foot-only.drawio"
+    }
+  ],
+  "expected": {
+    "lg-tables": 0.4,
+    "lg-pk": 0.2,
+    "lg-fk": 0.4,
+    "lg-types": 0.1,
+    "lg-cardinality": 0.2,
+    "lg-mn": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "lg-tables": 0.4,
+      "lg-pk": 0.2,
+      "lg-fk": 0.4,
+      "lg-types": 0.1,
+      "lg-cardinality": 0.2,
+      "lg-mn": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

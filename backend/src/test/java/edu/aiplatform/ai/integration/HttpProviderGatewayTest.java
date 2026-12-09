@@ -291,7 +291,7 @@ class HttpProviderGatewayTest {
     void geminiOmitsArrayMaximaFromWireSchemaOnly() throws Exception {
         String schema = """
                 {"type":"object","required":["sections"],"properties":{"sections":{
-                "type":"array","maxItems":100,"items":{"type":"object","properties":{"rubric":{
+                "type":"array","minItems":100,"maxItems":100,"items":{"type":"object","properties":{"rubric":{
                 "type":"array","maxItems":20,"items":{"type":"integer","minimum":1,"maximum":6}}}}}}}
                 """;
         reply = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"{}\"}]}}]}";
@@ -299,11 +299,13 @@ class HttpProviderGatewayTest {
         gateway.call(AiProvider.GEMINI, input);
         JsonNode wire = json.readTree(lastBody.get()).at("/generationConfig/responseJsonSchema");
         assertThat(wire.at("/properties/sections").has("maxItems")).isFalse();
+        assertThat(wire.at("/properties/sections").has("minItems")).isFalse();
         assertThat(wire.at("/properties/sections/items/properties/rubric").has("maxItems")).isFalse();
         assertThat(wire.at("/properties/sections/items/properties/rubric/items/minimum").asInt()).isEqualTo(1);
         assertThat(wire.path("required")).isEqualTo(json.readTree(schema).path("required"));
         assertThat(input.outputSchema()).isEqualTo(schema);
         assertThat(json.readTree(input.outputSchema()).at("/properties/sections/maxItems").asInt()).isEqualTo(100);
+        assertThat(json.readTree(input.outputSchema()).at("/properties/sections/minItems").asInt()).isEqualTo(100);
     }
 
     @Test

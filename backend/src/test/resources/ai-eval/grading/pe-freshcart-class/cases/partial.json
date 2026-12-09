@@ -1,0 +1,50 @@
+{
+  "caseKey": "partial",
+  "description": "Bài vẽ dở: chỉ có Controller và Service.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "class",
+    "partial"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ cl-client −0.2; cl-layers −0.2; cl-operations −0.1; cl-dependencies −0.2; cl-data −0.2; cl-auth −0.1.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "CLASS",
+      "file": "diagrams/partial.drawio"
+    }
+  ],
+  "expected": {
+    "cl-client": 0,
+    "cl-layers": 0.2,
+    "cl-operations": 0.2,
+    "cl-dependencies": 0.1,
+    "cl-data": 0,
+    "cl-auth": 0
+  },
+  "absentItems": [
+    "cl-client",
+    "cl-data",
+    "cl-auth"
+  ],
+  "labels": {
+    "author": {
+      "cl-client": 0,
+      "cl-layers": 0.2,
+      "cl-operations": 0.2,
+      "cl-dependencies": 0.1,
+      "cl-data": 0,
+      "cl-auth": 0
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

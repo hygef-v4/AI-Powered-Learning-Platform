@@ -26,12 +26,12 @@
           "items": [
             {
               "key": "erd-entities",
-              "text": "Cho 1,0 khi có đủ 10 thực thể: Donor, DonationEvent, TimeSlot, Booking, HealthQuestionnaire, ScreeningResult, BloodUnit, TestResult, Hospital, BloodRequest. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0.",
+              "text": "Cho 1,0 khi có đủ 10 thực thể: Donor, DonationEvent, TimeSlot, Booking, HealthQuestionnaire, ScreeningResult, BloodUnit, TestResult, Hospital, BloodRequest. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0. Tên số nhiều vẫn tính là có thực thể (cách đặt tên chấm ở mục đặt tên).",
               "points": 1
             },
             {
               "key": "erd-relationships",
-              "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: Donor (1) — (0..*) Booking; TimeSlot (1) — (0..*) Booking; DonationEvent (1) — (1..*) TimeSlot; Booking (1) — (1) HealthQuestionnaire; Booking (1) — (0..1) ScreeningResult; ScreeningResult (1) — (0..1) BloodUnit; BloodUnit (1) — (0..*) TestResult; Hospital (1) — (0..*) BloodRequest.",
+              "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: Donor (1) — (0..*) Booking; TimeSlot (1) — (0..*) Booking; DonationEvent (1) — (1..*) TimeSlot; Booking (1) — (1) HealthQuestionnaire; Booking (1) — (0..1) ScreeningResult; ScreeningResult (1) — (0..1) BloodUnit; BloodUnit (1) — (0..*) TestResult; Hospital (1) — (0..*) BloodRequest. Thiếu bản số chấm ở mục bản số, không trừ ở mục này.",
               "points": 0.8
             },
             {

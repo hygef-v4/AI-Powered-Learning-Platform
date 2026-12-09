@@ -1,0 +1,72 @@
+{
+  "assignmentKey": "pe-stayeasy-logical-erd",
+  "title": "PE eval v2 — StayEasy — Logical ERD",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-5",
+  "diagramType": "ER",
+  "split": "test2",
+  "instructions": "A travel company wants to build a homestay booking system named StayEasy.\n\nHosts list their homestays with a title, nightly price, maximum number of guests and amenities. Guests search listings and request a booking for a date range. Listings with instant booking are confirmed immediately; other listings need the host's approval, and a request that the host does not answer within 24 hours expires. The host may also decline a request. Guests pay online when the booking is confirmed.\n\nA guest can cancel a confirmed booking only if it is their own booking and the cancellation is at least 3 days before the check-in date; the system then refunds the payment. On the check-in day the host checks the guest in; if the guest has not arrived by the end of the day the booking is marked as a no-show. After check-out the booking is completed and the guest can write one review for it. The administrator manages amenities and views booking reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 1 (1.5 points): DRAW the logical ERD (with primary/foreign keys and basic data types) for the StayEasy system.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 1 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-logical-erd",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-logical-erd",
+          "title": "Logical ERD",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "lg-tables",
+              "text": "Cho 0,4 khi có đủ 8 bảng: HOST, GUEST, LISTING, BOOKING, PAYMENT, AMENITY, LISTING_AMENITY, REVIEW. Trừ 0,1 cho mỗi bảng thiếu, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "lg-pk",
+              "text": "Cho 0,2 khi mọi bảng có khóa chính được đánh dấu (PK, {PK} hoặc gạch chân). Trừ 0,1 cho mỗi bảng thiếu PK, tối thiểu 0.",
+              "points": 0.2
+            },
+            {
+              "key": "lg-fk",
+              "text": "Cho 0,4 khi có đủ 8 khóa ngoại được đánh dấu FK ở đúng bảng con: LISTING → HOST, BOOKING → GUEST, BOOKING → LISTING, PAYMENT → BOOKING, LISTING_AMENITY → LISTING, LISTING_AMENITY → AMENITY, REVIEW → BOOKING, REVIEW → GUEST. Trừ 0,1 cho mỗi FK thiếu, đặt ở bảng cha, hoặc chỉ có cột mà không đánh dấu FK, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "lg-types",
+              "text": "Cho 0,1 khi các cột có kiểu dữ liệu cơ bản (INT, VARCHAR, DATE, DECIMAL...). Thiếu kiểu thì 0.",
+              "points": 0.1
+            },
+            {
+              "key": "lg-cardinality",
+              "text": "Cho 0,2 khi các đường quan hệ ứng với 8 khóa ngoại có bản số đúng (phía bảng cha 1, phía bảng con nhiều; quan hệ 1–1 ghi 1 và 0..1). Bản số đọc từ chữ ghi trên đường hoặc đầu chân chim. Trừ 0,1 cho mỗi đường thiếu hoặc ngược bản số khi cả hai bảng có trên sơ đồ, tối thiểu 0. Đường tới bảng không có trên sơ đồ và quan hệ nhiều–nhiều nối thẳng (chấm ở mục nhiều–nhiều) không trừ ở mục này.",
+              "points": 0.2
+            },
+            {
+              "key": "lg-mn",
+              "text": "Cho 0,2 khi quan hệ nhiều–nhiều giữa LISTING và AMENITY được tách bằng bảng LISTING_AMENITY nối đến cả hai bảng (cột tham chiếu hoặc đường quan hệ). Việc đánh dấu FK đã chấm ở mục khóa ngoại, không trừ lại ở mục này. Nối thẳng hai bảng bằng quan hệ M:N thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-tables.json",
+    "cases/no-types-no-pk.json",
+    "cases/fk-wrong-side.json",
+    "cases/uml-key-notation.json",
+    "cases/partial.json",
+    "cases/unresolved-many-to-many.json",
+    "cases/crow-foot-only.json"
+  ]
+}

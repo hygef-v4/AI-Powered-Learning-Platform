@@ -197,6 +197,7 @@ class GradingPromptBuilderTest {
                         "without deducting points or setting requiresReview for it",
                         "a different system or topic earns zero",
                         "Do not carry a defect into another item unless it violates that item's own requirement",
+                        "deduct it only under the item whose text names that kind of defect",
                         "award each part independently and write the sum",
                         "A missing point split alone does not require review",
                         "Full credit requires evidence for every mandatory condition",

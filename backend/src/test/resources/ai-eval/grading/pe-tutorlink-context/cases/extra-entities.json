@@ -1,0 +1,45 @@
+{
+  "caseKey": "extra-entities",
+  "description": "Vẽ thừa Student và cơ sở dữ liệu của hệ thống thành thực thể ngoài.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "context",
+    "semantic",
+    "extra-element"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ ctx-users −0.4.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "OTHER",
+      "file": "diagrams/extra-entities.drawio"
+    }
+  ],
+  "expected": {
+    "ctx-system": 0.3,
+    "ctx-users": 0.4,
+    "ctx-external": 0.4,
+    "ctx-flows": 0.6,
+    "ctx-direction": 0.4
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "ctx-system": 0.3,
+      "ctx-users": 0.4,
+      "ctx-external": 0.4,
+      "ctx-flows": 0.6,
+      "ctx-direction": 0.4
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

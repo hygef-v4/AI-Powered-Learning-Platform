@@ -1,0 +1,1594 @@
+{
+ "B-01": {
+  "items": {
+   "cl-client": {
+    "score": 0.2,
+    "reason": "Có SeatSelectionPage và TicketApi"
+   },
+   "cl-layers": {
+    "score": 0.4,
+    "reason": "Có Controller, Service (interface + lớp cài đặt), 2 Repository, entity Ticket"
+   },
+   "cl-operations": {
+    "score": 0.3,
+    "reason": "Controller, Service, Repository đều có phương thức kèm tham số"
+   },
+   "cl-dependencies": {
+    "score": 0.3,
+    "reason": "TicketApi→Controller, Controller→ITicketService, ServiceImpl→Repository, đúng chiều"
+   },
+   "cl-data": {
+    "score": 0.2,
+    "reason": "Ticket có thuộc tính kèm kiểu; có DTO TicketResponse"
+   },
+   "cl-auth": {
+    "score": 0.1,
+    "reason": "Có JwtAuthFilter"
+   }
+  },
+  "total": 1.5
+ },
+ "B-02": {
+  "items": {
+   "cl-client": {
+    "score": 0.2,
+    "reason": "Có SeatSelectionPage và TicketApi"
+   },
+   "cl-layers": {
+    "score": 0.4,
+    "reason": "Có Controller, Service, 2 Repository, entity Ticket"
+   },
+   "cl-operations": {
+    "score": 0.3,
+    "reason": "Controller, Service, Repository đều có phương thức kèm tham số"
+   },
+   "cl-dependencies": {
+    "score": 0.1,
+    "reason": "Client→Controller và Controller→Service đúng (0,2); Service–Repository vẽ ngược chiều (Repository→Service) nên không tính; Controller gọi thẳng 2 Repository nên trừ 0,1"
+   },
+   "cl-data": {
+    "score": 0.2,
+    "reason": "Ticket có thuộc tính kèm kiểu; có DTO TicketResponse"
+   },
+   "cl-auth": {
+    "score": 0.1,
+    "reason": "Có JwtAuthFilter"
+   }
+  },
+  "total": 1.3
+ },
+ "B-03": {
+  "items": {
+   "cl-client": {
+    "score": 0.2,
+    "reason": "Có SeatSelectionPage và TicketApi"
+   },
+   "cl-layers": {
+    "score": 0.4,
+    "reason": "Có Controller, Service, 2 Repository, entity Ticket"
+   },
+   "cl-operations": {
+    "score": 0.0,
+    "reason": "Không lớp nào có phương thức"
+   },
+   "cl-dependencies": {
+    "score": 0.3,
+    "reason": "Client→Controller→Service→Repository đúng chiều"
+   },
+   "cl-data": {
+    "score": 0.0,
+    "reason": "Thuộc tính Ticket không có kiểu; không có DTO"
+   },
+   "cl-auth": {
+    "score": 0.1,
+    "reason": "Có JwtAuthFilter"
+   }
+  },
+  "total": 1.0
+ },
+ "B-04": {
+  "items": {
+   "cl-client": {
+    "score": 0.2,
+    "reason": "Có SeatSelectionPage và TicketApi"
+   },
+   "cl-layers": {
+    "score": 0.4,
+    "reason": "Có Controller, Service, 2 Repository, entity Ticket"
+   },
+   "cl-operations": {
+    "score": 0.3,
+    "reason": "Controller, Service, Repository đều có phương thức kèm tham số"
+   },
+   "cl-dependencies": {
+    "score": 0.3,
+    "reason": "Client→Controller→Service→Repository đúng chiều"
+   },
+   "cl-data": {
+    "score": 0.1,
+    "reason": "Ticket có thuộc tính kèm kiểu; không có DTO"
+   },
+   "cl-auth": {
+    "score": 0.0,
+    "reason": "Không có lớp xác thực"
+   }
+  },
+  "total": 1.3
+ },
+ "B-05": {
+  "items": {
+   "lg-tables": {
+    "score": 0.4,
+    "reason": "đủ 9 bảng"
+   },
+   "lg-pk": {
+    "score": 0.0,
+    "reason": "BUS_OPERATOR và BUS không đánh dấu PK (−0,2)"
+   },
+   "lg-fk": {
+    "score": 0.4,
+    "reason": "đủ 8 FK đúng bảng con"
+   },
+   "lg-types": {
+    "score": 0.0,
+    "reason": "không có kiểu dữ liệu"
+   },
+   "lg-cardinality": {
+    "score": 0.2,
+    "reason": "8 đường đều 1 : 0..* và chân chim đúng phía"
+   },
+   "lg-mn": {
+    "score": 0.2,
+    "reason": "ROUTE_STOP nối ROUTE và STATION"
+   }
+  },
+  "total": 1.2
+ },
+ "B-06": {
+  "items": {
+   "lg-tables": {
+    "score": 0.0,
+    "reason": "chỉ 4/9 bảng (−0,5)"
+   },
+   "lg-pk": {
+    "score": 0.2,
+    "reason": "4 bảng có PK"
+   },
+   "lg-fk": {
+    "score": 0.0,
+    "reason": "có cột tham chiếu nhưng không đánh dấu FK"
+   },
+   "lg-types": {
+    "score": 0.1,
+    "reason": "có kiểu dữ liệu"
+   },
+   "lg-cardinality": {
+    "score": 0.0,
+    "reason": "không có đường nào, thiếu 3 đường giữa các bảng có mặt"
+   },
+   "lg-mn": {
+    "score": 0.0,
+    "reason": "không có ROUTE_STOP"
+   }
+  },
+  "total": 0.3
+ },
+ "B-07": {
+  "items": {
+   "lg-tables": {
+    "score": 0.4,
+    "reason": "đủ 9 bảng"
+   },
+   "lg-pk": {
+    "score": 0.2,
+    "reason": "mọi bảng có PK"
+   },
+   "lg-fk": {
+    "score": 0.4,
+    "reason": "đủ 8 FK"
+   },
+   "lg-types": {
+    "score": 0.1,
+    "reason": "có kiểu"
+   },
+   "lg-cardinality": {
+    "score": 0.2,
+    "reason": "không ghi chữ nhưng chân chim đúng phía ở cả 8 đường (PNG không hiện chân chim, xem drawio)"
+   },
+   "lg-mn": {
+    "score": 0.2,
+    "reason": "ROUTE_STOP đúng"
+   }
+  },
+  "total": 1.5
+ },
+ "B-08": {
+  "items": {
+   "lg-tables": {
+    "score": 0.4,
+    "reason": "đủ 9 bảng"
+   },
+   "lg-pk": {
+    "score": 0.2,
+    "reason": "mọi bảng có PK"
+   },
+   "lg-fk": {
+    "score": 0.3,
+    "reason": "FK BUS→BUS_OPERATOR đặt ở bảng cha (bus_id trong BUS_OPERATOR, BUS.operator_id không đánh dấu)"
+   },
+   "lg-types": {
+    "score": 0.1,
+    "reason": "có kiểu"
+   },
+   "lg-cardinality": {
+    "score": 0.0,
+    "reason": "2 đường ngược bản số (BUS_OPERATOR–BUS, BUS–TRIP)"
+   },
+   "lg-mn": {
+    "score": 0.2,
+    "reason": "ROUTE_STOP đúng"
+   }
+  },
+  "total": 1.2
+ },
+ "B-09": {
+  "items": {
+   "sq-participants": {
+    "score": 0.2,
+    "reason": "đủ 4 lifeline"
+   },
+   "sq-request": {
+    "score": 0.2,
+    "reason": "POST đúng + Bearer JWT"
+   },
+   "sq-authn": {
+    "score": 0.2,
+    "reason": "có validateToken nhưng nhánh token sai trả 403"
+   },
+   "sq-authz": {
+    "score": 0.2,
+    "reason": "checkRole trước ghi nhưng nhánh sai quyền trả 401"
+   },
+   "sq-business": {
+    "score": 0.3,
+    "reason": "kiểm đủ 3 quy tắc"
+   },
+   "sq-response": {
+    "score": 0.2,
+    "reason": "201 Created, trả về đúng thứ tự"
+   }
+  },
+  "total": 1.3
+ },
+ "B-10": {
+  "items": {
+   "sq-participants": {
+    "score": 0.2,
+    "reason": "đủ 4 lifeline"
+   },
+   "sq-request": {
+    "score": 0.2,
+    "reason": "POST đúng + Bearer JWT"
+   },
+   "sq-authn": {
+    "score": 0.2,
+    "reason": "có validateToken, không có nhánh 401"
+   },
+   "sq-authz": {
+    "score": 0.0,
+    "reason": "không kiểm vai trò, không 403"
+   },
+   "sq-business": {
+    "score": 0.3,
+    "reason": "đủ 3 quy tắc"
+   },
+   "sq-response": {
+    "score": 0.2,
+    "reason": "201, đúng thứ tự"
+   }
+  },
+  "total": 1.1
+ },
+ "B-11": {
+  "items": {
+   "sq-participants": {
+    "score": 0.2,
+    "reason": "đủ 4 lifeline"
+   },
+   "sq-request": {
+    "score": 0.0,
+    "reason": "bookSeats() không phải request HTTP, không mang token"
+   },
+   "sq-authn": {
+    "score": 0.3,
+    "reason": "validateToken + nhánh 401"
+   },
+   "sq-authz": {
+    "score": 0.3,
+    "reason": "checkRole trước ghi + 403"
+   },
+   "sq-business": {
+    "score": 0.3,
+    "reason": "đủ 3 quy tắc"
+   },
+   "sq-response": {
+    "score": 0.1,
+    "reason": "không có mã 201 (return result); thứ tự trả về đúng"
+   }
+  },
+  "total": 1.2
+ },
+ "B-12": {
+  "items": {
+   "sq-participants": {
+    "score": 0.2,
+    "reason": "đủ 4 lifeline"
+   },
+   "sq-request": {
+    "score": 0.2,
+    "reason": "POST đúng + Bearer JWT"
+   },
+   "sq-authn": {
+    "score": 0.3,
+    "reason": "validateToken + 401"
+   },
+   "sq-authz": {
+    "score": 0.1,
+    "reason": "checkRole sau saveAll nên mất 0,2; vẫn có nhánh 403 (rubric chưa rõ có giữ 0,1 này không)"
+   },
+   "sq-business": {
+    "score": 0.2,
+    "reason": "thiếu kiểm seats still free"
+   },
+   "sq-response": {
+    "score": 0.2,
+    "reason": "201, đúng thứ tự"
+   }
+  },
+  "total": 1.2
+ },
+ "B-13": {
+  "items": {
+   "st-initial-final": {
+    "score": 0.2,
+    "reason": "có initial và final"
+   },
+   "st-states": {
+    "score": 0.3,
+    "reason": "thiếu Refunded, Completed"
+   },
+   "st-transitions": {
+    "score": 0.3,
+    "reason": "thiếu Boarded → Completed"
+   },
+   "st-events": {
+    "score": 0.2,
+    "reason": "các chuyển chính có mặt đều ghi sự kiện"
+   },
+   "st-guards": {
+    "score": 0.2,
+    "reason": "đủ 4 điều kiện trong [ ]"
+   }
+  },
+  "total": 1.2
+ },
+ "B-14": {
+  "items": {
+   "st-initial-final": {
+    "score": 0.2,
+    "reason": "có initial và final"
+   },
+   "st-states": {
+    "score": 0.5,
+    "reason": "đủ 8 trạng thái"
+   },
+   "st-transitions": {
+    "score": 0.4,
+    "reason": "đủ 6 chuyển chính"
+   },
+   "st-events": {
+    "score": 0.0,
+    "reason": "không ghi sự kiện ở chuyển nào"
+   },
+   "st-guards": {
+    "score": 0.2,
+    "reason": "đủ 4 điều kiện trong [ ]"
+   }
+  },
+  "total": 1.3
+ },
+ "B-15": {
+  "items": {
+   "st-initial-final": {
+    "score": 0.1,
+    "reason": "có initial, không có final"
+   },
+   "st-states": {
+    "score": 0.0,
+    "reason": "chỉ 3/8 trạng thái (thiếu 5)"
+   },
+   "st-transitions": {
+    "score": 0.0,
+    "reason": "chỉ 2/6 chuyển chính"
+   },
+   "st-events": {
+    "score": 0.2,
+    "reason": "2 chuyển có mặt đều ghi sự kiện"
+   },
+   "st-guards": {
+    "score": 0.0,
+    "reason": "chỉ có [not paid], thiếu 3"
+   }
+  },
+  "total": 0.3
+ },
+ "B-16": {
+  "items": {
+   "st-initial-final": {
+    "score": 0.0,
+    "reason": "không có initial và final"
+   },
+   "st-states": {
+    "score": 0.5,
+    "reason": "đủ 8 trạng thái"
+   },
+   "st-transitions": {
+    "score": 0.4,
+    "reason": "đủ 6 chuyển chính"
+   },
+   "st-events": {
+    "score": 0.2,
+    "reason": "mọi chuyển chính ghi sự kiện"
+   },
+   "st-guards": {
+    "score": 0.0,
+    "reason": "not paid và at least 24 hours viết bằng if, không trong [ ] (−0,2)"
+   }
+  },
+  "total": 1.1
+ },
+ "B-17": {
+  "items": {
+   "erd-entities": {
+    "score": 0.7,
+    "reason": "đủ 10 thực thể nhưng có 3 thực thể không phải dữ liệu nghiệp vụ (Checkout Screen, ZaloPay Gateway, Event Database)"
+   },
+   "erd-relationships": {
+    "score": 0.8,
+    "reason": "đủ 8 quan hệ"
+   },
+   "erd-cardinality": {
+    "score": 0.8,
+    "reason": "8 quan hệ đúng bản số"
+   },
+   "erd-conceptual": {
+    "score": 0.2,
+    "reason": "không có PK/FK hay kiểu"
+   },
+   "erd-naming": {
+    "score": 0.2,
+    "reason": "tên số ít"
+   }
+  },
+  "total": 2.7
+ },
+ "B-18": {
+  "items": {
+   "erd-entities": {
+    "score": 1.0,
+    "reason": "đủ 10 thực thể (PromoCode thêm là dữ liệu nghiệp vụ)"
+   },
+   "erd-relationships": {
+    "score": 0.8,
+    "reason": "đủ 8 quan hệ"
+   },
+   "erd-cardinality": {
+    "score": 0.8,
+    "reason": "đúng bản số"
+   },
+   "erd-conceptual": {
+    "score": 0.2,
+    "reason": "mức khái niệm"
+   },
+   "erd-naming": {
+    "score": 0.2,
+    "reason": "số ít"
+   }
+  },
+  "total": 3.0
+ },
+ "B-19": {
+  "items": {
+   "erd-entities": {
+    "score": 0.8,
+    "reason": "thiếu Payment, RefundRequest"
+   },
+   "erd-relationships": {
+    "score": 0.7,
+    "reason": "thiếu TicketOrder — Payment"
+   },
+   "erd-cardinality": {
+    "score": 0.7,
+    "reason": "7 quan hệ có mặt đúng bản số"
+   },
+   "erd-conceptual": {
+    "score": 0.2,
+    "reason": "mức khái niệm"
+   },
+   "erd-naming": {
+    "score": 0.2,
+    "reason": "số ít"
+   }
+  },
+  "total": 2.6
+ },
+ "B-20": {
+  "items": {
+   "erd-entities": {
+    "score": 1.0,
+    "reason": "đủ 10 thực thể dùng tên đồng nghĩa (Show, Location, Booking, ETicket, Transaction, EntryScan, Refund...)"
+   },
+   "erd-relationships": {
+    "score": 0.8,
+    "reason": "đủ 8 quan hệ (ký pháp Chen)"
+   },
+   "erd-cardinality": {
+    "score": 0.8,
+    "reason": "1/N khớp bản số tối đa ở cả 8"
+   },
+   "erd-conceptual": {
+    "score": 0.2,
+    "reason": "mức khái niệm"
+   },
+   "erd-naming": {
+    "score": 0.2,
+    "reason": "số ít"
+   }
+  },
+  "total": 3.0
+ },
+ "B-21": {
+  "items": {
+   "ctx-system": {
+    "score": 0.3,
+    "reason": "một tiến trình EventHub"
+   },
+   "ctx-users": {
+    "score": 0.4,
+    "reason": "đủ 4 người dùng nhưng thừa Performer (không dùng hệ thống) và EventHub Database (−0,4)"
+   },
+   "ctx-external": {
+    "score": 0.4,
+    "reason": "có ZaloPay, Email Service"
+   },
+   "ctx-flows": {
+    "score": 0.6,
+    "reason": "mọi thực thể của đề có luồng nhãn danh từ"
+   },
+   "ctx-direction": {
+    "score": 0.4,
+    "reason": "4 luồng chính đúng hướng"
+   }
+  },
+  "total": 2.1
+ },
+ "B-22": {
+  "items": {
+   "ctx-system": {
+    "score": 0.0,
+    "reason": "tách thành tiến trình con 1.0/2.0 và kho D1 (DFD mức 1)"
+   },
+   "ctx-users": {
+    "score": 0.8,
+    "reason": "đủ 4 người dùng"
+   },
+   "ctx-external": {
+    "score": 0.4,
+    "reason": "đủ 2 hệ thống ngoài"
+   },
+   "ctx-flows": {
+    "score": 0.6,
+    "reason": "luồng nhãn danh từ"
+   },
+   "ctx-direction": {
+    "score": 0.4,
+    "reason": "4 luồng chính đúng hướng"
+   }
+  },
+  "total": 2.2
+ },
+ "B-23": {
+  "items": {
+   "ctx-system": {
+    "score": 0.3,
+    "reason": "một tiến trình"
+   },
+   "ctx-users": {
+    "score": 0.8,
+    "reason": "đủ 4"
+   },
+   "ctx-external": {
+    "score": 0.4,
+    "reason": "đủ 2"
+   },
+   "ctx-flows": {
+    "score": 0.6,
+    "reason": "luồng nhãn danh từ"
+   },
+   "ctx-direction": {
+    "score": 0.1,
+    "reason": "Ticket Order, Scanned QR Code, Payment Result ngược hướng; Ticket Email đúng"
+   }
+  },
+  "total": 2.2
+ },
+ "B-24": {
+  "items": {
+   "ctx-system": {
+    "score": 0.3,
+    "reason": "một tiến trình"
+   },
+   "ctx-users": {
+    "score": 0.6,
+    "reason": "thiếu Platform Admin"
+   },
+   "ctx-external": {
+    "score": 0.2,
+    "reason": "thiếu Email Service"
+   },
+   "ctx-flows": {
+    "score": 0.6,
+    "reason": "các thực thể có mặt đều có luồng nhãn danh từ"
+   },
+   "ctx-direction": {
+    "score": 0.4,
+    "reason": "3 luồng chính xét được đều đúng hướng (Email Service không có trên sơ đồ)"
+   }
+  },
+  "total": 2.1
+ },
+ "B-25": {
+  "items": {
+   "uc-boundary": {
+    "score": 0.3,
+    "reason": "khung EventHub đúng"
+   },
+   "uc-actors": {
+    "score": 0.6,
+    "reason": "đủ 6 actor"
+   },
+   "uc-coverage": {
+    "score": 1.2,
+    "reason": "đủ 12 use case chính"
+   },
+   "uc-naming": {
+    "score": 0.3,
+    "reason": "tên động từ + tân ngữ"
+   },
+   "uc-associations": {
+    "score": 0.6,
+    "reason": "nối đúng actor"
+   },
+   "uc-include": {
+    "score": 0.4,
+    "reason": "Buy Ticket include Choose Seat đúng"
+   },
+   "uc-extend": {
+    "score": 0.4,
+    "reason": "Apply Promo Code extend Pay Ticket Order đúng"
+   },
+   "uc-decomposition": {
+    "score": 0.0,
+    "reason": "có use case bước giao diện (Click Buy Button, Fill Event Form) và «precedes»"
+   }
+  },
+  "total": 3.8
+ },
+ "B-26": {
+  "items": {
+   "uc-boundary": {
+    "score": 0.3,
+    "reason": "khung EventHub đúng"
+   },
+   "uc-actors": {
+    "score": 0.1,
+    "reason": "chỉ có Event Organizer, thiếu 5 actor"
+   },
+   "uc-coverage": {
+    "score": 0.4,
+    "reason": "4/12 use case"
+   },
+   "uc-naming": {
+    "score": 0.3,
+    "reason": "tên động từ + tân ngữ"
+   },
+   "uc-associations": {
+    "score": 0.6,
+    "reason": "các đường có mặt đều đúng"
+   },
+   "uc-include": {
+    "score": 0.0,
+    "reason": "không có"
+   },
+   "uc-extend": {
+    "score": 0.0,
+    "reason": "không có"
+   },
+   "uc-decomposition": {
+    "score": 0.2,
+    "reason": "không phân rã"
+   }
+  },
+  "total": 1.9
+ },
+ "B-27": {
+  "items": {
+   "uc-boundary": {
+    "score": 0.3,
+    "reason": "khung đúng"
+   },
+   "uc-actors": {
+    "score": 0.6,
+    "reason": "đủ 6 actor"
+   },
+   "uc-coverage": {
+    "score": 1.2,
+    "reason": "đủ 12"
+   },
+   "uc-naming": {
+    "score": 0.3,
+    "reason": "đúng"
+   },
+   "uc-associations": {
+    "score": 0.6,
+    "reason": "đúng"
+   },
+   "uc-include": {
+    "score": 0.2,
+    "reason": "có quan hệ nhưng nét liền, nhãn include không có «»"
+   },
+   "uc-extend": {
+    "score": 0.2,
+    "reason": "có quan hệ nhưng mũi tên ngược (Pay Ticket Order → Apply Promo Code)"
+   },
+   "uc-decomposition": {
+    "score": 0.2,
+    "reason": "không phân rã"
+   }
+  },
+  "total": 3.6
+ },
+ "B-28": {
+  "items": {
+   "uc-boundary": {
+    "score": 0.3,
+    "reason": "khung đúng"
+   },
+   "uc-actors": {
+    "score": 0.5,
+    "reason": "thiếu Platform Admin"
+   },
+   "uc-coverage": {
+    "score": 0.9,
+    "reason": "thiếu View Sales Report, Approve Event, Manage Platform Fees"
+   },
+   "uc-naming": {
+    "score": 0.3,
+    "reason": "đúng"
+   },
+   "uc-associations": {
+    "score": 0.6,
+    "reason": "các đường có mặt đúng"
+   },
+   "uc-include": {
+    "score": 0.4,
+    "reason": "đúng"
+   },
+   "uc-extend": {
+    "score": 0.4,
+    "reason": "đúng"
+   },
+   "uc-decomposition": {
+    "score": 0.2,
+    "reason": "không phân rã"
+   }
+  },
+  "total": 3.6
+ },
+ "B-29": {
+  "items": {
+   "erd-entities": {
+    "score": 0.8,
+    "reason": "thiếu Payment, Complaint (SparePart thêm là dữ liệu nghiệp vụ)"
+   },
+   "erd-relationships": {
+    "score": 0.7,
+    "reason": "thiếu RepairJob — Payment"
+   },
+   "erd-cardinality": {
+    "score": 0.7,
+    "reason": "7 quan hệ có mặt đúng bản số"
+   },
+   "erd-conceptual": {
+    "score": 0.2,
+    "reason": "mức khái niệm"
+   },
+   "erd-naming": {
+    "score": 0.2,
+    "reason": "số ít"
+   }
+  },
+  "total": 2.6
+ },
+ "B-30": {
+  "items": {
+   "erd-entities": {
+    "score": 1.0,
+    "reason": "đủ 10 thực thể"
+   },
+   "erd-relationships": {
+    "score": 0.8,
+    "reason": "đủ 8 quan hệ"
+   },
+   "erd-cardinality": {
+    "score": 0.6,
+    "reason": "submits và classifies không ghi bản số"
+   },
+   "erd-conceptual": {
+    "score": 0.2,
+    "reason": "mức khái niệm"
+   },
+   "erd-naming": {
+    "score": 0.0,
+    "reason": "Customers, RepairRequests số nhiều (−0,2)"
+   }
+  },
+  "total": 2.6
+ },
+ "B-31": {
+  "items": {
+   "erd-entities": {
+    "score": 1.0,
+    "reason": "đủ 10 thực thể"
+   },
+   "erd-relationships": {
+    "score": 0.7,
+    "reason": "Payment nối với Customer thay vì RepairJob (sai cặp)"
+   },
+   "erd-cardinality": {
+    "score": 0.4,
+    "reason": "has, submits, classifies ngược bản số; Payment sai cặp"
+   },
+   "erd-conceptual": {
+    "score": 0.2,
+    "reason": "mức khái niệm"
+   },
+   "erd-naming": {
+    "score": 0.2,
+    "reason": "số ít"
+   }
+  },
+  "total": 2.5
+ },
+ "B-32": {
+  "items": {
+   "erd-entities": {
+    "score": 0.5,
+    "reason": "chỉ 5/10 thực thể"
+   },
+   "erd-relationships": {
+    "score": 0.3,
+    "reason": "có Customer—ServiceAddress, Customer—RepairRequest, ServiceCategory—RepairRequest"
+   },
+   "erd-cardinality": {
+    "score": 0.0,
+    "reason": "không ghi bản số"
+   },
+   "erd-conceptual": {
+    "score": 0.2,
+    "reason": "mức khái niệm"
+   },
+   "erd-naming": {
+    "score": 0.2,
+    "reason": "số ít"
+   }
+  },
+  "total": 1.2
+ },
+ "B-33": {
+  "items": {
+   "ctx-system": {
+    "score": 0.3,
+    "reason": "một tiến trình HomeFix"
+   },
+   "ctx-users": {
+    "score": 0.4,
+    "reason": "đủ 5 người dùng nhưng thừa Supplier và HomeFix Database (−0,4)"
+   },
+   "ctx-external": {
+    "score": 0.4,
+    "reason": "đủ 3 hệ thống ngoài"
+   },
+   "ctx-flows": {
+    "score": 0.6,
+    "reason": "nhãn danh từ"
+   },
+   "ctx-direction": {
+    "score": 0.4,
+    "reason": "4 luồng chính đúng hướng"
+   }
+  },
+  "total": 2.1
+ },
+ "B-34": {
+  "items": {
+   "ctx-system": {
+    "score": 0.3,
+    "reason": "một tiến trình"
+   },
+   "ctx-users": {
+    "score": 0.4,
+    "reason": "thiếu Support Agent, Administrator"
+   },
+   "ctx-external": {
+    "score": 0.0,
+    "reason": "thiếu cả 3 hệ thống ngoài"
+   },
+   "ctx-flows": {
+    "score": 0.6,
+    "reason": "thực thể có mặt đều có luồng nhãn danh từ"
+   },
+   "ctx-direction": {
+    "score": 0.4,
+    "reason": "Repair Request và Job Assignment đúng; 2 luồng còn lại không xét vì thiếu thực thể"
+   }
+  },
+  "total": 1.7
+ },
+ "B-35": {
+  "items": {
+   "ctx-system": {
+    "score": 0.3,
+    "reason": "một tiến trình"
+   },
+   "ctx-users": {
+    "score": 0.8,
+    "reason": "đủ 5"
+   },
+   "ctx-external": {
+    "score": 0.4,
+    "reason": "đủ 3"
+   },
+   "ctx-flows": {
+    "score": 0.6,
+    "reason": "nhãn danh từ"
+   },
+   "ctx-direction": {
+    "score": 0.1,
+    "reason": "Repair Request, Payment Request, Travel Distance ngược hướng; Job Assignment đúng"
+   }
+  },
+  "total": 2.2
+ },
+ "B-36": {
+  "items": {
+   "ctx-system": {
+    "score": 0.3,
+    "reason": "một tiến trình"
+   },
+   "ctx-users": {
+    "score": 0.8,
+    "reason": "đủ 5 theo tên đồng nghĩa (Homeowner, Repair Technician, Job Coordinator, Customer Care Staff, System Admin)"
+   },
+   "ctx-external": {
+    "score": 0.4,
+    "reason": "VietQR, Map Service, SMS Brandname Service"
+   },
+   "ctx-flows": {
+    "score": 0.6,
+    "reason": "nhãn danh từ"
+   },
+   "ctx-direction": {
+    "score": 0.4,
+    "reason": "4 luồng chính đúng hướng"
+   }
+  },
+  "total": 2.5
+ },
+ "B-37": {
+  "items": {
+   "uc-boundary": {
+    "score": 0.3,
+    "reason": "khung HomeFix đúng"
+   },
+   "uc-actors": {
+    "score": 0.0,
+    "reason": "chỉ có Customer, thiếu 7 actor"
+   },
+   "uc-coverage": {
+    "score": 0.6,
+    "reason": "6/12 use case"
+   },
+   "uc-naming": {
+    "score": 0.3,
+    "reason": "đúng"
+   },
+   "uc-associations": {
+    "score": 0.6,
+    "reason": "các đường có mặt đúng"
+   },
+   "uc-include": {
+    "score": 0.0,
+    "reason": "không có"
+   },
+   "uc-extend": {
+    "score": 0.0,
+    "reason": "không có"
+   },
+   "uc-decomposition": {
+    "score": 0.2,
+    "reason": "không phân rã"
+   }
+  },
+  "total": 2.0
+ },
+ "B-38": {
+  "items": {
+   "uc-boundary": {
+    "score": 0.3,
+    "reason": "khung đúng"
+   },
+   "uc-actors": {
+    "score": 0.6,
+    "reason": "đủ 8 actor"
+   },
+   "uc-coverage": {
+    "score": 1.2,
+    "reason": "đủ 12"
+   },
+   "uc-naming": {
+    "score": 0.3,
+    "reason": "đúng"
+   },
+   "uc-associations": {
+    "score": 0.6,
+    "reason": "đúng"
+   },
+   "uc-include": {
+    "score": 0.4,
+    "reason": "đúng"
+   },
+   "uc-extend": {
+    "score": 0.4,
+    "reason": "đúng"
+   },
+   "uc-decomposition": {
+    "score": 0.0,
+    "reason": "có Click Request Button, Open Quote Screen và «precedes»"
+   }
+  },
+  "total": 3.8
+ },
+ "B-39": {
+  "items": {
+   "uc-boundary": {
+    "score": 0.3,
+    "reason": "khung đúng"
+   },
+   "uc-actors": {
+    "score": 0.6,
+    "reason": "đủ 8"
+   },
+   "uc-coverage": {
+    "score": 1.2,
+    "reason": "đủ 12"
+   },
+   "uc-naming": {
+    "score": 0.3,
+    "reason": "đúng"
+   },
+   "uc-associations": {
+    "score": 0.6,
+    "reason": "đúng"
+   },
+   "uc-include": {
+    "score": 0.2,
+    "reason": "nét liền, nhãn include không «»"
+   },
+   "uc-extend": {
+    "score": 0.2,
+    "reason": "mũi tên ngược (Submit Repair Request → Attach Problem Photo)"
+   },
+   "uc-decomposition": {
+    "score": 0.2,
+    "reason": "không phân rã"
+   }
+  },
+  "total": 3.6
+ },
+ "B-40": {
+  "items": {
+   "uc-boundary": {
+    "score": 0.3,
+    "reason": "khung đúng"
+   },
+   "uc-actors": {
+    "score": 0.6,
+    "reason": "đủ 8"
+   },
+   "uc-coverage": {
+    "score": 1.2,
+    "reason": "đủ 12"
+   },
+   "uc-naming": {
+    "score": 0.3,
+    "reason": "đúng"
+   },
+   "uc-associations": {
+    "score": 0.6,
+    "reason": "đúng"
+   },
+   "uc-include": {
+    "score": 0.4,
+    "reason": "đúng"
+   },
+   "uc-extend": {
+    "score": 0.4,
+    "reason": "đúng"
+   },
+   "uc-decomposition": {
+    "score": 0.2,
+    "reason": "không phân rã"
+   }
+  },
+  "total": 4.0
+ },
+ "B-41": {
+  "items": {
+   "cl-client": {
+    "score": 0.0,
+    "reason": "không có lớp client"
+   },
+   "cl-layers": {
+    "score": 0.2,
+    "reason": "chỉ có Controller, Service"
+   },
+   "cl-operations": {
+    "score": 0.2,
+    "reason": "Controller, Service có phương thức kèm tham số; không có Repository"
+   },
+   "cl-dependencies": {
+    "score": 0.1,
+    "reason": "Controller → Service"
+   },
+   "cl-data": {
+    "score": 0.0,
+    "reason": "không có entity Application, không có lớp DTO (chỉ xuất hiện trong kiểu trả về)"
+   },
+   "cl-auth": {
+    "score": 0.0,
+    "reason": "không có lớp xác thực"
+   }
+  },
+  "total": 0.5
+ },
+ "B-42": {
+  "items": {
+   "cl-client": {
+    "score": 0.2,
+    "reason": "MyApplicationsPage, ApplicationApi"
+   },
+   "cl-layers": {
+    "score": 0.4,
+    "reason": "đủ Controller, Service, Repository, Application"
+   },
+   "cl-operations": {
+    "score": 0.0,
+    "reason": "không lớp nào có phương thức"
+   },
+   "cl-dependencies": {
+    "score": 0.3,
+    "reason": "đủ 3 phụ thuộc đúng chiều"
+   },
+   "cl-data": {
+    "score": 0.0,
+    "reason": "thuộc tính không kiểu, không DTO"
+   },
+   "cl-auth": {
+    "score": 0.1,
+    "reason": "JwtAuthFilter"
+   }
+  },
+  "total": 1.0
+ },
+ "B-43": {
+  "items": {
+   "cl-client": {
+    "score": 0.2,
+    "reason": "có"
+   },
+   "cl-layers": {
+    "score": 0.4,
+    "reason": "đủ"
+   },
+   "cl-operations": {
+    "score": 0.3,
+    "reason": "đủ"
+   },
+   "cl-dependencies": {
+    "score": 0.1,
+    "reason": "client→Controller, Controller→Service đúng; Repository→Service ngược chiều; Controller gọi thẳng Repository (−0,1)"
+   },
+   "cl-data": {
+    "score": 0.2,
+    "reason": "thuộc tính có kiểu, có ApplicationResponse"
+   },
+   "cl-auth": {
+    "score": 0.1,
+    "reason": "JwtAuthFilter"
+   }
+  },
+  "total": 1.3
+ },
+ "B-44": {
+  "items": {
+   "cl-client": {
+    "score": 0.2,
+    "reason": "có"
+   },
+   "cl-layers": {
+    "score": 0.4,
+    "reason": "đủ"
+   },
+   "cl-operations": {
+    "score": 0.3,
+    "reason": "đủ"
+   },
+   "cl-dependencies": {
+    "score": 0.3,
+    "reason": "đúng chiều"
+   },
+   "cl-data": {
+    "score": 0.1,
+    "reason": "thuộc tính có kiểu, không có lớp DTO"
+   },
+   "cl-auth": {
+    "score": 0.0,
+    "reason": "không có lớp xác thực"
+   }
+  },
+  "total": 1.3
+ },
+ "B-45": {
+  "items": {
+   "lg-tables": {
+    "score": 0.2,
+    "reason": "thiếu JOB_POSTING, SKILL"
+   },
+   "lg-pk": {
+    "score": 0.2,
+    "reason": "mọi bảng có PK"
+   },
+   "lg-fk": {
+    "score": 0.3,
+    "reason": "thiếu FK JOB_POSTING → RECRUITER (bảng không có); 7 FK còn lại đánh dấu đúng"
+   },
+   "lg-types": {
+    "score": 0.1,
+    "reason": "có kiểu"
+   },
+   "lg-cardinality": {
+    "score": 0.2,
+    "reason": "4 đường giữa các bảng có mặt đều đúng"
+   },
+   "lg-mn": {
+    "score": 0.2,
+    "reason": "JOB_SKILL có cột tham chiếu job_id, skill_id (rubric chưa rõ khi hai bảng đầu mút không có trên sơ đồ)"
+   }
+  },
+  "total": 1.2
+ },
+ "B-46": {
+  "items": {
+   "lg-tables": {
+    "score": 0.4,
+    "reason": "đủ 9 bảng"
+   },
+   "lg-pk": {
+    "score": 0.2,
+    "reason": "mọi bảng có PK"
+   },
+   "lg-fk": {
+    "score": 0.3,
+    "reason": "FK RECRUITER → COMPANY đặt ở bảng cha (recruiter_id trong COMPANY, RECRUITER.company_id không đánh dấu)"
+   },
+   "lg-types": {
+    "score": 0.1,
+    "reason": "có kiểu"
+   },
+   "lg-cardinality": {
+    "score": 0.0,
+    "reason": "COMPANY–RECRUITER và JOB_POSTING–APPLICATION ngược bản số"
+   },
+   "lg-mn": {
+    "score": 0.2,
+    "reason": "JOB_SKILL đúng"
+   }
+  },
+  "total": 1.2
+ },
+ "B-47": {
+  "items": {
+   "lg-tables": {
+    "score": 0.4,
+    "reason": "đủ 9 bảng"
+   },
+   "lg-pk": {
+    "score": 0.0,
+    "reason": "COMPANY và RECRUITER không đánh dấu PK (−0,2)"
+   },
+   "lg-fk": {
+    "score": 0.4,
+    "reason": "đủ 8 FK"
+   },
+   "lg-types": {
+    "score": 0.0,
+    "reason": "không có kiểu dữ liệu"
+   },
+   "lg-cardinality": {
+    "score": 0.2,
+    "reason": "8 đường đúng"
+   },
+   "lg-mn": {
+    "score": 0.2,
+    "reason": "JOB_SKILL đúng"
+   }
+  },
+  "total": 1.2
+ },
+ "B-48": {
+  "items": {
+   "lg-tables": {
+    "score": 0.0,
+    "reason": "chỉ 4/9 bảng"
+   },
+   "lg-pk": {
+    "score": 0.2,
+    "reason": "4 bảng có PK"
+   },
+   "lg-fk": {
+    "score": 0.0,
+    "reason": "cột tham chiếu không đánh dấu FK"
+   },
+   "lg-types": {
+    "score": 0.1,
+    "reason": "có kiểu"
+   },
+   "lg-cardinality": {
+    "score": 0.0,
+    "reason": "không có đường, thiếu 2 đường giữa các bảng có mặt"
+   },
+   "lg-mn": {
+    "score": 0.0,
+    "reason": "không có JOB_SKILL"
+   }
+  },
+  "total": 0.3
+ },
+ "B-49": {
+  "items": {
+   "sq-participants": {
+    "score": 0.2,
+    "reason": "đủ 4 lifeline"
+   },
+   "sq-request": {
+    "score": 0.2,
+    "reason": "POST đúng + Bearer JWT"
+   },
+   "sq-authn": {
+    "score": 0.2,
+    "reason": "có validateToken, không có nhánh 401"
+   },
+   "sq-authz": {
+    "score": 0.0,
+    "reason": "không kiểm vai trò, chủ dữ liệu, không 403"
+   },
+   "sq-business": {
+    "score": 0.3,
+    "reason": "đủ 3 quy tắc"
+   },
+   "sq-response": {
+    "score": 0.2,
+    "reason": "200 OK, đúng thứ tự"
+   }
+  },
+  "total": 1.1
+ },
+ "B-50": {
+  "items": {
+   "sq-participants": {
+    "score": 0.1,
+    "reason": "thiếu lifeline Service"
+   },
+   "sq-request": {
+    "score": 0.2,
+    "reason": "đúng"
+   },
+   "sq-authn": {
+    "score": 0.3,
+    "reason": "validateToken + 401"
+   },
+   "sq-authz": {
+    "score": 0.3,
+    "reason": "checkRole, verifyOwner trước save, nhánh 403"
+   },
+   "sq-business": {
+    "score": 0.3,
+    "reason": "đủ 3 quy tắc"
+   },
+   "sq-response": {
+    "score": 0.2,
+    "reason": "200 OK; trả về đúng thứ tự gọi (Repository → Controller → giao diện)"
+   }
+  },
+  "total": 1.4
+ },
+ "B-51": {
+  "items": {
+   "sq-participants": {
+    "score": 0.2,
+    "reason": "đủ"
+   },
+   "sq-request": {
+    "score": 0.2,
+    "reason": "đúng"
+   },
+   "sq-authn": {
+    "score": 0.2,
+    "reason": "kiểm token nhưng nhánh token sai trả 403"
+   },
+   "sq-authz": {
+    "score": 0.2,
+    "reason": "checkRole, verifyOwner trước ghi; nhánh sai quyền trả 401"
+   },
+   "sq-business": {
+    "score": 0.3,
+    "reason": "đủ 3"
+   },
+   "sq-response": {
+    "score": 0.2,
+    "reason": "200 OK, đúng thứ tự"
+   }
+  },
+  "total": 1.3
+ },
+ "B-52": {
+  "items": {
+   "sq-participants": {
+    "score": 0.2,
+    "reason": "đủ"
+   },
+   "sq-request": {
+    "score": 0.2,
+    "reason": "đúng"
+   },
+   "sq-authn": {
+    "score": 0.3,
+    "reason": "validateToken + 401"
+   },
+   "sq-authz": {
+    "score": 0.3,
+    "reason": "checkRole, verifyOwner trước ghi, 403"
+   },
+   "sq-business": {
+    "score": 0.3,
+    "reason": "đủ 3"
+   },
+   "sq-response": {
+    "score": 0.2,
+    "reason": "200 OK, đúng thứ tự"
+   }
+  },
+  "total": 1.5
+ },
+ "B-53": {
+  "items": {
+   "st-initial-final": {
+    "score": 0.2,
+    "reason": "có initial và final"
+   },
+   "st-states": {
+    "score": 0.3,
+    "reason": "đủ 8 trạng thái nhưng thêm 2 trạng thái là hành động (Parsing CV, Sending Interview Invite)"
+   },
+   "st-transitions": {
+    "score": 0.4,
+    "reason": "đủ 6 chuyển chính"
+   },
+   "st-events": {
+    "score": 0.2,
+    "reason": "mọi chuyển chính ghi sự kiện"
+   },
+   "st-guards": {
+    "score": 0.2,
+    "reason": "đủ 4 điều kiện trong [ ]"
+   }
+  },
+  "total": 1.3
+ },
+ "B-54": {
+  "items": {
+   "st-initial-final": {
+    "score": 0.0,
+    "reason": "không có initial, final"
+   },
+   "st-states": {
+    "score": 0.5,
+    "reason": "đủ 8"
+   },
+   "st-transitions": {
+    "score": 0.4,
+    "reason": "đủ 6"
+   },
+   "st-events": {
+    "score": 0.2,
+    "reason": "có sự kiện"
+   },
+   "st-guards": {
+    "score": 0.0,
+    "reason": "CV not matching và CV matching viết bằng if, không trong [ ] (−0,2)"
+   }
+  },
+  "total": 1.1
+ },
+ "B-55": {
+  "items": {
+   "st-initial-final": {
+    "score": 0.2,
+    "reason": "có"
+   },
+   "st-states": {
+    "score": 0.5,
+    "reason": "đủ 8"
+   },
+   "st-transitions": {
+    "score": 0.4,
+    "reason": "đủ 6"
+   },
+   "st-events": {
+    "score": 0.2,
+    "reason": "có"
+   },
+   "st-guards": {
+    "score": 0.2,
+    "reason": "đủ 4"
+   }
+  },
+  "total": 1.5
+ },
+ "B-56": {
+  "items": {
+   "st-initial-final": {
+    "score": 0.2,
+    "reason": "có"
+   },
+   "st-states": {
+    "score": 0.3,
+    "reason": "thiếu Hired, OfferDeclined"
+   },
+   "st-transitions": {
+    "score": 0.2,
+    "reason": "thiếu Offered → Hired, Offered → OfferDeclined"
+   },
+   "st-events": {
+    "score": 0.2,
+    "reason": "các chuyển có mặt đều có sự kiện"
+   },
+   "st-guards": {
+    "score": 0.1,
+    "reason": "thiếu [before offer expires]"
+   }
+  },
+  "total": 1.0
+ }
+}

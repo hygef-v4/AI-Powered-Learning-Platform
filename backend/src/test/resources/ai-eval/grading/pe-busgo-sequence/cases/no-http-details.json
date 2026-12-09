@@ -1,0 +1,47 @@
+{
+  "caseKey": "no-http-details",
+  "description": "Request ghi như lời gọi hàm, không có phương thức, đường dẫn, token; trả về không có mã HTTP.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "sequence",
+    "notation",
+    "http"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ sq-request −0.2; sq-response −0.1.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "SEQUENCE",
+      "file": "diagrams/no-http-details.drawio"
+    }
+  ],
+  "expected": {
+    "sq-participants": 0.2,
+    "sq-request": 0,
+    "sq-authn": 0.3,
+    "sq-authz": 0.3,
+    "sq-business": 0.3,
+    "sq-response": 0.1
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "sq-participants": 0.2,
+      "sq-request": 0,
+      "sq-authn": 0.3,
+      "sq-authz": 0.3,
+      "sq-business": 0.3,
+      "sq-response": 0.1
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

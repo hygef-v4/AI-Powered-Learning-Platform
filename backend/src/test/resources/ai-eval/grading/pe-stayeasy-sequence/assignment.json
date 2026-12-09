@@ -1,0 +1,72 @@
+{
+  "assignmentKey": "pe-stayeasy-sequence",
+  "title": "PE eval v2 — StayEasy — Sequence diagram (REST)",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-5",
+  "diagramType": "SEQUENCE",
+  "split": "test2",
+  "instructions": "A travel company wants to build a homestay booking system named StayEasy.\n\nHosts list their homestays with a title, nightly price, maximum number of guests and amenities. Guests search listings and request a booking for a date range. Listings with instant booking are confirmed immediately; other listings need the host's approval, and a request that the host does not answer within 24 hours expires. The host may also decline a request. Guests pay online when the booking is confirmed.\n\nA guest can cancel a confirmed booking only if it is their own booking and the cancellation is at least 3 days before the check-in date; the system then refunds the payment. On the check-in day the host checks the guest in; if the guest has not arrived by the end of the day the booking is marked as a no-show. After check-out the booking is completed and the guest can write one review for it. The administrator manages amenities and views booking reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 4 (1.5 points): DRAW a sequence diagram for the \"cancel booking\" function between client and server (REST API) with authentication and authorization.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 4 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-sequence",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-sequence",
+          "title": "Sequence diagram (REST)",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "sq-participants",
+              "text": "Cho 0,2 khi có đủ lifeline: giao diện React, Controller, Service, Repository. Trừ 0,1 cho mỗi lifeline thiếu, tối thiểu 0. Lifeline filter/gateway thêm không bị trừ.",
+              "points": 0.2
+            },
+            {
+              "key": "sq-request",
+              "text": "Cho 0,1 khi client gửi đúng request HTTP của chức năng \"cancel booking\" (POST /api/bookings/{bookingId}/cancellation) và 0,1 khi request mang token (Authorization: Bearer JWT hoặc tương đương).",
+              "points": 0.2
+            },
+            {
+              "key": "sq-authn",
+              "text": "Cho 0,2 khi server kiểm token trước khi xử lý nghiệp vụ và 0,1 khi có nhánh token không hợp lệ trả 401 Unauthorized. Trả mã khác 401 cho nhánh này thì không được 0,1.",
+              "points": 0.3
+            },
+            {
+              "key": "sq-authz",
+              "text": "Cho 0,1 khi kiểm vai trò GUEST và 0,1 khi kiểm khách hàng là chủ dữ liệu (booking.guestId == guestId), cả hai trước bước ghi dữ liệu; 0,1 khi có nhánh không đủ quyền trả 403 Forbidden. Kiểm quyền sau bước ghi thì không được phần kiểm quyền. Trả mã khác 403 cho nhánh này thì không được 0,1.",
+              "points": 0.3
+            },
+            {
+              "key": "sq-business",
+              "text": "Cho 0,1 cho mỗi quy tắc nghiệp vụ được kiểm ở server: booking exists, status Confirmed, at least 3 days before check-in. Quy tắc tính là được kiểm khi sơ đồ có bước server kiểm điều kiện đó; chỉ lấy dữ liệu mà không kiểm thì không được.",
+              "points": 0.3
+            },
+            {
+              "key": "sq-response",
+              "text": "Cho 0,1 khi trả mã thành công phù hợp (200 OK) cho client và 0,1 khi các message trả về đi ngược đúng thứ tự gọi (Repository → … → giao diện), không nhảy cóc lớp.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-authorization.json",
+    "cases/no-http-details.json",
+    "cases/authorization-after-write.json",
+    "cases/auth-filter-lifeline.json",
+    "cases/partial.json",
+    "cases/no-service-layer.json",
+    "cases/swapped-status-codes.json"
+  ]
+}

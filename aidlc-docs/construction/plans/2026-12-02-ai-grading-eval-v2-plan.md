@@ -130,18 +130,18 @@ backend/src/test/resources/ai-eval/grading/
 
 ## 7. Các bước
 
-- [ ] **0. Chốt quyết định** (mục 8).
+- [x] **0. Chốt quyết định** (mục 8): model `gpt-6-luna` medium; giữ nhãn `AUTHOR_DRAFT` và ngưỡng v1, không có người chấm thứ hai (2026-12-07).
 - [x] **1. Kiểm kê** câu sơ đồ trong thư mục PE, gộp đề trùng (25 đề, 2026-12-02).
 - [x] **2. Chọn bối cảnh** cho từng loại sơ đồ, chia dev/test ([exam-set.md](../build-and-test/ai-eval-v2/exam-set.md)).
 - [x] **3. Viết bối cảnh và mẫu rubric** theo đề PE cũ, bước 0,1; chờ thành viên khác soát.
 - [x] **4. Vẽ sơ đồ** theo bảng 3.3 (182 bài mock, skill comet-uml-drawio); chờ người khác soát.
-- [ ] **5. Gắn nhãn** hai người, thảo luận mục lệch.
+- [ ] **5. Gắn nhãn** hai người, thảo luận mục lệch. Bỏ theo quyết định 2026-12-07; ghi là giới hạn.
 - [x] **6. Đổi sang fixture**, viết `manifest.json`, mở rộng test kiểm dữ liệu (`peV2ManifestDatasetsLoadWithTenthPointLabelsAndReadableDiagrams`).
-- [ ] **7. Sửa harness** theo mục 6. Gồm đổi `GradingEvalMetrics.SCORE_TOLERANCE` (đang là 10% điểm tối đa) sang sai số tuyệt đối 0,1 điểm cho bộ `pe-*`, giữ cách tính cũ cho bộ v1 (review PR #181).
-- [ ] **8. Đặt ngưỡng có căn cứ** từ bài báo, commit trước lượt `test`.
-- [ ] **9. Vòng prompt trên `dev`:** lưu từng phiên bản theo mục 4.2, chọn phiên bản tốt nhất.
-- [ ] **10. Lượt `test`:** phiên bản đã chọn, 3 lần, qua gateway của app; chạy bộ độ bền.
-- [ ] **11. Báo cáo:** đạt/chưa đạt từng ngưỡng, bảng theo loại sơ đồ và mức khó, danh sách mục AI chấm sai có bằng chứng. Đưa vào Report 5 (mục AI test, sau acceptance test) và kết luận ở Report 7.
+- [x] **7. Sửa harness** theo mục 6. Gồm đổi `GradingEvalMetrics.SCORE_TOLERANCE` (đang là 10% điểm tối đa) sang sai số tuyệt đối 0,1 điểm cho bộ `pe-*`, giữ cách tính cũ cho bộ v1 (review PR #181).
+- [x] **8. Đặt ngưỡng:** dùng ngưỡng v1 (quyết định 2026-12-07), không tìm căn cứ bài báo.
+- [x] **9. Vòng prompt trên `dev`:** 6 vòng, chọn vòng 6. lưu từng phiên bản theo mục 4.2, chọn phiên bản tốt nhất.
+- [x] **10. Lượt `test`:** prompt gốc và prompt cuối, mỗi bản 3 lần, qua Codex CLI (chưa qua gateway của app); bộ độ bền lấy từ dev ([kết quả](../build-and-test/ai-eval-v2/2026-12-07-luna-test-run.md)).
+- [x] **11. Báo cáo:** [báo cáo cuối](../build-and-test/ai-eval-v2/ai-grading-eval-v2-final-report.md), có đoạn soạn sẵn cho Report 5 và Report 7 (2026-12-07). đạt/chưa đạt từng ngưỡng, bảng theo loại sơ đồ và mức khó, danh sách mục AI chấm sai có bằng chứng. Đưa vào Report 5 (mục AI test, sau acceptance test) và kết luận ở Report 7.
 
 ## 8. Quyết định cần người dùng chốt
 

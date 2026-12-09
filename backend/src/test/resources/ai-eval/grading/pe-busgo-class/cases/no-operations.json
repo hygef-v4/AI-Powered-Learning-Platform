@@ -1,0 +1,46 @@
+{
+  "caseKey": "no-operations",
+  "description": "Các lớp không ghi phương thức, thuộc tính entity không có kiểu, không có DTO.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "class",
+    "notation"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ cl-operations −0.3; cl-data −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "CLASS",
+      "file": "diagrams/no-operations.drawio"
+    }
+  ],
+  "expected": {
+    "cl-client": 0.2,
+    "cl-layers": 0.4,
+    "cl-operations": 0,
+    "cl-dependencies": 0.3,
+    "cl-data": 0,
+    "cl-auth": 0.1
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "cl-client": 0.2,
+      "cl-layers": 0.4,
+      "cl-operations": 0,
+      "cl-dependencies": 0.3,
+      "cl-data": 0,
+      "cl-auth": 0.1
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

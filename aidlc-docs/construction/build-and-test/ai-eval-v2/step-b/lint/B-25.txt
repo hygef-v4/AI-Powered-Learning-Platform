@@ -1,0 +1,4 @@
+== [OK] EventHub - Use Case Diagram: 24 hinh, 23 canh | 0 loi, 1 canh bao, 1 ghi chu
+  WARN : nhan canh '«extend»
+[attendee has a promo code]' bi canh Attendee->Apply Promo Code cat ngang.
+  INFO : Stereotype «precedes» khong nam trong danh muc UML/COMET quen thuoc.

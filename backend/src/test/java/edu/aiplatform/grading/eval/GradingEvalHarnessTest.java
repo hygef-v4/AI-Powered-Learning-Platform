@@ -109,7 +109,8 @@ class GradingEvalHarnessTest {
                 GradingEvalDataset.RESOURCE_ROOT + "manifest.json")) {
             manifest = json.readTree(input);
         }
-        assertThat(manifest.path("tasks")).hasSize(21);
+        // 7 task dev, 14 task test, 14 task test2 và 14 task test3 (giao thức đo v3).
+        assertThat(manifest.path("tasks")).hasSize(49);
         var tenth = new BigDecimal("0.1");
         var documents = new DocumentModelService(json);
         int robustness = 0;
@@ -205,6 +206,21 @@ class GradingEvalHarnessTest {
                 "hình uc-book (ellipse) trong sys: Đặt sân", "[B2]\n[Sơ đồ USE_CASE]").doesNotContain("[block ");
         assertThat(dashed).doesNotContain("actor-customer (umlActor) trong");
         assertThat(dashed.split(java.util.regex.Pattern.quote(include), -1)).hasSize(2);
+    }
+
+    @Test
+    void peDatasetsCountTotalsWithinOneTenthPointInsteadOfTenPercent() {
+        var max = new BigDecimal("1.5");
+        var runs = List.of(
+                new GradingEvalPipeline.CaseRun("exact-tenth", 1, RunStatus.VALID, null, null, true, max,
+                        new BigDecimal("1.0"), new BigDecimal("1.1"), false, false, List.of(), null, null, 0),
+                new GradingEvalPipeline.CaseRun("within-ten-percent", 1, RunStatus.VALID, null, null, true, max,
+                        new BigDecimal("1.0"), new BigDecimal("1.15"), false, false, List.of(), null, null, 0));
+
+        assertThat(GradingEvalMetrics.calculateSummary(runs, "pe-scootgo-state")
+                .requireMetric("score_within_tolerance").value()).isEqualTo(0.5);
+        assertThat(GradingEvalMetrics.calculateSummary(runs)
+                .requireMetric("score_within_tolerance").value()).isEqualTo(1.0);
     }
 
     @Test

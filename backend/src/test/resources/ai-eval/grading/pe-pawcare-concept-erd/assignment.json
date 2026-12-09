@@ -1,0 +1,67 @@
+{
+  "assignmentKey": "pe-pawcare-concept-erd",
+  "title": "PE eval v2 — PawCare — Conceptual ERD",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-4",
+  "diagramType": "ER",
+  "split": "test2",
+  "instructions": "A veterinary clinic chain wants a web and mobile system named PawCare to manage pet appointments, medical records and grooming services.\n\nPet owners register an account, add profiles for their pets (name, species, breed, birth date) and book appointments. Every appointment requires the owner to select a service (general check-up, vaccination, surgery consultation). When booking, the owner may optionally add a grooming service to the same visit. An appointment can be cancelled up to 4 hours before its start. Owners pay the service fee online through the VNPay gateway after the visit.\n\nAt the clinic, the receptionist checks pets in when they arrive and views the daily appointment list. Veterinarians view the pet's medical history, record the diagnosis and issue prescriptions; every vaccination is recorded in the pet's record. Groomers view their grooming schedule and update the grooming status (waiting, in progress, done) so that owners can follow it. The system sends vaccination reminders and appointment confirmations to owners through the Zalo OA notification service. The clinic manager sets service prices and working schedules and views revenue reports.\n\nQuestion 3 (3.0 points): Draw a conceptual ERD for the PawCare system based on your answers in Question 1 and Question 2.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 3 (3.0 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-concept-erd",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-concept-erd",
+          "title": "Conceptual ERD",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "erd-entities",
+              "text": "Cho 1,0 khi có đủ 10 thực thể: PetOwner, Pet, Appointment, Service, Veterinarian, MedicalRecord, Prescription, Vaccination, Invoice, GroomingJob. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0. Tên số nhiều vẫn tính là có thực thể (cách đặt tên chấm ở mục đặt tên).",
+              "points": 1
+            },
+            {
+              "key": "erd-relationships",
+              "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: PetOwner (1) — (1..*) Pet; PetOwner (1) — (0..*) Appointment; Pet (1) — (0..*) Appointment; Service (1) — (0..*) Appointment; Veterinarian (1) — (0..*) MedicalRecord; Appointment (1) — (0..1) MedicalRecord; MedicalRecord (1) — (0..1) Prescription; Pet (1) — (0..*) Vaccination. Thiếu bản số chấm ở mục bản số, không trừ ở mục này.",
+              "points": 0.8
+            },
+            {
+              "key": "erd-cardinality",
+              "text": "Cho 0,1 cho mỗi quan hệ chính ở trên có bản số đúng ở cả hai đầu. Ký pháp Chen ghi 1/N được tính đúng khi khớp bản số tối đa. Quan hệ thiếu, sai cặp, ngược bản số hoặc không ghi bản số thì không được điểm quan hệ đó.",
+              "points": 0.8
+            },
+            {
+              "key": "erd-conceptual",
+              "text": "Cho 0,2 khi sơ đồ ở mức khái niệm: không có khóa PK/FK, kiểu dữ liệu SQL hay bảng trung gian kỹ thuật. Có bất kỳ chi tiết vật lý nào hoặc không có thực thể nào của đề thì 0.",
+              "points": 0.2
+            },
+            {
+              "key": "erd-naming",
+              "text": "Cho 0,2 khi tên thực thể là danh từ số ít. Trừ 0,1 cho mỗi tên số nhiều, tối thiểu 0. Không có thực thể nào của đề thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-entities.json",
+    "cases/plural-no-cardinality.json",
+    "cases/wrong-cardinality.json",
+    "cases/chen-notation.json",
+    "cases/partial.json",
+    "cases/physical-details.json",
+    "cases/non-data-entities.json"
+  ]
+}

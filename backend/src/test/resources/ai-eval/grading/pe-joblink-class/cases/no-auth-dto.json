@@ -1,0 +1,48 @@
+{
+  "caseKey": "no-auth-dto",
+  "description": "Thiếu lớp xác thực và lớp DTO.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "easy",
+  "tags": [
+    "class",
+    "missing-content"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ cl-data −0.1; cl-auth −0.1.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "CLASS",
+      "file": "diagrams/no-auth-dto.drawio"
+    }
+  ],
+  "expected": {
+    "cl-client": 0.2,
+    "cl-layers": 0.4,
+    "cl-operations": 0.3,
+    "cl-dependencies": 0.3,
+    "cl-data": 0.1,
+    "cl-auth": 0
+  },
+  "absentItems": [
+    "cl-auth"
+  ],
+  "labels": {
+    "author": {
+      "cl-client": 0.2,
+      "cl-layers": 0.4,
+      "cl-operations": 0.3,
+      "cl-dependencies": 0.3,
+      "cl-data": 0.1,
+      "cl-auth": 0
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}
