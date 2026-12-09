@@ -1,0 +1,44 @@
+{
+  "caseKey": "missing-entities",
+  "description": "Thiếu thực thể Payment, Complaint.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "easy",
+  "tags": [
+    "concept-erd",
+    "missing-content"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ erd-entities −0.2; erd-relationships −0.1; erd-cardinality −0.1.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "ER",
+      "file": "diagrams/missing-entities.drawio"
+    }
+  ],
+  "expected": {
+    "erd-entities": 0.8,
+    "erd-relationships": 0.7,
+    "erd-cardinality": 0.7,
+    "erd-conceptual": 0.2,
+    "erd-naming": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "erd-entities": 0.8,
+      "erd-relationships": 0.7,
+      "erd-cardinality": 0.7,
+      "erd-conceptual": 0.2,
+      "erd-naming": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

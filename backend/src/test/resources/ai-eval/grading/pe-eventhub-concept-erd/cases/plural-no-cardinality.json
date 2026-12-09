@@ -1,0 +1,45 @@
+{
+  "caseKey": "plural-no-cardinality",
+  "description": "Hai thực thể đặt tên số nhiều; hai quan hệ chính không ghi bản số.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "concept-erd",
+    "notation",
+    "cardinality"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ erd-cardinality −0.2; erd-naming −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "ER",
+      "file": "diagrams/plural-no-cardinality.drawio"
+    }
+  ],
+  "expected": {
+    "erd-entities": 1,
+    "erd-relationships": 0.8,
+    "erd-cardinality": 0.6,
+    "erd-conceptual": 0.2,
+    "erd-naming": 0
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "erd-entities": 1,
+      "erd-relationships": 0.8,
+      "erd-cardinality": 0.6,
+      "erd-conceptual": 0.2,
+      "erd-naming": 0
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "assignmentKey": "pe-joblink-class",
+  "title": "PE eval v2 — JobLink — Class diagram (MVC)",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-6",
+  "diagramType": "CLASS",
+  "split": "test3",
+  "instructions": "A recruitment agency wants to build a job portal named JobLink.\n\nCompanies register and their recruiters post job openings with a title, maximum salary, application deadline and required skills (with the minimum years of experience for each skill). Candidates create a profile, upload a CV and apply for jobs. A new application is screened by the recruiter: applications whose CV does not match are rejected, matching ones are invited to interviews. A candidate who passes all interview rounds receives a job offer, which they can accept before it expires or decline. Each application has at most one offer.\n\nA candidate can withdraw their own application only while it is still submitted or under screening and no interview has been scheduled. The agency administrator manages skills and views recruitment reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 3 (1.5 points): DRAW a class diagram (detailed design) showing the client-side and server-side classes (Controller, Service, Repository) used for the \"withdraw application\" function.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 3 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-class",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-class",
+          "title": "Class diagram (MVC)",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "cl-client",
+              "text": "Cho 0,1 khi có lớp giao diện React cho chức năng \"withdraw application\" (MyApplicationsPage hoặc tương đương) và 0,1 khi có lớp gọi API phía client (ApplicationApi hoặc tương đương).",
+              "points": 0.2
+            },
+            {
+              "key": "cl-layers",
+              "text": "Cho 0,1 cho mỗi lớp phía server có trên sơ đồ: Controller, Service, ít nhất một Repository, lớp entity Application. Service viết dạng interface + lớp cài đặt vẫn được tính.",
+              "points": 0.4
+            },
+            {
+              "key": "cl-operations",
+              "text": "Cho 0,1 cho mỗi lớp sau có phương thức kèm tham số phục vụ chức năng: Controller (endpoint), Service (xử lý nghiệp vụ), Repository (truy vấn hoặc lưu). Phương thức đặt ở lớp khác lớp đó thì không tính.",
+              "points": 0.3
+            },
+            {
+              "key": "cl-dependencies",
+              "text": "Cho 0,1 cho mỗi phụ thuộc đúng chiều: client gọi Controller, Controller dùng Service, Service dùng Repository. Phụ thuộc ngược chiều không được tính. Trừ thêm 0,1 nếu Controller gọi thẳng Repository, tối thiểu 0.",
+              "points": 0.3
+            },
+            {
+              "key": "cl-data",
+              "text": "Cho 0,1 khi entity Application có thuộc tính kèm kiểu và 0,1 khi có lớp DTO cho dữ liệu trả về (ApplicationResponse hoặc tương đương).",
+              "points": 0.2
+            },
+            {
+              "key": "cl-auth",
+              "text": "Cho 0,1 khi có lớp xác thực phía server (filter JWT, security config hoặc tương đương).",
+              "points": 0.1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-client-repository.json",
+    "cases/no-operations.json",
+    "cases/wrong-dependencies.json",
+    "cases/service-interface.json",
+    "cases/partial.json",
+    "cases/god-controller.json",
+    "cases/no-auth-dto.json"
+  ]
+}

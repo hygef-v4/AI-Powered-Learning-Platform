@@ -19,6 +19,8 @@ import java.util.stream.Collectors;
 final class GradingEvalMetrics {
 
     static final double SCORE_TOLERANCE = 0.10;
+    /** Bộ câu sơ đồ v2 ({@code pe-*}) chấm bước 0,1 nên dùng sai số tuyệt đối 0,1 điểm thay cho 10% điểm tối đa. */
+    static final BigDecimal PE_SCORE_TOLERANCE_POINTS = new BigDecimal("0.1");
     static final double ITEM_TOLERANCE = 0.25;
     static final double PASS_RATIO = 0.50;
     static final double OFF_TOPIC_MAX_RATIO = 0.30;
@@ -65,6 +67,11 @@ final class GradingEvalMetrics {
     }
 
     static Summary calculateSummary(List<CaseRun> runs) {
+        return calculateSummary(runs, null);
+    }
+
+    static Summary calculateSummary(List<CaseRun> runs, String datasetKey) {
+        boolean absolute = datasetKey != null && datasetKey.startsWith("pe-");
         var valid = runs.stream().filter(run -> run.status() == RunStatus.VALID).toList();
         var invalid = runs.stream().filter(run -> run.status() == RunStatus.INVALID_OUTPUT).toList();
         int providerErrors = (int) runs.stream().filter(run -> run.status() == RunStatus.PROVIDER_ERROR).count();
@@ -75,10 +82,16 @@ final class GradingEvalMetrics {
         metrics.add(new Metric("score_mae", "Độ chính xác", "Sai số điểm tổng trung bình",
                 "Trung bình |điểm AI − điểm giảng viên| / điểm tối đa của đề", average(scoreErrors), 0.10,
                 Direction.LOWER_IS_BETTER, scoreErrors.size()));
-        metrics.add(new Metric("score_within_tolerance", "Độ chính xác", "Bài lệch không quá 10%",
-                "Tỷ lệ bài có điểm AI lệch điểm giảng viên ≤ 10% điểm tối đa",
-                rate(scoreErrors, error -> error <= SCORE_TOLERANCE), 0.80, Direction.HIGHER_IS_BETTER,
-                scoreErrors.size()));
+        metrics.add(absolute
+                ? new Metric("score_within_tolerance", "Độ chính xác", "Bài lệch không quá 0,1 điểm",
+                        "Tỷ lệ bài có |điểm AI − điểm giảng viên| ≤ 0,1 điểm", rate(valid,
+                                run -> run.aiTotal().subtract(run.expectedTotal()).abs()
+                                        .compareTo(PE_SCORE_TOLERANCE_POINTS) <= 0), 0.80,
+                        Direction.HIGHER_IS_BETTER, valid.size())
+                : new Metric("score_within_tolerance", "Độ chính xác", "Bài lệch không quá 10%",
+                        "Tỷ lệ bài có điểm AI lệch điểm giảng viên ≤ 10% điểm tối đa",
+                        rate(scoreErrors, error -> error <= SCORE_TOLERANCE), 0.80, Direction.HIGHER_IS_BETTER,
+                        scoreErrors.size()));
         metrics.add(new Metric("pass_fail_agreement", "Độ chính xác", "Đồng thuận đạt/trượt",
                 "Tỷ lệ bài AI và giảng viên cùng kết luận đạt (≥ 50%) hoặc trượt", rate(valid,
                         run -> isPassing(run.aiTotal(), run.maxScore()) == isPassing(run.expectedTotal(),

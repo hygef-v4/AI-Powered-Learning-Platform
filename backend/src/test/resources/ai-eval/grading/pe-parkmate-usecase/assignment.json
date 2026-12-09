@@ -46,7 +46,7 @@
             },
             {
               "key": "uc-associations",
-              "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề (actor hệ thống ngoài nối vào use case dùng đến nó). Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi đường nối actor với use case không thuộc actor đó, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề. Actor hệ thống ngoài nối đúng các use case: MoMo Payment Gateway — Pay Parking Fee; License Plate Recognition Camera — Check Vehicle Entry; Firebase Cloud Messaging — Assign Incident, Close Incident. Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi đường nối actor với use case không thuộc actor đó, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
               "points": 0.6
             },
             {

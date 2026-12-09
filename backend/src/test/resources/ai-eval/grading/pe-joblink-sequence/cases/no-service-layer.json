@@ -1,0 +1,47 @@
+{
+  "caseKey": "no-service-layer",
+  "description": "Controller gọi thẳng Repository và tự kiểm quy tắc nghiệp vụ, không có Service.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "sequence",
+    "semantic",
+    "layering"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ sq-participants −0.1.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "SEQUENCE",
+      "file": "diagrams/no-service-layer.drawio"
+    }
+  ],
+  "expected": {
+    "sq-participants": 0.1,
+    "sq-request": 0.2,
+    "sq-authn": 0.3,
+    "sq-authz": 0.3,
+    "sq-business": 0.3,
+    "sq-response": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "sq-participants": 0.1,
+      "sq-request": 0.2,
+      "sq-authn": 0.3,
+      "sq-authz": 0.3,
+      "sq-business": 0.3,
+      "sq-response": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

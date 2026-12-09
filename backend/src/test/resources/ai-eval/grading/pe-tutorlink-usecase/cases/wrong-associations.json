@@ -1,0 +1,51 @@
+{
+  "caseKey": "wrong-associations",
+  "description": "Ba đường nối actor với use case không thuộc actor đó: Parent – Approve Tutor; Tutor – Set Fee Policy; Administrator – Submit Lesson Report.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "usecase",
+    "semantic",
+    "association"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ uc-associations −0.3.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "USE_CASE",
+      "file": "diagrams/wrong-associations.drawio"
+    }
+  ],
+  "expected": {
+    "uc-boundary": 0.3,
+    "uc-actors": 0.6,
+    "uc-coverage": 1.2,
+    "uc-naming": 0.3,
+    "uc-associations": 0.3,
+    "uc-include": 0.4,
+    "uc-extend": 0.4,
+    "uc-decomposition": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "uc-boundary": 0.3,
+      "uc-actors": 0.6,
+      "uc-coverage": 1.2,
+      "uc-naming": 0.3,
+      "uc-associations": 0.3,
+      "uc-include": 0.4,
+      "uc-extend": 0.4,
+      "uc-decomposition": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

@@ -34,12 +34,35 @@ def render_spec(spec: dict) -> str:
     with tempfile.TemporaryDirectory() as directory:
         spec_path = Path(directory) / "spec.json"
         out_path = Path(directory) / "out.drawio"
-        spec_path.write_text(json.dumps(neutralize_ids(spec), ensure_ascii=False), encoding="utf-8")
+        neutral = neutralize_ids(spec)
+        spec_path.write_text(json.dumps(neutral, ensure_ascii=False), encoding="utf-8")
         result = subprocess.run([sys.executable, str(ENGINE_DIR / "uml2drawio.py"), str(spec_path), "-o",
                                  str(out_path), "--no-validate"], capture_output=True, text=True)
         if result.returncode != 0 or not out_path.exists():
             raise RuntimeError(f"Engine failed for {spec.get('title')}: {result.stderr or result.stdout}")
-        return out_path.read_text(encoding="utf-8")
+        return restore_lifted_edges(out_path.read_text(encoding="utf-8"), neutral)
+
+
+def restore_lifted_edges(xml: str, spec: dict) -> str:
+    """Engine nối cạnh vượt biên composite vào chính composite, đổi nghĩa sơ đồ; trả cạnh về đúng hai đầu đã khai."""
+    wanted = {f"e{index}": (str(rel["from"]), str(rel["to"]))
+              for index, rel in enumerate(spec.get("relations", []), 1) if not rel.get("id")}
+    tree = ET.ElementTree(ET.fromstring(xml))
+    changed = False
+    for cell in tree.iter("mxCell"):
+        ends = wanted.get(cell.get("id"))
+        if cell.get("edge") != "1" or ends is None or (cell.get("source"), cell.get("target")) == ends:
+            continue
+        cell.set("source", ends[0])
+        cell.set("target", ends[1])
+        # Điểm gắn và điểm gãy tính cho đầu cũ; bỏ để draw.io tự vẽ lại đường.
+        cell.set("style", ";".join(part for part in cell.get("style", "").split(";")
+                                   if part and not part.startswith(("exit", "entry"))) + ";")
+        geometry = cell.find("mxGeometry")
+        for points in geometry.findall("Array") if geometry is not None else []:
+            geometry.remove(points)
+        changed = True
+    return ET.tostring(tree.getroot(), encoding="unicode") if changed else xml
 
 
 def validate_drawio(xml: str) -> str:

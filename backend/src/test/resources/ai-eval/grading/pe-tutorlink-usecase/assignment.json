@@ -1,0 +1,82 @@
+{
+  "assignmentKey": "pe-tutorlink-usecase",
+  "title": "PE eval v2 — TutorLink — Use case diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-5",
+  "diagramType": "USE_CASE",
+  "split": "test2",
+  "instructions": "An education startup wants to build a platform named TutorLink that connects parents with private tutors for school subjects.\n\nParents register an account and post tutoring requests for their children (subject, grade, schedule, budget). Tutors apply to join the platform by submitting their profile, degrees and ID photo; every application must pass an identity check through the eKYC verification service before matching staff approve or reject it. Matching staff review open requests and propose suitable tutors; the tutor receives a class offer and accepts or declines it, and the parent accepts one of the proposed tutors to open a class.\n\nTuition is paid monthly through the MoMo payment gateway; a parent who has a voucher code may apply it when paying. Lessons can be held at home or online; for online lessons the system creates a meeting link through Google Meet. After each lesson the tutor submits a lesson report, and the parent can review the lesson with a rating and comments. The administrator sets the fee policy (platform commission and tuition ranges) and views revenue reports.\n\nQuestion 2 (4.0 points): Draw a use case diagram for the TutorLink system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 2 (4.0 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-usecase",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-usecase",
+          "title": "Use case diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "uc-boundary",
+              "text": "Cho 0,3 khi có khung hệ thống ghi tên TutorLink, use case nằm trong khung, actor nằm ngoài. Thiếu khung hoặc khung là hệ thống khác thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-actors",
+              "text": "Cho 0,6 khi có đủ actor: Parent, Tutor, Matching Staff, Administrator, eKYC Verification Service, MoMo Payment Gateway, Google Meet. Chấp nhận tên đồng nghĩa và actor cha tổng quát hóa. Trừ 0,1 cho mỗi actor thiếu hoặc actor thừa không tương tác với hệ thống, tối thiểu 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-coverage",
+              "text": "Cho 0,1 cho mỗi use case chính có trên sơ đồ (chấp nhận tên đồng nghĩa): Register Account, Post Tutoring Request, Accept Tutor Proposal, Pay Tuition, Review Lesson, Apply As Tutor, Respond To Class Offer, Submit Lesson Report, Start Online Lesson, Approve Tutor, Propose Tutor, Set Fee Policy.",
+              "points": 1.2
+            },
+            {
+              "key": "uc-naming",
+              "text": "Cho 0,3 khi mọi use case đặt tên động từ + tân ngữ. Trừ 0,1 cho mỗi tên là danh từ hoặc cụm danh từ, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-associations",
+              "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề. Actor hệ thống ngoài nối đúng các use case: eKYC Verification Service — Verify Identity; MoMo Payment Gateway — Pay Tuition; Google Meet — Start Online Lesson. Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi đường nối actor với use case không thuộc actor đó, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-include",
+              "text": "Cho 0,4 khi Apply As Tutor include Verify Identity: nét đứt, nhãn <<include>>, mũi tên từ Apply As Tutor đến Verify Identity. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-extend",
+              "text": "Cho 0,4 khi Apply Voucher extend Pay Tuition: nét đứt, nhãn <<extend>>, mũi tên từ Apply Voucher đến Pay Tuition. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-decomposition",
+              "text": "Cho 0,2 khi sơ đồ không phân rã chức năng: không có use case là bước giao diện (bấm nút, mở form, chọn trên màn hình) và không có mũi tên trình tự giữa các use case. Vi phạm hoặc không có use case nào của đề thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-elements.json",
+    "cases/include-extend-notation.json",
+    "cases/wrong-associations.json",
+    "cases/synonym-generalization.json",
+    "cases/partial.json",
+    "cases/functional-decomposition.json",
+    "cases/noun-names-no-boundary.json"
+  ]
+}

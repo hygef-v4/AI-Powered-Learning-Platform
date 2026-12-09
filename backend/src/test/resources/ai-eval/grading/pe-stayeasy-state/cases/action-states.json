@@ -1,0 +1,45 @@
+{
+  "caseKey": "action-states",
+  "description": "Thêm hai trạng thái thực chất là hành động: Checking Availability, Sending Booking Email.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "state",
+    "semantic",
+    "activity-confusion"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ st-states −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "STATE",
+      "file": "diagrams/action-states.drawio"
+    }
+  ],
+  "expected": {
+    "st-initial-final": 0.2,
+    "st-states": 0.3,
+    "st-transitions": 0.4,
+    "st-events": 0.2,
+    "st-guards": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "st-initial-final": 0.2,
+      "st-states": 0.3,
+      "st-transitions": 0.4,
+      "st-events": 0.2,
+      "st-guards": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

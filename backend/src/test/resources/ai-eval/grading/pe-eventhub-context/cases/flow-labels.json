@@ -1,0 +1,45 @@
+{
+  "caseKey": "flow-labels",
+  "description": "Luồng của Attendee không nhãn; luồng của Platform Admin, Check-in Staff, Event Organizer ghi hành động thay vì dữ liệu.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "context",
+    "notation",
+    "flow-label"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ ctx-flows −0.4.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "OTHER",
+      "file": "diagrams/flow-labels.drawio"
+    }
+  ],
+  "expected": {
+    "ctx-system": 0.3,
+    "ctx-users": 0.8,
+    "ctx-external": 0.4,
+    "ctx-flows": 0.2,
+    "ctx-direction": 0.4
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "ctx-system": 0.3,
+      "ctx-users": 0.8,
+      "ctx-external": 0.4,
+      "ctx-flows": 0.2,
+      "ctx-direction": 0.4
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

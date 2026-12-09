@@ -1,0 +1,82 @@
+{
+  "assignmentKey": "pe-eventhub-usecase",
+  "title": "PE eval v2 — EventHub — Use case diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-6",
+  "diagramType": "USE_CASE",
+  "split": "test3",
+  "instructions": "An entertainment company wants a web platform named EventHub for selling tickets to concerts, workshops and festivals.\n\nEvent organizers create events with a description, date and venue, set ticket types and prices (standard, VIP, early bird) and submit the event for approval; the platform admin reviews pending events and approves or rejects them, and also sets the platform service fees. Attendees register an account, search events and buy tickets. Every ticket purchase requires the attendee to choose a seat or zone. Attendees pay through the ZaloPay gateway; an attendee who has a promo code may apply it when paying. After payment the system sends the e-ticket with a QR code to the attendee through an email service. An attendee may request a refund up to 7 days before the event.\n\nOn the event day, check-in staff scan the QR code on each ticket at the gate and see whether the ticket is valid. Organizers view the attendee list and the sales report of their events. Performers are listed on the event page but never use the system.\n\nQuestion 2 (4.0 points): Draw a use case diagram for the EventHub system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 2 (4.0 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-usecase",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-usecase",
+          "title": "Use case diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "uc-boundary",
+              "text": "Cho 0,3 khi có khung hệ thống ghi tên EventHub, use case nằm trong khung, actor nằm ngoài. Thiếu khung hoặc khung là hệ thống khác thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-actors",
+              "text": "Cho 0,6 khi có đủ actor: Event Organizer, Attendee, Check-in Staff, Platform Admin, ZaloPay Gateway, Email Service. Chấp nhận tên đồng nghĩa và actor cha tổng quát hóa. Trừ 0,1 cho mỗi actor thiếu hoặc actor thừa không tương tác với hệ thống, tối thiểu 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-coverage",
+              "text": "Cho 0,1 cho mỗi use case chính có trên sơ đồ (chấp nhận tên đồng nghĩa): Register Account, Search Events, Buy Ticket, Pay Ticket Order, Request Refund, Scan Ticket, Create Event, Set Ticket Types, View Attendee List, View Sales Report, Approve Event, Manage Platform Fees.",
+              "points": 1.2
+            },
+            {
+              "key": "uc-naming",
+              "text": "Cho 0,3 khi mọi use case đặt tên động từ + tân ngữ. Trừ 0,1 cho mỗi tên là danh từ hoặc cụm danh từ, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-associations",
+              "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề. Actor hệ thống ngoài nối đúng các use case: ZaloPay Gateway — Pay Ticket Order; Email Service — Send E-Ticket. Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi đường nối actor với use case không thuộc actor đó, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-include",
+              "text": "Cho 0,4 khi Buy Ticket include Choose Seat: nét đứt, nhãn <<include>>, mũi tên từ Buy Ticket đến Choose Seat. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-extend",
+              "text": "Cho 0,4 khi Apply Promo Code extend Pay Ticket Order: nét đứt, nhãn <<extend>>, mũi tên từ Apply Promo Code đến Pay Ticket Order. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-decomposition",
+              "text": "Cho 0,2 khi sơ đồ không phân rã chức năng: không có use case là bước giao diện (bấm nút, mở form, chọn trên màn hình) và không có mũi tên trình tự giữa các use case. Vi phạm hoặc không có use case nào của đề thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-elements.json",
+    "cases/include-extend-notation.json",
+    "cases/wrong-associations.json",
+    "cases/synonym-generalization.json",
+    "cases/partial.json",
+    "cases/functional-decomposition.json",
+    "cases/noun-names-no-boundary.json"
+  ]
+}

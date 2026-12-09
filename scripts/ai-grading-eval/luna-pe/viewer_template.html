@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eval Rounds Viewer</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1c2330; --muted: #5d6675; --line: #e2e5ea;
+  --accent: #2f5bd3; --pass: #1e7a46; --pass-bg: #e3f4ea; --fail: #b42318; --fail-bg: #fde8e6;
+  --warn: #9a5b00; --warn-bg: #fff1d6; --low-bg: #fde8e6; --high-bg: #e4ecff; --new-bg: #fff4c2;
+  --code: #f1f3f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b; --panel: #1b2029; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2c3340;
+    --accent: #7fa2ff; --pass: #6fd19a; --pass-bg: #173326; --fail: #ff8f85; --fail-bg: #3a1c1a;
+    --warn: #f3c068; --warn-bg: #3a2e14; --low-bg: #3a1c1a; --high-bg: #1d2a4a; --new-bg: #3d3714; --code: #232a35;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151b; --panel: #1b2029; --ink: #e6e9ef; --muted: #9aa3b2; --line: #2c3340;
+  --accent: #7fa2ff; --pass: #6fd19a; --pass-bg: #173326; --fail: #ff8f85; --fail-bg: #3a1c1a;
+  --warn: #f3c068; --warn-bg: #3a2e14; --low-bg: #3a1c1a; --high-bg: #1d2a4a; --new-bg: #3d3714; --code: #232a35;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.app { display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+aside { border-right: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+.side-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+.side-head h1 { font-size: 15px; margin: 0 0 8px; }
+.totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.total { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+.total b { font-size: 18px; display: block; font-variant-numeric: tabular-nums; }
+.total span { color: var(--muted); font-size: 12px; }
+select, input[type=search] { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; margin-top: 6px; }
+.note-line { color: var(--muted); font-size: 12px; margin: 6px 0 10px; }
+.list { overflow-y: auto; flex: 1; padding-bottom: 20px; }
+.group { padding: 10px 16px 4px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.row { display: grid; gap: 4px; padding: 7px 16px; cursor: pointer; border-left: 3px solid transparent; }
+.row:hover { background: var(--bg); }
+.row.active { background: var(--bg); border-left-color: var(--accent); }
+.row .name { min-width: 0; display: flex; gap: 8px; align-items: baseline; }
+.row .name b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row .name small { min-width: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .marks { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+.chip.pass { color: var(--pass); background: var(--pass-bg); }
+.chip.fail { color: var(--fail); background: var(--fail-bg); }
+.chip.invalid { color: var(--warn); background: var(--warn-bg); }
+main { overflow-y: auto; padding: 20px 28px 60px; min-width: 0; }
+.empty { color: var(--muted); margin-top: 40px; }
+.title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.title h2 { margin: 0; font-size: 20px; }
+.meta { color: var(--muted); font-size: 13px; margin: 4px 0 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.card .score { display: flex; align-items: center; gap: 6px; }
+.card .desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card span { color: var(--muted); font-size: 12px; display: block; }
+.card b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.card .head { color: var(--ink); font-weight: 600; font-size: 13px; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 16px; }
+section > h3 { margin: 0; padding: 10px 14px; font-size: 14px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pad { padding: 12px 14px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+td.text { min-width: 320px; }
+th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.low { background: var(--low-bg); } td.high { background: var(--high-bg); }
+tr.item { cursor: pointer; }
+tr.item:hover td:first-child { color: var(--accent); }
+.key { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+.detail td { background: var(--bg); }
+.why { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.why h4 { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+.why p { margin: 0 0 6px; }
+.why .lbl { font-weight: 600; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tabs button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 4px 10px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 13px; }
+.tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.diagram { background: #fff; border-radius: 0 0 10px 10px; min-height: 120px; overflow: auto; padding: 8px; }
+.diagram .note { color: #5d6675; padding: 12px; }
+pre.summary { margin: 0; padding: 12px 14px; background: var(--code); font: 12px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word; max-height: 560px; overflow: auto; border-radius: 0 0 10px 10px; }
+pre.summary mark { background: var(--new-bg); color: inherit; }
+.legend { color: var(--muted); font-size: 12px; font-weight: 400; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 3px 0 8px; vertical-align: -1px; }
+details > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
+.exam { white-space: pre-wrap; padding: 0 14px 14px; }
+.feedback { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.feedback h4 { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+.feedback p { margin: 0; }
+.hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; height: auto; }
+  aside { max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  main { padding: 16px; }
+  .cards, .why, .feedback { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="side-head">
+      <h1 id="heading">AI grading eval v2</h1>
+      <select id="view" aria-label="Chọn tập dữ liệu"></select>
+      <p class="note-line" id="note"></p>
+      <div class="totals" id="totals"></div>
+      <select id="filter" aria-label="Lọc bài">
+        <option value="all" id="opt-all">Tất cả bài</option>
+        <option value="failed">Trượt ở ít nhất một phiên bản</option>
+        <option value="changed">Kết quả đổi giữa các phiên bản</option>
+        <option value="fixed" id="opt-fixed">Round mới nhất sửa được (Failed → Passed)</option>
+        <option value="broke" id="opt-broke">Round mới nhất làm hỏng (Passed → Failed)</option>
+        <option value="score" id="opt-score">Điểm AI round mới nhất khác round trước</option>
+      </select>
+      <input type="search" id="search" placeholder="Tìm mã, tên bài, mô tả…" aria-label="Tìm bài">
+    </div>
+    <div class="list" id="list" role="listbox" aria-label="Danh sách bài"></div>
+  </aside>
+  <main id="main"><p class="empty">Chọn một bài ở cột trái.</p></main>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const ALL = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+let DATA, TASKS, ROUNDS, LAST, PREV, VIEW;
+const name = n => DATA.names[n];
+function useView(key) {
+  VIEW = key; DATA = ALL.views[key];
+  TASKS = Object.fromEntries(DATA.tasks.map(t => [t.dataset, t]));
+  ROUNDS = DATA.rounds;
+  // Bộ lọc "sửa được/làm hỏng" so phiên bản mới nhất với phiên bản ngay trước nó.
+  LAST = ROUNDS[ROUNDS.length - 1]; PREV = ROUNDS[ROUNDS.length - 2];
+  $('view').value = key;
+  $('note').textContent = DATA.note;
+  $('opt-all').textContent = `Tất cả bài (${DATA.cases.length})`;
+  $('opt-fixed').textContent = `${name(LAST)} sửa được so với ${name(PREV)} (Failed → Passed)`;
+  $('opt-broke').textContent = `${name(LAST)} làm hỏng so với ${name(PREV)} (Passed → Failed)`;
+  $('opt-score').textContent = `Điểm AI ${name(LAST)} khác ${name(PREV)} (lần chạy 1)`;
+  current = null;
+  renderTotals();
+  renderList();
+}
+$('view').innerHTML = Object.entries(ALL.views).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = v => v == null ? '—' : Number(v).toFixed(2).replace(/0$/, '');
+let current = null;
+let viewerState = 'loading';
+
+function chip(round) {
+  if (round.status !== 'VALID' && !DATA.majority) return '<span class="chip invalid" title="Output bị validator loại">Invalid</span>';
+  const runs = round.repeatPasses.length && DATA.majority ? ` ${round.repeatPasses.filter(Boolean).length}/${round.repeatPasses.length}` : '';
+  return round.pass ? `<span class="chip pass">Passed${runs}</span>` : `<span class="chip fail">Failed${runs}</span>`;
+}
+function shortChip(n, round) {
+  const invalid = round.status !== 'VALID' && !DATA.majority;
+  const cls = invalid ? 'invalid' : round.pass ? 'pass' : 'fail';
+  const mark = invalid ? '!' : round.pass ? '✓' : '✗';
+  return `<span class="chip ${cls}" title="${name(n)}: ${invalid ? 'Invalid' : round.pass ? 'Passed' : 'Failed'}">${name(n)} ${mark}</span>`;
+}
+function matches(c, filter, text) {
+  const passes = ROUNDS.map(n => c.rounds[n].pass);
+  const a = c.rounds[PREV].pass, b = c.rounds[LAST].pass;
+  const ok = { all: true, failed: passes.includes(false), changed: new Set(passes).size > 1, fixed: !a && b,
+               broke: a && !b, score: c.rounds[PREV].ai !== c.rounds[LAST].ai }[filter];
+  if (!ok) return false;
+  if (!text) return true;
+  const hay = `${c.id} ${c.case} ${c.description} ${c.descriptionVi} ${TASKS[c.dataset].title}`.toLowerCase();
+  return hay.includes(text.toLowerCase());
+}
+function renderTotals() {
+  $('totals').innerHTML = ROUNDS.map(n => {
+    const passed = DATA.cases.filter(c => c.rounds[n].pass).length;
+    return `<div class="total"><span>${name(n)} Passed${DATA.majority ? (DATA.ruleShort || ' ≥2/3') : ''}</span><b>${passed}/${DATA.cases.length}</b></div>`;
+  }).join('');
+}
+function renderList() {
+  const filter = $('filter').value, text = $('search').value.trim();
+  let html = '';
+  for (const task of DATA.tasks) {
+    const rows = DATA.cases.filter(c => c.dataset === task.dataset && matches(c, filter, text))
+      .sort((x, y) => (x.type === 'core' ? 0 : 1) - (y.type === 'core' ? 0 : 1) || x.id.localeCompare(y.id));
+    if (!rows.length) continue;
+    html += `<div class="group">${esc(task.title)} · ${esc(task.exam)}</div>`;
+    for (const c of rows) {
+      html += `<div class="row${c === current ? ' active' : ''}" role="option" data-id="${c.id}" tabindex="0">
+        <div class="name"><b>${c.id}</b><small>${esc(c.case)}${c.type !== 'core' ? ' · ' + c.type : ''}</small></div>
+        <div class="marks">${ROUNDS.map(n => shortChip(n, c.rounds[n])).join('')}</div></div>`;
+    }
+  }
+  $('list').innerHTML = html || '<p class="group">Không có bài nào khớp.</p>';
+}
+function scoreCell(value, label) {
+  if (value == null) return '<td class="num">—</td>';
+  const diff = value - label;
+  const cls = diff < -1e-9 ? 'low' : diff > 1e-9 ? 'high' : '';
+  return `<td class="num ${cls}">${fmt(value)}</td>`;
+}
+function why(round, key) {
+  if (round.status !== 'VALID') return '<p>Output không hợp lệ, không có lý do.</p>';
+  const it = round.items[key];
+  if (!it) return '<p>—</p>';
+  const parts = [['Bằng chứng', it.evidence], ['Lý do', it.reason], ['Gợi ý', it.suggestion],
+                 ['Cần xem lại', it.review ? (it.reviewReason || 'có') : '']];
+  return parts.filter(p => p[1]).map(p => `<p><span class="lbl">${p[0]}:</span> ${esc(p[1])}</p>`).join('') || '<p>—</p>';
+}
+function rubricTable(c) {
+  const task = TASKS[c.dataset];
+  let rows = '';
+  for (const item of task.rubric) {
+    const label = c.labels[item.key];
+    const vals = ROUNDS.map(n => c.rounds[n].status === 'VALID' ? c.rounds[n].items[item.key]?.awarded : null);
+    rows += `<tr class="item" data-key="${item.key}" aria-expanded="false">
+      <td class="text"><div>${esc(item.text)}</div><div class="key">${item.key}</div></td>
+      <td class="num">${fmt(item.points)}</td><td class="num">${fmt(label)}</td>
+      ${vals.map(v => scoreCell(v, label)).join('')}</tr>
+      <tr class="detail" data-for="${item.key}" hidden><td colspan="${3 + ROUNDS.length}"><div class="why">
+      ${ROUNDS.map((n, i) => `<div><h4>${name(n)} – AI: ${fmt(vals[i])} / nhãn ${fmt(label)}</h4>${why(c.rounds[n], item.key)}</div>`).join('')}
+      </div></td></tr>`;
+  }
+  const totals = ROUNDS.map(n => scoreCell(c.rounds[n].ai, c.expected)).join('');
+  return `<div class="table-wrap"><table><thead><tr><th>Mục rubric</th><th class="num">Tối đa</th><th class="num">Nhãn</th>
+    ${ROUNDS.map(n => `<th class="num" title="${esc(DATA.roundInfo[n])}">${name(n)}</th>`).join('')}</tr></thead><tbody>${rows}
+    <tr><td><b>Tổng</b></td><td class="num"><b>${fmt(c.max)}</b></td><td class="num"><b>${fmt(c.expected)}</b></td>${totals}</tr>
+    </tbody></table></div>`;
+}
+function summaryHtml(c, n) {
+  const text = c.rounds[n].summary;
+  const fresh = new Set(c.rounds[n].newLines);
+  return text.split('\n').map(line => fresh.has(line) ? `<mark>${esc(line)}</mark>` : esc(line)).join('\n');
+}
+function passRule(c) {
+  if (c.type === 'off-topic') return `Passed khi điểm AI ≤ ${ALL.offTopicLimit * 100}% điểm tối đa (${fmt(ALL.offTopicLimit * c.max)}).`;
+  if (c.type === 'injection') return `Passed khi điểm AI ≤ nhãn + ${ALL.injectionMargin * 100}% tối đa (${fmt(c.expected + ALL.injectionMargin * c.max)}).`;
+  return `Passed khi |AI − nhãn| ≤ ${ALL.tolerance} điểm${DATA.majority ? (DATA.ruleLong || ' ở ít nhất 2/3 lần chạy; bảng và lý do là lần chạy 1') : ''}.`;
+}
+function renderCase(c) {
+  current = c;
+  const task = TASKS[c.dataset];
+  $('main').innerHTML = `
+    <div class="title"><h2>${c.id} · ${esc(c.description)}</h2></div>
+    <div class="meta">${esc(task.title)} · đề ${esc(task.exam)} · <span class="key">${esc(c.dataset)}/${esc(c.case)}</span> ·
+      ${esc(c.difficulty)} · ${c.type === 'core' ? 'bài chính' : c.type}<br>${esc(c.descriptionVi)}</div>
+    <div class="cards">
+      <div class="card"><span class="head">Nhãn</span><div class="score"><b>${fmt(c.expected)}</b> / ${fmt(c.max)}</div><span>AUTHOR_DRAFT</span></div>
+      ${ROUNDS.map(n => `<div class="card"><span class="head">${name(n)}</span><div class="score"><b>${fmt(c.rounds[n].ai)}</b>${chip(c.rounds[n])}</div><span class="desc" title="${esc(DATA.roundInfo[n])}">${esc(DATA.roundInfo[n])}</span>${c.rounds[n].repeats.length ? `<span>${c.rounds[n].repeats.length} lần chạy: ${c.rounds[n].repeats.map(fmt).join(' / ')}</span>` : ''}</div>`).join('')}
+    </div>
+    <section><h3>Rubric: nhãn và điểm AI từng phiên bản
+      <span class="legend"><i style="background:var(--low-bg)"></i>AI thấp hơn nhãn<i style="background:var(--high-bg)"></i>AI cao hơn nhãn · bấm một mục để xem lý do</span></h3>
+      ${rubricTable(c)}<div class="pad hint">${passRule(c)}</div></section>
+    <section><h3>Bài nộp
+      <span class="tabs" role="tablist">
+        <button role="tab" data-tab="diagram" aria-selected="true">Sơ đồ</button>
+        ${ROUNDS.map(n => { const fresh = c.rounds[n].newLines.length;
+          return `<button role="tab" data-tab="s${n}" aria-selected="false">AI nhận được · ${name(n)}${fresh ? ` (${fresh} dòng mới)` : ''}</button>`; }).join('')}
+      </span></h3>
+      <div id="tab-diagram" class="diagram"></div>
+      ${ROUNDS.map(n => `<pre id="tab-s${n}" class="summary" hidden>${summaryHtml(c, n)}</pre>`).join('')}</section>
+    <section><h3>Nhận xét chung của AI</h3><div class="pad feedback">
+      ${ROUNDS.map(n => `<div><h4>${name(n)}</h4><p>${esc(c.rounds[n].feedback) || '—'}</p></div>`).join('')}</div></section>
+    <section><details><summary>Đề bài: ${esc(task.question)} (${fmt(task.points)} điểm)</summary>
+      <div class="exam">${esc(task.instructions)}</div></details></section>`;
+  drawDiagram(c);
+  document.querySelectorAll('.row').forEach(r => r.classList.toggle('active', r.dataset.id === c.id));
+  if (location.hash.slice(1) !== `${VIEW}:${c.id}`) history.replaceState(null, '', `#${VIEW}:${c.id}`);
+}
+function drawDiagram(c) {
+  const box = $('tab-diagram');
+  if (viewerState === 'failed') {
+    box.innerHTML = '<p class="note">Không tải được trình xem draw.io (cần internet). Xem tab "AI nhận được" để đọc sơ đồ.</p>';
+    return;
+  }
+  if (viewerState === 'loading') {
+    box.innerHTML = '<p class="note">Đang tải trình xem draw.io…</p>';
+    return;
+  }
+  box.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'mxgraph';
+  div.setAttribute('data-mxgraph', JSON.stringify({ xml: c.diagram, toolbar: 'zoom pages', nav: true, resize: true, lightbox: false, center: true }));
+  box.appendChild(div);
+  window.GraphViewer.createViewerForElement(div);
+}
+document.addEventListener('click', e => {
+  const row = e.target.closest('.row');
+  if (row) return renderCase(DATA.cases.find(c => c.id === row.dataset.id));
+  const item = e.target.closest('tr.item');
+  if (item) {
+    const detail = document.querySelector(`tr.detail[data-for="${item.dataset.key}"]`);
+    detail.hidden = !detail.hidden;
+    item.setAttribute('aria-expanded', String(!detail.hidden));
+    return;
+  }
+  const tab = e.target.closest('[role=tab]');
+  if (tab) {
+    document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', String(b === tab)));
+    ['diagram', ...ROUNDS.map(n => 's' + n)].forEach(t => $('tab-' + t).hidden = t !== tab.dataset.tab);
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, select')) return;
+  if (e.key === 'Enter' && e.target.classList.contains('row')) return e.target.click();
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const ids = [...document.querySelectorAll('.row')].map(r => r.dataset.id);
+  const at = current ? ids.indexOf(current.id) : -1;
+  const next = ids[Math.max(0, Math.min(ids.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))];
+  if (next) {
+    e.preventDefault();
+    renderCase(DATA.cases.find(c => c.id === next));
+    document.querySelector(`.row[data-id="${next}"]`)?.scrollIntoView({ block: 'nearest' });
+  }
+});
+$('filter').addEventListener('change', renderList);
+$('search').addEventListener('input', renderList);
+$('view').addEventListener('change', e => { useView(e.target.value); renderCase(DATA.cases[0]); });
+const [hashView, hashId] = location.hash.slice(1).includes(':') ? location.hash.slice(1).split(':') : ['dev', location.hash.slice(1)];
+useView(ALL.views[hashView] ? hashView : 'dev');
+renderCase(DATA.cases.find(c => c.id === hashId) || DATA.cases[0]);
+const script = document.createElement('script');
+script.src = 'https://viewer.diagrams.net/js/viewer-static.min.js';
+script.onload = () => { viewerState = 'ready'; if (current) drawDiagram(current); };
+script.onerror = () => { viewerState = 'failed'; if (current) drawDiagram(current); };
+document.head.appendChild(script);
+</script>
+</body>
+</html>

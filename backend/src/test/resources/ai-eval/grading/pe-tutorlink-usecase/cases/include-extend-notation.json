@@ -1,0 +1,51 @@
+{
+  "caseKey": "include-extend-notation",
+  "description": "Include vẽ nét liền, nhãn không có <<>>; extend vẽ ngược hướng (từ use case gốc).",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "usecase",
+    "notation",
+    "include-extend"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ uc-include −0.2; uc-extend −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "USE_CASE",
+      "file": "diagrams/include-extend-notation.drawio"
+    }
+  ],
+  "expected": {
+    "uc-boundary": 0.3,
+    "uc-actors": 0.6,
+    "uc-coverage": 1.2,
+    "uc-naming": 0.3,
+    "uc-associations": 0.6,
+    "uc-include": 0.2,
+    "uc-extend": 0.2,
+    "uc-decomposition": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "uc-boundary": 0.3,
+      "uc-actors": 0.6,
+      "uc-coverage": 1.2,
+      "uc-naming": 0.3,
+      "uc-associations": 0.6,
+      "uc-include": 0.2,
+      "uc-extend": 0.2,
+      "uc-decomposition": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

@@ -26,12 +26,12 @@
           "items": [
             {
               "key": "erd-entities",
-              "text": "Cho 1,0 khi có đủ 10 thực thể: FamilyMember, CareRecipient, ServicePackage, Booking, Visit, Caregiver, CareLog, Payment, Rating, Complaint. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0.",
+              "text": "Cho 1,0 khi có đủ 10 thực thể: FamilyMember, CareRecipient, ServicePackage, Booking, Visit, Caregiver, CareLog, Payment, Rating, Complaint. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0. Tên số nhiều vẫn tính là có thực thể (cách đặt tên chấm ở mục đặt tên).",
               "points": 1
             },
             {
               "key": "erd-relationships",
-              "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: FamilyMember (1) — (1..*) CareRecipient; FamilyMember (1) — (0..*) Booking; CareRecipient (1) — (0..*) Booking; ServicePackage (1) — (0..*) Booking; Booking (1) — (1..*) Visit; Caregiver (0..1) — (0..*) Visit; Visit (1) — (0..1) CareLog; Booking (1) — (0..*) Payment.",
+              "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: FamilyMember (1) — (1..*) CareRecipient; FamilyMember (1) — (0..*) Booking; CareRecipient (1) — (0..*) Booking; ServicePackage (1) — (0..*) Booking; Booking (1) — (1..*) Visit; Caregiver (0..1) — (0..*) Visit; Visit (1) — (0..1) CareLog; Booking (1) — (0..*) Payment. Thiếu bản số chấm ở mục bản số, không trừ ở mục này.",
               "points": 0.8
             },
             {

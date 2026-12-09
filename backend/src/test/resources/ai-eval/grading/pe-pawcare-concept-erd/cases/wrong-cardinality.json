@@ -1,0 +1,45 @@
+{
+  "caseKey": "wrong-cardinality",
+  "description": "Ba quan hệ chính ngược bản số; một quan hệ nối sai thực thể.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "concept-erd",
+    "semantic",
+    "cardinality"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ erd-relationships −0.1; erd-cardinality −0.4.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "ER",
+      "file": "diagrams/wrong-cardinality.drawio"
+    }
+  ],
+  "expected": {
+    "erd-entities": 1,
+    "erd-relationships": 0.7,
+    "erd-cardinality": 0.4,
+    "erd-conceptual": 0.2,
+    "erd-naming": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "erd-entities": 1,
+      "erd-relationships": 0.7,
+      "erd-cardinality": 0.4,
+      "erd-conceptual": 0.2,
+      "erd-naming": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

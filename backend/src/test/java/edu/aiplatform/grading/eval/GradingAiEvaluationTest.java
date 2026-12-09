@@ -66,7 +66,7 @@ class GradingAiEvaluationTest {
         }
 
         var runs = runner.runCases(providerCall, repeats, caseFilter);
-        var summary = GradingEvalMetrics.calculateSummary(runs);
+        var summary = GradingEvalMetrics.calculateSummary(runs, datasetKey);
         GradingEvalReport.writeReport(json, outputDirectory, info, dataset.assignment(), runs, summary);
         System.out.println("AI grading evaluation report: " + outputDirectory.resolve("report.md").toAbsolutePath());
 

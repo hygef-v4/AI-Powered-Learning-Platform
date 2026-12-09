@@ -1,0 +1,67 @@
+{
+  "assignmentKey": "pe-freshcart-state",
+  "title": "PE eval v2 — FreshCart — State diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-4",
+  "diagramType": "STATE",
+  "split": "test2",
+  "instructions": "A grocery chain wants to build an online ordering system named FreshCart with same-day home delivery.\n\nCustomers register, save one or more delivery addresses and browse products by category. When placing an order, every product in the cart must be in stock, the delivery address must be in a district the store serves, and a voucher code, if entered, must not be expired. A new order waits for online payment; if it is not paid within 15 minutes it is cancelled automatically. A paid order is confirmed and can still be cancelled by the customer before store staff start picking it.\n\nStore staff pick and pack the items; when all items are packed the order is handed over to a shipper and goes out for delivery. The shipper confirms the delivery; if a delivery attempt fails the shipper retries once more, and after two failed attempts the order is returned to the store. The store manager manages products, categories, stock and vouchers and views sales reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 2 (1.5 points): DRAW the state diagram for the CustomerOrder entity from placement to delivery.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 2 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-state",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-state",
+          "title": "State diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "st-initial-final",
+              "text": "Cho 0,1 khi có trạng thái khởi đầu (initial) và 0,1 khi có ít nhất một trạng thái kết thúc (final). Không có trạng thái nào của CustomerOrder thì 0.",
+              "points": 0.2
+            },
+            {
+              "key": "st-states",
+              "text": "Cho 0,5 khi có đủ trạng thái của CustomerOrder: PendingPayment, Confirmed, Cancelled, Picking, Delivering, DeliveryFailed, Returned, Delivered. Trừ 0,1 cho mỗi trạng thái thiếu và mỗi trạng thái thực chất là hành động (đang kiểm tra, đang gửi), tối thiểu 0. Trạng thái lồng trong trạng thái cha vẫn được tính.",
+              "points": 0.5
+            },
+            {
+              "key": "st-transitions",
+              "text": "Cho 0,4 khi có đủ các chuyển trạng thái chính: PendingPayment → Confirmed (payment succeeded); PendingPayment → Cancelled (15 minutes elapsed); Confirmed → Cancelled (cancel); Picking → Delivering (hand over to shipper); Delivering → Delivered (confirm delivery); DeliveryFailed → Delivering (retry delivery); DeliveryFailed → Returned (return to store). Trừ 0,1 cho mỗi chuyển trạng thái chính thiếu và mỗi chuyển trạng thái trái nghiệp vụ, tối thiểu 0. Chuyển vào hoặc ra trạng thái thực chất là hành động đã trừ ở mục trạng thái, không trừ lại ở mục này.",
+              "points": 0.4
+            },
+            {
+              "key": "st-events",
+              "text": "Cho 0,2 khi mọi chuyển trạng thái chính có trên sơ đồ ghi sự kiện kích hoạt; 0,1 khi thiếu sự kiện ở 1–2 chuyển; 0 khi thiếu từ 3 chuyển trở lên hoặc không có chuyển chính nào.",
+              "points": 0.2
+            },
+            {
+              "key": "st-guards",
+              "text": "Cho 0,2 khi có đủ các điều kiện canh viết trong ngoặc vuông: [not paid], [before picking starts], [all items packed], [fewer than 2 attempts], [2 attempts failed]. Trừ 0,1 cho mỗi điều kiện thiếu, sai giá trị hoặc không đặt trong [ ], tối thiểu 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-states.json",
+    "cases/no-pseudostates-guards.json",
+    "cases/wrong-transition-guard.json",
+    "cases/composite-state.json",
+    "cases/partial.json",
+    "cases/action-states.json",
+    "cases/no-events.json"
+  ]
+}
