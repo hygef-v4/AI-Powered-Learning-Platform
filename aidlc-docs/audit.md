@@ -19450,3 +19450,48 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Build and Test, sửa theo review PR
 
 ---
+
+## U09 AI Eval v2 - Nhờ Codex kiểm thử chức năng AI trên localhost
+**Timestamp**: 2026-12-09T09:40:02Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi nhờ codex test lại toàn bộ chức năng liên quan đến ai localhost trước, dùng sol 6.2 high"
+**AI Response**: "Giao việc cho worker Orca Codex (gpt-6.2-sol, effort high, workspace hiện tại, dispatch ctx_d1903e1b62a2): liệt kê và kiểm mọi chức năng AI trên localhost (UI/API, lỗi, phân quyền; ưu tiên chấm sơ đồ và đường Gemini), chạy mvn test và test frontend. Chỉ kiểm thử và báo cáo, không sửa code, không commit; bằng chứng ghi vào .tmp/ai-localhost-test-20261209/."
+**Context**: Construction - Build and Test, kiểm thử localhost trước merge PR #187
+
+---
+
+## U09 AI Eval v2 - Bổ sung black box test trên browser
+**Timestamp**: 2026-12-09T09:49:15Z
+**Requested by:** Quang Hung
+**User Input**: "bảo nó black box test các tính năng trên browser luôn ấy"
+**AI Response**: "Gửi thêm yêu cầu cho worker Codex (dispatch ctx_d1903e1b62a2, message msg_624718596cc0): black box test các tính năng AI qua giao diện web localhost theo từng vai trò, gồm luồng chính, dữ liệu sai/thiếu, hủy, tải lại khi task đang chạy, thông báo lỗi, chặn quyền; chụp ảnh vào .tmp/ai-localhost-test-20261209/browser/ và báo bảng riêng. Ràng buộc cũ giữ nguyên."
+**Context**: Construction - Build and Test, kiểm thử localhost trước merge PR #187
+
+---
+
+## U09 AI Eval v2 - Kiểm lại review PR #187
+**Timestamp**: 2026-12-09T13:28:30Z
+**Requested by:** Quang Hung
+**User Input**: "check lại review"
+**AI Response**: "Re-review của hygef-v4 trên fdeb7ccf (2026-12-09T13:24:54Z): cả hai góp ý code đã xử lý, có test; giữ viewer HTML được chấp nhận; kết luận sẵn sàng merge vào staging. CI xanh, PR MERGEABLE/CLEAN. Chưa merge."
+**Context**: Construction - Build and Test, review PR
+
+---
+
+## U09 AI Eval v2 - Đối chiếu đồng bộ AI-DLC với code
+**Timestamp**: 2026-12-09T13:32:35Z
+**Requested by:** Quang Hung
+**User Input**: "các file đã đồng bộ rồi dko aidlc phần sửa cx đồng bộ với code r đko"
+**AI Response**: "Code đã đồng bộ với origin (fdeb7ccf). aidlc-state đã có dòng sửa theo review. Bổ sung: kết quả kiểm thử localhost của Codex và kết luận review vào aidlc-state; ghi chú Gemini bỏ minItems/maxItems trên schema gửi đi vào mục 2.5 báo cáo cuối eval v2. Chưa commit."
+**Context**: Construction - Build and Test, đồng bộ tài liệu
+
+---
+
+## U09 AI Eval v2 - Commit và push tài liệu đồng bộ
+**Timestamp**: 2026-12-09T13:34:55Z
+**Requested by:** Quang Hung
+**User Input**: "commit rồi push lên pr đi"
+**AI Response**: "Commit aidlc-state.md, audit.md và báo cáo cuối eval v2 (docs(eval)), push lên feat/ai-eval-v2-round2 cho PR #187."
+**Context**: Construction - Build and Test, commit tài liệu
+
+---

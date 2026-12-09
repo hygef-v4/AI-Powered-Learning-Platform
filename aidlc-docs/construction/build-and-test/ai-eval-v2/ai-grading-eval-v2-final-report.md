@@ -122,7 +122,7 @@ Ngưỡng tổng hợp lấy theo **eval v1**; chỉ sai số cho phép đổi t
 - **Prompt cuối:** code chấm sau vòng 6. Khác prompt gốc ở các điểm:
   1. Phần mô tả sơ đồ đánh dấu hình tô đặc và ghi cách đọc đường chân chim ("mỗi B có X A").
   2. Hướng dẫn ký pháp v0.2.2.
-  3. Schema bắt trả đủ mục (`minItems`).
+  3. Schema bắt trả đủ mục (`minItems`). Riêng đường Gemini, `minItems` và `maxItems` được bỏ khỏi bản schema gửi đi để tránh lỗi schema quá phức tạp; kết quả vẫn được kiểm bằng schema gốc (sửa theo review PR #187, 2026-12-09). Eval chạy qua Codex CLI nên không bị ảnh hưởng.
   4. Quy tắc "mỗi lỗi chỉ trừ ở mục gọi đúng tên lỗi đó".
 - Hai bản chấm **cùng 112 bài, cùng nhãn, cùng model**, mỗi bản 3 lần: 672 lần chấm.
 - Kiểm định:
