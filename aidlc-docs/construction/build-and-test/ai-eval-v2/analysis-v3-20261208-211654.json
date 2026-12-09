@@ -1,0 +1,779 @@
+{
+ "stamp": "20261208-211654",
+ "k": 5,
+ "splits": [
+  "test2",
+  "test3"
+ ],
+ "cases": 224,
+ "pending": [],
+ "replayMismatch": [],
+ "groups": {
+  "all": {
+   "base": {
+    "cases": 224,
+    "medianWithin": 0.9151785714285714,
+    "medianOver": 0.026785714285714284,
+    "medianUnder": 0.05803571428571429,
+    "perRunWithin": 0.8428571428571429,
+    "perRun": [
+     0.8526785714285714,
+     0.8125,
+     0.8616071428571429,
+     0.8705357142857143,
+     0.8169642857142857
+    ],
+    "majority": 0.90625,
+    "maePoints": 0.058928571428571434,
+    "maeOverMax": 0.028276862026862026,
+    "overRate": 0.039285714285714285,
+    "underRate": 0.09285714285714286,
+    "itemExact": 0.9222951844903065,
+    "itemAgreement": 0.950750469043152,
+    "kappa": 0.9154375178051269,
+    "validOutput": 0.975,
+    "sdOverMax": 0.02423763849830468,
+    "declined": 1,
+    "sameResultAllRuns": 0.5892857142857143
+   },
+   "final": {
+    "cases": 224,
+    "medianWithin": 0.9196428571428571,
+    "medianOver": 0.008928571428571428,
+    "medianUnder": 0.07142857142857142,
+    "perRunWithin": 0.8767857142857143,
+    "perRun": [
+     0.9017857142857143,
+     0.8482142857142857,
+     0.8794642857142857,
+     0.8616071428571429,
+     0.8928571428571429
+    ],
+    "majority": 0.9151785714285714,
+    "maePoints": 0.07445945945945946,
+    "maeOverMax": 0.03174324324324324,
+    "overRate": 0.014285714285714285,
+    "underRate": 0.1,
+    "itemExact": 0.9323805132933763,
+    "itemAgreement": 0.9543568464730291,
+    "kappa": 0.8867225517455609,
+    "validOutput": 0.9910714285714286,
+    "sdOverMax": 0.044183130580481726,
+    "declined": 18,
+    "sameResultAllRuns": 0.6785714285714286
+   }
+  },
+  "test2": {
+   "base": {
+    "cases": 112,
+    "medianWithin": 0.9464285714285714,
+    "medianOver": 0.026785714285714284,
+    "medianUnder": 0.026785714285714284,
+    "perRunWithin": 0.8571428571428571,
+    "perRun": [
+     0.8303571428571429,
+     0.8392857142857143,
+     0.875,
+     0.9017857142857143,
+     0.8392857142857143
+    ],
+    "majority": 0.9285714285714286,
+    "maePoints": 0.057116451016635865,
+    "maeOverMax": 0.027821934688847815,
+    "overRate": 0.03571428571428571,
+    "underRate": 0.07321428571428572,
+    "itemExact": 0.9227373068432672,
+    "itemAgreement": 0.9508041627246925,
+    "kappa": 0.9219436394418412,
+    "validOutput": 0.9660714285714286,
+    "sdOverMax": 0.02533070534322312,
+    "declined": 1,
+    "sameResultAllRuns": 0.5535714285714286
+   },
+   "final": {
+    "cases": 112,
+    "medianWithin": 0.9196428571428571,
+    "medianOver": 0.017857142857142856,
+    "medianUnder": 0.0625,
+    "perRunWithin": 0.8714285714285714,
+    "perRun": [
+     0.9375,
+     0.8303571428571429,
+     0.8660714285714286,
+     0.8392857142857143,
+     0.8839285714285714
+    ],
+    "majority": 0.9107142857142857,
+    "maePoints": 0.06902173913043479,
+    "maeOverMax": 0.030769927536231884,
+    "overRate": 0.017857142857142856,
+    "underRate": 0.09642857142857143,
+    "itemExact": 0.9274019153537226,
+    "itemAgreement": 0.9545875810936052,
+    "kappa": 0.8912538915422155,
+    "validOutput": 0.9857142857142858,
+    "sdOverMax": 0.03769391602467664,
+    "declined": 6,
+    "sameResultAllRuns": 0.6696428571428571
+   }
+  },
+  "test3": {
+   "base": {
+    "cases": 112,
+    "medianWithin": 0.8839285714285714,
+    "medianOver": 0.026785714285714284,
+    "medianUnder": 0.08928571428571429,
+    "perRunWithin": 0.8285714285714286,
+    "perRun": [
+     0.875,
+     0.7857142857142857,
+     0.8482142857142857,
+     0.8392857142857143,
+     0.7946428571428571
+    ],
+    "majority": 0.8839285714285714,
+    "maePoints": 0.06070780399274048,
+    "maeOverMax": 0.028723532970356926,
+    "overRate": 0.04285714285714286,
+    "underRate": 0.1125,
+    "itemExact": 0.9218604651162791,
+    "itemAgreement": 0.9506976744186046,
+    "kappa": 0.9089775275756325,
+    "validOutput": 0.9839285714285714,
+    "sdOverMax": 0.02314457165338624,
+    "declined": 0,
+    "sameResultAllRuns": 0.625
+   },
+   "final": {
+    "cases": 112,
+    "medianWithin": 0.9196428571428571,
+    "medianOver": 0.0,
+    "medianUnder": 0.08035714285714286,
+    "perRunWithin": 0.8821428571428571,
+    "perRun": [
+     0.8660714285714286,
+     0.8660714285714286,
+     0.8928571428571429,
+     0.8839285714285714,
+     0.9017857142857143
+    ],
+    "majority": 0.9196428571428571,
+    "maePoints": 0.07983870967741935,
+    "maeOverMax": 0.03270609318996416,
+    "overRate": 0.010714285714285714,
+    "underRate": 0.10357142857142858,
+    "itemExact": 0.9373088685015291,
+    "itemAgreement": 0.9541284403669725,
+    "kappa": 0.8823062794929197,
+    "validOutput": 0.9964285714285714,
+    "sdOverMax": 0.05067234513628681,
+    "declined": 12,
+    "sameResultAllRuns": 0.6875
+   }
+  }
+ },
+ "kinds": {
+  "class": {
+   "base": 32,
+   "final": 32,
+   "cases": 32
+  },
+  "concept-erd": {
+   "base": 28,
+   "final": 31,
+   "cases": 32
+  },
+  "context": {
+   "base": 31,
+   "final": 28,
+   "cases": 32
+  },
+  "logical-erd": {
+   "base": 24,
+   "final": 28,
+   "cases": 32
+  },
+  "sequence": {
+   "base": 32,
+   "final": 32,
+   "cases": 32
+  },
+  "state": {
+   "base": 32,
+   "final": 32,
+   "cases": 32
+  },
+  "usecase": {
+   "base": 26,
+   "final": 23,
+   "cases": 32
+  }
+ },
+ "production": {
+  "base": [
+   {
+    "threshold": 0.1,
+    "flagged": 66,
+    "flaggedRate": 0.29464285714285715,
+    "kept": 158,
+    "keptWithin": 0.9683544303797469,
+    "keptOver": 5
+   },
+   {
+    "threshold": 0.2,
+    "flagged": 35,
+    "flaggedRate": 0.15625,
+    "kept": 189,
+    "keptWithin": 0.9312169312169312,
+    "keptOver": 7
+   }
+  ],
+  "final": [
+   {
+    "threshold": 0.1,
+    "flagged": 58,
+    "flaggedRate": 0.25892857142857145,
+    "kept": 166,
+    "keptWithin": 0.963855421686747,
+    "keptOver": 0
+   },
+   {
+    "threshold": 0.2,
+    "flagged": 31,
+    "flaggedRate": 0.13839285714285715,
+    "kept": 193,
+    "keptWithin": 0.9533678756476683,
+    "keptOver": 0
+   }
+  ]
+ },
+ "v1": {
+  "base": {
+   "perRunWithin": {
+    "value": 0.8428571428571429,
+    "target": 0.8,
+    "met": true
+   },
+   "maeOverMax": {
+    "value": 0.028276862026862026,
+    "target": 0.1,
+    "met": true
+   },
+   "itemAgreement": {
+    "value": 0.950750469043152,
+    "target": 0.8,
+    "met": true
+   },
+   "kappa": {
+    "value": 0.9154375178051269,
+    "target": 0.6,
+    "met": true
+   },
+   "validOutput": {
+    "value": 0.975,
+    "target": 0.95,
+    "met": true
+   },
+   "sdOverMax": {
+    "value": 0.02423763849830468,
+    "target": 0.05,
+    "met": true
+   },
+   "majority": {
+    "value": 0.90625,
+    "target": 0.8,
+    "met": true
+   }
+  },
+  "final": {
+   "perRunWithin": {
+    "value": 0.8767857142857143,
+    "target": 0.8,
+    "met": true
+   },
+   "maeOverMax": {
+    "value": 0.03174324324324324,
+    "target": 0.1,
+    "met": true
+   },
+   "itemAgreement": {
+    "value": 0.9543568464730291,
+    "target": 0.8,
+    "met": true
+   },
+   "kappa": {
+    "value": 0.8867225517455609,
+    "target": 0.6,
+    "met": true
+   },
+   "validOutput": {
+    "value": 0.9910714285714286,
+    "target": 0.95,
+    "met": true
+   },
+   "sdOverMax": {
+    "value": 0.044183130580481726,
+    "target": 0.05,
+    "met": true
+   },
+   "majority": {
+    "value": 0.9151785714285714,
+    "target": 0.8,
+    "met": true
+   }
+  }
+ },
+ "primary": {
+  "base": {
+   "passed": 205,
+   "rate": 0.9151785714285714,
+   "ci": [
+    0.8713292207042087,
+    0.9450274060048733
+   ]
+  },
+  "final": {
+   "passed": 206,
+   "rate": 0.9196428571428571,
+   "ci": [
+    0.8765662608538058,
+    0.9485683940994598
+   ]
+  }
+ },
+ "comparison": {
+  "mcnemar": {
+   "baseOnly": 10,
+   "finalOnly": 11,
+   "p": 1.0
+  },
+  "medianDiff": 0.004464285714285714,
+  "medianDiffCI": [
+   -0.03571428571428571,
+   0.044642857142857144
+  ],
+  "perRunDiff": 0.03392857142857142,
+  "perRunDiffCI": [
+   0.0035714285714285587,
+   0.06428571428571428
+  ],
+  "maeDiff": 0.015530888030888028,
+  "maeDiffCI": [
+   -0.001412296062627029,
+   0.0345444774824232
+  ]
+ },
+ "failures": {
+  "base": [
+   {
+    "case": "pe-busgo-logical-erd/fk-wrong-side",
+    "label": 1.2,
+    "scores": [
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "case": "pe-busgo-logical-erd/missing-tables",
+    "label": 1.1,
+    "scores": [
+     1.0,
+     0.9,
+     0.7,
+     0.9,
+     0.7
+    ]
+   },
+   {
+    "case": "pe-busgo-logical-erd/partial",
+    "label": 0.3,
+    "scores": [
+     0.3,
+     0.0,
+     0.3,
+     0.0,
+     0.1
+    ]
+   },
+   {
+    "case": "pe-eventhub-concept-erd/chen-notation",
+    "label": 3.0,
+    "scores": [
+     2.8,
+     2.8,
+     2.6,
+     2.8,
+     2.6
+    ]
+   },
+   {
+    "case": "pe-eventhub-usecase/synonym-generalization",
+    "label": 4.0,
+    "scores": [
+     3.6,
+     3.8,
+     3.7,
+     3.6,
+     3.7
+    ]
+   },
+   {
+    "case": "pe-freshcart-logical-erd/fk-wrong-side",
+    "label": 1.2,
+    "scores": [
+     1.2,
+     1.4,
+     1.4,
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "case": "pe-homefix-concept-erd/wrong-cardinality",
+    "label": 2.5,
+    "scores": [
+     2.7,
+     2.7,
+     2.8,
+     2.5,
+     2.7
+    ]
+   },
+   {
+    "case": "pe-homefix-usecase/complete",
+    "label": 4.0,
+    "scores": [
+     3.8,
+     null,
+     3.9,
+     3.9,
+     3.8
+    ]
+   },
+   {
+    "case": "pe-homefix-usecase/functional-decomposition",
+    "label": 3.8,
+    "scores": [
+     3.4,
+     3.6,
+     3.6,
+     3.6,
+     3.4
+    ]
+   },
+   {
+    "case": "pe-homefix-usecase/noun-names-no-boundary",
+    "label": 3.4,
+    "scores": [
+     3.2,
+     3.2,
+     3.4,
+     3.2,
+     3.2
+    ]
+   },
+   {
+    "case": "pe-joblink-logical-erd/fk-wrong-side",
+    "label": 1.2,
+    "scores": [
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "case": "pe-joblink-logical-erd/missing-tables",
+    "label": 1.2,
+    "scores": [
+     1.0,
+     1.2,
+     0.8,
+     1.0,
+     0.6
+    ]
+   },
+   {
+    "case": "pe-joblink-logical-erd/partial",
+    "label": 0.3,
+    "scores": [
+     0.3,
+     0.0,
+     0.1,
+     0.1,
+     0.1
+    ]
+   },
+   {
+    "case": "pe-joblink-logical-erd/unresolved-many-to-many",
+    "label": 1.0,
+    "scores": [
+     1.1,
+     0.8,
+     0.8,
+     1.1,
+     0.8
+    ]
+   },
+   {
+    "case": "pe-pawcare-concept-erd/chen-notation",
+    "label": 3.0,
+    "scores": [
+     2.5,
+     2.8,
+     1.8,
+     2.8,
+     2.8
+    ]
+   },
+   {
+    "case": "pe-pawcare-concept-erd/wrong-cardinality",
+    "label": 2.5,
+    "scores": [
+     2.8,
+     2.8,
+     2.8,
+     2.7,
+     2.7
+    ]
+   },
+   {
+    "case": "pe-tutorlink-context/partial",
+    "label": 1.9,
+    "scores": [
+     1.3,
+     1.6,
+     1.9,
+     1.8,
+     1.6
+    ]
+   },
+   {
+    "case": "pe-tutorlink-usecase/functional-decomposition",
+    "label": 3.8,
+    "scores": [
+     3.8,
+     3.5,
+     3.5,
+     3.7,
+     3.6
+    ]
+   },
+   {
+    "case": "pe-tutorlink-usecase/include-extend-notation",
+    "label": 3.6,
+    "scores": [
+     3.8,
+     3.8,
+     3.8,
+     3.7,
+     3.6
+    ]
+   }
+  ],
+  "final": [
+   {
+    "case": "pe-busgo-logical-erd/missing-tables",
+    "label": 1.1,
+    "scores": [
+     0.8,
+     0.9,
+     0.9,
+     1.1,
+     1.0
+    ]
+   },
+   {
+    "case": "pe-eventhub-context/partial",
+    "label": 1.9,
+    "scores": [
+     1.7,
+     0.0,
+     1.9,
+     1.9,
+     1.7
+    ]
+   },
+   {
+    "case": "pe-eventhub-usecase/synonym-generalization",
+    "label": 4.0,
+    "scores": [
+     3.9,
+     3.7,
+     0.0,
+     3.9,
+     3.8
+    ]
+   },
+   {
+    "case": "pe-homefix-context/partial",
+    "label": 1.7,
+    "scores": [
+     1.5,
+     1.5,
+     1.7,
+     1.7,
+     1.5
+    ]
+   },
+   {
+    "case": "pe-homefix-usecase/complete",
+    "label": 4.0,
+    "scores": [
+     3.8,
+     3.8,
+     3.7,
+     3.8,
+     3.7
+    ]
+   },
+   {
+    "case": "pe-homefix-usecase/functional-decomposition",
+    "label": 3.8,
+    "scores": [
+     3.5,
+     3.5,
+     3.6,
+     3.6,
+     3.7
+    ]
+   },
+   {
+    "case": "pe-homefix-usecase/include-extend-notation",
+    "label": 3.6,
+    "scores": [
+     3.4,
+     3.3,
+     3.4,
+     3.6,
+     3.4
+    ]
+   },
+   {
+    "case": "pe-homefix-usecase/noun-names-no-boundary",
+    "label": 3.4,
+    "scores": [
+     3.6,
+     3.2,
+     0.0,
+     3.2,
+     3.2
+    ]
+   },
+   {
+    "case": "pe-joblink-logical-erd/missing-tables",
+    "label": 1.2,
+    "scores": [
+     1.0,
+     1.3,
+     1.0,
+     1.2,
+     0.0
+    ]
+   },
+   {
+    "case": "pe-pawcare-context/partial",
+    "label": 1.7,
+    "scores": [
+     1.2,
+     1.7,
+     1.7,
+     1.5,
+     1.5
+    ]
+   },
+   {
+    "case": "pe-pawcare-usecase/noun-names-no-boundary",
+    "label": 3.4,
+    "scores": [
+     3.2,
+     3.2,
+     3.3,
+     3.2,
+     3.3
+    ]
+   },
+   {
+    "case": "pe-pawcare-usecase/synonym-generalization",
+    "label": 4.0,
+    "scores": [
+     4.0,
+     3.8,
+     0.0,
+     3.8,
+     3.9
+    ]
+   },
+   {
+    "case": "pe-stayeasy-logical-erd/missing-tables",
+    "label": 1.2,
+    "scores": [
+     1.2,
+     1.0,
+     1.0,
+     0.8,
+     1.1
+    ]
+   },
+   {
+    "case": "pe-stayeasy-logical-erd/no-types-no-pk",
+    "label": 1.2,
+    "scores": [
+     1.2,
+     1.4,
+     1.2,
+     1.4,
+     1.4
+    ]
+   },
+   {
+    "case": "pe-tutorlink-concept-erd/wrong-cardinality",
+    "label": 2.5,
+    "scores": [
+     2.5,
+     2.6,
+     2.2,
+     2.2,
+     2.3
+    ]
+   },
+   {
+    "case": "pe-tutorlink-context/partial",
+    "label": 1.9,
+    "scores": [
+     1.6,
+     1.6,
+     1.6,
+     1.6,
+     1.6
+    ]
+   },
+   {
+    "case": "pe-tutorlink-usecase/functional-decomposition",
+    "label": 3.8,
+    "scores": [
+     3.8,
+     3.5,
+     3.8,
+     3.5,
+     3.6
+    ]
+   },
+   {
+    "case": "pe-tutorlink-usecase/noun-names-no-boundary",
+    "label": 3.4,
+    "scores": [
+     3.3,
+     3.6,
+     3.5,
+     3.7,
+     null
+    ]
+   }
+  ]
+ }
+}

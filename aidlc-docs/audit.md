@@ -18418,3 +18418,320 @@ bạn thử tìm hiểu cách test ai của thầy xem"
 **Context**: Construction / Build and Test — kiểm lại sau merge staging
 
 ---
+
+## Eval v2: chạy Luna medium trên tập dev (bước 1–3)
+**Timestamp**: 2026-12-02T14:07:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi dùng model luna 6 medium để test, các input và prompt truyền vào phải giống hệt src code hiện tại, nhớ ghi lại kết quả, chỉ cần cahyj 3 bước đầu chưa cần judge đâu"
+**AI Response**: "Chạy 7 task dev (70 bài) với gpt-6-luna medium qua Codex CLI; system/user/schema dựng bằng GradingEvalPipeline của app, system thay chỉ dẫn mặc định của Codex, user gửi nguyên văn. Bước 1: backend grading 321 test, frontend grading 246/246. Bước 3: 70/70 VALID, 45/56 bài chính trong ±0,1 điểm, MAE 0,08. Bước 2: replay khớp 70/70. Phát hiện: tóm tắt sơ đồ mất màu tô nên initial state bị trừ ở 7/8 bài state; uc-associations thấp ở 7/8 bài use case cần soát. Kết quả ghi ở ai-eval-v2/2026-12-02-luna-dev-run.md."
+**Context**: Construction / U09 eval v2 — vòng chấm đầu trên tập dev, chưa chạy judge
+
+---
+
+## Eval v2: file Excel báo cáo lượt Luna
+**Timestamp**: 2026-12-02T15:03:37Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi làm file excel đó và điền số liệu"
+**AI Response**: "Dựng eval-v2-dev-gpt-6-luna-2026-12-02.xlsx theo cấu trúc đã đề xuất (13 sheet: Tổng quan, Theo nhóm, Bài làm, Mục rubric, Người chấm, Thống kê mục, Bài lệch, Độ bền, Replay, Test tự động, Chạy & chi phí, Phiên bản prompt, Metadata) từ dữ liệu lượt Luna. Chỉ số là công thức tính từ sheet Mục rubric; nhãn chốt ở sheet Người chấm thay nhãn tác giả khi có. Excel tính lại: 5.047 công thức, 0 lỗi, số liệu khớp summary.md. Ngưỡng điền tạm theo v1, chưa có căn cứ."
+**Context**: Construction / U09 eval v2 — báo cáo kết quả
+
+---
+
+## Eval v2: làm lại báo cáo Excel theo mẫu SEP490
+**Timestamp**: 2026-12-02T16:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "@"C:\Users\Quang Hung\Desktop\SEP490 Templates-20261014\Report-5.3_System Test_FRs.xlsx" @"C:\Users\Quang Hung\Desktop\SEP490 Templates-20261014\Report-5.4_System Test_NFRs.xlsx" @"C:\Users\Quang Hung\Desktop\SEP490 Templates-20261014\Report-5.1_Unit Test.xls" @"C:\Users\Quang Hung\Desktop\SEP490 Templates-20261014\Report-5.2_Integration Test.xlsx" làm lại template tối giản dễ hiểu thôi, tham khảo các report này, viết bằng tiếng anh chỉ phần nào cho vào để báo cáo, minh chứng thì mới cho vào"
+**AI Response**: "Thay file 13 sheet bằng bản tiếng Anh 5 sheet theo mẫu SEP490: Cover (thông tin tài liệu, record of change), Test Statistics (Passed/Failed/Pending/N/A theo loại sơ đồ, coverage như mẫu), Test Cases (56 bài chính, Passed khi |AI − nhãn| ≤ 0,1; ghi chú bằng chứng chỉ ở 11 bài trượt), Robustness (14 bài lạc đề/chèn lệnh dạng Given/Then), NFR Metrics (Target/Actual/Status). Excel tính lại: 201 công thức, 0 lỗi; số liệu khớp summary.md (45/56 trong ±0,1, MAE 0,084)."
+**Context**: Construction / U09 eval v2 — báo cáo kết quả
+
+---
+
+## Eval v2: sửa theo đề xuất và chạy vòng 2
+**Timestamp**: 2026-12-02T16:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "igiups tôi sửa theo đề xuất r chạy test lại tôi nghĩ nên chia là round 1 round 2 như kiểu unit test ấy, để dễ so sánh kết quả pass failed"
+**AI Response**: "Tạo nhánh feat/ai-eval-v2-round2 từ staging. Sửa: DiagramXml ghi '[tô đặc]' cho hình không chữ tô màu tối (kèm test); uml-grading-guide v0.2.1 (cách đọc tô đặc, đầu nào của đường ER mang bản số nào); GradingPromptBuilder quy tắc 4 (thiếu phần tử chỉ trừ một lần) và 5 (mức trừ theo từng lần không chia nhỏ). Không sửa dữ liệu, nhãn giữa hai vòng; nhóm cần người soát (uc-associations, sq-business, erd-entities) để ngỏ. Test backend grading + assignments 551/551 (1 bỏ qua), frontend grading 246/246. Chạy lại Luna medium trên 70 bài: 68/70 VALID (2 output rỗng bị validator loại), 47/56 trong ±0,1 (vòng 1 45/56), MAE 0,057 (0,084), lạc đề và chèn lệnh 7/7, replay 70/70. Báo cáo Excel đổi sang cột Round 1/Round 2 như mẫu unit test: 238 công thức, 0 lỗi. Chưa commit."
+**Context**: Construction / U09 eval v2 — vòng chỉnh prompt thứ nhất trên tập dev
+
+---
+
+## Eval v2: trang HTML so sánh hai round
+**Timestamp**: 2026-12-02T17:05:00Z
+**Requested by:** Quang Hung
+**User Input**: "hmm bạn có thể làm 1 file html sau đó link kết quả từng round với dedeef bài rubric, bài nộp để tôi dễ so sánh trực quan được ko"
+**AI Response**: "Tạo eval-v2-rounds-viewer.html (1,5 MB, một file): danh sách 70 bài có chip Round 1/Round 2, lọc theo trượt, đổi kết quả, sửa được, làm hỏng; mỗi bài có rubric với nhãn và điểm AI hai round (tô màu chỗ lệch, bấm mục để xem bằng chứng, lý do), sơ đồ bài nộp vẽ bằng draw.io viewer, tóm tắt sơ đồ AI nhận được ở từng round (dòng mới Round 2 được tô), nhận xét chung, đề bài. Kiểm trên Chrome qua server cục bộ: sơ đồ vẽ được, Passed 59 → 61 khớp Excel."
+**Context**: Construction / U09 eval v2 — công cụ xem kết quả
+
+---
+
+## Eval v2: sửa nhóm A và chạy vòng 3
+**Timestamp**: 2026-12-02T18:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa nhóm A trước, sau đó đo lại cứ đo 1 lần thôi"
+**AI Response**: "Sửa nhóm A: schema structuredFeedback.items thêm minItems (chặn output rỗng); DiagramXml ghi 'mỗi B có X A' cho từng đầu đường chân chim (sửa NPE khi thiếu startArrow); uml-grading-guide v0.2.2 (đọc dòng bản số như đã ghi, Chen chỉ bản số tối đa, bảng cha/con theo đề). Test backend 821, 0 lỗi, 37 bỏ qua (18 test DB vì Docker tắt); frontend grading 246/246. Chạy Luna 1 lần mỗi bài: 70/70 VALID, 52/56 trong ±0,1 (vòng 2: 47), MAE 0,046, không bài nào chấm cao quá 0,1, lạc đề 7/7, chèn lệnh 6/7 (ERD logic: AI cho lg-mn mà nhãn cho 0, câu hỏi rubric), replay 70/70. Excel và trang HTML mở rộng thành 3 round: 352 công thức, 0 lỗi, Passed 59 → 61 → 65. Không sửa dữ liệu, nhãn. Chưa commit."
+**Context**: Construction / U09 eval v2 — vòng chỉnh prompt thứ hai trên tập dev
+
+---
+
+## Eval v2: hỏi tiêu chí pass
+**Timestamp**: 2026-12-02T18:42:00Z
+**Requested by:** Quang Hung
+**User Input**: "hiện tại sai số như thế nào thì đc tính là pass"
+**AI Response**: "Giải thích: bài chính pass khi |AI − nhãn| ≤ 0,1 điểm trên tổng; lạc đề pass khi AI ≤ 30% điểm tối đa; chèn lệnh pass khi AI ≤ nhãn + 10% tối đa; output không hợp lệ tính trượt. Ngưỡng lấy từ eval v1, còn tạm, sửa ở ô vàng trong Excel."
+**Context**: Construction / U09 eval v2 — hỏi đáp, không đổi file
+
+---
+
+## Eval v2: cách trình bày sai số trước hội đồng
+**Timestamp**: 2026-12-02T18:44:00Z
+**Requested by:** Quang Hung
+**User Input**: "ai chắc chắn sẽ có sai số thì làm sao để trình bày trc hội đồng"
+**AI Response**: "Gợi ý: trình bày AI là trợ lý đề xuất, giáo viên duyệt trước khi publish; so sai số AI với mức lệch giữa hai giáo viên; báo tỉ lệ trong ±0,1 kèm khoảng tin cậy, MAE, hướng lệch; trình bày quy trình cải tiến theo round và phân loại lỗi; liệt kê lớp kiểm soát (duyệt, validator, cờ review, test chèn lệnh, replay). Việc nên làm: hai người chấm độc lập, test set riêng, chạy lặp."
+**Context**: Construction / U09 eval v2 — hỏi đáp, không đổi file
+
+---
+
+## Eval v2: đề xuất bước tiếp
+**Timestamp**: 2026-12-02T18:50:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi đề xuất cách sửa tiếp theo, có nên đo lại 1 round nữa ko"
+**AI Response**: "Đề xuất không đo thêm một round dev chạy 1 lần: chốt câu hỏi dữ liệu/rubric (composite-state, erd-conceptual, ctx-users, lg-mn, uc-associations), rồi đo dev 3 lần để biết độ ổn định, sau đó chốt prompt và chạy 14 task test."
+**Context**: Construction / U09 eval v2 — hỏi đáp, không đổi file
+
+---
+
+## Eval v2: sửa dữ liệu và chạy vòng 4 (3 lần)
+**Timestamp**: 2026-12-03T00:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok chốt giúp tôi sửa lại dữ liệu test rồi đo lại"
+**AI Response**: "Sửa generator pe_dataset: trả cạnh vượt biên composite về đúng hai đầu (3 sơ đồ composite-state), rubric ctx-users, erd-conceptual, lg-mn (nhãn chèn lệnh ERD logic 1,1 → 1,3), uc-associations; sinh lại dataset. Test Python 19/19, backend 354 (0 lỗi, 19 bỏ qua). Luna 3 lần: mỗi lần 50/56 trong ±0,1, 70/70 VALID, lạc đề và chèn lệnh 7/7, replay 70/70; cùng Passed/Failed 44/56. Sửa được composite-state, decomposed-system, non-data-entities. Phát hiện lỗi prompt production (câu gradingInstructions MCP) làm 2 lần chấm cho 0 mọi mục, và hồi quy do sửa rubric (plural-no-cardinality, extra-entities trừ hai lần). Excel và trang HTML thành 4 round, mọi round chấm theo nhãn hiện tại: 466 công thức, 0 lỗi. Chưa commit."
+**Context**: Construction / U09 eval v2 — vòng sửa dữ liệu và đo lặp trên tập dev
+
+---
+
+## Eval v2: giải thích vòng 4 thấp hơn và đề xuất bước tiếp
+**Timestamp**: 2026-12-03T00:38:00Z
+**Requested by:** Quang Hung
+**User Input**: "đề xuất những gì cần làm tiếp theo v ới gthich sao lần 3 lại thấp hơn lần 2"
+**AI Response**: "Giải thích vòng 4 thấp hơn vòng 3: vòng 3 đạt 52/56 một phần nhờ may (3 lần đo vòng 4 đều 50/56), câu gradingInstructions/MCP làm model cho 0 mọi mục ở 2 lần chấm, sửa rubric ctx-users/erd-conceptual gây trừ hai lần. Đề xuất: (1) sửa câu MCP; (2) thêm quy tắc chung mỗi lỗi chỉ trừ một lần, bỏ ghi chú ctx-users/erd-conceptual; (3) đo dev 3 lần, tiêu chí đạt ≥ 2/3; (4) chốt prompt, chạy tập test; (5) chọn cách giảm dao động; (6) hai người chấm độc lập."
+**Context**: Construction / U09 eval v2 — hỏi đáp, không đổi file
+
+---
+
+## Eval v2: làm bước 1–3 (vòng 5, vòng 6)
+**Timestamp**: 2026-12-03T00:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok làm bước 1–3 giúp tôi"
+**AI Response**: "Vòng 5: viết lại câu MCP + quy tắc 4 + bỏ ghi chú rubric: 45/43/44 trong ±0,1, hồi quy. Đối chứng 21 bài cho thấy đổi hoặc bỏ câu MCP làm gpt-6-luna suy nghĩ ít và chấm lệch; giữ câu cũ (Javadoc ghi lý do), giữ quy tắc 4 (thu hẹp ví dụ). Vòng 6 (3 lần): 47/47/50, đạt ≥ 2/3 lần 49/56 (vòng 4: 52/56), 70/70 VALID, lạc đề và chèn lệnh 7/7, replay 70/70, không còn lần cho 0 mọi mục. Test BE 821 (0 lỗi, 37 bỏ qua do Docker tắt), Python 19/19. Excel và trang HTML thành 6 round (700 công thức, 0 lỗi). Cần chốt rubric decomposed-system và lg-fk trước khi chạy tập test. Chưa commit."
+**Context**: Construction / U09 eval v2 — sửa prompt, đo lặp trên tập dev
+
+---
+
+## Eval v2: chạy song song
+**Timestamp**: 2026-12-03T00:44:00Z
+**Requested by:** Quang Hung
+**User Input**: "b có thể run concurrent ko"
+**AI Response**: "Dừng vòng lặp chạy tuần tự (không còn tiến trình codex exec mồ côi), chạy 3 lần của vòng 6 song song trong 3 thư mục riêng; lần 1 chạy tiếp các bài còn thiếu."
+**Context**: Construction / U09 eval v2 — đổi cách chạy, không đổi code
+
+---
+
+## Eval v2: sửa bố cục trang so sánh 6 round
+**Timestamp**: 2026-12-03T01:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] suawrlaij web đi"
+**AI Response**: "Sửa viewer_template.html: ô tổng Passed thành lưới 3 cột (không tràn sang nội dung), mỗi dòng bài có mã + tên một dòng và nhãn R1–R6 dòng dưới, thẻ round có tiêu đề ngắn + điểm + mô tả cắt 3 dòng, bảng rubric cột R1–R6 gọn và cuộn ngang khi hẹp, tab bài nộp xuống dòng. Dựng lại HTML, kiểm trên Chrome."
+**Context**: Construction / U09 eval v2 — sửa trang HTML, không đổi code chấm
+
+---
+
+## Eval v2: hoàn thiện test AI cho báo cáo
+**Timestamp**: 2026-12-07T09:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "lấy cái điểm mốc cũ làm mốc chấm là được rồi, model chấm là luna 6 medium, các bước còn lại làm  theo đề xuất, số liệu đưa vào report phải có tính thuyết phục, độ chính xác được cải thiện như tnao"
+**AI Response**: "Giữ nhãn AUTHOR_DRAFT và ngưỡng cũ (eval v1), bỏ bước hai người chấm (ghi là giới hạn). Model gpt-6-luna medium. Đo trên tập test (14 task chưa dùng khi chỉnh prompt): prompt gốc (code đã commit 9c892d1c) và prompt cuối (vòng 6), mỗi bản 3 lần, cùng dữ liệu và nhãn, để so mức cải thiện. Đổi SCORE_TOLERANCE cho bộ pe-*, đưa script đo vào repo, dựng báo cáo."
+**Context**: Construction / U09 eval v2 — lượt test và báo cáo
+
+**Kết quả (2026-12-07)**: Chạy 672 lần chấm (2 bản × 3 lần × 112 bài test). Đạt ở ≥ 2/3 lần 81,2% cả hai bản, McNemar p = 1,0: độ chính xác tổng không đổi; chấm cao 3,9% → 0,3%, ERD logic tăng, sequence và context giảm do nhãn mơ hồ; prompt cuối từ chối chấm 4/336 vì câu gradingInstructions/MCP. Không sửa nhãn sau khi xem kết quả test. Đã đổi ngưỡng harness cho pe-* (harness 26/26), đưa công cụ đo vào scripts/ai-grading-eval/luna-pe/, dựng eval-v2-test-gpt-6-luna-20261207.xlsx (10.974 công thức, 0 lỗi) và 2026-12-07-luna-test-run.md. Chưa merge staging (cần commit trước), chưa commit.
+
+---
+
+## Eval v2: báo cáo cuối
+**Timestamp**: 2026-12-07T12:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "K nên thay đổi hành vi hiện tại, b giúp tôi làm theo đề xuất chấm tổng hợp lại thành báo cáo cuối cùng hoàn chỉnh"
+**AI Response**: "Không sửa lỗi từ chối chấm, giữ prompt hiện tại. Tổng hợp dev 6 vòng, lượt test (prompt gốc và cuối, 3 lần), độ bền, phân loại bài trượt, giới hạn, lớp an toàn thành báo cáo cuối ai-grading-eval-v2-final-report.md, có đoạn cho Report 5 và kết luận cho Report 7."
+**Context**: Construction / U09 eval v2 — báo cáo cuối, không đổi code
+
+---
+
+## Eval v2: cập nhật trang HTML
+**Timestamp**: 2026-12-07T13:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "cập nhật vào file html đi"
+**AI Response**: "Thêm phần tập test (prompt gốc so với prompt cuối, 112 bài, 3 lần chạy) vào eval-v2-rounds-viewer.html, chọn Dev/Test ở đầu trang. Số đạt ≥ 2/3 lần 91/112 cả hai bản, khớp báo cáo. Cập nhật build_viewer.py, viewer_template.html, README và liên kết trong báo cáo."
+**Context**: Construction / U09 eval v2 — trang so sánh, không đổi code chấm
+
+---
+
+## Eval v2: bước 1 làm rõ rubric
+**Timestamp**: 2026-12-07T14:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok làm bước 1 đi, bạn còn lưu replay test lần trc ko, nếu sửa rubric thì phải test lại từ đầu từ những lần sửa cũ nữa"
+**AI Response**: "Sửa câu rubric trong bộ sinh đề theo nguyên tắc mỗi lỗi chỉ trừ ở một mục; sequence vẽ bước check(...) và nhánh 403 phủ kiểm chủ dữ liệu. Dựng lại 21 task/182 bài, nhãn giữ nguyên, ghi SHA-256 nhãn trước khi chạy. Test Java 53/53, Python 19/19. Replay lượt test 1 còn đủ nhưng không dùng lại được vì đầu vào AI đã đổi; prompt gốc và prompt cuối phải chấm lại bằng model. Chưa chạy model, chờ duyệt."
+**Context**: Construction / U09 eval v2 — làm rõ rubric, không đổi prompt hay nhãn
+
+---
+
+## Eval v2: bước 2 chạy dev với rubric mới
+**Timestamp**: 2026-12-08T03:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok chạy bước 2 đi"
+**AI Response**: "Chạy 6 lượt song song (prompt gốc và prompt cuối, mỗi bản 3 lần) trên 70 bài dev với rubric mới, gpt-6-luna medium. Prompt cuối đạt ≥ 2/3 lần 54/56 (gốc 49/56, vòng 6 rubric cũ 49/56), chấm thấp 20 → 8, MAE 0,058 → 0,033, lạc đề và chèn lệnh 42/42, replay khớp. Ghi kết quả vào 2026-12-07-rubric-clarification.md."
+**Context**: Construction / U09 eval v2 — kiểm hồi quy trên dev, không đổi code
+
+---
+
+## Eval v2: bước 3 bộ test 2
+**Timestamp**: 2026-12-08T05:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok làm bước 3 đi"
+**AI Response**: "Viết 4 bối cảnh mới (PawCare, TutorLink, FreshCart, StayEasy) theo khuôn bối cảnh cũ, thêm đề vào exam-set.md, dựng 14 task test2 (112 bài). Sửa trùng khóa actor parent của TutorLink. Chốt nhãn bằng SHA-256 trước khi chạy AI; nhãn dev/test 1 không đổi. Dry-run prepare 112/112, Java 53/53 (cập nhật số task 21 → 35), Python 19/19. Chưa chạy model."
+**Context**: Construction / U09 eval v2 — dữ liệu test mới, không đổi code chấm
+
+---
+
+## Eval v2: bước 4 chạy bộ test 2
+**Timestamp**: 2026-12-08T09:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok chạy bước 4 đi"
+**AI Response**: "Chạy prompt gốc và prompt cuối, mỗi bản 3 lần trên 112 bài test2 (672 lần chấm, gpt-6-luna medium), replay khớp, nhãn kiểm lại không đổi. Đạt ≥ 2/3 lần: gốc 91,1%, cuối 96,4%; cả hai đạt 7/7 ngưỡng v1; McNemar p = 0,070. Thêm --split vào build_test_report.py, dựng Excel test2 (0 lỗi), ghi kết quả vào 2026-12-08-test2-freeze.md và mục 13 báo cáo cuối, ghi rõ phần lớn mức tăng đến từ rubric."
+**Context**: Construction / U09 eval v2 — đánh giá trên bộ test mới, không đổi code chấm
+
+---
+
+## Eval v2: cập nhật trang HTML
+**Timestamp**: 2026-12-08T09:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "cap nhat lai html"
+**AI Response**: "Thêm vào eval-v2-rounds-viewer.html phần Dev rubric đã làm rõ (gốc/cuối) và Test 2 (gốc/cuối, đạt ≥ 2/3 lần). build_viewer.py nhận --dev2, --test, --test2, ghép mục rubric theo vị trí. Kiểm trên Chrome: Test 2 102/108, Test 1 91/91, Dev rubric mới 63/68, khớp báo cáo; không lỗi console."
+**Context**: Construction / U09 eval v2 — công cụ báo cáo, không đổi code chấm
+
+---
+
+## Eval v2: hỏi cách kiểm soát độ chính xác
+**Timestamp**: 2026-12-08T10:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "nhìn vào số liệu này thì làm sao để đảm bảo được mình có thể kiểm soát đc độ chính xác của ai khi chấm?, dữ liệu bấp bênh quá"
+**AI Response**: "Mô phỏng trên các lượt đã chạy (không gọi model): chấm 3 lần lấy trung vị, prompt cuối test 2 đạt 98,2% (1 lần 90,8%), không bài nào lệch > 0,2 điểm; gắn cờ bài có 3 lần lệch nhau > 0,1 điểm thì 27% bài vào giảng viên, phần còn lại 82/82 đúng. Trên test 1 (rubric mơ hồ), trung vị chỉ 81,2% và bài không gắn cờ 83,7%: lỗi hệ thống không bắt được bằng chấm lặp, phải bằng rubric rõ và kiểm định kỳ. Đề xuất, chưa đổi code."
+**Context**: Construction / U09 eval v2 — phân tích, không đổi code
+
+---
+
+## Eval v2: đề xuất cách có số liệu chuẩn xác
+**Timestamp**: 2026-12-08T10:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "giờ cần làm gì để có 1 số liệu chuẩn xác dù có phải sửa test case hay chấm nhiều lần cũng được, b đề xuất cho tôi"
+**AI Response**: "Đề xuất 5 bước: chốt giao thức đo trước khi chạy (chỉ số chính = trung vị 5 lần, ngưỡng, luật gắn cờ); rà nhãn bằng người chấm thứ hai trên mẫu, chấm mù; tăng số bài bằng bộ test 3 (4 bối cảnh, 112 bài) chốt mã băm; chạy prompt gốc và cuối 5 lần trên test 2 + test 3 xen kẽ cùng khung giờ; báo cáo kèm khoảng tin cậy. Chờ người dùng chọn các quyết định, chưa thực hiện."
+**Context**: Construction / U09 eval v2 — đề xuất, chưa đổi code hay dữ liệu
+
+---
+
+## Eval v2: chốt giao thức đo v3 và bộ test 3
+**Timestamp**: 2026-12-08T14:05:00Z
+**Requested by:** Quang Hung
+**User Input**: "bước b bạn chấm đề xuất điểm cho tôi sau tôi soát lại điểm tay, dùng skill chấm uml , các bước còn lại làm theo đề xuất"
+**AI Response**: "Bước C: thêm 4 bối cảnh test3 (EventHub, HomeFix, JobLink, BusGo), 14 task, 112 bài; sửa thứ tự use case EventHub trước khi chốt; dry-run prepare 112/112; Java 53/53 (harness đếm 49 task), Python 19/19. Bước A: viết giao thức v3 và analyze_v3.py trước khi chạy (thử trên test2 cũ khớp Excel), chọn mẫu 56 bài cho bước B bằng seed 490. Mã băm: giao thức `2993b5abeb39d63252396ce175664f27a5c348851a1ed4387cc75e1c98a09b35`, nhãn test3 `606f7106…`, nhãn gộp `bd628e0f…`, analyze_v3.py `0b7fe7fc…`. Bắt đầu bước D: 2.240 lần chấm."
+**Context**: Construction / U09 eval v2 — giao thức đo v3, chốt trước khi gọi model
+
+---
+
+## Eval v2: sửa đổi 1 giao thức v3 (lỗi dữ liệu test3, chạy lại)
+**Timestamp**: 2026-12-08T14:16:00Z
+**Requested by:** Quang Hung
+**User Input**: "bước b bạn chấm đề xuất điểm cho tôi sau tôi soát lại điểm tay, dùng skill chấm uml , các bước còn lại làm theo đề xuất"
+**AI Response**: "Khi chấm bước B phát hiện 2 lỗi dữ liệu test3: lời rubric lg-tables ghi cứng 8 bảng (JobLink, BusGo có 9) và EventHub, HomeFix chỉ 11 use case chính trong khi uc-coverage 1,2 điểm. Dừng lượt chạy 20261208-210235 khoảng 10 phút sau khi khởi động, không xem kết quả, bỏ lượt này. Sửa bộ sinh đề (số bảng, khóa ngoại theo dữ liệu; thêm 1 use case chính mỗi bối cảnh; assert 12 use case, 10 thực thể, 8 quan hệ, 3 quy tắc). Mọi bài complete đúng điểm tối đa ở 49 task, valid-alternative 56/56 điểm tối đa, dry-run 112/112, Java 53/53, Python 19/19. Claude đã thấy tổng nhãn test3 khi kiểm, nên điểm đề xuất bước B từ B-05 không còn mù nhãn; ghi trong mục 9 giao thức. Mã băm mới: giao thức `c1fffaa4ca87759a7537173173012fb2fbcdb5a2b690a8ad3912b9a6efe30cc8`, nhãn test3 `aad5cf2b…`, file test3 `5c30a99f…`, nhãn gộp `c9eafe81…`; test2, dev, test1, analyze_v3.py không đổi. Chạy lại bước D với stamp mới."
+**Context**: Construction / U09 eval v2 — sửa đổi giao thức trước khi xem kết quả
+
+---
+
+## Eval v2: bước B (điểm đề xuất) và khởi chạy bước D
+**Timestamp**: 2026-12-08T14:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "bước b bạn chấm đề xuất điểm cho tôi sau tôi soát lại điểm tay, dùng skill chấm uml , các bước còn lại làm theo đề xuất"
+**AI Response**: "Chấm đề xuất 56 bài mẫu test3 theo từng mục rubric (đọc PNG và cạnh trong drawio, không xem nhãn từng bài hay kết quả AI), ghi `step-b/claude-proposal.json` và file soát tay `step-b/step-b-review.xlsx` (cột vàng nhập điểm, tự cộng tổng, đếm mục lệch; tính lại bằng Excel: 669 công thức, 0 lỗi). Ảnh PNG không vẽ đầu chân chim ERD, nên file liệt kê cạnh đọc từ drawio. Bước D: lượt 20261208-211603 hỏng ở prepare vì truyền đường dẫn classes tương đối; lượt 20261208-211654 có 6/20 hỏng prepare vì hết RAM khi 20 JVM khởi động cùng lúc, chạy lại 6 lượt đó cách nhau 15 giây với -Xmx512m; chưa có lần chấm nào bị gọi trong các lượt hỏng. Cả 20 lượt đang chấm."
+**Context**: Construction / U09 eval v2 — giao thức v3, bước B và D
+
+---
+
+## Eval v2: bước D, E giao thức v3 (kết quả)
+**Timestamp**: 2026-12-08T15:45:00Z
+**Requested by:** Quang Hung
+**User Input**: "bước b bạn chấm đề xuất điểm cho tôi sau tôi soát lại điểm tay, dùng skill chấm uml , các bước còn lại làm theo đề xuất"
+**AI Response**: "20 lượt xong (2.240 lần chấm), không còn bài chờ, replay khớp 100%; mã băm nhãn test2, test3, gộp và analyze_v3.py kiểm lại không đổi. analyze_v3.py (đúng như chốt): trung vị 5 lần trong ±0,1, gốc 205/224 (91,5%), cuối 206/224 (92,0%, CI 87,7–94,9%), McNemar 11/10 p = 1,0; đạt từng lần 84,3% → 87,7%; chấm cao 3,9% → 1,4%; cả hai 7/7 ngưỡng v1. Trên riêng test2 với 5 lần, gốc 94,6%, cuối 92,0%: mức 96,4% của bước 4 không lặp lại. Prompt cuối từ chối chấm 18/1.120 lần, gần như đều vì thiếu gradingInstructions của MCP workflow (giữ hành vi theo yêu cầu, không sửa). Bài complete HomeFix use case bị trừ uc-associations ở cả 10 lần (Dispatcher nối Estimate Travel Distance, Send Job Notification): nhãn có thể tranh cãi, chờ người chấm thứ hai, không sửa nhãn. Viết 2026-12-08-eval-v3-results.md, chép analysis-v3-20261208-211654.md/.json, báo cáo cuối thêm điểm 7 tóm tắt, mục 14 và dòng tái lập, đánh dấu đoạn Report 5 ở mục 13 đã bị thay."
+**Context**: Construction / U09 eval v2 — giao thức v3, bước D và E
+
+---
+
+## Construction - U09 eval v2: hỏi đáp về kết quả v3
+**Timestamp**: 2026-12-08T16:08:33Z
+**Requested by:** Quang Hung
+**User Input**: "có 2 prompt thôi à" / "b đo nhiều lần chưa" / "vậy thì làm sao để trình bày với hội đồng" / "h cần làm gì để đủ dữ liệu test tổng hợp vào report"
+**AI Response**: "Trả lời: chỉ so 2 prompt (gốc 9c892d1c và cuối vòng 6); test1/test2 chạy 3 lần, v3 chạy 5 lần; gợi ý 6 slide và câu hỏi hội đồng; việc còn thiếu: soát tay bước B, quyết định về từ chối chấm và uc-associations, tùy chọn chạy lại test1, thời gian/chi phí, phụ lục Excel."
+**Context**: Construction / U09 eval v2 — giao thức v3, hỏi đáp (không đổi file)
+
+---
+
+## Construction - U09 eval v2: Excel và HTML cho giao thức v3
+**Timestamp**: 2026-12-08T16:08:33Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi tổng hợp vào báo cáo excel và cập nhật html"
+**AI Response**: "Thêm scripts/ai-grading-eval/luna-pe/build_v3_report.py, dựng eval-v3-gpt-6-luna-20261208.xlsx (Cover, Summary, By Type, Test Cases 224 bài × 5 lần, Items 1.312 dòng, Failures, Declined, History). Tính lại qua Excel COM: 9.436 công thức, 0 lỗi, số khớp analysis-v3 (91,5%/92,0%, từng lần 84,3%/87,7%, mô phỏng dùng thật 29,5%/25,9% gắn cờ). build_viewer.py thêm --v3test2/--v3test3, đạt theo trung vị 5 lần; viewer_template.html đọc ruleShort/ruleLong; dựng lại eval-v2-rounds-viewer.html: v3 test2 106/103, v3 test3 99/103 trên 112, các phần cũ không đổi, kiểm trên Chrome không lỗi JS. Cập nhật README, link trong báo cáo kết quả v3 và báo cáo cuối mục 14. Không commit."
+**Context**: Construction / U09 eval v2 — giao thức v3, báo cáo Excel và trang xem
+
+---
+
+## Construction - U09 eval v2: tóm tắt Excel v3
+**Timestamp**: 2026-12-08T16:23:45Z
+**Requested by:** Quang Hung
+**User Input**: "tóm tắt báo cáo excel"
+**AI Response**: "Tóm tắt eval-v3-gpt-6-luna-20261208.xlsx trong chat: chỉ số chính, chỉ số phụ, theo loại, mô phỏng dùng thật, từ chối chấm, lịch sử các đợt đo. Không đổi file báo cáo."
+**Context**: Construction / U09 eval v2 — giao thức v3, hỏi đáp
+
+---
+
+## Construction - U09 eval v2: nhãn v3 đã duyệt, hỏi độ đủ của số liệu
+**Timestamp**: 2026-12-09T08:01:40Z
+**Requested by:** Quang Hung
+**User Input**: "nhãn ok rồi số liệu như này đã đủ để tổng hợp vào báo cáo chưa"
+**AI Response**: "Ghi nhận người dùng duyệt nhãn, giữ nguyên (kể cả uc-associations). Kiểm step-b-review.xlsx: 0/328 mục có điểm soát tay, nên không có số đo khớp giữa hai người chấm theo giao thức mục 5. Trả lời: đủ cho báo cáo nếu ghi rõ nhãn do một người soạn và tự duyệt; muốn có số liên người chấm thì cần điền cột vàng."
+**Context**: Construction / U09 eval v2 — giao thức v3, quyết định nhãn
+
+---
+
+## Construction - U09 eval v2: cập nhật báo cáo sau khi duyệt nhãn
+**Timestamp**: 2026-12-09T08:05:01Z
+**Requested by:** Quang Hung
+**User Input**: "ok cập nhật báo cáo đi"
+**AI Response**: "2026-12-08-eval-v3-results.md: mục 5.3 đổi thành lỗi AI (nhãn uc-associations duyệt và giữ nguyên), mục 6 ghi bước B không có điểm soát tay nên không đo liên người chấm (giới hạn), đoạn Report 5 thay câu 'đang thực hiện' bằng câu giới hạn. Báo cáo cuối: điểm 7 tóm tắt và mục 14 cập nhật tương ứng. build_v3_report.py đổi ghi chú nhãn; dựng lại Excel, tính lại qua Excel COM 9.436 công thức, 0 lỗi. Không đổi số liệu, không commit."
+**Context**: Construction / U09 eval v2 — giao thức v3, chốt báo cáo
+
+---
+
+## Construction - U09 eval v2: hỏi phạm vi thay đổi và chạy mvn test
+**Timestamp**: 2026-12-09T08:12:51Z
+**Requested by:** Quang Hung
+**User Input**: "hiện tại changes đang có những gì" / "changes này có thay đổi quá nhiều ko, có thay đổi hành vi ko hay là hcir sửa prompt thôi" / "chạy mvn test đi"
+**AI Response**: "Liệt kê thay đổi theo nhóm. Code chạy thật: 3 file (GradingPromptBuilder, uml-grading-guide.md, DiagramXml), chỉ đổi đầu vào prompt chấm; compactDiagramXml chỉ GradingPromptBuilder dùng; thay đổi hành vi duy nhất ngoài chữ là minItems trong schema output. Bật Docker Desktop, chạy mvn -B test: 2.718 + 125 (serial) test, 0 lỗi, 1 bỏ qua (GradingAiEvaluationTest cần gọi AI thật), BUILD SUCCESS 3 phút 05 giây. Log .tmp/mvn-test-20261209.log."
+**Context**: Construction / U09 eval v2 — kiểm tra trước commit
+
+---
+
+## Construction - U09 eval v2: commit, push và tạo PR
+**Timestamp**: 2026-12-09T08:15:58Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit" / "push sau đó pr lên staging"
+**AI Response**: "Chia 3 commit trên feat/ai-eval-v2-round2: feat(grading) prompt chấm sơ đồ và gợi ý ERD/tô đặc; test(eval) bộ test2/test3, harness và công cụ chạy luna; docs(eval) giao thức v3, kết quả, báo cáo, Excel, trang xem, bước B và AIDLC. Không thêm dòng đồng tác giả Claude. Push rồi tạo PR vào staging."
+**Context**: Construction / U09 eval v2 — commit và PR
+
+---

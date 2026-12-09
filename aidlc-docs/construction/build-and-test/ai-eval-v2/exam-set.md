@@ -204,3 +204,199 @@ After approval, mechanics are assigned to the tasks and update each task as in p
 - Bảng gợi ý: Customer, Car, Appointment, ServiceType, RepairOrder, RepairTask, Mechanic, Part, RepairOrderPart, Payment.
 - State RepairOrder: Created, AwaitingApproval, Rejected, Cancelled, Approved, InProgress, WaitingParts, Completed, Paid, Delivered; guard: 48 giờ, thiếu phụ tùng, mọi task xong.
 - Sequence: JWT → vai trò CUSTOMER → kiểm khách là chủ xe của repair order (phân quyền theo dữ liệu, bẫy hay thiếu) → kiểm trạng thái AwaitingApproval → Approved; nhánh 401/403/409.
+
+## 3. Bộ test 2 (thêm 2026-12-08)
+
+Bốn đề dưới đây được viết sau lượt test 1 để có dữ liệu chưa từng thấy. Đề theo đúng khuôn các đề trên. Rubric và nhãn sinh bằng cùng quy tắc trong `kinds_*.py`, và được chốt bằng mã băm trước khi chạy AI.
+
+## SWR-4 · PawCare (test2)
+
+**Problem statement**
+
+A veterinary clinic chain wants a web and mobile system named PawCare to manage pet appointments, medical records and grooming services.
+
+Pet owners register an account, add profiles for their pets (name, species, breed, birth date) and book appointments. Every appointment requires the owner to select a service (general check-up, vaccination, surgery consultation). When booking, the owner may optionally add a grooming service to the same visit. An appointment can be cancelled up to 4 hours before its start. Owners pay the service fee online through the VNPay gateway after the visit.
+
+At the clinic, the receptionist checks pets in when they arrive and views the daily appointment list. Veterinarians view the pet's medical history, record the diagnosis and issue prescriptions; every vaccination is recorded in the pet's record. Groomers view their grooming schedule and update the grooming status (waiting, in progress, done) so that owners can follow it. The system sends vaccination reminders and appointment confirmations to owners through the Zalo OA notification service. The clinic manager sets service prices and working schedules and views revenue reports.
+
+**Questions**
+
+- Question 1 (2.5 points): Draw a context diagram to describe the scope of the PawCare system described in this exam paper.
+- Question 2 (4.0 points): Draw a use case diagram for the PawCare system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.
+- Question 3 (3.0 points): Draw a conceptual ERD for the PawCare system based on your answers in Question 1 and Question 2.
+
+**Điểm cài sẵn**
+
+- Actor: Pet Owner, Receptionist, Veterinarian, Groomer, Clinic Manager. Hệ thống ngoài: Zalo OA, VNPay. Con vật (Pet) là dữ liệu, không phải actor (bẫy).
+- Include: Book appointment → Select service. Extend: Add grooming service → Book appointment.
+- Entity gợi ý: PetOwner, Pet, Appointment, Service, Veterinarian, MedicalRecord, Prescription, Medicine, Vaccination, Invoice, GroomingJob.
+
+## SWR-5 · TutorLink (test2)
+
+**Problem statement**
+
+An education startup wants to build a platform named TutorLink that connects parents with private tutors for school subjects.
+
+Parents register an account and post tutoring requests for their children (subject, grade, schedule, budget). Tutors apply to join the platform by submitting their profile, degrees and ID photo; every application must pass an identity check through the eKYC verification service before matching staff approve or reject it. Matching staff review open requests and propose suitable tutors; the tutor receives a class offer and accepts or declines it, and the parent accepts one of the proposed tutors to open a class.
+
+Tuition is paid monthly through the MoMo payment gateway; a parent who has a voucher code may apply it when paying. Lessons can be held at home or online; for online lessons the system creates a meeting link through Google Meet. After each lesson the tutor submits a lesson report, and the parent can review the lesson with a rating and comments. The administrator sets the fee policy (platform commission and tuition ranges) and views revenue reports.
+
+**Questions**
+
+- Question 1 (2.5 points): Draw a context diagram to describe the scope of the TutorLink system described in this exam paper.
+- Question 2 (4.0 points): Draw a use case diagram for the TutorLink system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.
+- Question 3 (3.0 points): Draw a conceptual ERD for the TutorLink system based on your answers in Question 1 and Question 2.
+
+**Điểm cài sẵn**
+
+- Actor: Parent, Tutor, Matching Staff, Administrator. Hệ thống ngoài: eKYC, MoMo, Google Meet. Học sinh (Student) không dùng hệ thống, là dữ liệu (bẫy).
+- Include: Apply as tutor → Verify identity. Extend: Apply voucher → Pay tuition.
+- Entity gợi ý: Parent, Student, TutoringRequest, Subject, Tutor, Proposal, TutoringClass, Lesson, Payment, Review, Voucher.
+
+## SWD-4 · FreshCart (test2)
+
+**Problem statement**
+
+A grocery chain wants to build an online ordering system named FreshCart with same-day home delivery.
+
+Customers register, save one or more delivery addresses and browse products by category. When placing an order, every product in the cart must be in stock, the delivery address must be in a district the store serves, and a voucher code, if entered, must not be expired. A new order waits for online payment; if it is not paid within 15 minutes it is cancelled automatically. A paid order is confirmed and can still be cancelled by the customer before store staff start picking it.
+
+Store staff pick and pack the items; when all items are packed the order is handed over to a shipper and goes out for delivery. The shipper confirms the delivery; if a delivery attempt fails the shipper retries once more, and after two failed attempts the order is returned to the store. The store manager manages products, categories, stock and vouchers and views sales reports.
+
+[Phần kiến trúc chung]
+
+**Questions**
+
+- Question 1 (1.5 points): DRAW the logical ERD (with primary/foreign keys and basic data types) for the FreshCart system.
+- Question 2 (1.5 points): DRAW the state diagram for the CustomerOrder entity from placement to delivery.
+- Question 3 (1.5 points): DRAW a class diagram (detailed design) showing the client-side and server-side classes (Controller, Service, Repository) used for the "place order" function.
+- Question 4 (1.5 points): DRAW a sequence diagram for the "place order" function between client and server (REST API) with authentication and authorization.
+
+**Điểm cài sẵn**
+
+- Bảng gợi ý: Customer, DeliveryAddress, Category, Product, CustomerOrder, OrderItem, Shipper, Voucher.
+- State CustomerOrder: PendingPayment, Confirmed, Cancelled, Picking, Delivering, DeliveryFailed, Returned, Delivered; guard: 15 phút chưa trả, trước khi soạn hàng, đủ hàng, số lần giao.
+- Sequence: JWT → vai trò CUSTOMER → kiểm còn hàng, địa chỉ trong vùng giao, voucher còn hạn → tạo đơn PendingPayment; nhánh 401/403/409.
+
+## SWD-5 · StayEasy (test2)
+
+**Problem statement**
+
+A travel company wants to build a homestay booking system named StayEasy.
+
+Hosts list their homestays with a title, nightly price, maximum number of guests and amenities. Guests search listings and request a booking for a date range. Listings with instant booking are confirmed immediately; other listings need the host's approval, and a request that the host does not answer within 24 hours expires. The host may also decline a request. Guests pay online when the booking is confirmed.
+
+A guest can cancel a confirmed booking only if it is their own booking and the cancellation is at least 3 days before the check-in date; the system then refunds the payment. On the check-in day the host checks the guest in; if the guest has not arrived by the end of the day the booking is marked as a no-show. After check-out the booking is completed and the guest can write one review for it. The administrator manages amenities and views booking reports.
+
+[Phần kiến trúc chung]
+
+**Questions**
+
+- Question 1 (1.5 points): DRAW the logical ERD (with primary/foreign keys and basic data types) for the StayEasy system.
+- Question 2 (1.5 points): DRAW the state diagram for the Booking entity from request to check-out.
+- Question 3 (1.5 points): DRAW a class diagram (detailed design) showing the client-side and server-side classes (Controller, Service, Repository) used for the "cancel booking" function.
+- Question 4 (1.5 points): DRAW a sequence diagram for the "cancel booking" function between client and server (REST API) with authentication and authorization.
+
+**Điểm cài sẵn**
+
+- Bảng gợi ý: Host, Guest, Listing, Booking, Payment, Amenity, ListingAmenity, Review.
+- State Booking: Requested, Declined, Expired, Confirmed, Cancelled, CheckedIn, NoShow, Completed; guard: đặt ngay/cần duyệt, 24 giờ không trả lời, trước 3 ngày, khách không đến.
+- Sequence: JWT → vai trò GUEST → kiểm khách là chủ booking (phân quyền theo dữ liệu) → kiểm trạng thái Confirmed và còn ít nhất 3 ngày → Cancelled; nhánh 401/403/409.
+
+## 4. Bộ test 3 (thêm 2026-12-08, giao thức đo v3)
+
+Bốn đề dưới đây được viết theo [giao thức đo v3](2026-12-08-eval-protocol-v3.md), trước khi chạy AI. Đề theo đúng khuôn các đề trên. Rubric và nhãn sinh bằng cùng quy tắc trong `kinds_*.py`, và được chốt bằng mã băm trước khi chạy AI.
+
+## SWR-6 · EventHub (test3)
+
+**Problem statement**
+
+An entertainment company wants a web platform named EventHub for selling tickets to concerts, workshops and festivals.
+
+Event organizers create events with a description, date and venue, set ticket types and prices (standard, VIP, early bird) and submit the event for approval; the platform admin reviews pending events and approves or rejects them, and also sets the platform service fees. Attendees register an account, search events and buy tickets. Every ticket purchase requires the attendee to choose a seat or zone. Attendees pay through the ZaloPay gateway; an attendee who has a promo code may apply it when paying. After payment the system sends the e-ticket with a QR code to the attendee through an email service. An attendee may request a refund up to 7 days before the event.
+
+On the event day, check-in staff scan the QR code on each ticket at the gate and see whether the ticket is valid. Organizers view the attendee list and the sales report of their events. Performers are listed on the event page but never use the system.
+
+**Questions**
+
+- Question 1 (2.5 points): Draw a context diagram to describe the scope of the EventHub system described in this exam paper.
+- Question 2 (4.0 points): Draw a use case diagram for the EventHub system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.
+- Question 3 (3.0 points): Draw a conceptual ERD for the EventHub system based on your answers in Question 1 and Question 2.
+
+**Điểm cài sẵn**
+
+- Actor: Event Organizer, Attendee, Check-in Staff, Platform Admin. Hệ thống ngoài: ZaloPay, Email Service. Nghệ sĩ biểu diễn (Performer) không dùng hệ thống (bẫy).
+- Include: Buy ticket → Choose seat. Extend: Apply promo code → Pay ticket order.
+- Entity gợi ý: Organizer, Event, Venue, TicketType, Attendee, TicketOrder, Ticket, Payment, CheckIn, RefundRequest, PromoCode.
+
+## SWR-7 · HomeFix (test3)
+
+**Problem statement**
+
+A home services company wants a mobile system named HomeFix that connects households with repair technicians (electrical, plumbing, air conditioning).
+
+Customers register, save their service addresses and submit repair requests by choosing a service category and describing the problem; a customer who has photos of the damage may attach them to the request. Dispatchers review open requests and assign a technician; when assigning, the system always estimates the travel distance between the technician and the job address using the Google Maps API. The system notifies customers about job updates by SMS through an SMS gateway.
+
+The assigned technician inspects the problem and sends a price quote; the customer approves the quote before the work starts. When the work is done the technician completes the job with photos, the customer pays the bill through the VietQR payment service and rates the technician. A customer who is unhappy can file a complaint, which a support agent resolves. Technicians buy spare parts from suppliers by phone, outside the system. The administrator manages the service catalog and views revenue reports.
+
+**Questions**
+
+- Question 1 (2.5 points): Draw a context diagram to describe the scope of the HomeFix system described in this exam paper.
+- Question 2 (4.0 points): Draw a use case diagram for the HomeFix system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.
+- Question 3 (3.0 points): Draw a conceptual ERD for the HomeFix system based on your answers in Question 1 and Question 2.
+
+**Điểm cài sẵn**
+
+- Actor: Customer, Technician, Dispatcher, Support Agent, Administrator. Hệ thống ngoài: VietQR, Google Maps API, SMS Gateway. Nhà cung cấp phụ tùng (Supplier) liên hệ ngoài hệ thống (bẫy).
+- Include: Assign technician → Estimate travel distance. Extend: Attach problem photo → Submit repair request.
+- Entity gợi ý: Customer, ServiceAddress, ServiceCategory, RepairRequest, Technician, RepairJob, Quote, Payment, Rating, Complaint, SparePart.
+
+## SWD-6 · JobLink (test3)
+
+**Problem statement**
+
+A recruitment agency wants to build a job portal named JobLink.
+
+Companies register and their recruiters post job openings with a title, maximum salary, application deadline and required skills (with the minimum years of experience for each skill). Candidates create a profile, upload a CV and apply for jobs. A new application is screened by the recruiter: applications whose CV does not match are rejected, matching ones are invited to interviews. A candidate who passes all interview rounds receives a job offer, which they can accept before it expires or decline. Each application has at most one offer.
+
+A candidate can withdraw their own application only while it is still submitted or under screening and no interview has been scheduled. The agency administrator manages skills and views recruitment reports.
+
+[Phần kiến trúc chung]
+
+**Questions**
+
+- Question 1 (1.5 points): DRAW the logical ERD (with primary/foreign keys and basic data types) for the JobLink system.
+- Question 2 (1.5 points): DRAW the state diagram for the Application entity from submission to the final decision.
+- Question 3 (1.5 points): DRAW a class diagram (detailed design) showing the client-side and server-side classes (Controller, Service, Repository) used for the "withdraw application" function.
+- Question 4 (1.5 points): DRAW a sequence diagram for the "withdraw application" function between client and server (REST API) with authentication and authorization.
+
+**Điểm cài sẵn**
+
+- Bảng gợi ý: Company, Recruiter, JobPosting, Candidate, Application, Skill, JobSkill, Interview, JobOffer.
+- State Application: Submitted, Screening, Rejected, Withdrawn, Interviewing, Offered, Hired, OfferDeclined; guard: CV khớp/không khớp, qua mọi vòng, trước khi offer hết hạn.
+- Sequence: JWT → vai trò CANDIDATE → kiểm ứng viên là chủ hồ sơ (phân quyền theo dữ liệu) → kiểm trạng thái Submitted/Screening và chưa có lịch phỏng vấn → Withdrawn; nhánh 401/403/409.
+
+## SWD-7 · BusGo (test3)
+
+**Problem statement**
+
+An intercity bus company wants to build an online ticketing system named BusGo.
+
+Bus operators manage their buses; each route has an origin, a destination and an ordered list of stop stations, and each trip runs one bus on one route at a departure time. Passengers search trips and book seats. When booking, the trip must not have departed, every chosen seat must still be free, and a passenger can book at most 5 seats at once. Booked seats are held for 10 minutes; if they are not paid in time the tickets expire. A paid ticket is issued and can be cancelled at least 24 hours before departure, after which the payment is refunded.
+
+On the departure day the driver's assistant scans the ticket when the passenger boards; if the bus departs and the passenger has not boarded, the ticket is marked as a no-show. The ticket is completed when the trip ends. The operator manager views occupancy reports.
+
+[Phần kiến trúc chung]
+
+**Questions**
+
+- Question 1 (1.5 points): DRAW the logical ERD (with primary/foreign keys and basic data types) for the BusGo system.
+- Question 2 (1.5 points): DRAW the state diagram for the Ticket entity from seat selection to the end of the trip.
+- Question 3 (1.5 points): DRAW a class diagram (detailed design) showing the client-side and server-side classes (Controller, Service, Repository) used for the "book seats" function.
+- Question 4 (1.5 points): DRAW a sequence diagram for the "book seats" function between client and server (REST API) with authentication and authorization.
+
+**Điểm cài sẵn**
+
+- Bảng gợi ý: BusOperator, Bus, Route, Trip, Passenger, Ticket, Station, RouteStop, Payment.
+- State Ticket: Held, Expired, Issued, Cancelled, Boarded, NoShow, Refunded, Completed; guard: chưa trả, trước 24 giờ, ngày khởi hành, khách chưa lên xe.
+- Sequence: JWT → vai trò PASSENGER → kiểm chuyến chưa chạy, ghế còn trống, tối đa 5 ghế → tạo vé Held; nhánh 401/403/409.

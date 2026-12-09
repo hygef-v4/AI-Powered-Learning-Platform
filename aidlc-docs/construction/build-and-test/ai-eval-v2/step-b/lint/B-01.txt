@@ -1,0 +1,7 @@
+== [OK] BusGo - Class Diagram (book seats): 10 hinh, 10 canh | 0 loi, 0 canh bao, 6 ghi chu
+  INFO : Stereotype «React component» khong nam trong danh muc UML/COMET quen thuoc.
+  INFO : Stereotype «API client» khong nam trong danh muc UML/COMET quen thuoc.
+  INFO : Stereotype «filter» khong nam trong danh muc UML/COMET quen thuoc.
+  INFO : Stereotype «controller» khong nam trong danh muc UML/COMET quen thuoc.
+  INFO : Stereotype «DTO» khong nam trong danh muc UML/COMET quen thuoc.
+  INFO : Stereotype «repository» khong nam trong danh muc UML/COMET quen thuoc.
