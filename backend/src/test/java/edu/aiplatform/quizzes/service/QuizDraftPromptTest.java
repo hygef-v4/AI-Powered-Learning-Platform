@@ -40,7 +40,8 @@ class QuizDraftPromptTest {
                         "ngôn ngữ chính của tài liệu, kể cả khi yêu cầu viết bằng tiếng Việt")
                 .doesNotContain("trắc nghiệm tiếng Việt");
         // Gemini viết tiếng Việt cho tài liệu tiếng Anh khi chỉ có quy tắc chung: nhắc lại ngay trong lời nhắn.
-        assertThat(prompt.user()).contains("Ngôn ngữ đầu ra: nếu yêu cầu trên không ghi rõ ngôn ngữ");
+        assertThat(prompt.user()).contains("Ngôn ngữ đầu ra: nếu yêu cầu trên ghi rõ ngôn ngữ",
+                "dù tài liệu viết bằng ngôn ngữ khác", "nếu không ghi rõ, viết bằng ngôn ngữ chính của tài liệu");
         assertThat(QuizDraftPrompt.prompt("quiz", request, List.of()).user()).doesNotContain("Ngôn ngữ đầu ra");
         assertThat(json.readTree(QuizDraftPrompt.buildSchema(request)).at("/properties/requestMatchesSources/type").asText())
                 .isEqualTo("boolean");

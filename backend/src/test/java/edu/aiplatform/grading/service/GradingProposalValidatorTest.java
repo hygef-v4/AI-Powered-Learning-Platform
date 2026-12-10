@@ -132,6 +132,23 @@ class GradingProposalValidatorTest {
                 .isEqualTo("PROPOSAL_SCHEMA_MISMATCH");
     }
 
+    @Test
+    void rubricItemWithoutPointsIsReportedInsteadOfFailingWithANullPointer() throws Exception {
+        // Codex 2026-12-10: mục rubric points=null làm validator ném NullPointerException ở ITEM_SCORES.
+        UUID missing = UUID.randomUUID();
+        var rubrics = List.of(new RubricView(rid, UUID.randomUUID(), "p", List.of(new RubricCriterion(
+                UUID.randomUUID(), "c", "", CriterionKind.values()[0],
+                List.of(new RubricItem(iid, "i", BigDecimal.ONE), new RubricItem(missing, "Chưa có điểm", null)))),
+                BigDecimal.ONE));
+        var payload = objectMapper.readTree("""
+                {"checks":{"%s":["%s"]},"itemScoresByRubric":{"%s":{"%s":1,"%s":0}},"score":"1.00"}
+                """.formatted(rid, iid, rid, iid, missing));
+
+        assertThatThrownBy(() -> new GradingProposalValidator(objectMapper).validateProposal(payload, rubrics))
+                .isInstanceOfSatisfying(ApiException.class, ex -> assertThat(
+                        GradingProposalValidator.buildRejectionDiagnostic(ex)).isEqualTo("RUBRIC_ITEM_MISSING_POINTS"));
+    }
+
     List<RubricView> rubric() {
         return List.of(new RubricView(
                 rid, UUID.randomUUID(), "p", List.of(new RubricCriterion(UUID.randomUUID(), "c", "",

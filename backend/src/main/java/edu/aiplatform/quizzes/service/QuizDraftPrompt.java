@@ -97,8 +97,10 @@ final class QuizDraftPrompt {
                 .append(UntrustedPrompt.wrapUserRequest(request.instructions())).append('\n');
         if (!materials.isEmpty()) {
             // Gemini bản nhẹ bỏ qua quy tắc chung và viết theo yêu cầu mặc định tiếng Việt (lỗi 2026-12-10).
-            user.append("Ngôn ngữ đầu ra: nếu yêu cầu trên không ghi rõ ngôn ngữ, viết bằng ngôn ngữ chính của "
-                    + "tài liệu bên dưới, kể cả khi yêu cầu viết bằng tiếng Việt.\n");
+            // Gemini lại bỏ qua "bằng tiếng Việt" khi câu nhắc chỉ nói tới tài liệu: nêu ngoại lệ trước (lỗi 2026-12-10).
+            user.append("Ngôn ngữ đầu ra: nếu yêu cầu trên ghi rõ ngôn ngữ (ví dụ \"bằng tiếng Việt\", \"in English\") "
+                    + "thì viết đúng ngôn ngữ đó dù tài liệu viết bằng ngôn ngữ khác; nếu không ghi rõ, viết bằng ngôn "
+                    + "ngữ chính của tài liệu bên dưới, kể cả khi yêu cầu viết bằng tiếng Việt.\n");
         }
         for (MaterialText material : materials) {
             user.append("\n<material title=\"").append(escapeAttribute(material.title())).append("\">\n")

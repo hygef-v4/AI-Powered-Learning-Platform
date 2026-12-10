@@ -19729,3 +19729,12 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Sửa lỗi trên PR #188.
 
 ---
+
+## Kiểm thử - Kết quả Codex kiểm chấm AI và quiz
+**Timestamp**: 2026-12-10T08:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả 3 4 rồi commit vào pr, giúp tôi test kĩ lại đặc biệt là lỗi 4"
+**AI Response**: "Codex (ctx_abc772494636) trên 7fe1f2ed: 69 lượt chấm, 67 READY, 0 REJECTED, 2 lỗi 429 Gemini; ca cũ 73e1f28e 19/20 READY; lô 8 và 5 bài READY hết; quiz theo tài liệu 12/12, Gemini bỏ qua yêu cầu rõ tiếng Việt 3/3; thử tổng hợp thấy NPE khi mục rubric points=null. Sửa tiếp: câu nhắc ngôn ngữ trong lời nhắn quiz nêu trường hợp ghi rõ ngôn ngữ trước; requireCompleteScores bỏ qua mục chưa có điểm. Commit vào PR #188 và nhờ Codex kiểm hẹp lại."
+**Context**: Build and Test, PR #188.
+
+---

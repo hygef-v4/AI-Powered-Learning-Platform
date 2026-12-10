@@ -218,6 +218,9 @@ public class GradingProposalValidator {
                 throw new IllegalArgumentException();
             for (var criterion : rubric.criteria())
                 for (var item : criterion.items()) {
+                    // Mục rubric chưa có điểm để RubricScoring xử lý (bỏ qua mục trống, báo thiếu điểm), không NPE.
+                    if (item.points() == null)
+                        continue;
                     var points = awarded.get(item.itemId());
                     if (points == null)
                         throw new IllegalArgumentException();
