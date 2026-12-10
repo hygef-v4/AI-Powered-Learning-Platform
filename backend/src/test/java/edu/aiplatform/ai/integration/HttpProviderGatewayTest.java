@@ -171,6 +171,9 @@ class HttpProviderGatewayTest {
     private volatile int status = 200;
     private volatile String reply = "{}";
     private volatile long delayMillis = 0;
+    /** Lần gọi đầu trả mã này thay cho {@link #status} (0 là không dùng). */
+    private volatile int firstStatus = 0;
+    private final java.util.List<String> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     @BeforeEach
     void start() throws IOException {
@@ -187,8 +190,10 @@ class HttpProviderGatewayTest {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
-            byte[] bytes = reply.getBytes(StandardCharsets.UTF_8);
-            exchange.sendResponseHeaders(status, bytes.length);
+            bodies.add(lastBody.get());
+            boolean first = bodies.size() == 1 && firstStatus != 0;
+            byte[] bytes = (first ? "{\"error\":{\"message\":\"Invalid schema\"}}" : reply).getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(first ? firstStatus : status, bytes.length);
             exchange.getResponseBody().write(bytes);
             exchange.close();
         });
@@ -318,8 +323,46 @@ class HttpProviderGatewayTest {
         assertThat(response.usage().cachedTokens()).isEqualTo(20);
         JsonNode body = json.readTree(lastBody.get());
         assertThat(body.at("/response_format/type").asText()).isEqualTo("json_schema");
+        assertThat(body.at("/response_format/json_schema/strict").asBoolean()).isTrue();
         assertThat(body.at("/messages/0/role").asText()).isEqualTo("system");
         assertThat(lastAuth.get()).isEqualTo("Bearer secret-key");
+    }
+
+    @Test
+    void openAiSendsStrictSchemaWithEveryFieldRequired() throws Exception {
+        reply = "{\"choices\":[{\"message\":{\"content\":\"{}\"},\"finish_reason\":\"stop\"}]}";
+        gateway.call(AiProvider.OPENAI, request(OpenAiStrictSchemaTest.SCHEMA));
+
+        JsonNode spec = json.readTree(lastBody.get()).at("/response_format/json_schema");
+        assertThat(spec.path("strict").asBoolean()).isTrue();
+        assertThat(spec.at("/schema/required")).hasSize(6);
+        assertThat(spec.at("/schema/properties/note/type")).extracting(JsonNode::asText).containsExactly("string", "null");
+    }
+
+    @Test
+    void openAiRejectingTheStrictSchemaIsRetriedWithoutStrict() throws Exception {
+        firstStatus = 400;
+        reply = "{\"choices\":[{\"message\":{\"content\":\"{\\\"score\\\":7}\"},\"finish_reason\":\"stop\"}]}";
+
+        Response response = gateway.call(AiProvider.OPENAI, request(SCHEMA));
+
+        assertThat(response.output()).isEqualTo("{\"score\":7}");
+        assertThat(bodies).hasSize(2);
+        assertThat(json.readTree(bodies.get(0)).at("/response_format/json_schema/strict").asBoolean()).isTrue();
+        JsonNode retry = json.readTree(bodies.get(1)).at("/response_format/json_schema");
+        assertThat(retry.path("strict").asBoolean(true)).isFalse();
+        assertThat(retry.path("schema")).isEqualTo(json.readTree(SCHEMA));
+    }
+
+    @Test
+    void openAiSchemaThatCannotBeStrictIsSentAsBefore() throws Exception {
+        reply = "{\"choices\":[{\"message\":{\"content\":\"{}\"},\"finish_reason\":\"stop\"}]}";
+        String freeForm = "{\"type\":\"object\",\"properties\":{\"meta\":{\"type\":\"object\"}}}";
+        gateway.call(AiProvider.OPENAI, request(freeForm));
+
+        JsonNode spec = json.readTree(lastBody.get()).at("/response_format/json_schema");
+        assertThat(spec.path("strict").asBoolean(true)).isFalse();
+        assertThat(spec.path("schema")).isEqualTo(json.readTree(freeForm));
     }
 
     @Test

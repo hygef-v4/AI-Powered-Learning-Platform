@@ -37,7 +37,7 @@ Chưa sửa mã nguồn. Quyết định: [câu hỏi xác nhận](2026-11-11-ex
 1. AI chép đúng nội dung trong đề: không thêm, bớt, dịch hay viết lại. Giữ nguyên ngôn ngữ gốc của đề.
 2. Dựng lại cấu trúc thành các khối hiện có: `HEADING`, `PARAGRAPH`, `LIST` (có đánh số / không đánh số), `TABLE`.
 3. Chữ in đậm hoặc in màu nổi bật trong đề (ví dụ đoạn chữ đỏ của đề SWR302) chuyển thành chữ in đậm, nếu mô hình tài liệu hỗ trợ.
-4. Không tự tách câu hỏi, không đặt điểm, không soạn rubric. Giảng viên làm các việc này sau trên trang soạn bài, hoặc dùng "Tạo nháp bằng AI" có sẵn.
+4. Dòng có dấu mục câu hỏi ("Câu 1:", "Question 2.", "2.1", số in đậm) thành mục câu hỏi theo đúng luật nhập DOCX, để đề nhập từ ảnh/PDF giữ cấu trúc câu (đổi ngày 2026-12-09 theo yêu cầu của người dùng sau black box staging; trước đó nhập không tự tách câu). Vẫn không đặt điểm, không soạn rubric: giảng viên làm sau trên trang soạn bài, hoặc dùng "Tạo nháp bằng AI" có sẵn.
 5. Chỗ AI không đọc chắc được đánh dấu `[không đọc rõ]` ngay trong nội dung, và được liệt kê trong phần cảnh báo.
 6. Đầu trang/chân trang lặp lại (ví dụ "Page 1 | 1") bị bỏ, và có ghi trong cảnh báo.
 

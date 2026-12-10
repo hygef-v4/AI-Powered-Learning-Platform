@@ -22,8 +22,8 @@ import java.util.function.BiFunction;
 import java.util.regex.Pattern;
 
 /**
- * Chuyển JSON AI chép đề thành khung đề (BR-U07-95…97). Tiêu đề trong đề thành đoạn in đậm, không thành mục câu hỏi,
- * vì nhập không tự tách câu hỏi (FR-IMP-03); hình được cắt qua {@code cropper}.
+ * Chuyển JSON AI chép đề thành khung đề (BR-U07-95…97). Dòng có dấu mục câu hỏi thành mục như nhập DOCX
+ * ({@link #mapSection}); tiêu đề khác thành đoạn in đậm. Hình được cắt qua {@code cropper}.
  */
 final class ExamImportMapper {
 
@@ -55,24 +55,42 @@ final class ExamImportMapper {
             pageWarnings.forEach(warnings::add);
         }
         int headings = 0;
+        int sections = 0;
         int tables = 0;
         int images = 0;
         int figureIndex = 0;
+        DocxImporter.SectionTree tree = new DocxImporter.SectionTree();
         for (JsonNode block : output.path("blocks")) {
             String type = block.path("type").asText("");
             switch (type) {
                 case "HEADING" -> {
                     ObjectNode content = mapParagraph(block, true);
                     if (content != null) {
-                        if (block.path("level").asInt(2) == 1 && !content.has("align")) {
-                            content.put("align", "CENTER");
-                        }
-                        blocks.add(block(BlockType.PARAGRAPH, content));
                         headings++;
+                        List<DocumentBlock> section = mapSection(content, true, tree);
+                        if (section != null) {
+                            blocks.addAll(section);
+                            sections++;
+                        } else {
+                            if (block.path("level").asInt(2) == 1 && !content.has("align")) {
+                                content.put("align", "CENTER");
+                            }
+                            blocks.add(block(BlockType.PARAGRAPH, content));
+                        }
                     }
                 }
-                case "PARAGRAPH" -> Optional.ofNullable(mapParagraph(block, false))
-                        .ifPresent(content -> blocks.add(block(BlockType.PARAGRAPH, content)));
+                case "PARAGRAPH" -> {
+                    ObjectNode content = mapParagraph(block, false);
+                    if (content != null) {
+                        List<DocumentBlock> section = mapSection(content, false, tree);
+                        if (section != null) {
+                            blocks.addAll(section);
+                            sections++;
+                        } else {
+                            blocks.add(block(BlockType.PARAGRAPH, content));
+                        }
+                    }
+                }
                 case "LIST" -> Optional.ofNullable(mapList(block))
                         .ifPresent(content -> blocks.add(block(BlockType.LIST, content)));
                 case "TABLE" -> {
@@ -128,10 +146,77 @@ final class ExamImportMapper {
         proposal.set("warnings", warnings);
         ObjectNode counts = proposal.putObject("counts");
         counts.put("headings", headings);
+        counts.put("sections", sections);
         counts.put("tables", tables);
         counts.put("images", images);
         counts.put("illegible", countIllegible(output));
         return new MappedImport(proposal, document);
+    }
+
+    /**
+     * Dòng có dấu mục ("Câu 1:", "Question 2.", "2.1", "a)" in đậm) thành mục câu hỏi theo đúng luật nhập DOCX
+     * ({@link DocxImporter}), để đề nhập từ ảnh/PDF giữ cấu trúc câu như DOCX (yêu cầu 2026-12-09, thay FR-IMP-03.4 cũ
+     * "không tự tách câu"). Vẫn không đặt điểm và không soạn rubric. Nhãn kèm đề bài trong cùng đoạn thì tách thành mục
+     * và đoạn đề bài. Rỗng nếu không phải dòng mục.
+     */
+    static List<DocumentBlock> mapSection(ObjectNode content, boolean emphasized, DocxImporter.SectionTree tree) {
+        ArrayNode runs = NODES.arrayNode();
+        StringBuilder raw = new StringBuilder();
+        int boldEnd = 0;
+        boolean inBold = true;
+        boolean allBold = true;
+        boolean anyBold = false;
+        for (JsonNode source : content.path("runs")) {
+            String nfc = java.text.Normalizer.normalize(source.path("text").asText(""), java.text.Normalizer.Form.NFC);
+            runs.add(((ObjectNode) source.deepCopy()).put("text", nfc));
+            raw.append(nfc);
+            boolean bold = source.path("bold").asBoolean(false);
+            inBold &= bold || nfc.isBlank();
+            boldEnd += inBold ? nfc.length() : 0;
+            if (!nfc.isBlank()) {
+                allBold &= bold;
+                anyBold |= bold;
+            }
+        }
+        String text = raw.toString().replaceAll("\\s+", " ").strip();
+        if (text.isEmpty()) {
+            return null;
+        }
+        DocxImporter.Marker marker = null;
+        if (emphasized || allBold && text.length() <= DocxImporter.MAX_MARKED_CHARS) {
+            marker = DocxImporter.parseMarker(text);
+        } else if (text.length() <= DocxImporter.MAX_MARKED_CHARS && !anyBold) {
+            DocxImporter.Marker found = DocxImporter.parseMarker(text);
+            if (found != null && (found.keyword() || found.path().size() > 1 && tree.hasParent(found.path()))) {
+                marker = found;
+            }
+        }
+        if (marker != null) {
+            return List.of(heading(tree.placeSection(marker), marker.text()));
+        }
+        DocxImporter.LabelSpan label = DocxImporter.findLabel(raw.toString());
+        if (label == null || label.marker() == null || !label.marker().keyword() && label.numberEnd() > boldEnd) {
+            return null;
+        }
+        int titleEnd = boldEnd >= raw.length() ? label.end() : Math.max(label.end(), boldEnd);
+        if (raw.substring(titleEnd).isBlank()) {
+            return null;
+        }
+        DocumentBlock heading = heading(tree.placeSection(label.marker()),
+                raw.substring(label.end(), titleEnd).replaceAll("\\s+", " ").strip());
+        ObjectNode body = NODES.objectNode();
+        if (content.has("align")) {
+            body.put("align", content.path("align").asText());
+        }
+        body.set("runs", DocxImporter.dropLeadingText(runs, titleEnd));
+        return List.of(heading, block(BlockType.PARAGRAPH, body));
+    }
+
+    private static DocumentBlock heading(int level, String title) {
+        ObjectNode content = NODES.objectNode();
+        content.put("style", "H" + level);
+        content.put("text", limit(title, DocumentModelService.MAX_HEADING));
+        return block(BlockType.HEADING, content);
     }
 
     private static DocumentBlock block(BlockType type, ObjectNode content) {

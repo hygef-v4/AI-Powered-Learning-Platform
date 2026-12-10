@@ -64,6 +64,8 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
     static final Duration QUEUE_TIMEOUT = Duration.ofMinutes(30);
     static final Duration STALE_PENDING = Duration.ofMinutes(5);
     static final int MAX_RESULT_CHARS = 1_000_000;
+    /** Số lần gọi lại cùng khóa khi kết quả sai schema, trước khi chuyển khóa kế tiếp. */
+    static final int MAX_INVALID_RETRIES_SAME_CONNECTION = 1;
     static final int SHARED_CONCURRENCY = 2;
     private static final String SHARED_PROVIDER_BUSY = "API chung của nhà cung cấp đang đủ lời gọi đồng thời";
     static final String MISSING_IMAGES = "Ảnh gửi AI không còn";
@@ -170,6 +172,7 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
             }
             // Khóa lỗi thì finish trả lượt gọi bằng khóa kế tiếp (hệ thống rồi cá nhân; Claude, GPT, Gemini; mô hình tốt
             // trước), gọi tiếp ngay tới khi có kết quả hoặc hết khóa.
+            int invalidRetries = 0;
             while (dispatch != null) {
                 if (dispatch.task().state() == AiTaskState.QUEUED) {
                     throw new RetryableJobException(SHARED_PROVIDER_BUSY);
@@ -189,8 +192,14 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
                 long callDurationMs = Duration.ofNanos(System.nanoTime() - callStartNanos).toMillis();
                 Dispatch current = dispatch;
                 Outcome result = outcome;
-                dispatch = transactions.execute(status -> finish(taskId, result, permit));
-                String outcomeKind = result.error() == null ? "READY" : result.error().readKind().name() + "/" + result.error().readStatus();
+                boolean retrySame = invalidRetries < MAX_INVALID_RETRIES_SAME_CONNECTION;
+                dispatch = transactions.execute(status -> finish(taskId, result, permit, retrySame));
+                boolean invalid = result.error() == null && dispatch != null;
+                if (invalid) {
+                    invalidRetries++;
+                }
+                String outcomeKind = result.error() == null ? (invalid ? "INVALID_OUTPUT" : "READY")
+                        : result.error().readKind().name() + "/" + result.error().readStatus();
                 log.info("AI task provider finished taskId={} requestRef={} taskType={} targetRef={} provider={} outcome={} "
                                 + "durationMs={} fallback={}", current.task().id(), current.task().requestRef(),
                         current.task().taskType(), current.task().targetRef(), current.connection().provider(), outcomeKind,
@@ -258,7 +267,7 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
             }
             AiTask released = task.retryWith(task.source(), task.connectionId(), task.provider(), task.model(),
                     task.maxOutputTokens(), null, null, null);
-            Dispatch next = chooseNextDispatch(released, permit);
+            Dispatch next = chooseNextDispatch(released, permit, false);
             if (next == null) {
                 saveTask(released.moveTo(AiTaskState.FAILED, now)
                         .failWithError("Kết nối AI đã bị tắt hoặc thu hồi"));
@@ -324,7 +333,7 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
      * Khóa kế tiếp sau khóa của task (đã quyết toán quota lần trước): API chung theo thứ tự rồi API cá nhân của người
      * gửi; khóa chung mà hết hạn mức thì bỏ qua. Nếu hết suất gọi, lưu khóa mới ở trạng thái chờ.
      */
-    private Dispatch chooseNextDispatch(AiTask task, ProviderPermit permit) {
+    private Dispatch chooseNextDispatch(AiTask task, ProviderPermit permit, boolean includeCurrent) {
         if (Thread.currentThread().isInterrupted()) return null;
         List<AiConnection> order = new ArrayList<>();
         if (task.source() == AiSource.SHARED) {
@@ -352,8 +361,9 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
         if (images == null) {
             return null;
         }
-        for (AiConnection candidate : order.subList(at + 1, order.size())) {
-            if (candidate.id().equals(task.connectionId())) {
+        int from = includeCurrent && at >= 0 ? at : at + 1;
+        for (AiConnection candidate : order.subList(from, order.size())) {
+            if (candidate.id().equals(task.connectionId()) && !(includeCurrent && at >= 0)) {
                 continue;
             }
             // Prompt có ảnh: bỏ qua model không đọc được ảnh (BR-U06-58).
@@ -420,7 +430,11 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
         }
     }
 
-    private Dispatch finish(UUID taskId, Outcome outcome, ProviderPermit permit) {
+    /**
+     * @param retrySame kết quả sai schema thì được gọi lại đúng khóa này một lần trước khi chuyển khóa kế tiếp
+     *                  (yêu cầu 2026-12-09: không để một lần mô hình trả sai cấu trúc làm hỏng cả yêu cầu)
+     */
+    private Dispatch finish(UUID taskId, Outcome outcome, ProviderPermit permit, boolean retrySame) {
         AiTask task = tasks.lock(taskId).orElse(null);
         if (task == null || task.state() != AiTaskState.RUNNING) {
             return null;
@@ -432,12 +446,25 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
                     : AiJsonRecovery.recoverOutputText(json, response.output(), task.outputSchema());
             Optional<String> invalid = output.length() > MAX_RESULT_CHARS ? Optional.of("quá dài")
                     : schemas.validateValue(task.outputSchema(), output);
+            if (invalid.isPresent() && output.length() <= MAX_RESULT_CHARS) {
+                String conformed = conform(output, task.outputSchema());
+                if (conformed != null && schemas.validateValue(task.outputSchema(), conformed).isEmpty()) {
+                    output = conformed;
+                    invalid = Optional.empty();
+                }
+            }
             settle(task, response.usage(), invalid.isEmpty() ? "READY" : "INVALID_OUTPUT");
             if (invalid.isPresent()) {
                 // Chỉ ghi vị trí lệch schema để chẩn đoán, không ghi nội dung kết quả.
                 log.warn("AI task output rejected taskId={} taskType={} reason={}", task.id(), task.taskType(),
                         invalid.get().length() > 300 ? invalid.get().substring(0, 300) : invalid.get());
-                saveTask(task.moveTo(AiTaskState.FAILED, clock.instant()).completeWithResult(null, response.requestId())
+                AiTask settled = task.retryWith(task.source(), task.connectionId(), task.provider(), task.model(),
+                        task.maxOutputTokens(), null, null, task.dispatchedAt());
+                Dispatch next = chooseNextDispatch(settled, permit, retrySame);
+                if (next != null) {
+                    return next;
+                }
+                saveTask(settled.moveTo(AiTaskState.FAILED, clock.instant()).completeWithResult(null, response.requestId())
                         .failWithError("[AI_OUTPUT_INVALID] Kết quả AI không đúng định dạng yêu cầu"));
             } else {
                 saveTask(task.completeWithResult(output, response.requestId()).moveTo(AiTaskState.READY, clock.instant()));
@@ -465,13 +492,24 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
         }
         AiTask settled = task.retryWith(task.source(), task.connectionId(), task.provider(), task.model(),
                 task.maxOutputTokens(), null, null, task.dispatchedAt());
-        Dispatch next = chooseNextDispatch(settled, permit);
+        Dispatch next = chooseNextDispatch(settled, permit, false);
         if (next != null) {
             return next;
         }
         AiTaskState end = e.readKind() == FailureKind.UNKNOWN ? AiTaskState.UNKNOWN : AiTaskState.FAILED;
         saveTask(settled.moveTo(end, clock.instant()).failWithError(e.readSafeError()));
         return null;
+    }
+
+    /** Kết quả đã sửa lệch nhỏ theo schema ({@link AiJsonRecovery#conformToSchema}); null nếu không đọc được. */
+    private String conform(String output, String schema) {
+        try {
+            JsonNode value = json.readTree(output);
+            JsonNode fixed = AiJsonRecovery.conformToSchema(value, json.readTree(schema));
+            return fixed == null || fixed.equals(value) ? null : json.writeValueAsString(fixed);
+        } catch (JsonProcessingException e) {
+            return null;
+        }
     }
 
     /** Thất bại không tính token: giải phóng giữ chỗ (BR-U06-14). */

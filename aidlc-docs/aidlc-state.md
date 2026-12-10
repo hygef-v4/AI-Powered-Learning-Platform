@@ -1815,3 +1815,12 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 - [x] KAN-305 (nút "Tạo phiên bản mới" cho quiz đã phát hành): code, test, BR-U10-30. PR vào staging ngày 2026-12-03.
 - [x] KAN-303: giữ web, lý do cộng/trừ điểm là tùy chọn (BR-U09-21).
 - [ ] Điểm trùng số câu do thành viên khác sửa.
+
+## Sửa AI_OUTPUT_INVALID và nhập PDF mất cấu trúc câu (2026-12-09)
+- [x] Nguyên nhân: OpenAI gửi `json_schema` không `strict` nên mô hình bỏ `title` của rubric khi sửa đề (log black box staging `$.operations[0].rubric[0]: required property 'title' not found`); kết quả sai schema thì task hỏng ngay, không gọi lại.
+- [x] Lớp 1: `OpenAiStrictSchema` chuyển schema sang strict (mọi field bắt buộc, field tùy chọn nhận null, bỏ từ khóa strict không nhận); OpenAI từ chối schema (HTTP 400) thì gửi lại không strict; schema có object tự do vẫn gửi như cũ.
+- [x] Lớp 2: `AiJsonRecovery.conformToSchema` sửa lệch nhỏ khi kết quả chưa khớp schema (bỏ null ở field tùy chọn, bỏ field lạ, cắt mảng/chuỗi quá giới hạn, hoa thường enum, chuỗi số).
+- [x] Lớp 3: `AiTaskJobHandler` gọi lại cùng khóa một lần rồi chuyển khóa kế tiếp khi kết quả vẫn sai schema; token mỗi lần gọi vẫn quyết toán.
+- [x] Nhập ảnh/PDF: dòng có dấu mục thành mục câu hỏi như DOCX (`ExamImportMapper.mapSection`, `DocxImporter.SectionTree`); đổi FR-IMP-03.4.
+- [x] Test đơn vị: `OpenAiStrictSchemaTest`, `AssignmentAiSchemasStrictTest`, `GradingSchemaStrictTest`, `HttpProviderGatewayTest`, `AiTaskFlowTest`, `ExamImportMapperTest`. Toàn bộ backend: 2.794 + 125 test, 0 lỗi, 1 bỏ qua.
+- [x] Codex kiểm lại localhost 2026-12-10 (`.tmp/fix-retest-20261210/report.md`): 8 lượt gọi OpenAI gpt-6-luna đều READY, 0 lần INVALID_OUTPUT; sửa đề bằng AI áp dụng được, tổng 10; hai PDF đều tách 3 câu. Còn: nhãn điểm "(4 pts)" trên dòng câu bị bỏ theo luật nhãn của DOCX; quiz trả tiếng Việt khi yêu cầu tiếng Anh (1 lượt). Chưa kiểm nhánh gọi lại/chuyển khóa thật, ảnh, Gemini.
