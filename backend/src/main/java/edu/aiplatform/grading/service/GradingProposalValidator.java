@@ -72,6 +72,11 @@ public class GradingProposalValidator {
             return "PROPOSAL_SECTION_MISMATCH";
         if (detail.equals("Unknown rubric item") || detail.equals("Unknown rubric"))
             return "PROPOSAL_UNKNOWN_ITEM";
+        // Trước 2026-12-10 hai lỗi dưới hiện chung là PROPOSAL_SCHEMA_MISMATCH nên không biết lý do thật trong log.
+        if ("INVALID_RUBRIC_SCORE".equals(error.readCode()))
+            return "PROPOSAL_ITEM_SCORE_INVALID";
+        if (detail.equals("Rubric item is missing points"))
+            return "RUBRIC_ITEM_MISSING_POINTS";
         return "PROPOSAL_SCHEMA_MISMATCH";
     }
 

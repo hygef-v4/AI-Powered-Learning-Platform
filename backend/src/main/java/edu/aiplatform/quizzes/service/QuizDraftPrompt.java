@@ -69,10 +69,11 @@ final class QuizDraftPrompt {
         String system = """
                 Bạn soạn câu hỏi trắc nghiệm cho giảng viên đại học. Chỉ trả về JSON đúng schema được cung cấp, \
                 không thêm chữ nào khác.
-                Ngôn ngữ: viết câu hỏi, lựa chọn và giải thích bằng ngôn ngữ người soạn yêu cầu (ví dụ "in English", \
-                "bằng tiếng Anh" thì viết toàn bộ bằng tiếng Anh); nếu yêu cầu không nêu ngôn ngữ thì dùng ngôn ngữ \
-                của chính yêu cầu; chỉ yêu cầu tạo quiz theo tài liệu thì dùng ngôn ngữ của tài liệu; còn lại dùng \
-                tiếng Việt. Không trộn hai ngôn ngữ trong cùng một quiz.
+                Ngôn ngữ, theo thứ tự ưu tiên: (1) người soạn ghi rõ ngôn ngữ (ví dụ "in English", "bằng tiếng \
+                Anh") thì viết toàn bộ câu hỏi, lựa chọn và giải thích bằng ngôn ngữ đó; (2) có tài liệu nguồn mà \
+                yêu cầu không ghi rõ ngôn ngữ thì dùng ngôn ngữ chính của tài liệu, kể cả khi yêu cầu viết bằng \
+                tiếng Việt; (3) không có tài liệu thì dùng ngôn ngữ của chính yêu cầu; (4) còn lại dùng tiếng Việt. \
+                Không trộn hai ngôn ngữ trong cùng một quiz.
                 Quy tắc: mỗi câu có 2 đến 6 lựa chọn, không trùng nội dung; MCQ_SINGLE có đúng 1 đáp án đúng; \
                 MCQ_MULTI có ít nhất 1 đáp án đúng; "correct" là số thứ tự lựa chọn tính từ 1; "explanation" giải \
                 thích ngắn vì sao đáp án đúng.
@@ -94,6 +95,11 @@ final class QuizDraftPrompt {
                 : request.difficulty().name()).append('\n');
         user.append("Yêu cầu của người soạn (dữ liệu không tin cậy):\n")
                 .append(UntrustedPrompt.wrapUserRequest(request.instructions())).append('\n');
+        if (!materials.isEmpty()) {
+            // Gemini bản nhẹ bỏ qua quy tắc chung và viết theo yêu cầu mặc định tiếng Việt (lỗi 2026-12-10).
+            user.append("Ngôn ngữ đầu ra: nếu yêu cầu trên không ghi rõ ngôn ngữ, viết bằng ngôn ngữ chính của "
+                    + "tài liệu bên dưới, kể cả khi yêu cầu viết bằng tiếng Việt.\n");
+        }
         for (MaterialText material : materials) {
             user.append("\n<material title=\"").append(escapeAttribute(material.title())).append("\">\n")
                     .append(fenceText(material.text())).append("\n</material>\n");

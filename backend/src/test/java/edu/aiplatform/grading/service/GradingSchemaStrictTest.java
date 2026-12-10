@@ -27,4 +27,17 @@ class GradingSchemaStrictTest {
 
         assertThat(OpenAiStrictSchema.convert(json.readTree(schema))).isNotNull();
     }
+
+    @Test
+    void assignmentRubricWithoutItemsStillGivesAStrictSchema() throws Exception {
+        // Task 3eb4a117 (2026-12-10): đề có rubric cấp bài trống (0 điểm) cạnh rubric của câu.
+        var rubric = new RubricView(UUID.randomUUID(), UUID.randomUUID(), "r",
+                List.of(new RubricCriterion(UUID.randomUUID(), "Design", "", CriterionKind.TEXT,
+                        List.of(new RubricItem(UUID.randomUUID(), "Done", BigDecimal.ONE)))), BigDecimal.ONE);
+        var empty = new RubricView(UUID.randomUUID(), UUID.randomUUID(), "ASSIGNMENT", List.of(), BigDecimal.ZERO);
+        String schema = new GradingPromptBuilder(json).buildProviderSchema(List.of(rubric, empty),
+                List.of(rubric, empty));
+
+        assertThat(OpenAiStrictSchema.convert(json.readTree(schema))).isNotNull();
+    }
 }

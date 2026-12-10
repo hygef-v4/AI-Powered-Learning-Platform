@@ -36,8 +36,12 @@ class QuizDraftPromptTest {
                 List.of(new edu.aiplatform.ai.contract.MaterialText(java.util.UUID.randomUUID(), "Toán", "Đạo hàm", false, 1)));
         assertThat(prompt.system()).contains("requestMatchesSources", "ưu tiên tài liệu", "không liên quan");
         // Lỗi 2026-12-10: prompt ép "tiếng Việt" nên OpenAI trả câu tiếng Việt khi người soạn yêu cầu tiếng Anh.
-        assertThat(prompt.system()).contains("ngôn ngữ người soạn yêu cầu", "in English")
+        assertThat(prompt.system()).contains("người soạn ghi rõ ngôn ngữ", "in English",
+                        "ngôn ngữ chính của tài liệu, kể cả khi yêu cầu viết bằng tiếng Việt")
                 .doesNotContain("trắc nghiệm tiếng Việt");
+        // Gemini viết tiếng Việt cho tài liệu tiếng Anh khi chỉ có quy tắc chung: nhắc lại ngay trong lời nhắn.
+        assertThat(prompt.user()).contains("Ngôn ngữ đầu ra: nếu yêu cầu trên không ghi rõ ngôn ngữ");
+        assertThat(QuizDraftPrompt.prompt("quiz", request, List.of()).user()).doesNotContain("Ngôn ngữ đầu ra");
         assertThat(json.readTree(QuizDraftPrompt.buildSchema(request)).at("/properties/requestMatchesSources/type").asText())
                 .isEqualTo("boolean");
     }

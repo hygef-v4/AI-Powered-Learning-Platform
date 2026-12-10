@@ -19693,3 +19693,39 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Sửa lỗi trên nhánh fix/ai-strict-schema-pdf-import (PR #188).
 
 ---
+
+## Kiểm thử - Codex kiểm lại sửa a/b/c
+**Timestamp**: 2026-12-10T06:20:00Z
+**Requested by:** Quang Hung
+**User Input**: "nhờ codex test lại"
+**AI Response**: "Giao Codex (dispatch ctx_4969893c646e, cùng terminal worker) kiểm lại commit d6187853 trên localhost: chấm hàng loạt 5 và 8 bài, quiz AI theo ngôn ngữ (OpenAI, Gemini), nhập PDF/ảnh giữ nhãn điểm, hồi quy ngắn sửa đề/nháp đề/chấm AI. Bằng chứng ở .tmp/fix-abc-20261210/."
+**Context**: Build and Test, kiểm lại sau khi sửa a/b/c trên PR #188.
+
+---
+
+## Kiểm thử - Kết quả Codex kiểm lại a/b/c
+**Timestamp**: 2026-12-10T06:55:00Z
+**Requested by:** Quang Hung
+**User Input**: "nhờ codex test lại"
+**AI Response**: "Codex (ctx_4969893c646e) trên d6187853: (a) lô 5 và 8 bài đều READY hết (~12 giây), chấm đơn giữa lô bị chặn với thông báo giới hạn (HTTP 200, đề xuất FAILED như luồng cũ); (b) quiz 16/18 đúng ngôn ngữ, OpenAI 9/9, Gemini sai 2/3 lượt chỉ 'tạo theo tài liệu' với tài liệu tiếng Anh; (c) PDF/PNG giữ nhãn điểm 4/4; hồi quy 5/6, một lượt chấm đơn OpenAI REJECTED ở ITEM_SCORES (PROPOSAL_SCHEMA_MISMATCH). Log 0 INVALID_OUTPUT, 0 exception. Báo cáo .tmp/fix-abc-20261210/report.md."
+**Context**: Build and Test, kết quả kiểm lại PR #188.
+
+---
+
+## Đề xuất sửa - Ngôn ngữ quiz theo tài liệu và chấm AI bị từ chối ở ITEM_SCORES
+**Timestamp**: 2026-12-10T07:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "đề xuất sửa 3 4"
+**AI Response**: "Điều tra và đề xuất, chưa sửa code: (3) đổi thứ tự quy tắc ngôn ngữ trong prompt quiz, có tài liệu mà yêu cầu không nêu ngôn ngữ thì theo tài liệu, và ghi rõ quy tắc này trong lời nhắn khi dùng yêu cầu mặc định; (4) task 3eb4a117 bị từ chối ở ITEM_SCORES, kết quả thô đã xóa sau khi giao nên chưa xác định được chính xác; nhiều khả năng điểm mục có hơn 2 chữ số thập phân (kể cả số 0 thừa như 1.250) vì schema đã giới hạn khoảng; đề xuất bỏ số 0 thừa trước khi kiểm, làm tròn điểm AI về 2 chữ số rồi tính lại tổng, và ghi mã INVALID_RUBRIC_SCORE riêng trong log."
+**Context**: Đề xuất sửa trên PR #188.
+
+---
+
+## Sửa lỗi - Ngôn ngữ quiz theo tài liệu và đề xuất chấm AI bị từ chối
+**Timestamp**: 2026-12-10T07:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả 3 4 rồi commit vào pr, giúp tôi test kĩ lại đặc biệt là lỗi 4"
+**AI Response**: "(3) Đổi thứ tự quy tắc ngôn ngữ trong prompt quiz và thêm dòng 'Ngôn ngữ đầu ra' vào lời nhắn khi có tài liệu. (4) DB thử có 10 đề xuất bị từ chối (TOTAL_MISMATCH, SCHEMA_MISMATCH, MISSING_EVIDENCE); schema provider chỉ đặt minimum 0 cho points nên điểm mục có thể vượt thang. GradingProposalNormalizer: làm tròn và đưa điểm ngoài thang về biên kèm đánh dấu rà soát, đọc điểm dạng chuỗi, luôn dựng lại checks và tổng từ điểm mục; thêm mã log riêng. Cập nhật BR-U09-32 và test; commit vào PR #188 rồi nhờ Codex kiểm lặp, tập trung chấm AI."
+**Context**: Sửa lỗi trên PR #188.
+
+---
