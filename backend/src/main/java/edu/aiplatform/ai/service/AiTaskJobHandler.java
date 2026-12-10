@@ -43,6 +43,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -193,12 +194,13 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
                 Dispatch current = dispatch;
                 Outcome result = outcome;
                 boolean retrySame = invalidRetries < MAX_INVALID_RETRIES_SAME_CONNECTION;
-                dispatch = transactions.execute(status -> finish(taskId, result, permit, retrySame));
-                boolean invalid = result.error() == null && dispatch != null;
-                if (invalid) {
+                AtomicBoolean rejected = new AtomicBoolean();
+                dispatch = transactions.execute(status -> finish(taskId, result, permit, retrySame, rejected));
+                if (rejected.get() && dispatch != null) {
                     invalidRetries++;
                 }
-                String outcomeKind = result.error() == null ? (invalid ? "INVALID_OUTPUT" : "READY")
+                // Lượt cuối lệch schema không còn lượt gọi tiếp (dispatch null) nhưng vẫn là INVALID_OUTPUT, không phải READY.
+                String outcomeKind = result.error() == null ? (rejected.get() ? "INVALID_OUTPUT" : "READY")
                         : result.error().readKind().name() + "/" + result.error().readStatus();
                 log.info("AI task provider finished taskId={} requestRef={} taskType={} targetRef={} provider={} outcome={} "
                                 + "durationMs={} fallback={}", current.task().id(), current.task().requestRef(),
@@ -434,7 +436,8 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
      * @param retrySame kết quả sai schema thì được gọi lại đúng khóa này một lần trước khi chuyển khóa kế tiếp
      *                  (yêu cầu 2026-12-09: không để một lần mô hình trả sai cấu trúc làm hỏng cả yêu cầu)
      */
-    private Dispatch finish(UUID taskId, Outcome outcome, ProviderPermit permit, boolean retrySame) {
+    private Dispatch finish(UUID taskId, Outcome outcome, ProviderPermit permit, boolean retrySame,
+            AtomicBoolean rejected) {
         AiTask task = tasks.lock(taskId).orElse(null);
         if (task == null || task.state() != AiTaskState.RUNNING) {
             return null;
@@ -455,6 +458,7 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
             }
             settle(task, response.usage(), invalid.isEmpty() ? "READY" : "INVALID_OUTPUT");
             if (invalid.isPresent()) {
+                rejected.set(true);
                 // Chỉ ghi vị trí lệch schema để chẩn đoán, không ghi nội dung kết quả.
                 log.warn("AI task output rejected taskId={} taskType={} reason={}", task.id(), task.taskType(),
                         invalid.get().length() > 300 ? invalid.get().substring(0, 300) : invalid.get());

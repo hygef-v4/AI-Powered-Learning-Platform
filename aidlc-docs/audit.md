@@ -19765,3 +19765,21 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Build and Test, PR #188 review follow-up
 
 ---
+
+## Construction - Retest of review fix 011105df
+**Timestamp**: 2026-12-10T16:20:00Z
+**Requested by:** Quang Hung
+**User Input**: "các lỗi vừa sửa test lại chưa"
+**AI Response**: "Only unit tests had run, so dispatched Codex (ctx_37d91e2a7a34) to verify 011105df live. Result (.tmp/review-fix-20261210/report.md): over-max with short and 500-char AI reasons and negative score without reason all READY, system reason first, AI reason kept, max 500 chars, shown in UI and applied; a negative score from the provider is stopped by the strict schema (minimum 0) as AI_OUTPUT_INVALID; 16/16 real AI runs READY with totals matching item scores, 0 REJECTED; group-2 (missing one criterion) over-scored 10/10 in 3 of 4 runs, model quality."
+**Context**: Construction - Build and Test, PR #188 review follow-up
+
+---
+
+## Construction - Fix provider-finished log label
+**Timestamp**: 2026-12-10T16:50:00Z
+**Requested by:** Quang Hung
+**User Input**: "sửa lại nốt đi"
+**AI Response**: "AiTaskJobHandler derived outcome=INVALID_OUTPUT from 'no error and another dispatch follows', so the last schema-invalid call (no key left, task FAILED with AI_OUTPUT_INVALID) was logged as outcome=READY. finish() now reports the schema rejection through an AtomicBoolean and the label uses it; retry counting is unchanged. AiTaskFlowTest asserts all three provider-finished lines say INVALID_OUTPUT; it fails on the old code and passes with the fix (AiTask* tests 49/49)."
+**Context**: Construction - Code Generation, PR #188 follow-up
+
+---
