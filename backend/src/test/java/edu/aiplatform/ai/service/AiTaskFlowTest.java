@@ -71,11 +71,15 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 
+@ExtendWith(OutputCaptureExtension.class)
 class AiTaskFlowTest {
 
     static final Instant NOW = Instant.parse("2026-10-21T03:00:00Z");
@@ -381,6 +385,16 @@ class AiTaskFlowTest {
     }
 
     @Test
+    void batchItemsQueueBeyondThreeActiveTasksWhileSingleRequestsStayLimited() {
+        for (int i = 0; i < 5; i++) {
+            service.submitBatchItem(request(teacher, AiSource.PERSONAL, AiProvider.OPENAI, "b" + i));
+        }
+        assertThat(tasks.rows.values()).hasSize(5).allSatisfy(t -> assertThat(t.state()).isEqualTo(AiTaskState.QUEUED));
+        assertThatThrownBy(() -> service.submit(request(teacher, AiSource.PERSONAL, AiProvider.OPENAI, "single")))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.readCode()).isEqualTo("AI_TOO_MANY_TASKS"));
+    }
+
+    @Test
     void unknownTaskTypeAndBadSchemaAreRejected() {
         AiTaskRequest unknown = new AiTaskRequest(teacher, AiSource.PERSONAL, AiProvider.OPENAI, "NOPE", "x", 1, "r",
                 new AiPrompt(null, "u"), SCHEMA, 10);
@@ -560,8 +574,9 @@ class AiTaskFlowTest {
     }
 
     @Test
-    void outputThatBreaksTheSchemaFailsButTokensAreCharged() {
+    void outputThatBreaksTheSchemaIsRetriedOnSameKeyThenNextKeyThenFailsWithTokensCharged(CapturedOutput output) {
         AiTaskView view = service.submit(request(teacher, AiSource.SHARED, null, "r1"));
+        long reserved = tasks.rows.get(view.taskId()).reservedTokens();
         when(gateway.call(any(), any())).thenReturn(new Response("{\"note\":\"thiếu score\"}", "req", new Usage(10L, 5L, null, null)));
 
         worker.handle(message(view.taskId()));
@@ -569,8 +584,47 @@ class AiTaskFlowTest {
         AiTask task = tasks.rows.get(view.taskId());
         assertThat(task.state()).isEqualTo(AiTaskState.FAILED);
         assertThat(task.safeError()).startsWith("[AI_OUTPUT_INVALID] ").contains("định dạng");
-        verify(quota).settle(teacher.accountId(), task.quotaDay(), task.reservedTokens(), 15);
+        // Khóa chung hai lần (gọi lại một lần), rồi khóa cá nhân.
+        verify(gateway, times(2)).call(eq(AiProvider.GEMINI), any());
+        verify(gateway, times(1)).call(eq(AiProvider.OPENAI), any());
+        verify(quota, times(2)).settle(eq(teacher.accountId()), any(), eq(reserved), eq(15L));
         verify(handler, never()).onReady(any());
+        // Cả lượt cuối (không còn khóa để gọi tiếp) cũng ghi INVALID_OUTPUT, không ghi nhầm READY.
+        assertThat(output.getOut().lines().filter(l -> l.contains("AI task provider finished")))
+                .hasSize(3).allMatch(l -> l.contains("outcome=INVALID_OUTPUT"));
+    }
+
+    @Test
+    void outputThatBreaksTheSchemaOnceSucceedsOnTheRetry() {
+        AiTaskView view = service.submit(request(teacher, AiSource.SHARED, null, "r1"));
+        when(gateway.call(any(), any()))
+                .thenReturn(new Response("{\"note\":\"thiếu score\"}", "req1", new Usage(10L, 5L, null, null)))
+                .thenReturn(new Response("{\"score\":8}", "req2", new Usage(10L, 5L, null, null)));
+
+        worker.handle(message(view.taskId()));
+
+        AiTask task = tasks.rows.get(view.taskId());
+        assertThat(task.state()).isEqualTo(AiTaskState.READY);
+        verify(gateway, times(2)).call(eq(AiProvider.GEMINI), any());
+        ArgumentCaptor<AiTaskResult> delivered = ArgumentCaptor.forClass(AiTaskResult.class);
+        verify(handler).onReady(delivered.capture());
+        assertThat(delivered.getValue().output()).isEqualTo("{\"score\":8}");
+    }
+
+    @Test
+    void smallSchemaMismatchIsConformedWithoutARetry() {
+        AiTaskView view = service.submit(request(teacher, AiSource.SHARED, null, "r1"));
+        when(gateway.call(any(), any())).thenReturn(new Response("{\"score\":\"8\"}", "req",
+                new Usage(10L, 5L, null, null)));
+
+        worker.handle(message(view.taskId()));
+
+        AiTask task = tasks.rows.get(view.taskId());
+        assertThat(task.state()).isEqualTo(AiTaskState.READY);
+        verify(gateway, times(1)).call(any(), any());
+        ArgumentCaptor<AiTaskResult> delivered = ArgumentCaptor.forClass(AiTaskResult.class);
+        verify(handler).onReady(delivered.capture());
+        assertThat(delivered.getValue().output()).isEqualTo("{\"score\":8}");
     }
 
     @Test

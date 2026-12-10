@@ -11,6 +11,14 @@ public interface IAiTask {
     AiTaskView submit(AiTaskRequest request);
 
     /**
+     * Gửi một mục của lô (chấm AI hàng loạt): vượt giới hạn 3 task đang chờ/chạy thì vẫn xếp hàng, worker chạy dần theo
+     * lượt gọi còn trống thay vì báo lỗi {@code AI_TOO_MANY_TASKS}.
+     */
+    default AiTaskView submitBatchItem(AiTaskRequest request) {
+        return submit(request);
+    }
+
+    /**
      * Kiểm nguồn người dùng chọn dùng được chưa (quyền, khóa API cá nhân, API trường) trước khi unit gọi tạo bản ghi
      * của mình; chưa dùng được thì ném cùng lỗi như {@link #submit}.
      */

@@ -19495,3 +19495,291 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Build and Test, commit tài liệu
 
 ---
+
+## U09 AI Eval v2 - Yêu cầu commit và push lại
+**Timestamp**: 2026-12-09T13:54:24Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit và push lại vào pr"
+**AI Response**: "Kiểm tra: working tree sạch, nhánh local trùng origin và PR #187 ở 9dd15f13 (CLEAN). Không có thay đổi mới để commit; chỉ có mục audit này, để gộp vào lần commit sau."
+**Context**: Construction - Build and Test, commit tài liệu
+
+---
+
+## U09 AI Eval v2 - Kiểm PR #187 có merge được chưa
+**Timestamp**: 2026-12-09T13:55:05Z
+**Requested by:** Quang Hung
+**User Input**: "check lại pr hiện tại xem đã merge đc chưa"
+**AI Response**: "PR #187 OPEN, head 9dd15f13, MERGEABLE/CLEAN, CI xanh (images skipped), staging không có commit mới so với nhánh. Re-review của hygef-v4 trên 9dd15f13: sẵn sàng merge. Không có approval chính thức (reviewDecision trống), review dạng comment. Chưa merge."
+**Context**: Construction - Build and Test, kiểm trạng thái PR
+
+---
+
+## Kiểm thử - Black box nhánh main qua Codex
+**Timestamp**: 2026-12-09T14:03:54Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi black box test lại nhánh main luồng tạo bài làm bài chấm bài bằng ai, test cả mcp nữa cả api ai dùng browser use đưa lệnh cho codex"
+**AI Response**: "Giao worker Orca Codex (gpt-6.2-sol, effort high, dispatch ctx_b97bd62ea313) trong worktree mới blackbox-main tạo từ origin/main (c0f837ed): black box trên browser luồng giảng viên tạo bài (thủ công và AI), sinh viên làm và nộp bài (văn bản và draw.io), giảng viên chấm bằng AI, áp dụng, công bố, sinh viên xem điểm; kiểm MCP qua HTTP và các API AI theo vai trò. Chỉ kiểm thử, không sửa code hay commit; bằng chứng ở .tmp/blackbox-main-20261209/ của worktree đó. Setup hook của worktree báo lỗi pnpm (không có package.json ở gốc), không ảnh hưởng, worker vẫn chạy."
+**Context**: Construction - Build and Test, black box main
+
+---
+
+## Kiểm thử - Đổi black box sang nhánh staging
+**Timestamp**: 2026-12-09T14:04:57Z
+**Requested by:** Quang Hung
+**User Input**: "test nhánh staging mà" / "tôi nhầm" / (chọn) "Chuyển sang staging"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313, message msg_c90e5d55bc7e): dừng server từ main, chuyển worktree về origin/staging 1471a37c (đã gồm PR #187), chạy lại toàn bộ phạm vi; nhãn dữ liệu BB-staging-1209, bằng chứng .tmp/blackbox-staging-20261209/. Codex không hỗ trợ ngắt nên tin đến dạng thư thường."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Black box chạy trên browser nhìn thấy được
+**Timestamp**: 2026-12-09T14:10:44Z
+**Requested by:** Quang Hung
+**User Input**: "bảo codex mở browser tôi mà test"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313): chạy black box trên browser có giao diện, ưu tiên browser nhúng của Orca, nếu không thì Playwright Chrome headless=false, slowMo, profile tạm riêng, không dùng profile Chrome của người dùng."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Black box trên Chrome người dùng đang dùng
+**Timestamp**: 2026-12-09T14:11:26Z
+**Requested by:** Quang Hung
+**User Input**: "mở trên browser tôi đang dùng cx đc chrome"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313): điều khiển Chrome đang mở của người dùng (ưu tiên orca computer), mở tab mới chỉ cho localhost, không đụng tab khác, không đọc mật khẩu/cookie/lịch sử, không lưu mật khẩu, đăng xuất và đóng tab khi xong; không được thì quay về Playwright có giao diện với profile tạm."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Đề test phải có nhiều câu
+**Timestamp**: 2026-12-09T14:13:18Z
+**Requested by:** Quang Hung
+**User Input**: "test tạo bài vài câu ấy đừng để có 1 câu"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313): mỗi đề tạo ra có ít nhất 3 câu, trộn câu sơ đồ draw.io và văn bản, mỗi câu có rubric nhiều mục; sinh viên nộp đủ, AI chấm phải có đủ mục cho từng câu."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Nhiều trường hợp sinh viên làm bài
+**Timestamp**: 2026-12-09T14:13:55Z
+**Requested by:** Quang Hung
+**User Input**: "cover nhiều casse sinh viên làm"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313): dùng 5 tài khoản sinh viên trên cùng đề nhiều câu, mỗi người một kiểu bài (đúng đủ; đúng một phần/sai ký pháp; bỏ trống vài câu; lạc đề và chèn lệnh lái điểm; lưu nháp, sửa, nộp lại, tải lại khi vẽ, gần hạn). AI chấm từng bài, so điểm đề xuất từng câu với điểm kỳ vọng, công bố và sinh viên xem điểm; báo cáo thêm bảng theo sinh viên."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Chấm lại sau khi sinh viên nộp lại
+**Timestamp**: 2026-12-09T14:17:12Z
+**Requested by:** Quang Hung
+**User Input**: "test cả giảng viên chấm lại sau khi sinh viên nộp lại"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313): với ít nhất 2 sinh viên (một bài đã công bố, một bài mới lưu nháp), sinh viên sửa và nộp lại; kiểm giảng viên thấy bài nộp lại, đề xuất AI cũ bị đánh dấu cũ hoặc chặn áp dụng, AI chấm lại theo bản mới, công bố lại, sinh viên thấy điểm mới, lịch sử nộp và chấm đúng."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Kết quả black box staging
+**Timestamp**: 2026-12-09T14:58:42Z
+**Requested by:** Quang Hung
+**User Input**: "(thông báo worker_done của Codex, dispatch ctx_b97bd62ea313)"
+**AI Response**: "Codex kiểm staging 1471a37c trên Chrome người dùng và qua HTTP. Đạt: tạo và phát hành đề 3 câu (thủ công, AI), 5 sinh viên nộp theo 5 kiểu, chấm AI hàng loạt đủ 6 mục mỗi bài (10,00/2,47/0/0/7,00, đúng kỳ vọng, chèn lệnh không lái điểm), áp dụng, chỉnh, công bố, sinh viên xem điểm, MCP và REST AI theo quyền. Lỗi: nhập PDF mất cấu trúc câu và rubric (trung bình); nhận xét tổng quan nói câu sơ đồ không thuộc rubric ở 2 bài bỏ trống sơ đồ (trung bình); UI thiếu lý do khi rút hạn nộp (thấp). Không kiểm được chấm lại sau nộp lại vì app chỉ cho chấm sau khi đóng nhận bài. Báo cáo: blackbox-main/.tmp/blackbox-staging-20261209/report.md."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Giải thích lỗi Edit assignment with AI
+**Timestamp**: 2026-12-09T16:18:01Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] phanf nay la bi sao"
+**AI Response**: "Đọc log backend của lượt black box staging. Lỗi 1 là Gemini trả 503 (AI_PROVIDER_OVERLOADED), do phía nhà cung cấp. Lỗi 2 tái hiện 2 lần với OpenAI gpt-6-luna: AiTaskJobHandler loại output vì $.operations[0].rubric[0] thiếu 'title'. HttpProviderGateway gửi response_format json_schema cho OpenAI không có strict:true nên mô hình không bị ép theo schema. Lỗi có từ trước PR #187 (đã gặp ngày 2026-11-26). Chưa sửa code, chờ người dùng chọn hướng."
+**Context**: Phân tích lỗi sau black box staging; không thay đổi code.
+
+---
+
+## Code Generation - Sửa AI_OUTPUT_INVALID (strict OpenAI) và nhập PDF
+**Timestamp**: 2026-12-09T17:02:51Z
+**Requested by:** Quang Hung
+**User Input**: "sửa theo hướng 1, sửa cả lỗi nhập pdf, đảm bảo ko bao h gặp lỗi khi request ai"
+**AI Response**: "Tạo nhánh fix/ai-strict-schema-pdf-import từ origin/staging. Báo rõ lỗi phía nhà cung cấp (quá tải, hết quota) không thể bảo đảm tuyệt đối, chỉ giảm bằng thử lại và chuyển khóa."
+**Context**: Construction, sửa lỗi sau black box staging.
+
+---
+
+## Code Generation - Khắc phục triệt để AI_OUTPUT_INVALID
+**Timestamp**: 2026-12-09T17:02:51Z
+**Requested by:** Quang Hung
+**User Input**: "tôi muốn khắc phục triệt để lỗi output invalid"
+**AI Response**: "Ba lớp: (1) OpenAiStrictSchema gửi schema strict cho OpenAI, HTTP 400 thì gửi lại không strict; (2) AiJsonRecovery.conformToSchema sửa lệch nhỏ khi kết quả chưa khớp schema; (3) AiTaskJobHandler gọi lại cùng khóa một lần rồi chuyển khóa kế tiếp. Nhập ảnh/PDF: ExamImportMapper.mapSection tách mục câu hỏi theo luật DOCX (DocxImporter.SectionTree dùng chung), đổi FR-IMP-03.4. Cập nhật requirement, code summary, aidlc-state. Chưa commit."
+**Context**: Construction, code và test; chưa commit theo quy ước.
+
+---
+
+## Kiểm thử - Codex kiểm lại bản sửa trên Chrome người dùng
+**Timestamp**: 2026-12-09T17:46:13Z
+**Requested by:** Quang Hung
+**User Input**: "nhờ codex test lại localhost trên browser tôi"
+**AI Response**: "Khởi động worker Codex gpt-6.2-sol effort high (dispatch ctx_16c3833136bb) trên worktree hiện tại, chạy code chưa commit. Kịch bản: nhập 2 PDF mẫu lượt trước, Edit assignment with AI với đúng yêu cầu đã lỗi, tạo nháp AI, chấm AI, góp ý luyện tập, grep log INVALID_OUTPUT. Chỉ thao tác tab localhost mới trên Chrome người dùng; không sửa code, không commit; bằng chứng ở .tmp/fix-retest-20261210/."
+**Context**: Build and Test, kiểm lại bản sửa trước khi commit.
+
+---
+
+## Kiểm thử - Kết quả Codex kiểm lại bản sửa
+**Timestamp**: 2026-12-10T05:21:56Z
+**Requested by:** Quang Hung
+**User Input**: "nhờ codex test lại localhost trên browser tôi"
+**AI Response**: "Codex (ctx_16c3833136bb) báo xong. Không điều khiển được Chrome của người dùng (Windows chặn script accessibility, Browser MCP mất quyền tab) nên dùng Playwright Chrome có giao diện, hồ sơ tạm. 8 lượt gọi OpenAI gpt-6-luna đều READY, log 0 lần 'AI task output rejected'/INVALID_OUTPUT; Edit assignment with AI đúng yêu cầu lỗi cũ áp dụng được, 3 câu, 6 mục, tổng 10; tạo nháp AI, chấm AI, quiz AI READY. Hai PDF tách 3 câu. Lỗi thấp: nhãn điểm trên dòng câu bị bỏ; quiz trả tiếng Việt khi yêu cầu tiếng Anh. Chưa kiểm: gọi lại/chuyển khóa thật, góp ý luyện tập, ảnh, Gemini."
+**Context**: Build and Test, kết quả kiểm lại; worktree chỉ có thay đổi sẵn có.
+
+---
+
+## Hỏi đáp - Thay đổi và nguyên nhân lỗi
+**Timestamp**: 2026-12-10T05:28:20Z
+**Requested by:** Quang Hung
+**User Input**: "changes này có những thay đổi gì"
+**AI Response**: "Tóm tắt 16 file: OpenAiStrictSchema, HttpProviderGateway, AiJsonRecovery.conformToSchema, AiTaskJobHandler gọi lại/chuyển khóa; ExamImportMapper.mapSection và DocxImporter.SectionTree; test mới và sửa; tài liệu AIDLC."
+**Context**: Giải thích thay đổi trước khi commit.
+
+---
+
+## Hỏi đáp - Nguyên nhân AI_OUTPUT_INVALID
+**Timestamp**: 2026-12-10T05:28:20Z
+**Requested by:** Quang Hung
+**User Input**: "nguyên nhân của lỗi output format là sao"
+**AI Response**: "OpenAI nhận json_schema không strict nên chỉ coi schema là gợi ý; rubric hai tầng (tiêu chí có title, trong có items) bị mô hình trả phẳng, thiếu title; AiTaskJobHandler loại kết quả và FAILED ngay, không sửa, không gọi lại. Lỗi có từ trước PR #187 (task 2026-11-26)."
+**Context**: Giải thích nguyên nhân gốc.
+
+---
+
+## Commit và PR - fix AI_OUTPUT_INVALID và nhập PDF
+**Timestamp**: 2026-12-10T05:28:20Z
+**Requested by:** Quang Hung
+**User Input**: "commit rồi tạo pr vào staging đi"
+**AI Response**: "Commit trên nhánh fix/ai-strict-schema-pdf-import, push và tạo PR vào staging, tiêu đề bắt đầu bằng fix:, không thêm dòng đồng tác giả Claude."
+**Context**: Commit và tạo PR theo yêu cầu.
+
+---
+
+## Kiểm thử - Chạy lặp các tính năng AI
+**Timestamp**: 2026-12-10T05:30:15Z
+**Requested by:** Quang Hung
+**User Input**: "test lại tiếp nhiều lần để đảm bảo phần gọi ai k có lỗi gì bất thường"
+**AI Response**: "Giao Codex (dispatch ctx_29359972d4fd, cùng worker) chạy lặp trên commit 8547db26: sửa đề AI, tạo nháp AI, nhập PDF/ảnh, chấm AI, quiz AI, góp ý luyện tập, mỗi tính năng 2–5 lượt với OpenAI và Gemini, thêm chấm hàng loạt và gửi đồng thời; đếm log rejected/INVALID_OUTPUT/fallback/AI_PROVIDER_. Bằng chứng ở .tmp/fix-repeat-20261210/."
+**Context**: Build and Test, kiểm độ ổn định sau PR #188.
+
+---
+
+## Kiểm thử - Dùng khóa OpenAI người dùng cấp
+**Timestamp**: 2026-12-10T05:32:53Z
+**Requested by:** Quang Hung
+**User Input**: "dùng luôn api key trên web ấy @\"C:\Users\Quang Hung\Downloads\open ai api.txt\"" (nội dung tệp là khóa API, không ghi vào audit)
+**AI Response**: "Gửi Codex đường dẫn tệp, không gửi giá trị khóa; yêu cầu chỉ nhập khóa vào form kết nối AI cá nhân trên localhost, không chép vào log, báo cáo hay ảnh."
+**Context**: Build and Test, chạy lặp các tính năng AI.
+
+---
+
+## Kiểm thử - Kết quả chạy lặp AI
+**Timestamp**: 2026-12-10T05:50:19Z
+**Requested by:** Quang Hung
+**User Input**: "test lại tiếp nhiều lần để đảm bảo phần gọi ai k có lỗi gì bất thường"
+**AI Response**: "Codex (ctx_29359972d4fd) chạy 43 ca ma trận và ca bổ sung trên 8547db26: 46/46 task gọi nhà cung cấp READY (OpenAI gpt-6-luna, Gemini 3.5 flash lite), log 0 lần output bị loại, INVALID_OUTPUT, fallback, AI_PROVIDER_, exception. Bất thường: nhãn điểm PDF mixed bị bỏ; 2/3 quiz tiếng Anh OpenAI trả tiếng Việt; chấm hàng loạt 5 bài chỉ xử lý 4 do giới hạn 3 task; 2 ca góp ý Gemini không chạy vì sinh viên thiếu khóa. Không thấy khóa API trong bằng chứng."
+**Context**: Build and Test, kết quả chạy lặp.
+
+---
+
+## Sửa lỗi - Ba bất thường sau chạy lặp AI
+**Timestamp**: 2026-12-10T05:57:09Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả a b c rồi commit vào pr"
+**AI Response**: "(a) Chấm AI hàng loạt: thêm IAiTask.submitBatchItem, mục của lô xếp hàng tới 200 task thay vì FAILED AI_TOO_MANY_TASKS; yêu cầu đơn lẻ vẫn giới hạn 3. (b) Quiz AI: prompt bỏ câu ép tiếng Việt, theo ngôn ngữ người soạn yêu cầu. (c) Nhập ảnh/PDF: giữ điểm trong ngoặc của nhãn câu ở cuối tiêu đề mục. Thêm test, chạy toàn bộ backend, commit vào PR #188."
+**Context**: Sửa lỗi trên nhánh fix/ai-strict-schema-pdf-import (PR #188).
+
+---
+
+## Kiểm thử - Codex kiểm lại sửa a/b/c
+**Timestamp**: 2026-12-10T06:20:00Z
+**Requested by:** Quang Hung
+**User Input**: "nhờ codex test lại"
+**AI Response**: "Giao Codex (dispatch ctx_4969893c646e, cùng terminal worker) kiểm lại commit d6187853 trên localhost: chấm hàng loạt 5 và 8 bài, quiz AI theo ngôn ngữ (OpenAI, Gemini), nhập PDF/ảnh giữ nhãn điểm, hồi quy ngắn sửa đề/nháp đề/chấm AI. Bằng chứng ở .tmp/fix-abc-20261210/."
+**Context**: Build and Test, kiểm lại sau khi sửa a/b/c trên PR #188.
+
+---
+
+## Kiểm thử - Kết quả Codex kiểm lại a/b/c
+**Timestamp**: 2026-12-10T06:55:00Z
+**Requested by:** Quang Hung
+**User Input**: "nhờ codex test lại"
+**AI Response**: "Codex (ctx_4969893c646e) trên d6187853: (a) lô 5 và 8 bài đều READY hết (~12 giây), chấm đơn giữa lô bị chặn với thông báo giới hạn (HTTP 200, đề xuất FAILED như luồng cũ); (b) quiz 16/18 đúng ngôn ngữ, OpenAI 9/9, Gemini sai 2/3 lượt chỉ 'tạo theo tài liệu' với tài liệu tiếng Anh; (c) PDF/PNG giữ nhãn điểm 4/4; hồi quy 5/6, một lượt chấm đơn OpenAI REJECTED ở ITEM_SCORES (PROPOSAL_SCHEMA_MISMATCH). Log 0 INVALID_OUTPUT, 0 exception. Báo cáo .tmp/fix-abc-20261210/report.md."
+**Context**: Build and Test, kết quả kiểm lại PR #188.
+
+---
+
+## Đề xuất sửa - Ngôn ngữ quiz theo tài liệu và chấm AI bị từ chối ở ITEM_SCORES
+**Timestamp**: 2026-12-10T07:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "đề xuất sửa 3 4"
+**AI Response**: "Điều tra và đề xuất, chưa sửa code: (3) đổi thứ tự quy tắc ngôn ngữ trong prompt quiz, có tài liệu mà yêu cầu không nêu ngôn ngữ thì theo tài liệu, và ghi rõ quy tắc này trong lời nhắn khi dùng yêu cầu mặc định; (4) task 3eb4a117 bị từ chối ở ITEM_SCORES, kết quả thô đã xóa sau khi giao nên chưa xác định được chính xác; nhiều khả năng điểm mục có hơn 2 chữ số thập phân (kể cả số 0 thừa như 1.250) vì schema đã giới hạn khoảng; đề xuất bỏ số 0 thừa trước khi kiểm, làm tròn điểm AI về 2 chữ số rồi tính lại tổng, và ghi mã INVALID_RUBRIC_SCORE riêng trong log."
+**Context**: Đề xuất sửa trên PR #188.
+
+---
+
+## Sửa lỗi - Ngôn ngữ quiz theo tài liệu và đề xuất chấm AI bị từ chối
+**Timestamp**: 2026-12-10T07:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả 3 4 rồi commit vào pr, giúp tôi test kĩ lại đặc biệt là lỗi 4"
+**AI Response**: "(3) Đổi thứ tự quy tắc ngôn ngữ trong prompt quiz và thêm dòng 'Ngôn ngữ đầu ra' vào lời nhắn khi có tài liệu. (4) DB thử có 10 đề xuất bị từ chối (TOTAL_MISMATCH, SCHEMA_MISMATCH, MISSING_EVIDENCE); schema provider chỉ đặt minimum 0 cho points nên điểm mục có thể vượt thang. GradingProposalNormalizer: làm tròn và đưa điểm ngoài thang về biên kèm đánh dấu rà soát, đọc điểm dạng chuỗi, luôn dựng lại checks và tổng từ điểm mục; thêm mã log riêng. Cập nhật BR-U09-32 và test; commit vào PR #188 rồi nhờ Codex kiểm lặp, tập trung chấm AI."
+**Context**: Sửa lỗi trên PR #188.
+
+---
+
+## Kiểm thử - Kết quả Codex kiểm chấm AI và quiz
+**Timestamp**: 2026-12-10T08:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả 3 4 rồi commit vào pr, giúp tôi test kĩ lại đặc biệt là lỗi 4"
+**AI Response**: "Codex (ctx_abc772494636) trên 7fe1f2ed: 69 lượt chấm, 67 READY, 0 REJECTED, 2 lỗi 429 Gemini; ca cũ 73e1f28e 19/20 READY; lô 8 và 5 bài READY hết; quiz theo tài liệu 12/12, Gemini bỏ qua yêu cầu rõ tiếng Việt 3/3; thử tổng hợp thấy NPE khi mục rubric points=null. Sửa tiếp: câu nhắc ngôn ngữ trong lời nhắn quiz nêu trường hợp ghi rõ ngôn ngữ trước; requireCompleteScores bỏ qua mục chưa có điểm. Commit vào PR #188 và nhờ Codex kiểm hẹp lại."
+**Context**: Build and Test, PR #188.
+
+---
+
+## Kiểm thử - Kết quả Codex kiểm ngôn ngữ quiz f1619910
+**Timestamp**: 2026-12-10T09:05:00Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả 3 4 rồi commit vào pr, giúp tôi test kĩ lại đặc biệt là lỗi 4"
+**AI Response**: "Codex (ctx_f78487745ce4): quiz 24/24 READY, 21/24 đúng ngôn ngữ; OpenAI 12/12; Gemini yêu cầu rõ tiếng Việt với tài liệu tiếng Anh cho câu hỏi tiếng Việt nhưng lời giải trích nguyên câu tiếng Anh 3/3; chấm lại 73e1f28e 6/6 READY, 0 REJECTED."
+**Context**: Build and Test, PR #188.
+
+---
+
+## Construction - Retest request (grading scopes and AI assignment authoring)
+**Timestamp**: 2026-12-10T09:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit push vào pr sau đó test lại phần chấm điểm với bài nhóm, bài cá nhân, bài practice học sinh tuwj request ai, test cả tạo bài bnawngf ai api"
+**AI Response**: "Branch fix/ai-strict-schema-pdf-import was already clean and pushed at 3987f1a9, so nothing new to commit. Dispatched a Codex worker to retest AI grading on individual, group and student self-requested practice submissions, and AI assignment authoring, with OpenAI and Gemini; report under .tmp/grade-scope-20261210/."
+**Context**: Construction - Build and Test, regression retest for PR #188
+
+---
+
+## Construction - Fix re-review notes on PR #188
+**Timestamp**: 2026-12-10T15:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "test xong thì xem cái này" (re-review comment on PR #188: flagForReview overwrites existing reviewReason; dead code in normalizeTopLevelScore) then "ok sửa luôn đi, sau test lại phần sửa"
+**AI Response**: "flagForReview now keeps the AI's own reviewReason, putting the out-of-range reason first and truncating at GradingFeedbackValidator.MAX_REVIEW_REASON_LENGTH (500) so a long combined reason cannot get the proposal rejected. Removed the unreachable itemScoresByRubric branch in normalizeTopLevelScore. Added test clampKeepsTheAiReviewReasonAndStaysWithinTheLengthLimit; grading test classes all pass. Codex regression on 3987f1a9 (.tmp/grade-scope-20261210/report.md): individual 36/36, group 9/12 (3 Gemini over-scores, model quality), practice OpenAI 3/3 with burst limit reported clearly, AI authoring 6/6, 27/27 cross-access attempts blocked, 0 REJECTED."
+**Context**: Construction - Build and Test, PR #188 review follow-up
+
+---
+
+## Construction - Retest of review fix 011105df
+**Timestamp**: 2026-12-10T16:20:00Z
+**Requested by:** Quang Hung
+**User Input**: "các lỗi vừa sửa test lại chưa"
+**AI Response**: "Only unit tests had run, so dispatched Codex (ctx_37d91e2a7a34) to verify 011105df live. Result (.tmp/review-fix-20261210/report.md): over-max with short and 500-char AI reasons and negative score without reason all READY, system reason first, AI reason kept, max 500 chars, shown in UI and applied; a negative score from the provider is stopped by the strict schema (minimum 0) as AI_OUTPUT_INVALID; 16/16 real AI runs READY with totals matching item scores, 0 REJECTED; group-2 (missing one criterion) over-scored 10/10 in 3 of 4 runs, model quality."
+**Context**: Construction - Build and Test, PR #188 review follow-up
+
+---
+
+## Construction - Fix provider-finished log label
+**Timestamp**: 2026-12-10T16:50:00Z
+**Requested by:** Quang Hung
+**User Input**: "sửa lại nốt đi"
+**AI Response**: "AiTaskJobHandler derived outcome=INVALID_OUTPUT from 'no error and another dispatch follows', so the last schema-invalid call (no key left, task FAILED with AI_OUTPUT_INVALID) was logged as outcome=READY. finish() now reports the schema rejection through an AtomicBoolean and the label uses it; retry counting is unchanged. AiTaskFlowTest asserts all three provider-finished lines say INVALID_OUTPUT; it fails on the old code and passes with the fix (AiTask* tests 49/49)."
+**Context**: Construction - Code Generation, PR #188 follow-up
+
+---

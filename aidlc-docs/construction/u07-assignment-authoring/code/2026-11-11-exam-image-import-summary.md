@@ -45,7 +45,7 @@ Nhánh `feat/exam-image-import`, tạo `--no-track` từ `origin/staging@e78ac7b
 
 ## Điều chỉnh so với thiết kế (đã ghi vào business-rules)
 
-1. **Tiêu đề trong đề thành đoạn in đậm, không thành khối `HEADING`.** Trong khung đề, `HEADING` là mục câu hỏi có đánh số và tạo phần chấm. Nhập không tự tách câu hỏi (FR-IMP-03.4), nên `HEADING` của AI được ghi thành `PARAGRAPH` in đậm; cấp 1 thì căn giữa. Số "tiêu đề" trong màn xem trước là số đoạn như vậy.
+1. **Dòng có dấu mục thành mục câu hỏi, tiêu đề khác thành đoạn in đậm** (đổi 2026-12-09). `ExamImportMapper.mapSection` dùng chung `DocxImporter.parseMarker`, `findLabel` và `SectionTree` nên luật giống nhập DOCX: tiêu đề hoặc dòng in đậm có dấu mục, nhãn có từ khóa ("Câu 1:", "Question 2.") kể cả chữ thường, số nhiều cấp dưới mục cha. Nhãn kèm đề bài trong cùng đoạn tách thành mục và đoạn đề bài. Tiêu đề không có dấu mục vẫn là `PARAGRAPH` in đậm; cấp 1 thì căn giữa. `counts.headings` vẫn đếm tiêu đề AI trả, `counts.sections` đếm mục tạo ra.
 2. **`AiDraft` view không thêm trường `mode`.** Frontend nhận ra bản nhập qua `proposal.kind = "IMPORT"` và `provenance.mode`.
 3. **Mã lỗi tệp của U03 được đổi thành mã nhập đề, đều trả HTTP 400.** `FILE_TOO_LARGE` thành `ASSIGNMENT_IMPORT_TOO_LARGE`; `FILE_TYPE_NOT_ALLOWED` thành `ASSIGNMENT_IMPORT_FILE_INVALID`.
 4. **Hình đã cắt quá hạn thì không ghi được.** Hình được lưu bằng `FileRef` có hạn 1 giờ (BR-U03-30). Ghi đề sau hạn đó thì `:apply` trả `409 AI_DRAFT_EXPIRED` ("Hình trong bản nhập đã quá hạn; hãy nhập lại tệp đề").

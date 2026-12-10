@@ -56,7 +56,7 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [sto
 | BR-U06-14 | Provider trả phản hồi có usage: thay phần giữ chỗ bằng token thật, kể cả khi kết quả không dùng được. Provider từ chối không tính token (key sai, quá giới hạn tần suất, model không hỗ trợ): giải phóng giữ chỗ. Không biết kết quả (hết giờ hoặc mất kết nối sau khi đã gửi): tính phần giữ chỗ là đã dùng với nhãn `ESTIMATED`, không tự hoàn. | FR-034, FR-036 |
 | BR-U06-15 | Token ra thật gồm cả token suy luận của provider (Gemini: `candidatesTokenCount` cộng `thoughtsTokenCount`; phần suy luận ghi riêng ở `reasoningTokens`). Token thật vượt ước tính vẫn ghi đủ; cửa sổ có thể vượt mức và yêu cầu sau bị chặn tới cửa sổ mới. | FR-034 |
 | BR-U06-16 | API cá nhân và MCP không trừ quota chung. Quota không mua bán, không quy đổi ra tiền. | FR-034 |
-| BR-U06-17 | Mỗi tài khoản tối đa 3 task đang chờ hoặc đang chạy, tính mọi nguồn. | Chống quá tải worker |
+| BR-U06-17 | Mỗi tài khoản tối đa 3 task đang chờ hoặc đang chạy, tính mọi nguồn. Ngoại lệ (2026-12-10): mục của lô chấm AI hàng loạt (`IAiTask.submitBatchItem`) xếp hàng tới 200 task thay vì bị từ chối; worker vẫn chạy dần theo lượt gọi còn trống. Trong lúc lô còn chạy, yêu cầu AI đơn lẻ vẫn bị giới hạn 3. | Chống quá tải worker |
 
 ## 3. Task AI cho unit khác
 

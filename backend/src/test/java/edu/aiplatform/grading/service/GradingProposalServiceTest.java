@@ -176,6 +176,36 @@ class GradingProposalServiceTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void batchItemsAreQueuedThroughTheBatchSubmitWhileSingleRequestsUseTheNormalLimit() {
+        var tx = mock(GradingProposalTransactions.class);
+        var ai = mock(IAiTask.class);
+        var evaluations = mock(IEvaluationRepository.class);
+        var e = new Evaluation();
+        e.id = UUID.randomUUID();
+        e.classId = UUID.randomUUID();
+        when(evaluations.findById(e.id)).thenReturn(Optional.of(e));
+        var p = new GradingProposal();
+        p.status = "QUEUED";
+        when(tx.prepareProposal(any(), any(), any(), any())).thenReturn(
+                new GradingProposalTransactions.Prepared(p, new AiPrompt(null, "u"), true, "{}"));
+        when(tx.dispatchPreparedProposal(any(), any())).thenAnswer(inv -> {
+            ((java.util.function.Supplier<AiTaskView>) inv.getArgument(1)).get();
+            return p;
+        });
+        var service = new GradingProposalService(tx, ai, evaluations, mock(IGradingProposalRepository.class),
+                mock(GradingAccess.class));
+        var actor = new Actor(UUID.randomUUID(), Role.TEACHER);
+
+        service.requestProposals(actor, new AiBatch(List.of(new ItemVersion(e.id, 0)),
+                new AiRequest(AiSource.SHARED, null, "batch")));
+        service.requestProposal(actor, e.id, new AiRequest(AiSource.SHARED, null, "single"));
+
+        verify(ai).submitBatchItem(any());
+        verify(ai).submit(any());
+    }
+
+    @Test
     void longestBatchReferenceDerivesBoundedStablePerItemReference() {
         var tx = mock(GradingProposalTransactions.class);
         var ai = mock(IAiTask.class);

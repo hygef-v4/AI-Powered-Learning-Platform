@@ -52,12 +52,12 @@ public class GradingProposalService {
     /** Prepares and dispatches an AI grading proposal for an evaluation. */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public GradingProposal requestProposal(Actor actor, UUID evaluationId, AiRequest input) {
-        return requestProposal(actor, evaluationId, input, null);
+        return requestProposal(actor, evaluationId, input, null, false);
     }
 
     // Chuẩn bị đề xuất trong giao dịch rồi chỉ gửi tác vụ khi cần kết quả từ AI.
     private GradingProposal requestProposal(Actor actor, UUID evaluationId, AiRequest input,
-            Long expectedVersion) {
+            Long expectedVersion, boolean batch) {
         var prepared = gradingProposalTransactions.prepareProposal(actor, evaluationId, input,
                 expectedVersion);
         var proposal = prepared.proposal();
@@ -74,16 +74,16 @@ public class GradingProposalService {
                 input.requestRef(), prepared.prompt(), prepared.outputSchema(), prepared.maxOutputTokens());
         try {
             return gradingProposalTransactions.dispatchPreparedProposal(proposal.id,
-                    () -> submitProposalTask(taskRequest));
+                    () -> submitProposalTask(taskRequest, batch));
         } catch (ProposalDispatchFailure ex) {
             return gradingProposalTransactions.recordDispatch(proposal.id, null, ex.code);
         }
     }
 
     // Chuyển lỗi gửi tác vụ thành lỗi có mã để luồng đề xuất có thể lưu trạng thái.
-    private AiTaskView submitProposalTask(AiTaskRequest taskRequest) {
+    private AiTaskView submitProposalTask(AiTaskRequest taskRequest, boolean batch) {
         try {
-            return aiTask.submit(taskRequest);
+            return batch ? aiTask.submitBatchItem(taskRequest) : aiTask.submit(taskRequest);
         } catch (ApiException ex) {
             throw new ProposalDispatchFailure(ex.readCode(), ex);
         } catch (RuntimeException ex) {
@@ -204,7 +204,7 @@ public class GradingProposalService {
                 String requestRef = "u09-batch:" + UUID.nameUUIDFromBytes(
                         (request.requestRef() + ":" + evaluation.id).getBytes(StandardCharsets.UTF_8));
                 var proposal = requestProposal(actor, evaluation.id,
-                        new AiRequest(request.source(), request.provider(), requestRef), item.version());
+                        new AiRequest(request.source(), request.provider(), requestRef), item.version(), true);
                 outcomes.add(
                         new ItemResult(evaluation.id, proposal.status, proposal.safeError, null));
                 if ("FAILED".equals(proposal.status))
