@@ -197,6 +197,35 @@ class GradingPromptBuilderTest {
         assertThat(validator.validateProposal(wrongChecks, rubrics, Set.of("part-1")).score())
                 .as("điểm dạng chuỗi vẫn đọc được").isEqualByComparingTo("1.50");
     }
+
+    @Test
+    void clampKeepsTheAiReviewReasonAndStaysWithinTheLengthLimit() throws Exception {
+        UUID rubricId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        var rubrics = List.of(new RubricView(rubricId, UUID.randomUUID(), "part-1",
+                List.of(new RubricCriterion(UUID.randomUUID(), "Design", "", CriterionKind.TEXT,
+                        List.of(new RubricItem(itemId, "Item", new BigDecimal("2.00"))))),
+                new BigDecimal("2.00")));
+        String template = """
+                {"checks":{"%s":[]},"itemScoresByRubric":{"%s":{"%s":5}},"score":"5","feedback":"ok","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[{"rubricId":"%s","itemId":"%s","evidence":"Obs","reason":"Why","suggestion":"Fix","evidenceBlockId":"part-1","requiresReview":true,"reviewReason":"%s"}]}}
+                """;
+        var validator = new GradingProposalValidator(json);
+
+        JsonNode kept = GradingPromptBuilder.sanitizeAndNormalizeProposal(json.readTree(template.formatted(
+                rubricId, rubricId, itemId, rubricId, itemId, "Sơ đồ mờ")), rubrics, Set.of("part-1"), json);
+        assertThat(kept.at("/structuredFeedback/items/0/reviewReason").asText())
+                .isEqualTo(GradingProposalNormalizer.OUT_OF_RANGE_REVIEW_REASON + " Sơ đồ mờ");
+        assertThat(validator.validateProposal(kept, rubrics, Set.of("part-1")).score()).isEqualByComparingTo("2.00");
+
+        JsonNode longReason = GradingPromptBuilder.sanitizeAndNormalizeProposal(json.readTree(template.formatted(
+                rubricId, rubricId, itemId, rubricId, itemId, "x".repeat(GradingFeedbackValidator.MAX_REVIEW_REASON_LENGTH))),
+                rubrics, Set.of("part-1"), json);
+        assertThat(longReason.at("/structuredFeedback/items/0/reviewReason").asText())
+                .startsWith(GradingProposalNormalizer.OUT_OF_RANGE_REVIEW_REASON)
+                .hasSize(GradingFeedbackValidator.MAX_REVIEW_REASON_LENGTH);
+        assertThat(validator.validateProposal(longReason, rubrics, Set.of("part-1")).score()).isEqualByComparingTo("2.00");
+    }
+
     @Test
     void blankEvidenceIsFlaggedForTeacherReviewInsteadOfRejectingTheProposal() throws Exception {
         UUID rubricId = UUID.randomUUID();

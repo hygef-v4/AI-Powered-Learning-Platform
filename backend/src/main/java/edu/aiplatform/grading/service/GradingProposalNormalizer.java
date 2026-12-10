@@ -348,7 +348,13 @@ final class GradingProposalNormalizer {
                     && rubricId.equalsIgnoreCase(feedback.path("rubricId").asText().strip())
                     && itemId.equalsIgnoreCase(feedback.path("itemId").asText().strip())) {
                 feedback.put("requiresReview", true);
-                feedback.put("reviewReason", reason);
+                String prior = feedback.path("reviewReason").isTextual()
+                        ? feedback.path("reviewReason").asText().strip() : "";
+                String combined = prior.isEmpty() || prior.contains(reason) ? (prior.isEmpty() ? reason : prior)
+                        : reason + " " + prior;
+                // Lý do hệ thống đứng trước để không bị cắt khi chạm giới hạn độ dài của validator.
+                int max = GradingFeedbackValidator.MAX_REVIEW_REASON_LENGTH;
+                feedback.put("reviewReason", combined.length() > max ? combined.substring(0, max) : combined);
             }
         }
     }
@@ -400,11 +406,6 @@ final class GradingProposalNormalizer {
                 merged.put("score",
                         scoreNode.decimalValue().toPlainString());
             }
-            return;
-        }
-        if (merged.get("itemScoresByRubric") instanceof ObjectNode scores
-                && rubrics != null && !rubrics.isEmpty()) {
-            merged.put("score", sumRubricScores(rubrics, scores).toPlainString());
         }
     }
 

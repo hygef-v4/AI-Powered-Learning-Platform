@@ -19747,3 +19747,21 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Build and Test, PR #188.
 
 ---
+
+## Construction - Retest request (grading scopes and AI assignment authoring)
+**Timestamp**: 2026-12-10T09:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit push vào pr sau đó test lại phần chấm điểm với bài nhóm, bài cá nhân, bài practice học sinh tuwj request ai, test cả tạo bài bnawngf ai api"
+**AI Response**: "Branch fix/ai-strict-schema-pdf-import was already clean and pushed at 3987f1a9, so nothing new to commit. Dispatched a Codex worker to retest AI grading on individual, group and student self-requested practice submissions, and AI assignment authoring, with OpenAI and Gemini; report under .tmp/grade-scope-20261210/."
+**Context**: Construction - Build and Test, regression retest for PR #188
+
+---
+
+## Construction - Fix re-review notes on PR #188
+**Timestamp**: 2026-12-10T15:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "test xong thì xem cái này" (re-review comment on PR #188: flagForReview overwrites existing reviewReason; dead code in normalizeTopLevelScore) then "ok sửa luôn đi, sau test lại phần sửa"
+**AI Response**: "flagForReview now keeps the AI's own reviewReason, putting the out-of-range reason first and truncating at GradingFeedbackValidator.MAX_REVIEW_REASON_LENGTH (500) so a long combined reason cannot get the proposal rejected. Removed the unreachable itemScoresByRubric branch in normalizeTopLevelScore. Added test clampKeepsTheAiReviewReasonAndStaysWithinTheLengthLimit; grading test classes all pass. Codex regression on 3987f1a9 (.tmp/grade-scope-20261210/report.md): individual 36/36, group 9/12 (3 Gemini over-scores, model quality), practice OpenAI 3/3 with burst limit reported clearly, AI authoring 6/6, 27/27 cross-access attempts blocked, 0 REJECTED."
+**Context**: Construction - Build and Test, PR #188 review follow-up
+
+---
