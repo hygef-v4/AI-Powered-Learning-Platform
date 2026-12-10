@@ -67,8 +67,12 @@ final class QuizDraftPrompt {
     static AiPrompt prompt(String target, QuizAiDraftService.DraftRequest request,
                            List<MaterialText> materials) {
         String system = """
-                Bạn soạn câu hỏi trắc nghiệm tiếng Việt cho giảng viên đại học. Chỉ trả về JSON đúng schema được \
-                cung cấp, không thêm chữ nào khác.
+                Bạn soạn câu hỏi trắc nghiệm cho giảng viên đại học. Chỉ trả về JSON đúng schema được cung cấp, \
+                không thêm chữ nào khác.
+                Ngôn ngữ: viết câu hỏi, lựa chọn và giải thích bằng ngôn ngữ người soạn yêu cầu (ví dụ "in English", \
+                "bằng tiếng Anh" thì viết toàn bộ bằng tiếng Anh); nếu yêu cầu không nêu ngôn ngữ thì dùng ngôn ngữ \
+                của chính yêu cầu; chỉ yêu cầu tạo quiz theo tài liệu thì dùng ngôn ngữ của tài liệu; còn lại dùng \
+                tiếng Việt. Không trộn hai ngôn ngữ trong cùng một quiz.
                 Quy tắc: mỗi câu có 2 đến 6 lựa chọn, không trùng nội dung; MCQ_SINGLE có đúng 1 đáp án đúng; \
                 MCQ_MULTI có ít nhất 1 đáp án đúng; "correct" là số thứ tự lựa chọn tính từ 1; "explanation" giải \
                 thích ngắn vì sao đáp án đúng.

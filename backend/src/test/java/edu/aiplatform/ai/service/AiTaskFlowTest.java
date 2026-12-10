@@ -381,6 +381,16 @@ class AiTaskFlowTest {
     }
 
     @Test
+    void batchItemsQueueBeyondThreeActiveTasksWhileSingleRequestsStayLimited() {
+        for (int i = 0; i < 5; i++) {
+            service.submitBatchItem(request(teacher, AiSource.PERSONAL, AiProvider.OPENAI, "b" + i));
+        }
+        assertThat(tasks.rows.values()).hasSize(5).allSatisfy(t -> assertThat(t.state()).isEqualTo(AiTaskState.QUEUED));
+        assertThatThrownBy(() -> service.submit(request(teacher, AiSource.PERSONAL, AiProvider.OPENAI, "single")))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.readCode()).isEqualTo("AI_TOO_MANY_TASKS"));
+    }
+
+    @Test
     void unknownTaskTypeAndBadSchemaAreRejected() {
         AiTaskRequest unknown = new AiTaskRequest(teacher, AiSource.PERSONAL, AiProvider.OPENAI, "NOPE", "x", 1, "r",
                 new AiPrompt(null, "u"), SCHEMA, 10);

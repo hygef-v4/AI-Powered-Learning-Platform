@@ -19657,3 +19657,39 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Commit và tạo PR theo yêu cầu.
 
 ---
+
+## Kiểm thử - Chạy lặp các tính năng AI
+**Timestamp**: 2026-12-10T05:30:15Z
+**Requested by:** Quang Hung
+**User Input**: "test lại tiếp nhiều lần để đảm bảo phần gọi ai k có lỗi gì bất thường"
+**AI Response**: "Giao Codex (dispatch ctx_29359972d4fd, cùng worker) chạy lặp trên commit 8547db26: sửa đề AI, tạo nháp AI, nhập PDF/ảnh, chấm AI, quiz AI, góp ý luyện tập, mỗi tính năng 2–5 lượt với OpenAI và Gemini, thêm chấm hàng loạt và gửi đồng thời; đếm log rejected/INVALID_OUTPUT/fallback/AI_PROVIDER_. Bằng chứng ở .tmp/fix-repeat-20261210/."
+**Context**: Build and Test, kiểm độ ổn định sau PR #188.
+
+---
+
+## Kiểm thử - Dùng khóa OpenAI người dùng cấp
+**Timestamp**: 2026-12-10T05:32:53Z
+**Requested by:** Quang Hung
+**User Input**: "dùng luôn api key trên web ấy @\"C:\Users\Quang Hung\Downloads\open ai api.txt\"" (nội dung tệp là khóa API, không ghi vào audit)
+**AI Response**: "Gửi Codex đường dẫn tệp, không gửi giá trị khóa; yêu cầu chỉ nhập khóa vào form kết nối AI cá nhân trên localhost, không chép vào log, báo cáo hay ảnh."
+**Context**: Build and Test, chạy lặp các tính năng AI.
+
+---
+
+## Kiểm thử - Kết quả chạy lặp AI
+**Timestamp**: 2026-12-10T05:50:19Z
+**Requested by:** Quang Hung
+**User Input**: "test lại tiếp nhiều lần để đảm bảo phần gọi ai k có lỗi gì bất thường"
+**AI Response**: "Codex (ctx_29359972d4fd) chạy 43 ca ma trận và ca bổ sung trên 8547db26: 46/46 task gọi nhà cung cấp READY (OpenAI gpt-6-luna, Gemini 3.5 flash lite), log 0 lần output bị loại, INVALID_OUTPUT, fallback, AI_PROVIDER_, exception. Bất thường: nhãn điểm PDF mixed bị bỏ; 2/3 quiz tiếng Anh OpenAI trả tiếng Việt; chấm hàng loạt 5 bài chỉ xử lý 4 do giới hạn 3 task; 2 ca góp ý Gemini không chạy vì sinh viên thiếu khóa. Không thấy khóa API trong bằng chứng."
+**Context**: Build and Test, kết quả chạy lặp.
+
+---
+
+## Sửa lỗi - Ba bất thường sau chạy lặp AI
+**Timestamp**: 2026-12-10T05:57:09Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả a b c rồi commit vào pr"
+**AI Response**: "(a) Chấm AI hàng loạt: thêm IAiTask.submitBatchItem, mục của lô xếp hàng tới 200 task thay vì FAILED AI_TOO_MANY_TASKS; yêu cầu đơn lẻ vẫn giới hạn 3. (b) Quiz AI: prompt bỏ câu ép tiếng Việt, theo ngôn ngữ người soạn yêu cầu. (c) Nhập ảnh/PDF: giữ điểm trong ngoặc của nhãn câu ở cuối tiêu đề mục. Thêm test, chạy toàn bộ backend, commit vào PR #188."
+**Context**: Sửa lỗi trên nhánh fix/ai-strict-schema-pdf-import (PR #188).
+
+---

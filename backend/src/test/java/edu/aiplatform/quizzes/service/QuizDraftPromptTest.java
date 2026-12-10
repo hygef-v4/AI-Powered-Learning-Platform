@@ -35,6 +35,9 @@ class QuizDraftPromptTest {
         var prompt = QuizDraftPrompt.prompt("quiz", request,
                 List.of(new edu.aiplatform.ai.contract.MaterialText(java.util.UUID.randomUUID(), "Toán", "Đạo hàm", false, 1)));
         assertThat(prompt.system()).contains("requestMatchesSources", "ưu tiên tài liệu", "không liên quan");
+        // Lỗi 2026-12-10: prompt ép "tiếng Việt" nên OpenAI trả câu tiếng Việt khi người soạn yêu cầu tiếng Anh.
+        assertThat(prompt.system()).contains("ngôn ngữ người soạn yêu cầu", "in English")
+                .doesNotContain("trắc nghiệm tiếng Việt");
         assertThat(json.readTree(QuizDraftPrompt.buildSchema(request)).at("/properties/requestMatchesSources/type").asText())
                 .isEqualTo("boolean");
     }

@@ -32,6 +32,9 @@ final class ExamImportMapper {
     static final int MAX_MESSAGE = 300;
     private static final JsonNodeFactory NODES = JsonNodeFactory.instance;
     private static final Pattern HEX = Pattern.compile("^#[0-9a-fA-F]{6}$");
+    /** Điểm trong ngoặc ở nhãn câu ("(4 pts)", "[0,5 điểm]"): nhãn bị bỏ khỏi tiêu đề nhưng điểm phải giữ lại. */
+    private static final Pattern POINTS = Pattern.compile(
+            "(?iu)[(\\[]\\s*\\d+(?:[.,]\\d+)?\\s*(?:điểm|đ|points?|pts?|marks?)\\s*[)\\]]");
     private static final Set<String> ALIGNS = Set.of("LEFT", "CENTER", "RIGHT", "JUSTIFY");
     private static final Set<String> WARNING_KINDS = Set.of("ILLEGIBLE", "HEADER_FOOTER_REMOVED", "ROTATED_PAGE",
             "OTHER");
@@ -192,7 +195,9 @@ final class ExamImportMapper {
             }
         }
         if (marker != null) {
-            return List.of(heading(tree.placeSection(marker), marker.text()));
+            String rest = marker.text();
+            String label = text.endsWith(rest) ? text.substring(0, text.length() - rest.length()) : "";
+            return List.of(heading(tree.placeSection(marker), withPoints(rest, label)));
         }
         DocxImporter.LabelSpan label = DocxImporter.findLabel(raw.toString());
         if (label == null || label.marker() == null || !label.marker().keyword() && label.numberEnd() > boldEnd) {
@@ -202,14 +207,23 @@ final class ExamImportMapper {
         if (raw.substring(titleEnd).isBlank()) {
             return null;
         }
-        DocumentBlock heading = heading(tree.placeSection(label.marker()),
-                raw.substring(label.end(), titleEnd).replaceAll("\\s+", " ").strip());
+        DocumentBlock heading = heading(tree.placeSection(label.marker()), withPoints(
+                raw.substring(label.end(), titleEnd).replaceAll("\\s+", " ").strip(), raw.substring(0, label.end())));
         ObjectNode body = NODES.objectNode();
         if (content.has("align")) {
             body.put("align", content.path("align").asText());
         }
         body.set("runs", DocxImporter.dropLeadingText(runs, titleEnd));
         return List.of(heading, block(BlockType.PARAGRAPH, body));
+    }
+
+    /** Gắn điểm của nhãn vào cuối tiêu đề mục (lỗi 2026-12-10: "Question 2 (4 pts):" mất điểm khi nhập PDF). */
+    static String withPoints(String title, String label) {
+        java.util.regex.Matcher points = POINTS.matcher(label);
+        if (!points.find()) {
+            return title;
+        }
+        return title.isEmpty() ? points.group() : title + " " + points.group();
     }
 
     private static DocumentBlock heading(int level, String title) {

@@ -82,6 +82,7 @@ class ExamImportMapperTest {
         assertThat(red.at("/1/color").isMissingNode()).as("bỏ màu xám đậm").isTrue();
         assertThat(blocks.get(3).content().path("style").asText()).as("nhãn Question 1 thành mục như DOCX")
                 .isEqualTo("H1");
+        assertThat(blocks.get(3).content().path("text").asText()).isEqualTo("(0.5 point)");
         assertThat(blocks.get(4).content().at("/runs/0/text").asText()).isEqualTo("Complete all parts.");
         assertThat(blocks.get(5).content().path("items")).hasSize(2);
         assertThat(blocks.get(5).content().at("/items/1/level").asInt()).isEqualTo(4);
@@ -122,7 +123,8 @@ class ExamImportMapperTest {
         assertThat(blocks.get(5).content().path("text").asText()).isEqualTo("Thuộc tính");
         assertThat(blocks.get(7).content().at("/runs/0/text").asText()).as("ý liệt kê thường không thành mục")
                 .isEqualTo("1. Đọc kỹ đề trước khi làm.");
-        assertThat(blocks.get(8).content().path("text").asText()).isEqualTo("Draw a UML activity diagram");
+        assertThat(blocks.get(8).content().path("text").asText()).as("giữ điểm của nhãn")
+                .isEqualTo("Draw a UML activity diagram (3 points)");
         assertThat(blocks.get(8).content().path("style").asText()).isEqualTo("H1");
         assertThat(mapped.proposal().at("/counts/sections").asInt()).isEqualTo(4);
     }

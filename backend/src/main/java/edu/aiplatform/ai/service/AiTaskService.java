@@ -58,6 +58,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class AiTaskService implements IAiTask {
 
     public static final int MAX_ACTIVE = 3;
+    /** Lô chấm tối đa 200 mục (GradingCommands): mục của lô xếp hàng tới mức này thay vì bị chặn ở 3. */
+    public static final int MAX_ACTIVE_BATCH = 200;
     static final int MAX_REQUEST_REF = 200;
     static final int MAX_PROMPT_CHARS = 400_000;
     /**
@@ -119,6 +121,16 @@ public class AiTaskService implements IAiTask {
     @Override
     @Transactional
     public AiTaskView submit(AiTaskRequest requested) {
+        return submit(requested, MAX_ACTIVE);
+    }
+
+    @Override
+    @Transactional
+    public AiTaskView submitBatchItem(AiTaskRequest requested) {
+        return submit(requested, MAX_ACTIVE_BATCH);
+    }
+
+    private AiTaskView submit(AiTaskRequest requested, int maxActive) {
         validate(requested);
         requireGuardedInput(requested);
         String fingerprint = computeFingerprint(requested);
@@ -131,7 +143,7 @@ public class AiTaskService implements IAiTask {
         AiConnection connection = resolveConnection(actor, request.source(), request.provider(), request.prompt().hasImages());
         int max = Math.min(request.maxOutputTokens(), catalog.readMaxOutputTokens(connection.provider()));
         tasks.lockActor(actor.accountId());
-        if (tasks.countActive(actor.accountId()) >= MAX_ACTIVE) {
+        if (tasks.countActive(actor.accountId()) >= maxActive) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "AI_TOO_MANY_TASKS",
                     "Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại");
         }
