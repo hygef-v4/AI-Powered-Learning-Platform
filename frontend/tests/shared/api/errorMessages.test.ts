@@ -84,6 +84,9 @@ describe("describeAiFailure (KAN-232)", () => {
     const { describeAiFailure, describeApiProblem } = await loadFor("en");
     expect(describeAiFailure("Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại", "No feedback"))
       .toBe("You already have 3 AI requests in progress. Wait for one to finish or cancel one, then try again.");
+    expect(describeAiFailure("Bạn đang có 200 bài chờ AI chấm; chờ AI chấm bớt rồi thử lại", "No feedback"))
+      .toBe("You already have 200 submissions waiting for AI grading. Wait for some to finish, then try again.");
+    expect(describeAiFailure("Chờ quá 12 giờ, đã hủy", "No feedback")).toBe("Cancelled after waiting more than 12 hours.");
     expect(describeAiFailure("Người dùng đã hủy", "No feedback")).toBe("You cancelled this request.");
     // Lỗi API có mã AI_ hiện kèm mã, theo quy ước của describeAiCode.
     expect(describeApiProblem({ status: 429, code: "AI_TOO_MANY_TASKS", detail: "Bạn đang có 3 yêu cầu AI chưa xong" }))

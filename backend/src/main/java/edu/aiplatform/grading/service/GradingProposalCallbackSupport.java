@@ -164,6 +164,7 @@ final class GradingProposalCallbackSupport {
             case "AI_QUOTA_BLOCKED" -> "Tài khoản này chưa được phép dùng API chung. Hãy chọn API cá nhân hoặc liên hệ quản trị viên.";
             case "AI_QUOTA_NOT_CONFIGURED" -> "API chung chưa được cấu hình hạn mức. Hãy chọn API cá nhân hoặc liên hệ quản trị viên.";
             case "AI_TOO_MANY_TASKS" -> "Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại";
+            case "AI_TOO_MANY_BATCH_TASKS" -> "Bạn đang có 200 bài chờ AI chấm; chờ AI chấm bớt rồi thử lại";
             case "AI_SERVICE_UNAVAILABLE", "AI service unavailable" -> "Không thể kết nối dịch vụ AI. Vui lòng thử lại sau.";
             case "RUBRIC_CHANGED" -> "Rubric đã thay đổi. Hãy tải lại bài chấm trước khi tạo đề xuất AI.";
             case "SUBMISSION_CHANGED", "NOT_LATEST_ATTEMPT", "Task correlation mismatch" -> "Kết quả AI không còn khớp với bài nộp hiện tại. Hãy tải lại và chấm lại bằng AI.";

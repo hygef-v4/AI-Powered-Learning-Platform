@@ -19810,3 +19810,66 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Code Generation, pull request
 
 ---
+
+## Construction - AI batch queue fix
+**Timestamp**: 2026-12-11T14:19:21Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả hai đi rồi test lại"
+**AI Response**: "Batch grading items are stored with ai_tasks.batch, counted apart from the 3 single requests, run on at most 2 of the 4 AI worker threads, and wait up to 12 hours. Tasks wait in the worker for a free shared API slot instead of using a retry attempt. Listener prefetch is 1. mvn verify: 2931 tests, 0 failures, 1 skipped. Old and new backends compared on real RabbitMQ and PostgreSQL with a fake AI provider: both finished 50/50 at 20 s and 45 s per call, so the earlier estimate of 16-22 was wrong; only the new one accepted a quiz draft and a single grading request while the batch ran. Not committed."
+**Context**: Construction - Code Generation, Build and Test
+
+---
+
+## Construction - Commit and pull request
+**Timestamp**: 2026-12-11T14:23:28Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit lên và tạo pr vào staging"
+**AI Response**: "Committed the AI batch queue fix on fix/ai-batch-queue and opened a pull request to staging."
+**Context**: Construction - Code Generation, pull request
+
+---
+
+## Question - How AI grading checks a rubric
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "hiện tại chấm điểm ai làm sao để biết bài làm có đúng với rubric ko"; "prompt cho ai có quy định chấm điểm như tnao k"; "làm sao để biết được bài làm của sinh viên đúng với nội dung của rubric"
+**AI Response**: "Explained from the code and the 2026-12-08 evaluation report: the AI compares each rubric item with the submission text and proposes scores with evidence, the system validates the shape and totals, and the lecturer decides. Images are not sent to the grading AI and there is no model answer input. No code changed."
+**Context**: Question, three messages recorded together after the fact
+
+---
+
+## Construction - Check PR #190 review
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "check lại review pr"
+**AI Response**: "Checked the four review comments against the code. All four are valid; the duplicate batch call had already happened in the earlier 45 s load test (2 retries, one round with a single item). Offered to fix them."
+**Context**: Construction - Code Generation, review; recorded after the fact
+
+---
+
+## Construction - Fix PR #190 review comments
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa r test lại"
+**AI Response**: "Fixed all four comments. mvn verify: 2935 tests, 0 failures, 1 skipped; vitest, lint and typecheck pass. A first verify run was cut short when the machine ran out of memory and was repeated. Batch of 50 with a fake AI provider on real RabbitMQ and PostgreSQL: 50/50 in 1172 s with no duplicate call; the quiz draft and single grading finished during the batch. Not committed."
+**Context**: Construction - Code Generation, Build and Test
+
+---
+
+## Construction - Sync AI-DLC documents
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "check lại doc aidlc đã đồng bộ với changes chưa"
+**AI Response**: "The documents were only partly in sync. Updated the U06 domain entities, business logic, business rules, NFR patterns and code summary, the U03 queue pattern, the U09 batch grading flow, aidlc-state.md and this log. Not committed."
+**Context**: Construction - Documentation
+
+---
+
+## Construction - Commit and update pull request
+**Timestamp**: 2026-12-11T15:49:11Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit và đẩy pr"
+**AI Response**: "Committed the PR #190 review fixes and document updates on fix/ai-batch-queue and pushed them to the pull request."
+**Context**: Construction - Code Generation, pull request
+
+---

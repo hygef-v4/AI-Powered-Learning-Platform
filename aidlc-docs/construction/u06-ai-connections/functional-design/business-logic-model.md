@@ -112,13 +112,15 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [sto
 2. Picker tự gửi preferred source nếu đang available; nếu không thì cho người dùng chọn. Với automatic mode, backend chọn shared nếu có quyền/đủ quota ước tính, rồi personal ACTIVE theo ConnectionOrder. Thông tin chi phí/quota phụ thuộc màn gọi, không được suy ra mọi màn đều mở picker (BR-U06-10, 27).
 3. Frontend gọi API của unit gọi; unit này kiểm quyền trên đích, dựng prompt tối thiểu, gọi `IAiTask.submit` kèm `requestRef` (BR-U06-20).
 4. U06 kiểm `requestRef`: trùng dấu vân tay thì trả task cũ, khác thì `409` (BR-U06-21).
-5. Kiểm nguồn: `SHARED` chỉ Teacher, Subject Manager `ACTIVE` và kết nối chung `ACTIVE`; `PERSONAL` đúng chủ và `ACTIVE`; người gọi có ít hơn 3 task đang chờ hoặc chạy (BR-U06-11, 17).
+5. Kiểm nguồn: `SHARED` chỉ Teacher, Subject Manager `ACTIVE` và kết nối chung `ACTIVE`; `PERSONAL` đúng chủ và `ACTIVE`; người gọi có ít hơn 3 task đơn lẻ đang chờ hoặc chạy. Mục của lô gửi bằng `IAiTask.submitBatchItem`, đếm riêng, tối đa 200 (BR-U06-11, 17).
 6. `SHARED`: giữ chỗ quota (BR-U06-13); không đủ thì từ chối, báo thời điểm có cửa sổ mới.
 7. Tạo task `QUEUED`, lưu prompt; sau commit gửi job `AI_TASK` qua `IJob` với `idempotencyKey` là `taskId`.
 8. Trả `taskId`; `AiTaskStatus` hỏi `GET /api/v1/ai/tasks/{id}` mỗi 2 giây tới khi task kết thúc. Người gửi có thể hủy khi còn `QUEUED` (BR-U06-26).
 
 ### F12 - Worker chạy task
 1. Worker nhận `AI_TASK` trên queue `jobs.ai`; khóa dòng task.
+   - Mục của lô chỉ chạy khi còn một trong 2 chỗ dành cho lô; hết chỗ thì bỏ message, task vẫn `QUEUED`. Xong một mục thì worker gọi mục lô chờ lâu nhất mà nó chưa gọi; mục đang chờ thử lại không bị gọi trùng.
+   - API chung của provider hết chỗ: task chờ trong worker, vẫn `QUEUED` và còn hủy được; chờ quá một cửa sổ gọi thì mới tính là một lần thử lại (BR-U06-17).
 2. Task `READY` chưa chuyển cho handler: chỉ chạy lại bước 8. Task `RUNNING` (đã có mốc gửi, chưa có kết quả): chuyển `UNKNOWN`, tính giữ chỗ là đã dùng, không gọi provider. Trạng thái khác `QUEUED`: bỏ qua (BR-U06-22).
 3. Kết nối không còn `ACTIVE`: `FAILED`, giải phóng giữ chỗ.
 4. Ghi mốc gửi (`RUNNING`, `dispatchedAt`), commit.
@@ -129,8 +131,8 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [sto
 9. Xóa prompt và kết quả khỏi task; giữ thông tin task và usage (BR-U06-24).
 
 ### F13 - Dọn task quá hạn
-1. `IPendingSweeper`: task `QUEUED` quá 5 phút được U03 gửi lại message.
-2. `IScheduledScanner` chạy mỗi phút: task `QUEUED` quá 30 phút chuyển `CANCELLED`, giải phóng giữ chỗ (chưa gửi provider).
+1. `IPendingSweeper`: task `QUEUED` quá 5 phút được U03 gửi lại message. Với lô chỉ gửi lại tối đa 2 mục cũ nhất và chỉ khi còn chỗ chạy, để nối lại khi chuỗi gọi bị đứt.
+2. `IScheduledScanner` chạy mỗi phút: task `QUEUED` quá 30 phút (mục của lô: 12 giờ) chuyển `CANCELLED`, giải phóng giữ chỗ (chưa gửi provider).
 3. Task `RUNNING` quá 10 phút chuyển `UNKNOWN`, tính giữ chỗ là đã dùng.
 
 ### F14 - Tóm tắt cho Setting List (UC 14)

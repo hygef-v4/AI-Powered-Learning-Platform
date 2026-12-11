@@ -158,3 +158,14 @@ Cập nhật 2026-11-23 (phản hồi: hai công tắc khóa cá nhân khó hi�
 - **Frontend:** `SourceSection` (thẻ Nguồn AI dùng mặc định) ở tab API cá nhân: một nhóm radio Tự động, API của trường, từng nhà cung cấp có khóa cá nhân đang bật; lưu ngay qua `PUT /api/v1/me/ai-source-preference`. `KeysSection` thêm `allowDisable` (tab cá nhân không còn công tắc; khóa cũ đang tắt có nút Bật lại; bảng khóa của trường giữ công tắc) và `onChanged` để thẻ nguồn tải lại khi khóa đổi.
 - **Backend:** `AiTaskService.resolveSource` và `requireSource` dùng nguồn mặc định khi bên gọi để trống nguồn; nguồn đó không dùng được thì báo lỗi, không đổi nguồn. `AiTaskJobHandler.chooseNextDispatch` chỉ thử các khóa của đúng nguồn mặc định (khóa của trường, hoặc khóa cùng nhà cung cấp). Chọn Tự động (chưa có mặc định) giữ luồng BR-U06-10. Không đổi API hay schema.
 - **Test:** `AiTaskFlowTest` (+4), `AiConnectionPage.test.tsx` (sửa 1, thêm 1).
+
+## Lô chấm AI không chặn yêu cầu đơn lẻ (2026-12-11, PR #190)
+
+- **Migration** `ai/V20261211_2100__ai_tasks_batch.sql`: cột `ai_tasks.batch`, mặc định `false`.
+- **Backend:**
+  - `IAiTask.submitBatchItem`; `AiTaskService` đếm riêng 3 task đơn lẻ và 200 mục lô, lỗi `AI_TOO_MANY_TASKS` và `AI_TOO_MANY_BATCH_TASKS`.
+  - `AiTaskJobHandler`: 2 chỗ cho lô, xong một mục gọi mục kế tiếp, `calledBatchItems` tránh gọi trùng, chờ chỗ API chung trong worker, sweeper chỉ gửi mục lô khi còn chỗ, mục lô chờ tối đa 12 giờ.
+  - `AiTaskRepository`: `countActive`, `listQueuedBefore`, `findNextBatchItem`.
+  - `application.yml`: `prefetch: 1` cho mọi queue.
+- **Frontend:** `shared/api/errorMessages.ts` và bản dịch vi, en cho lỗi quá 200 bài và lỗi chờ quá 12 giờ.
+- **Test:** `AiTaskFlowTest`, `AiRepositoriesIntegrationTest`, `GradingProposalErrorTest`, `errorMessages.test.ts`.
