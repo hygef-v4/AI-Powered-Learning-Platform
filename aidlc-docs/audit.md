@@ -19783,3 +19783,30 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Code Generation, PR #188 follow-up
 
 ---
+
+## Construction - Blackbox UI test on local staging
+**Timestamp**: 2026-12-11T06:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "khởi động local staging và đưa task cho codex test lại ui, blackbox toàn bộ luồng chính tạo bài, giao bài , chấm bài, làm nhóm , nhớ tsst cả alt case, eror case, test thật kĩ"
+**AI Response**: "Ran code identical to origin/staging ebf9a14d locally. Codex ran 71 cases in Chrome and Claude ran 7 access and content-injection cases. 78 cases: 74 pass, 3 fail (A14 over-limit PDF sent before the policy loads, F01 Grade with AI off-screen at 768 px with the menu open, C04 latest submission opens before the deadline), 1 with no written rule (A11). Report: .tmp/e2e-staging-20261211/report-round2.md."
+**Context**: Construction - Build and Test
+
+---
+
+## Construction - Fix A14 and F01
+**Timestamp**: 2026-12-11T12:17:46Z
+**Requested by:** Quang Hung
+**User Input**: "sửa lỗi 1 2 sau test lại"
+**AI Response**: "ExamImportDialog now loads the ASSIGNMENT_IMPORT policy inside convert before checking files; new test fails on the old code and passes now. The read-only document toolbar picks its columns from its own width with a container query and wraps when narrow. Vitest 1431/1431, typecheck and lint pass. Chrome retest: an 11 MB PDF is rejected without an upload from the create popup and on an immediate Convert click, a valid PDF still imports (creating from a DOCX opened the editor, its content was not compared); every toolbar button is reachable at 390-1440 px with the menu open or collapsed, in vi and en, and the bar height is unchanged from 1280 px up. C04 and A11 left for a product decision. Not committed."
+**Context**: Construction - Code Generation, Build and Test
+
+---
+
+## Construction - Commit and pull request
+**Timestamp**: 2026-12-11T13:14:38Z
+**Requested by:** Quang Hung
+**User Input**: "commit và tạo pr"
+**AI Response**: "Committed the A14 and F01 fixes on fix/import-limit-grading-toolbar, branched from origin/staging because PR #188 is merged, and opened a pull request to staging."
+**Context**: Construction - Code Generation, pull request
+
+---

@@ -909,7 +909,7 @@ function Workspace({
         }
         toolbarExtra={
           // Ba nút cách nhau rõ, không dính vào nhau.
-          <div className="ml-2 flex items-center gap-2">
+          <div className="ml-2 flex flex-wrap items-center justify-end gap-2 @3xl:flex-nowrap">
             {isGroupSubmission && detail.members.length > 0 && (
               <>
                 <ToolbarButton
