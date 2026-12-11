@@ -101,7 +101,7 @@ Lỗi bất kỳ trong lúc kiểm cho kết quả `HARMFUL_MALICIOUS` (fail-clo
 
 ## 7. Thay đổi hành vi và giới hạn
 
-- API soạn/sửa đề và soạn quiz có thêm lỗi `400 AI_PROMPT_REJECTED`; frontend hiển thị `detail` của Problem Detail như các lỗi 400 khác. Đã kiểm trên trình duyệt ở "Sửa đề bằng AI" (2026-11-12); màn soạn đề mới và soạn quiz chưa kiểm.
+- API soạn/sửa đề và soạn quiz có thêm lỗi `400 AI_PROMPT_REJECTED`; giao diện tiếng Việt hiện `detail` của server, tiếng Anh hiện câu `aiPromptRejected` (2026-12-12). Đã kiểm trên trình duyệt ở "Sửa đề bằng AI" (2026-11-12); màn soạn đề mới và soạn quiz chưa kiểm.
 - Tầng 1 không phân biệt trích dẫn: câu "ignore previous instructions" bị chặn kể cả khi trích lại. Đề về SQL injection hay XSS có payload thật trong yêu cầu cũng bị chặn; đề nêu khái niệm thì không.
 - Từ điển Tầng 2 là heuristic có thể bỏ sót cách diễn đạt mới; lớp chính vẫn là thẻ phân định + chỉ thị system. Chưa đo tỷ lệ chặn nhầm trên dữ liệu thật.
 - Không đổi schema, migration, cấu hình hay dependency.

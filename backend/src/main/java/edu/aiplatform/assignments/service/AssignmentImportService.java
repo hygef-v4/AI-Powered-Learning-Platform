@@ -191,16 +191,12 @@ public class AssignmentImportService {
         return assignment;
     }
 
-    /** Nguồn chọn đích danh, hoặc thứ tự tự chọn của U06 (đã chỉ còn model đọc được ảnh, BR-U07-100). */
+    /** Nguồn chọn đích danh, hoặc nguồn mặc định/thứ tự tự chọn của U06 (đã chỉ còn model đọc được ảnh, BR-U07-100). */
     private List<AiSourceChoice> orderSources(Actor actor, StartImport command, AiPrompt prompt) {
         if (command.source() != null && command.provider() != null) {
             return List.of(new AiSourceChoice(command.source(), command.provider()));
         }
-        List<AiSourceChoice> order = aiTasks.sourceOrder(actor, prompt, ExamImportPrompt.MAX_OUTPUT_TOKENS);
-        if (command.source() == null) {
-            return order;
-        }
-        return order.stream().filter(choice -> choice.source() == command.source()).toList();
+        return aiTasks.sourceOrder(actor, command.source(), prompt, ExamImportPrompt.MAX_OUTPUT_TOKENS);
     }
 
     /** F-IMP3: cắt hình ngoài transaction (lưu lên kho tệp), rồi ghi đề xuất READY và xóa ảnh trang. */

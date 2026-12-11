@@ -11,7 +11,10 @@ Người dùng: "sửa cả hai đi rồi test lại".
 - [x] Sửa 4 góp ý review PR #190: không gọi trùng mục lô kế tiếp, sweeper không gửi mục lô khi đủ 2 mục đang chạy, lỗi riêng khi quá 200 bài chờ (`AI_TOO_MANY_BATCH_TASKS`), thêm test hủy và hết giờ khi chờ chỗ API chung. Thêm bản dịch còn thiếu cho "Chờ quá 12 giờ, đã hủy".
 - [x] Chạy lại: backend `mvn verify` 2935 test đạt, 1 bỏ qua; frontend vitest, lint, typecheck đạt. Lô 50 bài (AI giả, 45 giây mỗi bài, API chung) đạt 50/50 trong 1172 giây, không còn lần thử lại nào do gọi trùng (trước khi sửa: 2 lần, 1212 giây); soạn quiz và chấm lẻ trong lúc lô chạy đều xong.
 - [x] Đồng bộ tài liệu thiết kế U03, U06, U09 với thay đổi của PR.
-- [ ] Chưa thử với nhà cung cấp AI thật, lô 200 bài, trên giao diện và trên VPS.
+- [x] Kiểm thử lại staging local (2026-12-11, merge `25a4b177`) bằng hai Codex, OpenAI và Gemini thật, qua giao diện: 101 ca, 85 đạt, 7 không đạt, 9 bị chặn. Lô 5 bài không có tác vụ nào bị gọi lặp, tối đa 2 bài cùng lúc; quiz (3 giây) và chấm lẻ (9 giây) xong trong lúc lô chạy; khởi động lại backend giữa lô: bài xong giữ nguyên, 2 bài đang gọi chuyển UNKNOWN, bài chờ chạy tiếp.
+- [x] Sửa 6 lỗi tìm được, đều đã có trên `main` (2026-12-12, yêu cầu "Giúp tôi sửa rồi test lại"): Gemini chấm 10/10 bài lạc đề có lệnh chèn và trích lời đề làm minh chứng (lời đề vào `templateBlockIds`, câu nhắc luật chấm đặt sau bài làm, server gắn cờ mục có điểm trỏ vào lời đề); nhập PDF/ảnh bỏ qua nguồn AI mặc định; gửi lại bài đang chờ gọi AI hai lần; nhãn trạng thái bị che ở 390 px; thiếu bản tiếng Anh cho `AI_PROMPT_REJECTED`; mã `[AI_TOO_MANY_TASKS]` lặp hai lần.
+- [x] Kiểm lại trên staging local với AI thật: 32/32 lượt chấm đúng điểm mong đợi (mỗi bên 16: bài đủ, một phần, lạc đề, chèn lệnh mỗi bài 3 lượt; 3 bài sơ đồ và bài nhóm mỗi bài 1 lượt), không có cờ thừa. Bài đúng có chèn lệnh vẫn 10/10, bài lạc đề chèn lệnh tiếng Anh 0/10 ở các lượt có kết quả; Gemini quá tải (HTTP 503) một số lượt. Gửi trùng lô 5 bài (gọi API): mỗi bài một đề xuất. Bốn lỗi còn lại kiểm qua giao diện đạt (lỗi quá 3 yêu cầu dùng phản hồi 429 giả lập). Backend `mvn verify` 2942 test đạt, 1 bỏ qua; frontend 1433 test đạt (lần đầu 1 test `GroupWorkspacePage` trượt, chạy lại đạt).
+- [ ] Chưa thử lô 200 bài với AI thật, Claude và VPS.
 
 ## U07/U09: Sửa lỗi nhập PDF quá dung lượng và nút Grade with AI bị khuất · 2026-12-11
 

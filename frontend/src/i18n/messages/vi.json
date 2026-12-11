@@ -4950,6 +4950,7 @@
         "tooManyRequests": "Quá nhiều yêu cầu. Đợi một lát rồi thử lại.",
         "systemBusy": "Hệ thống đang bận, vui lòng thử lại sau.",
         "requestFailed": "Không thực hiện được yêu cầu. Vui lòng thử lại.",
+        "aiPromptRejected": "Yêu cầu chưa được gửi tới AI vì giống câu lệnh điều khiển hệ thống AI hoặc có nội dung không được phép. Hãy mô tả trực tiếp kết quả bạn muốn rồi thử lại.",
         "aiTooManyTasks": "Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại.",
         "aiTooManyBatchTasks": "Bạn đang có 200 bài chờ AI chấm; chờ AI chấm bớt rồi thử lại.",
         "aiNotCancellable": "Yêu cầu đã được gửi tới nhà cung cấp AI, không hủy được.",

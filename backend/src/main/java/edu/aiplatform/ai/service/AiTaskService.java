@@ -277,7 +277,7 @@ public class AiTaskService implements IAiTask {
     }
 
     private List<AiSourceChoice> listCandidates(Actor actor, AiSource only, AiPrompt prompt, int maxOutputTokens) {
-        List<AiSourceChoice> order = sourceOrder(actor, prompt, maxOutputTokens);
+        List<AiSourceChoice> order = listAutomaticOrder(actor, prompt, maxOutputTokens);
         return only == null ? order : order.stream().filter(choice -> choice.source() == only).toList();
     }
 
@@ -288,7 +288,25 @@ public class AiTaskService implements IAiTask {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AiSourceChoice> sourceOrder(Actor actor, AiPrompt prompt, int maxOutputTokens) {
+    public List<AiSourceChoice> sourceOrder(Actor actor, AiSource only, AiPrompt prompt, int maxOutputTokens) {
+        Optional<AiSourcePreference> preferred = findPreference(actor, only);
+        if (preferred.isEmpty()) {
+            return listCandidates(actor, only, prompt, maxOutputTokens);
+        }
+        AiSource source = preferred.get().source();
+        AiProvider provider = preferred.get().provider();
+        if (prompt != null && prompt.hasImages()) {
+            List<AiConnection> owned = source == AiSource.SHARED ? connections.listInstitutional()
+                    : connections.listPersonal(actor.accountId());
+            if (filterUsable(owned, true).stream().noneMatch(c -> provider == null || c.provider() == provider)) {
+                return List.of();
+            }
+        }
+        // Nguồn mặc định hết hạn mức hoặc mất khóa thì submit báo đúng lỗi, không đổi nguồn.
+        return List.of(new AiSourceChoice(source, provider));
+    }
+
+    private List<AiSourceChoice> listAutomaticOrder(Actor actor, AiPrompt prompt, int maxOutputTokens) {
         List<AiSourceChoice> order = new ArrayList<>();
         if (actor == null || prompt == null || prompt.user() == null) {
             return order;

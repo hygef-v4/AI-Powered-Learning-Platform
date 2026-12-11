@@ -104,6 +104,15 @@ public class GradingProposalTransactions {
             if (!canDispatchProposal(existing)) {
                 return new Prepared(existing, null, false, null, 4096);
             }
+        } else {
+            // shortcut: hai yêu cầu cách nhau vài chục ms, trước khi gắn task, vẫn tạo hai lượt; chặn hẳn thì gắn task cùng giao dịch này.
+            var inFlight = gradingProposalRepository.findForEvaluation(evaluation.id).stream()
+                    .filter(proposal -> "PENDING".equals(proposal.status) && proposal.taskId != null
+                            && matchesEvaluationSnapshot(proposal, evaluation))
+                    .findFirst();
+            if (inFlight.isPresent()) {
+                return new Prepared(inFlight.get(), null, false, null, 4096);
+            }
         }
         var content = loadValidatedAssignmentContent(evaluation);
         var detail = submissionReviewService.loadEvaluation(actor, evaluation.id);

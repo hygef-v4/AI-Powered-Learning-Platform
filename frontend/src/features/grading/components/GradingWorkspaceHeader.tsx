@@ -93,9 +93,9 @@ export function TopBar({
   return (
     <header
       ref={barRef}
-      className="sticky top-14 z-30 main-bleed -mt-8 flex items-center justify-between gap-3 border-b border-line bg-[var(--c-topbar)] py-2.5 backdrop-blur-md md:-mt-10"
+      className="sticky top-14 z-30 main-bleed -mt-8 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line bg-[var(--c-topbar)] py-2.5 backdrop-blur-md sm:flex-nowrap md:-mt-10"
     >
-      <div className="flex min-w-0 shrink items-center gap-x-2.5">{left}</div>
+      <div className="flex w-full min-w-0 shrink items-center gap-x-2.5 sm:w-auto">{left}</div>
       <div ref={setViewSlot} data-testid="view-slot" className="flex shrink-0 justify-center" />
       <div className="flex shrink-0 items-center justify-end gap-2 whitespace-nowrap">{actions}</div>
     </header>
