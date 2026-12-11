@@ -148,7 +148,6 @@ describe("ExamImportDialog", () => {
     const start = vi.spyOn(assignmentsApi, "startImport");
     render(<ExamImportDialog assignmentId="a1" currentSkeleton={EMPTY} prepare={vi.fn()} onApplied={vi.fn()}
       onClose={vi.fn()} />);
-    await waitFor(() => expect(filesApi.getPolicies).toHaveBeenCalled());
 
     choose([png("a.png"), new File(["%PDF"], "b.pdf")]);
     fireEvent.click(screen.getByTestId("exam-import-convert"));
@@ -201,6 +200,27 @@ describe("ExamImportDialog", () => {
 
     await waitFor(() => expect(start).toHaveBeenCalledWith("a1", files, expect.any(String)));
     expect(await screen.findByTestId("exam-import-preview")).toBeInTheDocument();
+  });
+
+  it("tệp chọn sẵn vượt dung lượng thì chờ chính sách rồi báo lỗi, không gửi máy chủ", async () => {
+    const start = vi.spyOn(assignmentsApi, "startImport").mockResolvedValue(READY);
+    const big = new File(["%PDF"], "de.pdf");
+    Object.defineProperty(big, "size", { value: 11 * 1024 * 1024 });
+    render(<ExamImportDialog assignmentId="a1" currentSkeleton={EMPTY} prepare={vi.fn()} initialFiles={[big]}
+      onApplied={vi.fn()} onClose={vi.fn()} />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("de.pdf: Tệp vượt 10 MB");
+    expect(screen.getByTestId("exam-import-files")).toHaveTextContent("de.pdf");
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it("không tải được chính sách thì vẫn gửi để máy chủ kiểm", async () => {
+    vi.spyOn(filesApi, "getPolicies").mockRejectedValue(new Error("offline"));
+    const start = vi.spyOn(assignmentsApi, "startImport").mockResolvedValue(READY);
+    render(<ExamImportDialog assignmentId="a1" currentSkeleton={EMPTY} prepare={vi.fn()}
+      initialFiles={[new File(["%PDF"], "de.pdf")]} onApplied={vi.fn()} onClose={vi.fn()} />);
+
+    await waitFor(() => expect(start).toHaveBeenCalledTimes(1));
   });
 });
 

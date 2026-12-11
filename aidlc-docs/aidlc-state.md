@@ -1,5 +1,14 @@
 # AI-DLC State Tracking
 
+## U07/U09: Sửa lỗi nhập PDF quá dung lượng và nút Grade with AI bị khuất · 2026-12-11
+
+Nguồn: vòng test blackbox giao diện 78 ca trên local staging (74 đạt, 3 lỗi, 1 chưa có quy định). Người dùng: "sửa lỗi 1 2 sau test lại".
+
+- [x] `ExamImportDialog`: lấy chính sách `ASSIGNMENT_IMPORT` ngay trong `convert` trước khi kiểm tệp, nên tệp quá dung lượng chọn từ popup Tạo bài bị báo lỗi và không gửi đi (BR-U07-88). Không tải được chính sách thì máy chủ vẫn kiểm.
+- [x] `DocumentEditor` và `GradingWorkspacePage`: thanh công cụ chỉ đọc chia cột theo bề rộng thật của thanh (container query), hẹp thì xuống dòng. Trước đó ở 768 px với menu trái mở, View AI proposal và Grade with AI nằm ngoài màn hình.
+- [x] Vitest 1431/1431, typecheck, lint đạt. Chrome thật: nhập PDF quá dung lượng, PDF hợp lệ; DOCX chỉ kiểm đến bước mở trang soạn, chưa đối chiếu nội dung; thanh công cụ chấm cá nhân, chấm nhóm, lịch sử nộp ở 390–1440 px, menu mở/thu, vi/en.
+- [ ] Chưa quyết: học sinh mở bản vừa nộp trước hạn (lệch BR-U08-73) và bài Tính điểm không có câu hỏi vẫn giao được khi có rubric. Chưa kiểm trên VPS.
+
 ## U09: Đồng bộ quy chuẩn chấm UML với tài liệu gốc · 2026-12-01
 
 - [x] Guide v0.2.0 dùng đủ 150 mã trong SKILL.md gốc, mỗi luật có nguồn. Các mô hình chưa có mã giữ theo tên mục. Bộ hình và tài liệu XML vẫn nằm trong thư mục tài liệu gốc.

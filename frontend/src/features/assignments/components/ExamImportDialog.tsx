@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getPolicies } from "@/features/files/api";
-import type { PurposePolicy } from "@/features/files/model/purposes";
 import { DocumentViewer, type DocumentModel } from "@/shared/document";
 import { Alert, Button, Dialog, Icon, IconButton } from "@/shared/ui";
 import { assignmentsApi } from "../api";
@@ -37,7 +36,6 @@ const APPLIED_MESSAGE = msg("assignments.components.ExamImportDialog.assignmentI
  */
 export function ExamImportDialog({ assignmentId, currentSkeleton, prepare, initialFiles, onApplied, onClose }: Props) {
   const [files, setFiles] = useState<File[]>(initialFiles ?? []);
-  const [policy, setPolicy] = useState<PurposePolicy | null>(null);
   const [phase, setPhase] = useState<"pick" | "running" | "preview" | "applying">("pick");
   const [draft, setDraft] = useState<ImportDraft | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -47,15 +45,6 @@ export function ExamImportDialog({ assignmentId, currentSkeleton, prepare, initi
   const ref = useRef(requestRef());
   const autoStarted = useRef(false);
   const hasContent = currentSkeleton.blocks.length > 0;
-
-  useEffect(() => {
-    let active = true;
-    getPolicies().then(
-      (policies) => { if (active) setPolicy(policies.find((p) => p.purpose === "ASSIGNMENT_IMPORT") ?? null); },
-      () => {},
-    );
-    return () => { active = false; };
-  }, []);
 
   // Chờ AI đọc: hỏi lại trạng thái bản nháp mỗi 2 giây tới khi xong hoặc lỗi.
   useEffect(() => {
@@ -112,13 +101,15 @@ export function ExamImportDialog({ assignmentId, currentSkeleton, prepare, initi
   }
 
   async function convert(chosen: File[] = files) {
-    const issue = checkImportFiles(chosen, policy);
-    if (issue) {
-      setError(issue);
-      return;
-    }
     setError(null);
     setPhase("running");
+    // Chờ chính sách rồi mới kiểm, để tệp quá dung lượng không bị gửi đi; không tải được thì máy chủ kiểm.
+    const policies = await getPolicies().catch(() => []);
+    const issue = checkImportFiles(chosen, policies.find((p) => p.purpose === "ASSIGNMENT_IMPORT") ?? null);
+    if (issue) {
+      fail(issue);
+      return;
+    }
     try {
       const first = chosen[0];
       if (first && importKindOf(first) === "DOCX") {
