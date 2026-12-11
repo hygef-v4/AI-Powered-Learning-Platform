@@ -113,7 +113,7 @@ export function describeApiProblem(problem: ProblemText): string {
   return msg(`shared.api.errorMessages.${key}`);
 }
 
-function describeAiCode(code: string | undefined, detail?: string): string | undefined {
+export function describeAiCode(code: string | undefined, detail?: string): string | undefined {
   if (!code?.startsWith("AI_") || !CODE_KEYS[code]) return undefined;
   const text = LOCALE === "vi" && detail ? detail : msg(`shared.api.errorMessages.${CODE_KEYS[code]}`);
   // ApiError.problem.detail đã qua hàm này một lần ở client.ts.

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildTranslator } from "@/i18n/msg";
 import { NUMBER_LOCALE } from "@/i18n/number";
 import { describeSourceWarning, describeViolation, formatPoints } from "@/features/quizzes/model/labels";
@@ -39,5 +39,31 @@ describe("formatPoints", () => {
   it("viết số thập phân theo ngôn ngữ giao diện", () => {
     expect(NUMBER_LOCALE).toBe("vi-VN");
     expect(formatPoints(3.5)).toBe("3,5");
+  });
+});
+
+describe("describeFailure", () => {
+  const load = async (locale: "en" | "vi") => {
+    document.cookie = `locale=${locale}; path=/`;
+    vi.resetModules();
+    return import("@/features/quizzes/model/labels");
+  };
+  afterEach(() => {
+    document.cookie = "locale=vi; path=/";
+    vi.resetModules();
+  });
+
+  it("dịch lỗi AI bị chặn trước khi gửi theo ngôn ngữ giao diện, mã hiện một lần", async () => {
+    const vietnamese = "Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại";
+    expect((await load("en")).describeFailure("AI_TOO_MANY_TASKS", vietnamese))
+      .toBe("[AI_TOO_MANY_TASKS] You already have 3 AI requests in progress. Wait for one to finish or cancel one, then try again.");
+    expect((await load("vi")).describeFailure("AI_TOO_MANY_TASKS", vietnamese)).toBe(`[AI_TOO_MANY_TASKS] ${vietnamese}`);
+  });
+
+  it("dịch lỗi task đã kèm mã và giữ câu của máy chủ khi mã chưa biết", async () => {
+    const { describeFailure } = await load("en");
+    expect(describeFailure("AI_TASK_FAILED", "[AI_TOO_MANY_TASKS] Bạn đang có 3 yêu cầu AI chưa xong"))
+      .toMatch(/^\[AI_TOO_MANY_TASKS\] You already have 3 AI requests/);
+    expect(describeFailure("AI_TASK_FAILED", "AI not ready")).toBe("AI not ready");
   });
 });
