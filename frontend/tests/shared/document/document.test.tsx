@@ -878,6 +878,18 @@ describe("mẫu sơ đồ thêm theo quy chuẩn chấm (2026-12-01)", () => {
     expect(buildTemplateXml("SWIMLANE")).toMatch(/id="s2"[^>]*parent="lane2"><mxGeometry x="260" y="25"/);
   });
 
+  it("giữ điểm nối của cạnh trong Draw.io để hai thông điệp sequence không chồng nhau", () => {
+    // Smoke staging 2026-12-12: thiếu điểm nối thì Draw.io nối cả hai thông điệp vào giữa lifeline.
+    const xml = buildTemplateXml("SEQUENCE");
+    expect(xml).toMatch(/id="m1"[^>]*exitX=0\.5;exitY=0\.381;[^>]*entryX=0\.5;entryY=0\.381;/);
+    expect(xml).toMatch(/id="m2"[^>]*exitX=0\.5;exitY=0\.6667;[^>]*entryX=0\.5;entryY=0\.6667;/);
+    for (const type of DIAGRAM_TEMPLATE_TYPES) {
+      for (const style of buildTemplateXml(type).matchAll(/edge="1"[^>]*/g)) {
+        for (const [, value] of style[0].matchAll(/(?:exit|entry)[XY]=([\d.]+)/g)) expect(Number(value), type).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
   it("mẫu không có loại riêng lưu OTHER, loại thật đọc từ đề và rubric", async () => {
     const onChange = vi.fn();
     render(<DocumentEditor document={{ blocks: [] }} onChange={onChange} mode="author" diagramEnabled />);

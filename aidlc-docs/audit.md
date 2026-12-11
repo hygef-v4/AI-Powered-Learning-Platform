@@ -19918,3 +19918,39 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Code Generation, pull request
 
 ---
+
+## Code Generation - Merge into staging and release pull request
+**Timestamp**: 2026-12-11T18:02:38Z
+**Requested by:** Quang Hung
+**User Input**: "Giúp tôi merge"; then "Sau tạo pr lẻn main"
+**AI Response**: "Merged PR #191 into staging (8f936248) and opened release PR #192 from staging into main. Not merged into main."
+**Context**: Construction - Code Generation, pull request
+
+---
+
+## Build and Test - Smoke test staging with Codex
+**Timestamp**: 2026-12-11T18:15:39Z
+**Requested by:** Quang Hung
+**User Input**: "Thôi tạm thời v giúp tôi chạy test lại staging những luồng quan trọng"; then "Đưa cho codex"
+**AI Response**: "Left the known misleading message unfixed as asked. Started two Codex workers on local staging (code of 8f936248): core teaching and grading flows, and AI flows."
+**Context**: Construction - Build and Test
+
+---
+
+## Build and Test - Smoke test results
+**Timestamp**: 2026-12-11T18:41:42Z
+**Requested by:** Quang Hung
+**User Input**: No new user input; both Codex workers reported for "Đưa cho codex".
+**AI Response**: "17 cases: 15 passed, 1 failed, 1 partly blocked. Three minor defects, all already on main, not fixed. Reports: .tmp/smoke-staging-20261212/w1/report.md and w2/report.md (git-ignored). Not committed."
+**Context**: Construction - Build and Test
+
+---
+
+## Code Generation - Fix three minor retest defects
+**Timestamp**: 2026-12-11T19:30:04Z
+**Requested by:** Quang Hung
+**User Input**: "Giúp tôi sưả 3 lỗi test lại ok thì mở pr, ci xanh thì tự merge, sẽ có người test lại staging sau, nma cứ test kĩ"
+**AI Response**: "Fixed: quiz AI errors blocked before sending now show the code once and the text in the UI language; the empty-source message names only the chosen source (shared quota, personal key, or both) and images keep the vision message; Draw.io template edges keep their anchor points so the two sequence messages sit on separate rows. Unit tests added. Backend verify 2818 tests, frontend 1436 tests, tsc and lint passed. Local staging browser retest: all 14 templates open without label overlap, quiz 3-task limit in en/vi, shared-quota edit message in vi/en. Fixtures and quota restored. Images case covered by unit test only."
+**Context**: Construction - Code Generation and Build and Test
+
+---
