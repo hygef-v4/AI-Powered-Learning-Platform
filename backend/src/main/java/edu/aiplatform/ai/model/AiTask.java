@@ -20,7 +20,19 @@ public record AiTask(UUID id, String requestRef, String fingerprint, UUID actorI
                      AiTaskState state, String inputPayload, String outputSchema, String resultPayload,
                      int maxOutputTokens, Long reservedTokens, LocalDate quotaDay, Instant dispatchedAt,
                      String providerRequestId, ApplyOutcome applyResult, boolean handlerDone, String safeError,
-                     Instant createdAt, Instant finishedAt, long version) {
+                     Instant createdAt, Instant finishedAt, long version, boolean batch) {
+
+    /** Task đơn lẻ, không thuộc lô chấm hàng loạt. */
+    public AiTask(UUID id, String requestRef, String fingerprint, UUID actorId, AiSource source, UUID connectionId,
+                  AiProvider provider, String model, String taskType, String targetRef, long inputVersion,
+                  AiTaskState state, String inputPayload, String outputSchema, String resultPayload,
+                  int maxOutputTokens, Long reservedTokens, LocalDate quotaDay, Instant dispatchedAt,
+                  String providerRequestId, ApplyOutcome applyResult, boolean handlerDone, String safeError,
+                  Instant createdAt, Instant finishedAt, long version) {
+        this(id, requestRef, fingerprint, actorId, source, connectionId, provider, model, taskType, targetRef,
+                inputVersion, state, inputPayload, outputSchema, resultPayload, maxOutputTokens, reservedTokens, quotaDay,
+                dispatchedAt, providerRequestId, applyResult, handlerDone, safeError, createdAt, finishedAt, version, false);
+    }
 
     /** Chuyển trạng thái hợp lệ (BR-U06-22). */
     private static final Map<AiTaskState, Set<AiTaskState>> NEXT = Map.of(
@@ -56,20 +68,20 @@ public record AiTask(UUID id, String requestRef, String fingerprint, UUID actorI
         return new AiTask(id, requestRef, fingerprint, actorId, source, connectionId, provider, model, taskType, targetRef,
                 inputVersion, next, inputPayload, outputSchema, resultPayload, maxOutputTokens, reservedTokens, quotaDay,
                 nextDispatch, providerRequestId, applyResult, handlerDone, safeError,
-                createdAt, done ? now : finishedAt, version);
+                createdAt, done ? now : finishedAt, version, batch);
     }
 
     public AiTask completeWithResult(String result, String requestId) {
         return new AiTask(id, requestRef, fingerprint, actorId, source, connectionId, provider, model, taskType, targetRef,
                 inputVersion, state, inputPayload, outputSchema, result, maxOutputTokens, reservedTokens, quotaDay,
-                dispatchedAt, requestId, applyResult, handlerDone, safeError, createdAt, finishedAt, version);
+                dispatchedAt, requestId, applyResult, handlerDone, safeError, createdAt, finishedAt, version, batch);
     }
 
     public AiTask failWithError(String error) {
         String safe = error == null ? null : error.length() > 500 ? error.substring(0, 500) : error;
         return new AiTask(id, requestRef, fingerprint, actorId, source, connectionId, provider, model, taskType, targetRef,
                 inputVersion, state, inputPayload, outputSchema, resultPayload, maxOutputTokens, reservedTokens, quotaDay,
-                dispatchedAt, providerRequestId, applyResult, handlerDone, safe, createdAt, finishedAt, version);
+                dispatchedAt, providerRequestId, applyResult, handlerDone, safe, createdAt, finishedAt, version, batch);
     }
 
     /**
@@ -79,13 +91,13 @@ public record AiTask(UUID id, String requestRef, String fingerprint, UUID actorI
                             int nextMaxOutput, Long reserved, LocalDate day, Instant now) {
         return new AiTask(id, requestRef, fingerprint, actorId, nextSource, nextConnection, nextProvider, nextModel, taskType,
                 targetRef, inputVersion, state, inputPayload, outputSchema, resultPayload, nextMaxOutput, reserved, day, now,
-                providerRequestId, applyResult, handlerDone, safeError, createdAt, finishedAt, version);
+                providerRequestId, applyResult, handlerDone, safeError, createdAt, finishedAt, version, batch);
     }
 
     /** Đã chuyển cho handler: xóa prompt và kết quả, chỉ giữ thông tin task (P6). */
     public AiTask markHandled(ApplyOutcome outcome) {
         return new AiTask(id, requestRef, fingerprint, actorId, source, connectionId, provider, model, taskType, targetRef,
                 inputVersion, state, null, null, null, maxOutputTokens, reservedTokens, quotaDay, dispatchedAt,
-                providerRequestId, outcome, true, safeError, createdAt, finishedAt, version);
+                providerRequestId, outcome, true, safeError, createdAt, finishedAt, version, batch);
     }
 }

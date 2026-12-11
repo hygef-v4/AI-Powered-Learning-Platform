@@ -130,7 +130,7 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [sto
 
 ### F13 - Dọn task quá hạn
 1. `IPendingSweeper`: task `QUEUED` quá 5 phút được U03 gửi lại message.
-2. `IScheduledScanner` chạy mỗi phút: task `QUEUED` quá 30 phút chuyển `CANCELLED`, giải phóng giữ chỗ (chưa gửi provider).
+2. `IScheduledScanner` chạy mỗi phút: task `QUEUED` quá 30 phút (mục của lô: 12 giờ) chuyển `CANCELLED`, giải phóng giữ chỗ (chưa gửi provider).
 3. Task `RUNNING` quá 10 phút chuyển `UNKNOWN`, tính giữ chỗ là đã dùng.
 
 ### F14 - Tóm tắt cho Setting List (UC 14)

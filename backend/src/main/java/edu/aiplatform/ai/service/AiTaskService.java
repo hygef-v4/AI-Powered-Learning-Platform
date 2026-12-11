@@ -51,7 +51,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Cài {@link IAiTask} (F11): nguồn do người dùng chọn, không tự đổi nguồn (BR-U06-10); {@code SHARED} chỉ giảng viên
- * (BR-U06-11); tối đa 3 task đang chờ hoặc chạy (BR-U06-17); {@code requestRef} chống gửi trùng (BR-U06-21); giữ chỗ
+ * (BR-U06-11); tối đa 3 task đơn lẻ đang chờ hoặc chạy, mục của lô đếm riêng (BR-U06-17); {@code requestRef} chống gửi trùng (BR-U06-21); giữ chỗ
  * quota rồi gửi job {@code AI_TASK} sau commit.
  */
 @Service
@@ -121,16 +121,16 @@ public class AiTaskService implements IAiTask {
     @Override
     @Transactional
     public AiTaskView submit(AiTaskRequest requested) {
-        return submit(requested, MAX_ACTIVE);
+        return submit(requested, false);
     }
 
     @Override
     @Transactional
     public AiTaskView submitBatchItem(AiTaskRequest requested) {
-        return submit(requested, MAX_ACTIVE_BATCH);
+        return submit(requested, true);
     }
 
-    private AiTaskView submit(AiTaskRequest requested, int maxActive) {
+    private AiTaskView submit(AiTaskRequest requested, boolean batch) {
         validate(requested);
         requireGuardedInput(requested);
         String fingerprint = computeFingerprint(requested);
@@ -143,7 +143,7 @@ public class AiTaskService implements IAiTask {
         AiConnection connection = resolveConnection(actor, request.source(), request.provider(), request.prompt().hasImages());
         int max = Math.min(request.maxOutputTokens(), catalog.readMaxOutputTokens(connection.provider()));
         tasks.lockActor(actor.accountId());
-        if (tasks.countActive(actor.accountId()) >= maxActive) {
+        if (tasks.countActive(actor.accountId(), batch) >= (batch ? MAX_ACTIVE_BATCH : MAX_ACTIVE)) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "AI_TOO_MANY_TASKS",
                     "Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại");
         }
@@ -160,7 +160,7 @@ public class AiTaskService implements IAiTask {
         AiTask task = new AiTask(UUID.randomUUID(), request.requestRef(), fingerprint, actor.accountId(), request.source(),
                 connection.id(), connection.provider(), connection.model(), request.taskType(), request.targetRef(),
                 request.inputVersion(), AiTaskState.QUEUED, input, request.outputSchema(), null, max, reserved, day, null,
-                null, null, false, null, clock.instant(), null, 0);
+                null, null, false, null, clock.instant(), null, 0, batch);
         try {
             tasks.insert(task);
         } catch (DuplicateKeyException e) {

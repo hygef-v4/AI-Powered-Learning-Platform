@@ -24,6 +24,7 @@ import edu.aiplatform.ai.repository.AiSourcePreferenceRepository;
 import edu.aiplatform.ai.model.AiTask;
 import edu.aiplatform.ai.repository.AiTaskRepository;
 import edu.aiplatform.ai.model.AiUsageRecord.Source;
+import edu.aiplatform.jobs.contract.IJob;
 import edu.aiplatform.jobs.contract.IJobHandler;
 import edu.aiplatform.jobs.contract.IPendingSweeper;
 import edu.aiplatform.jobs.contract.IScheduledScanner;
@@ -43,7 +44,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,11 +66,15 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
 
     private static final Logger log = LoggerFactory.getLogger(AiTaskJobHandler.class);
     static final Duration QUEUE_TIMEOUT = Duration.ofMinutes(30);
+    /** Mục của lô chờ tới lượt nên được lâu hơn: 200 mục, 2 mục mỗi lượt, mỗi mục vài phút. */
+    static final Duration BATCH_QUEUE_TIMEOUT = Duration.ofHours(12);
     static final Duration STALE_PENDING = Duration.ofMinutes(5);
     static final int MAX_RESULT_CHARS = 1_000_000;
     /** Số lần gọi lại cùng khóa khi kết quả sai schema, trước khi chuyển khóa kế tiếp. */
     static final int MAX_INVALID_RETRIES_SAME_CONNECTION = 1;
     static final int SHARED_CONCURRENCY = 2;
+    /** Mục của lô chiếm tối đa 2 trong 4 luồng AI của worker; phần còn lại để yêu cầu đơn lẻ không phải chờ hết lô. */
+    static final int BATCH_LANES = 2;
     private static final String SHARED_PROVIDER_BUSY = "API chung của nhà cung cấp đang đủ lời gọi đồng thời";
     static final String MISSING_IMAGES = "Ảnh gửi AI không còn";
 
@@ -86,13 +93,15 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
     private final Clock clock;
     /** API chung: tối đa 2 lời gọi đồng thời mỗi provider trong một worker (NFR-U06-03). */
     private final Map<AiProvider, Semaphore> sharedSlots = new EnumMap<>(AiProvider.class);
+    private final Semaphore batchLanes = new Semaphore(BATCH_LANES);
+    private final IJob jobs;
     private AiImageSourceRegistry imageSources = AiImageSourceRegistry.createRegistry(List.of());
     private AiSourcePreferenceRepository sourcePreferences;
 
     public AiTaskJobHandler(AiTaskRepository tasks, AiConnectionRepository connections, IProviderGateway gateway,
                             KeyCipher cipher, JsonSchemaChecker schemas, QuotaReservationService quotaReservationService,
                             AiUsageService aiUsageService, AiTaskDelivery delivery, AiProperties properties, ObjectMapper json,
-                            PlatformTransactionManager transactionManager, Clock clock) {
+                            PlatformTransactionManager transactionManager, Clock clock, IJob jobs) {
         this.tasks = tasks;
         this.connections = connections;
         this.gateway = gateway;
@@ -106,8 +115,9 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
         this.json = json;
         this.transactions = new TransactionTemplate(transactionManager);
         this.clock = clock;
+        this.jobs = jobs;
         for (AiProvider provider : AiProvider.values()) {
-            sharedSlots.put(provider, new Semaphore(SHARED_CONCURRENCY));
+            sharedSlots.put(provider, new Semaphore(SHARED_CONCURRENCY, true));
         }
     }
 
@@ -146,7 +156,7 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
             if (task == null) return callWindow();
             long candidates = connections.listPersonal(task.actorId()).size();
             if (task.source() == AiSource.SHARED) candidates += connections.listInstitutional().size();
-            return callWindow().multipliedBy(Math.max(1, candidates + 1));
+            return callWindow().plus(resolveSlotWait()).multipliedBy(Math.max(1, candidates + 1));
         } catch (DataAccessException e) {
             throw new RetryableJobException("Không đọc được ngân sách thời gian task AI", e);
         }
@@ -159,24 +169,68 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
         return window;
     }
 
+    /** Chờ một lời gọi API chung khác xong: tối đa một cửa sổ gọi. */
+    private Duration resolveSlotWait() {
+        return slotWait == null ? callWindow() : slotWait;
+    }
+
     @Override
     public void handle(JobMessage message) {
         UUID taskId = UUID.fromString(String.valueOf(message.payload().get("taskId")));
+        if (!isBatchItem(taskId)) {
+            runTask(taskId);
+            return;
+        }
+        // Đủ mục lô đang chạy thì bỏ message này: task vẫn QUEUED, mục đang chạy xong sẽ gọi mục kế tiếp.
+        if (!batchLanes.tryAcquire()) {
+            return;
+        }
+        try {
+            runTask(taskId);
+        } finally {
+            // Trả chỗ trước khi tìm mục kế tiếp để mục vừa bị bỏ message ở trên không bị sót.
+            batchLanes.release();
+            enqueueNextBatchItem(taskId);
+        }
+    }
+
+    private boolean isBatchItem(UUID taskId) {
+        try {
+            return tasks.findById(taskId).map(AiTask::batch).orElse(false);
+        } catch (DataAccessException e) {
+            throw new RetryableJobException("Không đọc được task AI", e);
+        }
+    }
+
+    /** Gọi mục lô kế tiếp. Mục vừa xử lý còn QUEUED là lỗi tạm, U03 gửi lại sau; lỗi ở đây thì sweeper gọi lại. */
+    private void enqueueNextBatchItem(UUID taskId) {
+        try {
+            if (tasks.findById(taskId).filter(t -> t.state() == AiTaskState.QUEUED).isPresent()) {
+                return;
+            }
+            tasks.findNextBatchItem().ifPresent(next ->
+                    jobs.enqueue(JobTypes.AI_TASK, Map.of("taskId", next.toString()), next.toString()));
+        } catch (RuntimeException e) {
+            log.warn("Could not enqueue next AI batch item after taskId={} errorClass={}", taskId,
+                    e.getClass().getSimpleName());
+        }
+    }
+
+    private void runTask(UUID taskId) {
         ProviderPermit permit = new ProviderPermit();
         try {
-            Dispatch dispatch;
-            try {
-                dispatch = transactions.execute(status -> start(taskId, permit));
-            } catch (DataAccessException e) {
-                // Lỗi trước mốc gửi (database tạm lỗi): cho U03 thử lại (P2).
-                throw new RetryableJobException("Không bắt đầu được task AI", e);
-            }
+            Dispatch dispatch = startOrRetry(taskId, permit);
             // Khóa lỗi thì finish trả lượt gọi bằng khóa kế tiếp (hệ thống rồi cá nhân; Claude, GPT, Gemini; mô hình tốt
             // trước), gọi tiếp ngay tới khi có kết quả hoặc hết khóa.
             int invalidRetries = 0;
             while (dispatch != null) {
                 if (dispatch.task().state() == AiTaskState.QUEUED) {
-                    throw new RetryableJobException(SHARED_PROVIDER_BUSY);
+                    // Chờ ngoài transaction, không tính là một lần lỗi; xong thì đọc lại task vì có thể đã bị hủy.
+                    if (!permit.awaitSlot(dispatch.connection(), resolveSlotWait())) {
+                        throw new RetryableJobException(SHARED_PROVIDER_BUSY);
+                    }
+                    dispatch = startOrRetry(taskId, permit);
+                    continue;
                 }
                 if (Thread.currentThread().isInterrupted()) {
                     throw new RetryableJobException("AI task interrupted before provider call");
@@ -213,19 +267,48 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
         deliverOrRetry(taskId);
     }
 
+    private Dispatch startOrRetry(UUID taskId, ProviderPermit permit) {
+        try {
+            return transactions.execute(status -> start(taskId, permit));
+        } catch (DataAccessException e) {
+            // Lỗi trước mốc gửi (database tạm lỗi): cho U03 thử lại (P2).
+            throw new RetryableJobException("Không bắt đầu được task AI", e);
+        }
+    }
+
     private final class ProviderPermit {
         private Semaphore slot;
 
         boolean tryAcquireSlot(AiConnection connection) {
-            if (connection.scope() != AiConnection.Scope.INSTITUTIONAL) {
+            Semaphore wanted = findSlot(connection);
+            if (slot == wanted) {
                 return true;
             }
-            Semaphore providerSlot = sharedSlots.get(connection.provider());
-            if (!providerSlot.tryAcquire()) {
+            releaseSlot();
+            if (wanted != null && !wanted.tryAcquire()) {
                 return false;
             }
-            slot = providerSlot;
+            slot = wanted;
             return true;
+        }
+
+        boolean awaitSlot(AiConnection connection, Duration wait) {
+            Semaphore wanted = findSlot(connection);
+            try {
+                if (wanted != null && !wanted.tryAcquire(wait.toMillis(), TimeUnit.MILLISECONDS)) {
+                    return false;
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new RetryableJobException("AI slot wait interrupted", e);
+            }
+            slot = wanted;
+            return true;
+        }
+
+        /** Chỉ API chung bị giới hạn; API cá nhân không cần chỗ. */
+        private Semaphore findSlot(AiConnection connection) {
+            return connection.scope() == AiConnection.Scope.INSTITUTIONAL ? sharedSlots.get(connection.provider()) : null;
         }
 
         void releaseSlot() {
@@ -241,7 +324,13 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
         UUID taskId = UUID.fromString(String.valueOf(message.payload().get("taskId")));
         transactions.executeWithoutResult(status -> tasks.lock(taskId).filter(t -> t.state() == AiTaskState.QUEUED)
                 .ifPresent(t -> fail(t, "Không chạy được yêu cầu AI, hãy thử lại", false)));
-        delivery.deliver(taskId);
+        try {
+            delivery.deliver(taskId);
+        } finally {
+            if (isBatchItem(taskId)) {
+                enqueueNextBatchItem(taskId);
+            }
+        }
     }
 
     /** Khóa task; trả lượt gọi hoặc lượt chờ suất, rỗng khi không cần gọi. */
@@ -404,6 +493,8 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
 
     /** Thời gian đợi trước mỗi lần gọi lại khi nhà cung cấp quá tải; test đặt rỗng để không đợi. */
     Duration[] transientWaits = {Duration.ofSeconds(2), Duration.ofSeconds(5)};
+    /** Thời gian chờ chỗ của API chung; null là một cửa sổ gọi, test đặt ngắn. */
+    Duration slotWait;
 
     private static boolean isTransientFailure(Outcome outcome) {
         ProviderException e = outcome.error();
@@ -571,7 +662,9 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
 
     @Override
     public List<PendingJob> findStalePending(Instant olderThan) {
-        return tasks.listByStateBefore(AiTaskState.QUEUED, olderThan).stream()
+        // Mục của lô tự gọi nhau; chỉ gửi lại vài mục đầu để nối lại khi chuỗi gọi đứt (worker tắt, mất message).
+        return Stream.concat(tasks.listQueuedBefore(false, olderThan).stream(),
+                        tasks.listQueuedBefore(true, olderThan).stream().limit(BATCH_LANES))
                 .map(t -> new PendingJob(t.id().toString(), Map.of("taskId", t.id().toString())))
                 .toList();
     }
@@ -583,19 +676,11 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
         return "ai-task-timeout";
     }
 
-    /** Chờ quá 30 phút thì hủy; chạy quá hạn gọi thì {@code UNKNOWN}; task kết thúc mà handler chưa nhận thì giao lại. */
+    /** Chờ quá 30 phút (mục của lô: 12 giờ) thì hủy; chạy quá hạn gọi thì {@code UNKNOWN}; task kết thúc mà handler chưa nhận thì giao lại. */
     @Override
     public void scan(Instant now) {
-        for (AiTask queued : tasks.listByStateBefore(AiTaskState.QUEUED, now.minus(QUEUE_TIMEOUT))) {
-            transactions.executeWithoutResult(status -> tasks.lock(queued.id())
-                    .filter(t -> t.state() == AiTaskState.QUEUED).ifPresent(t -> {
-                        if (t.reservedTokens() != null) {
-                            quotaReservationService.release(t.actorId(), t.quotaDay(), t.reservedTokens());
-                        }
-                        saveTask(t.moveTo(AiTaskState.CANCELLED, clock.instant()).failWithError("Chờ quá 30 phút, đã hủy"));
-                    }));
-            deliverQuietly(queued.id());
-        }
+        cancelExpired(tasks.listQueuedBefore(false, now.minus(QUEUE_TIMEOUT)), "Chờ quá 30 phút, đã hủy");
+        cancelExpired(tasks.listQueuedBefore(true, now.minus(BATCH_QUEUE_TIMEOUT)), "Chờ quá 12 giờ, đã hủy");
         Instant runningDeadline = now.minus(callWindow()).minus(Duration.ofMinutes(1));
         for (AiTask running : tasks.listByStateBefore(AiTaskState.RUNNING, runningDeadline)) {
             transactions.executeWithoutResult(status -> tasks.lock(running.id())
@@ -606,6 +691,19 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
         }
         for (AiTask finished : tasks.listUnhandled(now.minus(Duration.ofMinutes(1)))) {
             deliverQuietly(finished.id());
+        }
+    }
+
+    private void cancelExpired(List<AiTask> expired, String reason) {
+        for (AiTask queued : expired) {
+            transactions.executeWithoutResult(status -> tasks.lock(queued.id())
+                    .filter(t -> t.state() == AiTaskState.QUEUED).ifPresent(t -> {
+                        if (t.reservedTokens() != null) {
+                            quotaReservationService.release(t.actorId(), t.quotaDay(), t.reservedTokens());
+                        }
+                        saveTask(t.moveTo(AiTaskState.CANCELLED, clock.instant()).failWithError(reason));
+                    }));
+            deliverQuietly(queued.id());
         }
     }
 

@@ -27,7 +27,7 @@ public class AiTaskRepository {
             + "task_type, target_ref, input_version, state, input_payload::text as input_payload, "
             + "output_schema::text as output_schema, result_payload::text as result_payload, max_output_tokens, "
             + "reserved_tokens, quota_day, dispatched_at, provider_request_id, apply_result, handler_done, safe_error, "
-            + "created_at, finished_at, version";
+            + "created_at, finished_at, version, batch";
 
     private final JdbcClient jdbc;
 
@@ -39,11 +39,11 @@ public class AiTaskRepository {
         jdbc.sql("insert into ai_tasks (id, request_ref, fingerprint, actor_id, source, connection_id, provider, model, "
                         + "task_type, target_ref, input_version, state, input_payload, output_schema, result_payload, "
                         + "max_output_tokens, reserved_tokens, quota_day, dispatched_at, provider_request_id, apply_result, "
-                        + "handler_done, safe_error, created_at, finished_at, version) values (:id, :requestRef, "
+                        + "handler_done, safe_error, created_at, finished_at, version, batch) values (:id, :requestRef, "
                         + ":fingerprint, :actorId, :source, :connectionId, :provider, :model, :taskType, :targetRef, "
                         + ":inputVersion, :state, cast(:input as jsonb), cast(:schema as jsonb), cast(:result as jsonb), "
                         + ":maxOutput, :reserved, :quotaDay, :dispatchedAt, :providerRequestId, :applyResult, "
-                        + ":handlerDone, :safeError, :createdAt, :finishedAt, 0)")
+                        + ":handlerDone, :safeError, :createdAt, :finishedAt, 0, :batch)")
                 .params(bindTaskParams(t)).update();
     }
 
@@ -80,15 +80,30 @@ public class AiTaskRepository {
                 .param("key", "ai-task-submit:" + actorId).query(Integer.class).single();
     }
 
-    public int countActive(UUID actorId) {
-        return jdbc.sql("select count(*) from ai_tasks where actor_id = :actorId and state in ('QUEUED', 'RUNNING')")
-                .param("actorId", actorId).query(Integer.class).single();
+    /** Đếm riêng mục của lô và yêu cầu đơn lẻ (BR-U06-17). */
+    public int countActive(UUID actorId, boolean batch) {
+        return jdbc.sql("select count(*) from ai_tasks where actor_id = :actorId and batch = :batch "
+                        + "and state in ('QUEUED', 'RUNNING')")
+                .param("actorId", actorId).param("batch", batch).query(Integer.class).single();
     }
 
     public List<AiTask> listByStateBefore(AiTaskState state, Instant before) {
         return jdbc.sql("select " + COLUMNS + " from ai_tasks where state = :state and created_at < :before "
                         + "order by created_at limit 200")
                 .param("state", state.name()).param("before", Timestamp.from(before)).query(AiTaskRepository::map).list();
+    }
+
+    /** Task đang chờ, cũ nhất trước; mục của lô tách riêng để lô lớn không đẩy yêu cầu đơn lẻ ra khỏi giới hạn 200 dòng. */
+    public List<AiTask> listQueuedBefore(boolean batch, Instant before) {
+        return jdbc.sql("select " + COLUMNS + " from ai_tasks where state = 'QUEUED' and batch = :batch "
+                        + "and created_at < :before order by created_at, id limit 200")
+                .param("batch", batch).param("before", Timestamp.from(before)).query(AiTaskRepository::map).list();
+    }
+
+    /** Mục lô đang chờ lâu nhất, của mọi người gửi. */
+    public Optional<UUID> findNextBatchItem() {
+        return jdbc.sql("select id from ai_tasks where state = 'QUEUED' and batch order by created_at, id limit 1")
+                .query(UUID.class).optional();
     }
 
     /** Task đã kết thúc nhưng chưa chuyển xong cho handler (P3: lượt sau chỉ gọi handler). */
@@ -125,6 +140,7 @@ public class AiTaskRepository {
         p.put("safeError", t.safeError());
         p.put("createdAt", convertTimestamp(t.createdAt()));
         p.put("finishedAt", convertTimestamp(t.finishedAt()));
+        p.put("batch", t.batch());
         return p;
     }
 
@@ -140,7 +156,7 @@ public class AiTaskRepository {
                 quotaDay == null ? null : quotaDay.toLocalDate(), convertInstant(rs.getTimestamp("dispatched_at")),
                 rs.getString("provider_request_id"), apply == null ? null : ApplyOutcome.valueOf(apply),
                 rs.getBoolean("handler_done"), rs.getString("safe_error"), convertInstant(rs.getTimestamp("created_at")),
-                convertInstant(rs.getTimestamp("finished_at")), rs.getLong("version"));
+                convertInstant(rs.getTimestamp("finished_at")), rs.getLong("version"), rs.getBoolean("batch"));
     }
 
     private static Timestamp convertTimestamp(Instant value) {

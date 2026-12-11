@@ -180,6 +180,36 @@ class AiRepositoriesIntegrationTest {
     }
 
     @Test
+    void batchItemsAreStoredCountedAndListedSeparately() {
+        AiTaskRepository tasks = new AiTaskRepository(jdbc);
+        AiTask batch = queuedTask(NOW, true);
+        AiTask later = queuedTask(NOW.plusSeconds(5), true);
+        AiTask single = queuedTask(NOW.minusSeconds(5), false);
+        tasks.insert(later);
+        tasks.insert(batch);
+        tasks.insert(single);
+
+        assertThat(tasks.findById(batch.id())).hasValueSatisfying(t -> assertThat(t.batch()).isTrue());
+        assertThat(tasks.countActive(account, true)).isEqualTo(2);
+        assertThat(tasks.countActive(account, false)).isEqualTo(1);
+        assertThat(tasks.listQueuedBefore(true, NOW.plusSeconds(9))).extracting(AiTask::id)
+                .containsExactly(batch.id(), later.id());
+        assertThat(tasks.listQueuedBefore(false, NOW.plusSeconds(9))).extracting(AiTask::id).containsExactly(single.id());
+        assertThat(tasks.findNextBatchItem()).hasValue(batch.id());
+
+        assertThat(tasks.updateTask(batch.moveTo(AiTaskState.RUNNING, NOW))).isTrue();
+        assertThat(tasks.findNextBatchItem()).hasValue(later.id());
+        assertThat(tasks.findById(batch.id())).hasValueSatisfying(t -> assertThat(t.batch()).isTrue());
+    }
+
+    private AiTask queuedTask(Instant createdAt, boolean batch) {
+        return new AiTask(UUID.randomUUID(), "ref-" + UUID.randomUUID(), "fp", account, AiSource.SHARED, null,
+                AiProvider.GEMINI, "gemini-2.5-flash", "GRADING_PROPOSAL", "evaluation:1", 3, AiTaskState.QUEUED,
+                "{\"system\":\"s\",\"user\":\"u\"}", "{\"type\":\"object\"}", null, 500, null, null, null, null,
+                null, false, null, createdAt, null, 0, batch);
+    }
+
+    @Test
     void tasksQuotaUsageAndCredentials() {
         AiTaskRepository tasks = new AiTaskRepository(jdbc);
         AiTask task = new AiTask(UUID.randomUUID(), "ref-" + UUID.randomUUID(), "fp", account, AiSource.SHARED, null,
@@ -188,7 +218,7 @@ class AiRepositoriesIntegrationTest {
                 null, false, null, NOW, null, 0);
         tasks.insert(task);
         tasks.lockActor(account);
-        assertThat(tasks.countActive(account)).isEqualTo(1);
+        assertThat(tasks.countActive(account, false)).isEqualTo(1);
         AiTask locked = tasks.lock(task.id()).orElseThrow();
         assertThat(tasks.updateTask(locked.moveTo(AiTaskState.RUNNING, NOW))).isTrue();
         assertThat(tasks.findByRequestRef(task.requestRef())).hasValueSatisfying(t -> {

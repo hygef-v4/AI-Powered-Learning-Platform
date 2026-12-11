@@ -116,7 +116,8 @@ class AiTaskFlowTest {
         service = new AiTaskService(tasks, connections, usageRepository, registry, quota, new ProviderCatalog(properties),
                 schemas, access, new PromptGuardrailService(), delivery, jobs, json, tx, clock);
         worker = new AiTaskJobHandler(tasks, connections, gateway, cipher, schemas, quota,
-                new AiUsageService(usageRepository, access, clock), delivery, properties, json, tx, clock);
+                new AiUsageService(usageRepository, access, clock), delivery, properties, json, tx, clock, jobs);
+        worker.slotWait = Duration.ZERO;
         worker.transientWaits = new Duration[] {Duration.ZERO, Duration.ZERO};
         when(authorization.authorize(eq(teacher), any(), any())).thenReturn(AuthorizationDecision.allow());
         when(authorization.authorize(eq(student), eq(Actions.AI_PERSONAL), any())).thenReturn(AuthorizationDecision.allow());
@@ -385,13 +386,131 @@ class AiTaskFlowTest {
     }
 
     @Test
-    void batchItemsQueueBeyondThreeActiveTasksWhileSingleRequestsStayLimited() {
+    void batchItemsAndSingleRequestsAreLimitedSeparately() {
         for (int i = 0; i < 5; i++) {
-            service.submitBatchItem(request(teacher, AiSource.PERSONAL, AiProvider.OPENAI, "b" + i));
+            submitBatch("b" + i);
         }
         assertThat(tasks.rows.values()).hasSize(5).allSatisfy(t -> assertThat(t.state()).isEqualTo(AiTaskState.QUEUED));
-        assertThatThrownBy(() -> service.submit(request(teacher, AiSource.PERSONAL, AiProvider.OPENAI, "single")))
+
+        for (int i = 0; i < 3; i++) {
+            service.submit(request(teacher, AiSource.PERSONAL, AiProvider.OPENAI, "single" + i));
+        }
+        assertThatThrownBy(() -> service.submit(request(teacher, AiSource.PERSONAL, AiProvider.OPENAI, "single3")))
                 .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.readCode()).isEqualTo("AI_TOO_MANY_TASKS"));
+        submitBatch("b5");
+    }
+
+    @Test
+    void batchUsesTwoLanesSoASingleRequestRunsFirstAndEachFinishedItemCallsTheNext() throws Exception {
+        List<UUID> batch = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            batch.add(submitBatch("lane" + i));
+        }
+        UUID single = service.submit(request(teacher, AiSource.PERSONAL, AiProvider.OPENAI, "quiz")).taskId();
+        org.mockito.Mockito.clearInvocations(jobs);
+        CountDownLatch inside = new CountDownLatch(2);
+        CountDownLatch release = new CountDownLatch(1);
+        Response response = new Response("{\"score\":8}", "req", new Usage(10L, 5L, null, null));
+        doAnswer(call -> {
+            if (inside.getCount() > 0) {
+                inside.countDown();
+                assertThat(release.await(5, TimeUnit.SECONDS)).isTrue();
+            }
+            return response;
+        }).when(gateway).call(eq(AiProvider.OPENAI), any());
+        List<Throwable> errors = new CopyOnWriteArrayList<>();
+        Thread a = new Thread(() -> run(batch.get(0), errors));
+        Thread b = new Thread(() -> run(batch.get(1), errors));
+        a.start();
+        b.start();
+        try {
+            assertThat(inside.await(5, TimeUnit.SECONDS)).isTrue();
+
+            worker.handle(message(batch.get(2)));
+            assertThat(tasks.rows.get(batch.get(2)).state()).as("đủ chỗ của lô: chờ, không lỗi").isEqualTo(AiTaskState.QUEUED);
+            worker.handle(message(single));
+            assertThat(tasks.rows.get(single).state()).isEqualTo(AiTaskState.READY);
+            verify(jobs, never()).enqueue(any(), any(), any());
+        } finally {
+            release.countDown();
+            a.join(5000);
+            b.join(5000);
+        }
+        assertThat(errors).isEmpty();
+        verify(jobs, times(2)).enqueue("AI_TASK", Map.of("taskId", batch.get(2).toString()), batch.get(2).toString());
+
+        worker.handle(message(batch.get(2)));
+        verify(jobs).enqueue("AI_TASK", Map.of("taskId", batch.get(3).toString()), batch.get(3).toString());
+        org.mockito.Mockito.clearInvocations(jobs);
+        worker.handle(message(batch.get(3)));
+        verify(jobs, never()).enqueue(any(), any(), any());
+        assertThat(batch).allSatisfy(id -> assertThat(tasks.rows.get(id).state()).isEqualTo(AiTaskState.READY));
+    }
+
+    @Test
+    void sharedTaskWaitsForAFreeSlotInsteadOfFailingTheAttempt() throws Exception {
+        worker.slotWait = Duration.ofSeconds(5);
+        UUID first = service.submit(request(teacher, AiSource.SHARED, null, "w1")).taskId();
+        UUID second = service.submit(request(teacher, AiSource.SHARED, null, "w2")).taskId();
+        UUID third = service.submit(request(teacher, AiSource.SHARED, null, "w3")).taskId();
+        CountDownLatch inside = new CountDownLatch(2);
+        CountDownLatch release = new CountDownLatch(1);
+        doAnswer(call -> {
+            if (inside.getCount() > 0) {
+                inside.countDown();
+                assertThat(release.await(5, TimeUnit.SECONDS)).isTrue();
+            }
+            return new Response("{\"score\":8}", "req", new Usage(10L, 5L, null, null));
+        }).when(gateway).call(eq(AiProvider.GEMINI), any());
+        List<Throwable> errors = new CopyOnWriteArrayList<>();
+        Thread a = new Thread(() -> run(first, errors));
+        Thread b = new Thread(() -> run(second, errors));
+        a.start();
+        b.start();
+        assertThat(inside.await(5, TimeUnit.SECONDS)).isTrue();
+        Thread c = new Thread(() -> run(third, errors));
+        c.start();
+        c.join(200);
+        assertThat(c.isAlive()).as("đang chờ chỗ").isTrue();
+        assertThat(tasks.rows.get(third).state()).isEqualTo(AiTaskState.QUEUED);
+
+        release.countDown();
+        a.join(5000);
+        b.join(5000);
+        c.join(5000);
+
+        assertThat(errors).isEmpty();
+        assertThat(tasks.rows.get(third).state()).isEqualTo(AiTaskState.READY);
+    }
+
+    @Test
+    void batchItemsWaitPastThirtyMinutesAndTheSweeperOnlyRestartsTheChain() {
+        for (int i = 0; i < 4; i++) {
+            submitBatch("long" + i);
+        }
+
+        worker.scan(NOW.plus(Duration.ofMinutes(31)));
+        assertThat(tasks.rows.values()).allSatisfy(t -> assertThat(t.state()).isEqualTo(AiTaskState.QUEUED));
+        assertThat(worker.findStalePending(NOW.plusSeconds(1))).hasSize(2);
+
+        worker.scan(NOW.plus(Duration.ofHours(13)));
+        assertThat(tasks.rows.values()).allSatisfy(t -> assertThat(t.state()).isEqualTo(AiTaskState.CANCELLED));
+    }
+
+    @Test
+    void batchItemThatRunsOutOfAttemptsFailsAndCallsTheNext() {
+        UUID first = submitBatch("dead");
+        UUID next = submitBatch("alive");
+        org.mockito.Mockito.clearInvocations(jobs);
+
+        worker.onFailed(message(first), "hết lượt");
+
+        assertThat(tasks.rows.get(first).state()).isEqualTo(AiTaskState.FAILED);
+        verify(jobs).enqueue("AI_TASK", Map.of("taskId", next.toString()), next.toString());
+    }
+
+    private UUID submitBatch(String ref) {
+        return service.submitBatchItem(request(teacher, AiSource.PERSONAL, AiProvider.OPENAI, ref)).taskId();
     }
 
     @Test
@@ -961,7 +1080,7 @@ class AiTaskFlowTest {
         var access = new AiAccess(authorization, mock(IAudit.class), clock);
         var realWorker = new AiTaskJobHandler(tasks, connections, gateway, cipher, new JsonSchemaChecker(json),
                 proxiedQuota, new AiUsageService(usageRepository, access, clock), mock(AiTaskDelivery.class),
-                properties, json, manager, clock);
+                properties, json, manager, clock, jobs);
         when(gateway.call(eq(AiProvider.OPENAI), any()))
                 .thenReturn(new Response("{\"score\":1}", "ok", new Usage(10L, 5L, null, null)));
         realWorker.handle(message(queued.taskId()));

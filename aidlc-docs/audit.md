@@ -19810,3 +19810,21 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Code Generation, pull request
 
 ---
+
+## Construction - AI batch queue fix
+**Timestamp**: 2026-12-11T14:19:21Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả hai đi rồi test lại"
+**AI Response**: "Batch grading items are stored with ai_tasks.batch, counted apart from the 3 single requests, run on at most 2 of the 4 AI worker threads, and wait up to 12 hours. Tasks wait in the worker for a free shared API slot instead of using a retry attempt. Listener prefetch is 1. mvn verify: 2931 tests, 0 failures, 1 skipped. Old and new backends compared on real RabbitMQ and PostgreSQL with a fake AI provider: both finished 50/50 at 20 s and 45 s per call, so the earlier estimate of 16-22 was wrong; only the new one accepted a quiz draft and a single grading request while the batch ran. Not committed."
+**Context**: Construction - Code Generation, Build and Test
+
+---
+
+## Construction - Commit and pull request
+**Timestamp**: 2026-12-11T14:23:28Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit lên và tạo pr vào staging"
+**AI Response**: "Committed the AI batch queue fix on fix/ai-batch-queue and opened a pull request to staging."
+**Context**: Construction - Code Generation, pull request
+
+---
