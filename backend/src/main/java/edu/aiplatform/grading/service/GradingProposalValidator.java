@@ -31,7 +31,7 @@ public class GradingProposalValidator {
     private static final String OTHER_PART_REVIEW_REASON =
             "Bằng chứng nằm ở phần khác với phần được chấm theo rubric.";
     private static final String TEMPLATE_REVIEW_REASON =
-            "Mục được cộng điểm dựa trên sơ đồ hoặc bảng mẫu của đề mà người học chưa sửa.";
+            "Mục được cộng điểm dựa trên nội dung có sẵn của đề, không phải phần người học làm.";
     private static final String SECONDARY_ACTOR_REVIEW_REASON =
             "Mục được đề xuất điểm tối đa dù ô actor phụ trong bảng đặc tả chưa khớp tên actor rubric yêu cầu. "
                     + "Cần rà soát tên tương đương và điểm thành phần.";

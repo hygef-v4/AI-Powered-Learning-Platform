@@ -25,11 +25,13 @@ public interface IAiTask {
     void requireSource(Actor actor, AiSource source, AiProvider provider);
 
     /**
-     * Nguồn tự chọn cho một lượt (yêu cầu 2026-11-05), theo thứ tự thử: API chung trước nếu người gọi được dùng, API
+     * Nguồn cho một lượt khi bên gọi không chỉ định; {@code only} khác rỗng thì chỉ xét phạm vi đó. Người gọi đã chọn
+     * nguồn mặc định (FB-U06-01) thì chỉ trả nguồn đó, rỗng khi prompt có ảnh mà nguồn đó không đọc được ảnh. Chọn Tự
+     * động (yêu cầu 2026-11-05) thì theo thứ tự thử: API chung trước nếu người gọi được dùng, API
      * trường đang bật và hạn mức còn lại đủ cho ước tính token của chính lượt này; sau đó API cá nhân đã lưu khóa.
      * Rỗng khi không còn nguồn nào dùng được.
      */
-    default List<AiSourceChoice> sourceOrder(Actor actor, AiPrompt prompt, int maxOutputTokens) {
+    default List<AiSourceChoice> sourceOrder(Actor actor, AiSource only, AiPrompt prompt, int maxOutputTokens) {
         return List.of();
     }
 

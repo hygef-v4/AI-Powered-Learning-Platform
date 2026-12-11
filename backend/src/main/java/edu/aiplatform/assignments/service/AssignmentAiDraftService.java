@@ -741,15 +741,13 @@ public class AssignmentAiDraftService {
         }
     }
 
-    /** Nguồn chọn đích danh, hoặc thứ tự tự chọn của module AI (chỉ còn API cá nhân khi yêu cầu PERSONAL). */
+    /** Nguồn chọn đích danh, hoặc nguồn mặc định/thứ tự tự chọn của module AI (chỉ còn API cá nhân khi yêu cầu PERSONAL). */
     private List<AiSourceChoice> orderSources(Actor actor, AssignmentCommands.AiDraftRequest command, AiPrompt prompt,
                                              int maxOutputTokens) {
         if (command.source() != null && command.provider() != null) {
             return List.of(new AiSourceChoice(command.source(), command.provider()));
         }
-        List<AiSourceChoice> order = aiTasks.sourceOrder(actor, prompt, maxOutputTokens);
-        if (command.source() == null) return order;
-        return order.stream().filter(choice -> choice.source() == command.source()).toList();
+        return aiTasks.sourceOrder(actor, command.source(), prompt, maxOutputTokens);
     }
 
     // Phân loại nguồn ảnh theo loại media để chọn cách trích xuất riêng.

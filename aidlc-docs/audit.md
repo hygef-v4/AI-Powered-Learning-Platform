@@ -19873,3 +19873,48 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Code Generation, pull request
 
 ---
+
+## Question - What to retest before main
+**Timestamp**: 2026-12-11T17:01:57Z
+**Requested by:** Quang Hung
+**User Input**: "toàn bộ changes diff main trong staging thì h cần test lại những phần nào nữa cho an toàn"
+**AI Response**: "Compared staging with main and listed the areas to retest, mostly AI: batch grading with a real provider, import, quiz, assignment drafting, other queues, and the VPS deployment. No code changed."
+**Context**: Question; recorded after the fact
+
+---
+
+## Build and Test - Retest local staging with Codex
+**Timestamp**: 2026-12-11T17:01:57Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi test lại trên staging localhost chia việc hco codex tét"
+**AI Response**: "Split the retest between two Codex workers on the local staging site with real OpenAI and Gemini calls: 101 cases, 85 passed, 7 failed, 9 blocked. The failures are six defects, all already present on main; none fixed. The dev web server ran out of memory during the run and was replaced by a production build of the same code; affected cases were rerun. Reports: .tmp/retest-staging-20261211/w1/report.md and w2/report.md (git-ignored). Not committed."
+**Context**: Construction - Build and Test
+
+---
+
+## Code Generation and Build and Test - Fix the six retest defects
+**Timestamp**: 2026-12-11T17:52:19Z
+**Requested by:** Quang Hung
+**User Input**: "Giúp tôi sửa rồi test lại"
+**AI Response**: "Fixed the six defects on local branch fix/ai-retest-defects. The first prompt change did not stop Gemini from obeying an injected instruction (10/10 in 4 of 4 completed runs), so a reminder was added after the submission text; its first version caused unnecessary review flags and was reworded. Final regrade with real OpenAI and Gemini: 32 of 32 scores as expected. The duplicate-batch fix was checked through the API and the other four in the browser (the 3-request limit with a simulated 429). Backend mvn verify: 2942 tests, 0 failures, 1 skipped. Frontend: 1433 passed; one unrelated GroupWorkspacePage test failed once and passed on every rerun. Updated U06, U07 and U09 documents. Not committed."
+**Context**: Construction - Code Generation, Build and Test
+
+---
+
+## Question - Is the ChatGPT API working
+**Timestamp**: 2026-12-11T17:55:21Z
+**Requested by:** Quang Hung
+**User Input**: "Chat gpt api thì dùng ok r đko k lỗi nào"
+**AI Response**: "Yes for grading: 16 of 16 final runs scored as expected. Authoring, quiz and import were tested with OpenAI before the fixes and not rerun with it afterwards. No code changed."
+**Context**: Question
+
+---
+
+## Code Generation - Commit and pull request
+**Timestamp**: 2026-12-11T17:55:21Z
+**Requested by:** Quang Hung
+**User Input**: "Giúp tôi commit push và tạo pr lên staging"
+**AI Response**: "Committed the six retest fixes on fix/ai-retest-defects, pushed the branch and opened a pull request into staging."
+**Context**: Construction - Code Generation, pull request
+
+---

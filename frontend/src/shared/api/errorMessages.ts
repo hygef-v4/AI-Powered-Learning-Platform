@@ -33,6 +33,7 @@ const CODE_KEYS: Record<string, string> = {
   ANNOUNCEMENT_STALE: "conflict",
   AI_TOO_MANY_TASKS: "aiTooManyTasks",
   AI_TOO_MANY_BATCH_TASKS: "aiTooManyBatchTasks",
+  AI_PROMPT_REJECTED: "aiPromptRejected",
   AI_TASK_NOT_CANCELLABLE: "aiNotCancellable",
   AI_REQUEST_TOO_LONG: "aiRequestTooLong",
   AI_PROMPT_TOO_LARGE: "aiPromptTooLarge",
@@ -115,7 +116,8 @@ export function describeApiProblem(problem: ProblemText): string {
 function describeAiCode(code: string | undefined, detail?: string): string | undefined {
   if (!code?.startsWith("AI_") || !CODE_KEYS[code]) return undefined;
   const text = LOCALE === "vi" && detail ? detail : msg(`shared.api.errorMessages.${CODE_KEYS[code]}`);
-  return `[${code}] ${text}`;
+  // ApiError.problem.detail đã qua hàm này một lần ở client.ts.
+  return text.startsWith(`[${code}]`) ? text : `[${code}] ${text}`;
 }
 
 /**

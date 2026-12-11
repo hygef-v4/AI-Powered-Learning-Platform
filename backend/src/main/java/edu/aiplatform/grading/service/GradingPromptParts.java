@@ -171,7 +171,7 @@ final class GradingPromptParts {
         return false;
     }
 
-    // Sơ đồ và bảng của đề mà người học chưa sửa: ngữ cảnh đề cho, không phải bài làm để cộng điểm.
+    // Nội dung đề cho (văn bản; sơ đồ và bảng người học chưa sửa): ngữ cảnh, không phải bài làm để cộng điểm.
     static Set<String> findTemplateBlockIds(DocumentModel document, DocumentModel skeleton) {
         Set<String> templateIds = new LinkedHashSet<>();
         if (document == null || document.blocks() == null) {
@@ -190,7 +190,8 @@ final class GradingPromptParts {
                 case TABLE -> skeletonRows.containsKey(block.id())
                         ? block.content().path("rows").equals(skeletonRows.get(block.id()))
                         : !hasTableText(block.content().path("rows"));
-                default -> false;
+                case HEADING -> false;
+                default -> true;
             };
             if (unchanged) {
                 templateIds.add(block.id().toString());

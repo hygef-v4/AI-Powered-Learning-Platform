@@ -170,14 +170,14 @@ class AiTaskFlowTest {
         AiPrompt prompt = new AiPrompt("sys", "x".repeat(1000));
         when(quota.calculateRemaining(teacher.accountId())).thenReturn(new QuotaReservationService.Remaining(0, 10_000, 10_000,
                 null));
-        assertThat(service.sourceOrder(teacher, prompt, 500)).containsExactly(
+        assertThat(service.sourceOrder(teacher, null, prompt, 500)).containsExactly(
                 new edu.aiplatform.ai.contract.AiSourceChoice(AiSource.SHARED, null),
                 new edu.aiplatform.ai.contract.AiSourceChoice(AiSource.PERSONAL, AiProvider.OPENAI));
         when(quota.calculateRemaining(teacher.accountId())).thenReturn(new QuotaReservationService.Remaining(9_900, 10_000, 100,
                 null));
-        assertThat(service.sourceOrder(teacher, prompt, 500)).containsExactly(
+        assertThat(service.sourceOrder(teacher, null, prompt, 500)).containsExactly(
                 new edu.aiplatform.ai.contract.AiSourceChoice(AiSource.PERSONAL, AiProvider.OPENAI));
-        assertThat(service.sourceOrder(student, prompt, 500)).isEmpty();
+        assertThat(service.sourceOrder(student, null, prompt, 500)).isEmpty();
     }
 
     @Test
@@ -251,6 +251,24 @@ class AiTaskFlowTest {
         assertThat(view.source()).isEqualTo(AiSource.PERSONAL);
         assertThat(view.provider()).isEqualTo(AiProvider.OPENAI);
         verify(quota, never()).reserve(any(), anyLong());
+    }
+
+    @Test
+    void sourceOrderHonorsTheDefaultSourceLikeSubmit() {
+        // Nhập đề PDF/ảnh từng bỏ qua nguồn mặc định (retest 2026-12-11).
+        when(quota.calculateRemaining(teacher.accountId()))
+                .thenReturn(new QuotaReservationService.Remaining(0, 10_000, 10_000, null));
+        var personal = new edu.aiplatform.ai.contract.AiSourceChoice(AiSource.PERSONAL, AiProvider.OPENAI);
+        AiPrompt text = new AiPrompt("s", "u");
+        preferSource(teacher, AiSource.PERSONAL, AiProvider.OPENAI);
+        assertThat(service.sourceOrder(teacher, null, text, 500)).containsExactly(personal);
+
+        preferSource(teacher, AiSource.SHARED, null);
+        assertThat(service.sourceOrder(teacher, AiSource.PERSONAL, text, 500)).containsExactly(personal);
+
+        // Nguồn mặc định không có khóa đọc được ảnh thì báo rỗng, không đổi nguồn.
+        preferSource(teacher, AiSource.PERSONAL, AiProvider.CLAUDE);
+        assertThat(service.sourceOrder(teacher, null, new AiPrompt("s", "u", List.of(page("a"))), 500)).isEmpty();
     }
 
     @Test
@@ -1178,8 +1196,8 @@ class AiTaskFlowTest {
         when(quota.calculateRemaining(teacher.accountId())).thenReturn(new QuotaReservationService.Remaining(0, 100_000,
                 100_000, null));
 
-        assertThat(limited.sourceOrder(teacher, new AiPrompt("s", "u"), 500)).hasSize(2);
-        assertThat(limited.sourceOrder(teacher, new AiPrompt("s", "u", List.of(page("a"))), 500)).containsExactly(
+        assertThat(limited.sourceOrder(teacher, null, new AiPrompt("s", "u"), 500)).hasSize(2);
+        assertThat(limited.sourceOrder(teacher, null, new AiPrompt("s", "u", List.of(page("a"))), 500)).containsExactly(
                 new edu.aiplatform.ai.contract.AiSourceChoice(AiSource.PERSONAL, AiProvider.OPENAI));
     }
 

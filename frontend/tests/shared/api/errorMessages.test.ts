@@ -95,6 +95,19 @@ describe("describeAiFailure (KAN-232)", () => {
       .toMatch(/^\[AI_OUTPUT_INVALID\] [\x00-\x7F]+$/);
   });
 
+  it("shows the AI error code once when the message was already described by the API client", async () => {
+    const { describeApiProblem } = await loadFor("vi");
+    const detail = describeApiProblem({ status: 429, code: "AI_TOO_MANY_TASKS", detail: "Bạn đang có 3 yêu cầu AI chưa xong" });
+    expect(detail).toBe("[AI_TOO_MANY_TASKS] Bạn đang có 3 yêu cầu AI chưa xong");
+    expect(describeApiProblem({ status: 429, code: "AI_TOO_MANY_TASKS", detail })).toBe(detail);
+  });
+
+  it("explains a blocked AI prompt in the English UI", async () => {
+    const { describeApiProblem } = await loadFor("en");
+    expect(describeApiProblem({ status: 400, code: "AI_PROMPT_REJECTED", detail: "Yêu cầu có nội dung giống câu lệnh" }))
+      .toMatch(/^\[AI_PROMPT_REJECTED\] The request was not sent to the AI/);
+  });
+
   it("never shows unknown Vietnamese text in the English UI, but keeps English server text", async () => {
     const { describeAiFailure } = await loadFor("en");
     expect(describeAiFailure("Lỗi nhà cung cấp chưa biết", "No feedback received")).toBe("No feedback received");

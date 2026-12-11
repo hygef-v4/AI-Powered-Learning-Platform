@@ -76,7 +76,7 @@ class AssignmentImportServiceTest {
         assignment = f.put(AssignmentScope.CLASS, AssignmentStatus.DRAFT,
                 new DocumentModel(List.of(AssignmentFixtures.paragraph("Đề cũ"))), false);
         when(f.artifacts.inspect(any(), eq(ArtifactPurpose.ASSIGNMENT_IMPORT), any(), any())).thenReturn("image/png");
-        when(f.aiTasks.sourceOrder(any(), any(), anyInt()))
+        when(f.aiTasks.sourceOrder(any(), any(), any(), anyInt()))
                 .thenReturn(List.of(new AiSourceChoice(AiSource.PERSONAL, AiProvider.OPENAI)));
         when(f.aiTasks.submit(any())).thenAnswer(i -> new AiTaskView(UUID.randomUUID(), AiTaskState.QUEUED,
                 AiSource.PERSONAL, AiProvider.OPENAI, "gpt-4.1-mini", null, null, null));
@@ -181,7 +181,7 @@ class AssignmentImportServiceTest {
 
     @Test
     void publishedAssignmentOrMissingVisionModelIsRejectedBeforeAnyDraft() {
-        when(f.aiTasks.sourceOrder(any(), any(), anyInt())).thenReturn(List.of());
+        when(f.aiTasks.sourceOrder(any(), any(), any(), anyInt())).thenReturn(List.of());
         assertThatThrownBy(() -> start("imp-3")).isInstanceOfSatisfying(ApiException.class,
                 e -> assertThat(e.readCode()).isEqualTo("AI_VISION_UNAVAILABLE"));
 
