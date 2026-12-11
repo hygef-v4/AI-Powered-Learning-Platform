@@ -30,6 +30,8 @@ class GradingProposalErrorTest {
                 .contains("kết nối").doesNotContain("AI_SERVICE");
         assertThat(GradingProposalCallbackSupport.formatTaskError("AI_TOO_MANY_TASKS"))
                 .isEqualTo("Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại");
+        assertThat(GradingProposalCallbackSupport.formatTaskError("AI_TOO_MANY_BATCH_TASKS"))
+                .isEqualTo("Bạn đang có 200 bài chờ AI chấm; chờ AI chấm bớt rồi thử lại");
         String timeout = "Nhà cung cấp AI không trả lời kịp";
         assertThat(GradingProposalCallbackSupport.formatTaskError(timeout)).isEqualTo(timeout);
         String codedTimeout = "[AI_PROVIDER_TIMEOUT] " + timeout;

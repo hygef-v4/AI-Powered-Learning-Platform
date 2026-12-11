@@ -8,6 +8,9 @@ Người dùng: "sửa cả hai đi rồi test lại".
 - [x] Worker chạy tối đa 2 mục lô cùng lúc, xong một mục thì gọi mục chờ lâu nhất. Hết chỗ của API chung thì chờ trong worker thay vì tốn một lần thử lại. Mục lô chờ tối đa 12 giờ, yêu cầu đơn lẻ vẫn 30 phút. `prefetch: 1` để luồng rảnh nhận việc ngay.
 - [x] Backend `mvn verify` 2931 test đạt, 1 bỏ qua. Chạy với RabbitMQ và PostgreSQL thật, nhà cung cấp AI giả: lô 50 bài qua API chung đạt 50/50 ở 20 giây và 45 giây mỗi bài; soạn quiz và chấm lẻ trong lúc lô chạy đều xong (bản cũ từ chối cả hai). API cá nhân: việc lẻ chạy ngay. Tắt đột ngột backend giữa lô 10 bài rồi bật lại: lô chạy tiếp, một lượt đang gọi lúc tắt không có kết quả (BR-U06-22).
 - [x] Bản cũ cũng đạt 50/50 trong hai lượt so sánh nhờ thử lại và sweeper; ước tính trước đó (16–22 bài) sai. Lỗi còn lại của bản cũ là hủy mục chờ quá 30 phút, chưa đo trực tiếp.
+- [x] Sửa 4 góp ý review PR #190: không gọi trùng mục lô kế tiếp, sweeper không gửi mục lô khi đủ 2 mục đang chạy, lỗi riêng khi quá 200 bài chờ (`AI_TOO_MANY_BATCH_TASKS`), thêm test hủy và hết giờ khi chờ chỗ API chung. Thêm bản dịch còn thiếu cho "Chờ quá 12 giờ, đã hủy".
+- [x] Chạy lại: backend `mvn verify` 2935 test đạt, 1 bỏ qua; frontend vitest, lint, typecheck đạt. Lô 50 bài (AI giả, 45 giây mỗi bài, API chung) đạt 50/50 trong 1172 giây, không còn lần thử lại nào do gọi trùng (trước khi sửa: 2 lần, 1212 giây); soạn quiz và chấm lẻ trong lúc lô chạy đều xong.
+- [x] Đồng bộ tài liệu thiết kế U03, U06, U09 với thay đổi của PR.
 - [ ] Chưa thử với nhà cung cấp AI thật, lô 200 bài, trên giao diện và trên VPS.
 
 ## U07/U09: Sửa lỗi nhập PDF quá dung lượng và nút Grade with AI bị khuất · 2026-12-11

@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -100,10 +101,11 @@ public class AiTaskRepository {
                 .param("batch", batch).param("before", Timestamp.from(before)).query(AiTaskRepository::map).list();
     }
 
-    /** Mục lô đang chờ lâu nhất, của mọi người gửi. */
-    public Optional<UUID> findNextBatchItem() {
-        return jdbc.sql("select id from ai_tasks where state = 'QUEUED' and batch order by created_at, id limit 1")
-                .query(UUID.class).optional();
+    /** Mục lô đang chờ lâu nhất, của mọi người gửi, bỏ qua các mục đã được gọi. */
+    public Optional<UUID> findNextBatchItem(Set<UUID> calledIds) {
+        return jdbc.sql("select id from ai_tasks where state = 'QUEUED' and batch order by created_at, id limit :limit")
+                .param("limit", calledIds.size() + 1).query(UUID.class).list().stream()
+                .filter(id -> !calledIds.contains(id)).findFirst();
     }
 
     /** Task đã kết thúc nhưng chưa chuyển xong cho handler (P3: lượt sau chỉ gọi handler). */

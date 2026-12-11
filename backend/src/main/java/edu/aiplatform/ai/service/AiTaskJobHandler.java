@@ -39,9 +39,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -94,6 +96,8 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
     /** API chung: tối đa 2 lời gọi đồng thời mỗi provider trong một worker (NFR-U06-03). */
     private final Map<AiProvider, Semaphore> sharedSlots = new EnumMap<>(AiProvider.class);
     private final Semaphore batchLanes = new Semaphore(BATCH_LANES);
+    /** Mục lô đã gọi, đang chạy hoặc chờ thử lại: vẫn có thể là QUEUED nên phải nhớ để không gọi trùng. Khóa bằng chính nó. */
+    private final Set<UUID> calledBatchItems = new HashSet<>();
     private final IJob jobs;
     private AiImageSourceRegistry imageSources = AiImageSourceRegistry.createRegistry(List.of());
     private AiSourcePreferenceRepository sourcePreferences;
@@ -182,7 +186,7 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
             return;
         }
         // Đủ mục lô đang chạy thì bỏ message này: task vẫn QUEUED, mục đang chạy xong sẽ gọi mục kế tiếp.
-        if (!batchLanes.tryAcquire()) {
+        if (!enterBatchLane(taskId)) {
             return;
         }
         try {
@@ -191,6 +195,17 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
             // Trả chỗ trước khi tìm mục kế tiếp để mục vừa bị bỏ message ở trên không bị sót.
             batchLanes.release();
             enqueueNextBatchItem(taskId);
+        }
+    }
+
+    private boolean enterBatchLane(UUID taskId) {
+        synchronized (calledBatchItems) {
+            if (batchLanes.tryAcquire()) {
+                calledBatchItems.add(taskId);
+                return true;
+            }
+            calledBatchItems.remove(taskId);
+            return false;
         }
     }
 
@@ -205,11 +220,16 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
     /** Gọi mục lô kế tiếp. Mục vừa xử lý còn QUEUED là lỗi tạm, U03 gửi lại sau; lỗi ở đây thì sweeper gọi lại. */
     private void enqueueNextBatchItem(UUID taskId) {
         try {
-            if (tasks.findById(taskId).filter(t -> t.state() == AiTaskState.QUEUED).isPresent()) {
-                return;
+            synchronized (calledBatchItems) {
+                if (tasks.findById(taskId).filter(t -> t.state() == AiTaskState.QUEUED).isPresent()) {
+                    return;
+                }
+                calledBatchItems.remove(taskId);
+                tasks.findNextBatchItem(calledBatchItems).ifPresent(next -> {
+                    jobs.enqueue(JobTypes.AI_TASK, Map.of("taskId", next.toString()), next.toString());
+                    calledBatchItems.add(next);
+                });
             }
-            tasks.findNextBatchItem().ifPresent(next ->
-                    jobs.enqueue(JobTypes.AI_TASK, Map.of("taskId", next.toString()), next.toString()));
         } catch (RuntimeException e) {
             log.warn("Could not enqueue next AI batch item after taskId={} errorClass={}", taskId,
                     e.getClass().getSimpleName());
@@ -663,8 +683,10 @@ public class AiTaskJobHandler implements IJobHandler, IPendingSweeper, ISchedule
     @Override
     public List<PendingJob> findStalePending(Instant olderThan) {
         // Mục của lô tự gọi nhau; chỉ gửi lại vài mục đầu để nối lại khi chuỗi gọi đứt (worker tắt, mất message).
-        return Stream.concat(tasks.listQueuedBefore(false, olderThan).stream(),
-                        tasks.listQueuedBefore(true, olderThan).stream().limit(BATCH_LANES))
+        // Đủ mục đang chạy thì không gửi: message sẽ bị bỏ mà mục đó phải chờ 20 phút mới được gửi lại lần nữa.
+        Stream<AiTask> batchItems = batchLanes.availablePermits() == 0 ? Stream.empty()
+                : tasks.listQueuedBefore(true, olderThan).stream().limit(BATCH_LANES);
+        return Stream.concat(tasks.listQueuedBefore(false, olderThan).stream(), batchItems)
                 .map(t -> new PendingJob(t.id().toString(), Map.of("taskId", t.id().toString())))
                 .toList();
     }

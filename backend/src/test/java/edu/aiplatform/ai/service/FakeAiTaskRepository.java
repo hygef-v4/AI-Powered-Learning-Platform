@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
 
@@ -79,8 +80,9 @@ class FakeAiTaskRepository extends AiTaskRepository {
     }
 
     @Override
-    public Optional<UUID> findNextBatchItem() {
-        return rows.values().stream().filter(r -> r.batch() && r.state() == AiTaskState.QUEUED).map(AiTask::id).findFirst();
+    public Optional<UUID> findNextBatchItem(Set<UUID> calledIds) {
+        return rows.values().stream().filter(r -> r.batch() && r.state() == AiTaskState.QUEUED).map(AiTask::id)
+                .filter(id -> !calledIds.contains(id)).findFirst();
     }
 
     @Override

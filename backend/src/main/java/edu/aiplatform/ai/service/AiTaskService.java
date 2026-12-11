@@ -143,7 +143,12 @@ public class AiTaskService implements IAiTask {
         AiConnection connection = resolveConnection(actor, request.source(), request.provider(), request.prompt().hasImages());
         int max = Math.min(request.maxOutputTokens(), catalog.readMaxOutputTokens(connection.provider()));
         tasks.lockActor(actor.accountId());
-        if (tasks.countActive(actor.accountId(), batch) >= (batch ? MAX_ACTIVE_BATCH : MAX_ACTIVE)) {
+        int activeTasks = tasks.countActive(actor.accountId(), batch);
+        if (batch && activeTasks >= MAX_ACTIVE_BATCH) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "AI_TOO_MANY_BATCH_TASKS",
+                    "Bạn đang có 200 bài chờ AI chấm; chờ AI chấm bớt rồi thử lại");
+        }
+        if (!batch && activeTasks >= MAX_ACTIVE) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "AI_TOO_MANY_TASKS",
                     "Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại");
         }

@@ -17,6 +17,10 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [sto
 ## P3 - Kết quả qua handler
 - Kết quả `READY` lưu trước, gọi handler sau trong transaction riêng; handler lỗi thì lượt thử lại chỉ gọi handler, không gọi provider.
 
+## P3a - Lô không chặn yêu cầu đơn lẻ
+- Mỗi worker dành tối đa 2 trong 4 luồng `jobs.ai` cho mục lô; mục xong gọi mục kế tiếp, không đẩy cả lô vào hàng thử lại (BR-U06-17).
+- Worker nhớ trong bộ nhớ các mục lô đã gọi, vì mục đã gọi vẫn là `QUEUED` cho tới khi có mốc gửi. Worker khởi động lại thì danh sách này trống và sweeper nối lại lô.
+
 ## P4 - Bảo vệ key
 - Giải mã ngay trước khi gọi provider, không giữ trong cache hay log; lớp `Masked` cho mọi DTO trả về.
 - Đổi khóa mã hóa: thêm khóa mới với `keyVersion` tăng, mã hóa lại dần khi kết nối được dùng hoặc bằng lệnh vận hành.

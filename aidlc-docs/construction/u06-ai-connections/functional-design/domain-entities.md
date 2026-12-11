@@ -83,6 +83,7 @@ stateDiagram-v2
 | `inputPayload`, `outputSchema`, `resultPayload` | JSON | Xóa khi task kết thúc và đã chuyển cho handler |
 | `maxOutputTokens` | số | Không quá trần model |
 | `reservedTokens`, `quotaDay` | số, ngày | Chỉ với `SHARED` |
+| `batch` | boolean | Mặc định `false`; `true` là mục của lô chấm AI hàng loạt (BR-U06-17) |
 | `dispatchedAt`, `providerRequestId` | | Mốc gửi |
 | `applyResult` | enum | `APPLIED`, `STALE`, `REJECTED` |
 | `safeError` | chuỗi ≤ 500 | Không chứa key hay prompt |

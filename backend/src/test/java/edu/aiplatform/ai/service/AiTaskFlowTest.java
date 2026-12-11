@@ -431,17 +431,18 @@ class AiTaskFlowTest {
             worker.handle(message(single));
             assertThat(tasks.rows.get(single).state()).isEqualTo(AiTaskState.READY);
             verify(jobs, never()).enqueue(any(), any(), any());
+            assertThat(worker.findStalePending(NOW.plusSeconds(1))).as("đủ mục lô đang chạy: sweeper không gửi").isEmpty();
         } finally {
             release.countDown();
             a.join(5000);
             b.join(5000);
         }
         assertThat(errors).isEmpty();
-        verify(jobs, times(2)).enqueue("AI_TASK", Map.of("taskId", batch.get(2).toString()), batch.get(2).toString());
-
-        worker.handle(message(batch.get(2)));
+        // Hai mục xong cùng lúc gọi hai mục khác nhau dù mục được gọi vẫn còn QUEUED.
+        verify(jobs).enqueue("AI_TASK", Map.of("taskId", batch.get(2).toString()), batch.get(2).toString());
         verify(jobs).enqueue("AI_TASK", Map.of("taskId", batch.get(3).toString()), batch.get(3).toString());
         org.mockito.Mockito.clearInvocations(jobs);
+        worker.handle(message(batch.get(2)));
         worker.handle(message(batch.get(3)));
         verify(jobs, never()).enqueue(any(), any(), any());
         assertThat(batch).allSatisfy(id -> assertThat(tasks.rows.get(id).state()).isEqualTo(AiTaskState.READY));
@@ -507,6 +508,138 @@ class AiTaskFlowTest {
 
         assertThat(tasks.rows.get(first).state()).isEqualTo(AiTaskState.FAILED);
         verify(jobs).enqueue("AI_TASK", Map.of("taskId", next.toString()), next.toString());
+    }
+
+    @Test
+    void batchItemDroppedForLackOfALaneIsCalledAgainLater() throws Exception {
+        List<UUID> batch = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            batch.add(submitBatch("drop" + i));
+        }
+        doAnswer(call -> new Response("{\"score\":8}", "req", new Usage(10L, 5L, null, null)))
+                .when(gateway).call(eq(AiProvider.OPENAI), any());
+        worker.handle(message(batch.get(0)));
+        org.mockito.Mockito.clearInvocations(jobs);
+        CountDownLatch inside = new CountDownLatch(2);
+        CountDownLatch release = new CountDownLatch(1);
+        blockProviderCalls(AiProvider.OPENAI, inside, release);
+        List<Throwable> errors = new CopyOnWriteArrayList<>();
+        Thread a = new Thread(() -> run(batch.get(2), errors));
+        Thread b = new Thread(() -> run(batch.get(3), errors));
+        a.start();
+        b.start();
+        assertThat(inside.await(5, TimeUnit.SECONDS)).isTrue();
+
+        // Mục 1 đã được mục 0 gọi, nhưng message tới lúc hết chỗ nên bị bỏ.
+        worker.handle(message(batch.get(1)));
+        release.countDown();
+        a.join(5000);
+        b.join(5000);
+
+        assertThat(errors).isEmpty();
+        verify(jobs).enqueue("AI_TASK", Map.of("taskId", batch.get(1).toString()), batch.get(1).toString());
+    }
+
+    @Test
+    void batchLimitHasItsOwnErrorCode() {
+        for (int i = 0; i < AiTaskService.MAX_ACTIVE_BATCH; i++) {
+            submitBatch("full" + i);
+        }
+        assertThatThrownBy(() -> submitBatch("over")).isInstanceOfSatisfying(ApiException.class, e -> {
+            assertThat(e.readCode()).isEqualTo("AI_TOO_MANY_BATCH_TASKS");
+            assertThat(e.getMessage()).contains("200");
+        });
+    }
+
+    @Test
+    void taskCancelledWhileWaitingForASlotNeverReachesTheProviderAndReturnsTheSlot() throws Exception {
+        worker.slotWait = Duration.ofSeconds(5);
+        UUID first = service.submit(request(teacher, AiSource.SHARED, null, "c1")).taskId();
+        UUID second = service.submit(request(teacher, AiSource.SHARED, null, "c2")).taskId();
+        UUID waiting = service.submit(request(teacher, AiSource.SHARED, null, "c3")).taskId();
+        CountDownLatch inside = new CountDownLatch(2);
+        CountDownLatch release = new CountDownLatch(1);
+        blockProviderCalls(AiProvider.GEMINI, inside, release);
+        List<Throwable> errors = new CopyOnWriteArrayList<>();
+        Thread a = new Thread(() -> run(first, errors));
+        Thread b = new Thread(() -> run(second, errors));
+        a.start();
+        b.start();
+        assertThat(inside.await(5, TimeUnit.SECONDS)).isTrue();
+        Thread c = new Thread(() -> run(waiting, errors));
+        c.start();
+        c.join(200);
+        assertThat(c.isAlive()).as("đang chờ chỗ").isTrue();
+
+        service.cancel(teacher, waiting);
+        release.countDown();
+        a.join(5000);
+        b.join(5000);
+        c.join(5000);
+
+        assertThat(errors).isEmpty();
+        assertThat(tasks.rows.get(waiting).state()).isEqualTo(AiTaskState.CANCELLED);
+        verify(gateway, times(2)).call(eq(AiProvider.GEMINI), any());
+        // Cả hai chỗ đã được trả: hai lời gọi mới chạy được cùng lúc.
+        CountDownLatch insideAgain = new CountDownLatch(2);
+        CountDownLatch releaseAgain = new CountDownLatch(1);
+        blockProviderCalls(AiProvider.GEMINI, insideAgain, releaseAgain);
+        UUID fourth = service.submit(request(teacher, AiSource.SHARED, null, "c4")).taskId();
+        UUID fifth = service.submit(request(teacher, AiSource.SHARED, null, "c5")).taskId();
+        Thread d = new Thread(() -> run(fourth, errors));
+        Thread e = new Thread(() -> run(fifth, errors));
+        d.start();
+        e.start();
+        assertThat(insideAgain.await(3, TimeUnit.SECONDS)).isTrue();
+        releaseAgain.countDown();
+        d.join(5000);
+        e.join(5000);
+        assertThat(errors).isEmpty();
+    }
+
+    @Test
+    void batchItemThatFindsNoSlotIsRetriedWithoutCallingAnotherItemOrBeingCalledAgain() throws Exception {
+        UUID first = service.submit(request(teacher, AiSource.SHARED, null, "s1")).taskId();
+        UUID second = service.submit(request(teacher, AiSource.SHARED, null, "s2")).taskId();
+        UUID waiting = service.submitBatchItem(request(teacher, AiSource.SHARED, null, "s3")).taskId();
+        UUID personalItem = submitBatch("s4");
+        UUID last = submitBatch("s5");
+        org.mockito.Mockito.clearInvocations(jobs);
+        CountDownLatch inside = new CountDownLatch(2);
+        CountDownLatch release = new CountDownLatch(1);
+        blockProviderCalls(AiProvider.GEMINI, inside, release);
+        doAnswer(call -> new Response("{\"score\":8}", "req", new Usage(10L, 5L, null, null)))
+                .when(gateway).call(eq(AiProvider.OPENAI), any());
+        List<Throwable> errors = new CopyOnWriteArrayList<>();
+        Thread a = new Thread(() -> run(first, errors));
+        Thread b = new Thread(() -> run(second, errors));
+        a.start();
+        b.start();
+        try {
+            assertThat(inside.await(5, TimeUnit.SECONDS)).isTrue();
+
+            assertThatThrownBy(() -> worker.handle(message(waiting))).isInstanceOf(RetryableJobException.class);
+            assertThat(tasks.rows.get(waiting).state()).isEqualTo(AiTaskState.QUEUED);
+            verify(jobs, never()).enqueue(any(), any(), any());
+
+            // Mục đang chờ thử lại vẫn cũ nhất nhưng không bị gọi trùng; mục sau nó được gọi.
+            worker.handle(message(personalItem));
+            verify(jobs).enqueue("AI_TASK", Map.of("taskId", last.toString()), last.toString());
+            verify(jobs, never()).enqueue("AI_TASK", Map.of("taskId", waiting.toString()), waiting.toString());
+        } finally {
+            release.countDown();
+            a.join(5000);
+            b.join(5000);
+        }
+        assertThat(errors).isEmpty();
+    }
+
+    private void blockProviderCalls(AiProvider provider, CountDownLatch inside, CountDownLatch release) {
+        doAnswer(call -> {
+            inside.countDown();
+            assertThat(release.await(5, TimeUnit.SECONDS)).isTrue();
+            return new Response("{\"score\":8}", "req", new Usage(10L, 5L, null, null));
+        }).when(gateway).call(eq(provider), any());
     }
 
     private UUID submitBatch(String ref) {

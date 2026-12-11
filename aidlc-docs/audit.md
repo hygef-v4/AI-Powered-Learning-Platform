@@ -19828,3 +19828,48 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Code Generation, pull request
 
 ---
+
+## Question - How AI grading checks a rubric
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "hiện tại chấm điểm ai làm sao để biết bài làm có đúng với rubric ko"; "prompt cho ai có quy định chấm điểm như tnao k"; "làm sao để biết được bài làm của sinh viên đúng với nội dung của rubric"
+**AI Response**: "Explained from the code and the 2026-12-08 evaluation report: the AI compares each rubric item with the submission text and proposes scores with evidence, the system validates the shape and totals, and the lecturer decides. Images are not sent to the grading AI and there is no model answer input. No code changed."
+**Context**: Question, three messages recorded together after the fact
+
+---
+
+## Construction - Check PR #190 review
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "check lại review pr"
+**AI Response**: "Checked the four review comments against the code. All four are valid; the duplicate batch call had already happened in the earlier 45 s load test (2 retries, one round with a single item). Offered to fix them."
+**Context**: Construction - Code Generation, review; recorded after the fact
+
+---
+
+## Construction - Fix PR #190 review comments
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa r test lại"
+**AI Response**: "Fixed all four comments. mvn verify: 2935 tests, 0 failures, 1 skipped; vitest, lint and typecheck pass. A first verify run was cut short when the machine ran out of memory and was repeated. Batch of 50 with a fake AI provider on real RabbitMQ and PostgreSQL: 50/50 in 1172 s with no duplicate call; the quiz draft and single grading finished during the batch. Not committed."
+**Context**: Construction - Code Generation, Build and Test
+
+---
+
+## Construction - Sync AI-DLC documents
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "check lại doc aidlc đã đồng bộ với changes chưa"
+**AI Response**: "The documents were only partly in sync. Updated the U06 domain entities, business logic, business rules, NFR patterns and code summary, the U03 queue pattern, the U09 batch grading flow, aidlc-state.md and this log. Not committed."
+**Context**: Construction - Documentation
+
+---
+
+## Construction - Commit and update pull request
+**Timestamp**: 2026-12-11T15:49:11Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit và đẩy pr"
+**AI Response**: "Committed the PR #190 review fixes and document updates on fix/ai-batch-queue and pushed them to the pull request."
+**Context**: Construction - Code Generation, pull request
+
+---

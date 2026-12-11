@@ -21,6 +21,7 @@ import edu.aiplatform.ai.model.AiConnection.Status;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Set;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterAll;
@@ -195,10 +196,12 @@ class AiRepositoriesIntegrationTest {
         assertThat(tasks.listQueuedBefore(true, NOW.plusSeconds(9))).extracting(AiTask::id)
                 .containsExactly(batch.id(), later.id());
         assertThat(tasks.listQueuedBefore(false, NOW.plusSeconds(9))).extracting(AiTask::id).containsExactly(single.id());
-        assertThat(tasks.findNextBatchItem()).hasValue(batch.id());
+        assertThat(tasks.findNextBatchItem(Set.of())).hasValue(batch.id());
+        assertThat(tasks.findNextBatchItem(Set.of(batch.id()))).hasValue(later.id());
+        assertThat(tasks.findNextBatchItem(Set.of(batch.id(), later.id()))).isEmpty();
 
         assertThat(tasks.updateTask(batch.moveTo(AiTaskState.RUNNING, NOW))).isTrue();
-        assertThat(tasks.findNextBatchItem()).hasValue(later.id());
+        assertThat(tasks.findNextBatchItem(Set.of())).hasValue(later.id());
         assertThat(tasks.findById(batch.id())).hasValueSatisfying(t -> assertThat(t.batch()).isTrue());
     }
 
