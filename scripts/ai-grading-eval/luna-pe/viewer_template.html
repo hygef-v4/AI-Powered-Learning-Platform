@@ -281,7 +281,7 @@ function drawDiagram(c) {
   box.innerHTML = '';
   const div = document.createElement('div');
   div.className = 'mxgraph';
-  div.setAttribute('data-mxgraph', JSON.stringify({ xml: c.diagram, toolbar: 'zoom pages', nav: true, resize: true, lightbox: false, center: true }));
+  div.setAttribute('data-mxgraph', JSON.stringify({ xml: c.diagram, toolbar: 'zoom pages', 'toolbar-nohide': true, nav: true, resize: true, lightbox: false, center: true }));
   box.appendChild(div);
   window.GraphViewer.createViewerForElement(div);
 }

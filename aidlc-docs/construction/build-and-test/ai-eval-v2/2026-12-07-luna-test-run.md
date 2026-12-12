@@ -1,8 +1,8 @@
 # Eval v2: lượt chấm tập test, prompt gốc so với prompt cuối (2026-12-07)
 
-**Trang so sánh từng bài:** [eval-v2-rounds-viewer.html](eval-v2-rounds-viewer.html), chọn "Test · prompt gốc so với prompt cuối" ở đầu cột trái. Mỗi bài có sơ đồ, rubric, điểm và lý do của hai bản, số lần đạt trên 3 lần chạy.
+**Trang so sánh từng bài:** `eval-v2-rounds-viewer.html` (đã xóa 2026-12-12, còn trong lịch sử git), chọn "Test · prompt gốc so với prompt cuối" ở đầu cột trái. Mỗi bài có sơ đồ, rubric, điểm và lý do của hai bản, số lần đạt trên 3 lần chạy.
 
-**Báo cáo Excel:** [eval-v2-test-gpt-6-luna-20261207.xlsx](eval-v2-test-gpt-6-luna-20261207.xlsx), tiếng Anh, 8 sheet:
+**Báo cáo Excel:** `eval-v2-test-gpt-6-luna-20261207.xlsx` (đã xóa 2026-12-12, còn trong lịch sử git), tiếng Anh, 8 sheet:
 - Comparison: so hai bản theo ngưỡng v1 ở ô vàng, có khoảng tin cậy và kiểm định;
 - By Type, By Difficulty: tách theo loại sơ đồ và mức khó;
 - Test Cases, Items: dữ liệu từng bài và từng mục;
