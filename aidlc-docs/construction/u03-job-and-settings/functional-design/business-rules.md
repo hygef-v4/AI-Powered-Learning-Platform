@@ -34,7 +34,7 @@ Mỗi rule có mã `BR-U03-xx` để truy vết sang test. Mã của phần tệ
 | BR-U03-05 | Tính SHA-256 khi nhận và lưu vào thuộc tính tệp trên Drive. | Thiết kế |
 | BR-U03-06 | Chỉ khi tệp và thuộc tính đã lên Drive mới trả `FileRef`. Lỗi ở bất kỳ bước nào thì xóa tệp Drive nếu đã tạo; xóa lỗi thì gửi việc `DRIVE_CLEANUP`. | REL-003 |
 | BR-U03-07 | Upload thành công được ghi vào bảng `unattached_files` trong PostgreSQL. Hạn dọn là lúc `FileRef` hết hạn cộng 10 phút. Nếu chưa ghi được lịch, upload báo không khả dụng và dùng luồng dọn tệp dở dang. `attach` bỏ tệp khỏi lịch. Lỗi gỡ lịch trả 503 để tránh dọn nhầm. Scanner vẫn xử lý tệp cũ còn trong Redis `file:unattached`. Worker quét theo nhịp việc hẹn giờ (mặc định 15 giây, BR-U03-60) và xóa tệp chưa từng gắn khi đến hạn. | Thiết kế |
-| BR-U03-08 | Tên tệp gốc được làm sạch: bỏ đường dẫn, ký tự điều khiển, cắt còn 255 ký tự. | SEC-003 |
+| BR-U03-08 | Tên tệp gốc được làm sạch: bỏ đường dẫn, ký tự điều khiển (gồm ký tự điều khiển hướng chữ U+202A–U+202E, U+2066–U+2069, U+200E, U+200F, U+061C; giữ U+200D cho emoji, system test 2026-12-12), cắt còn 255 ký tự. | SEC-003 |
 
 ## 2. Ảnh SVG và Draw.io
 

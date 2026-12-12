@@ -145,15 +145,15 @@ public class AdminAccountController {
     private static byte[] readBytes(MultipartFile file) {
         String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
         if (!name.endsWith(".xlsx") && !name.endsWith(".csv")) {
-            throw ApiException.createBadRequest("IMPORT_FILE_INVALID", "Chỉ nhận tệp .xlsx hoặc .csv");
+            throw ApiException.createBadRequest("IMPORT_FILE_TYPE", "Chỉ nhận tệp .xlsx hoặc .csv");
         }
         if (file.getSize() > AccountImportService.MAX_BYTES) {
-            throw ApiException.createBadRequest("IMPORT_FILE_INVALID", "Tệp nhập vượt 1 MB");
+            throw ApiException.createBadRequest("IMPORT_FILE_TOO_LARGE", "Tệp nhập vượt 1 MB");
         }
         try {
             return file.getBytes();
         } catch (IOException e) {
-            throw ApiException.createBadRequest("IMPORT_FILE_INVALID", "Không đọc được tệp nhập");
+            throw ApiException.createBadRequest("IMPORT_FILE_UNREADABLE", "Không đọc được tệp nhập");
         }
     }
 }

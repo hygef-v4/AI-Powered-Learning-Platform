@@ -16,6 +16,8 @@ type DateInputProps = Omit<InputHTMLAttributes<HTMLInputElement>,
   min?: string;
   minError?: string;
   max?: string;
+  /** Ngày hợp lệ nhưng sau {@code max}: câu báo khoảng ngày thay cho câu sai định dạng. */
+  maxError?: string;
   invalid?: boolean;
   wrapperClassName?: string;
   "data-testid"?: string;
@@ -36,7 +38,7 @@ function parseDate(text: string): string {
 }
 
 /** Hiển thị ngày cố định; chỉ chuyển ngày ISO hợp lệ hoặc rỗng cho form/API. */
-export function DateInput({ value, onChange, onValidityChange, onBeforeMinChange, min, minError, max, invalid,
+export function DateInput({ value, onChange, onValidityChange, onBeforeMinChange, min, minError, max, maxError, invalid,
   disabled, readOnly, wrapperClassName, "aria-describedby": describedBy, ...props }: DateInputProps) {
   const errorId = useId();
   const nativeInput = useRef<HTMLInputElement>(null);
@@ -45,7 +47,8 @@ export function DateInput({ value, onChange, onValidityChange, onBeforeMinChange
   const text = draft.value === value ? draft.text : formatDate(value);
   const date = parseDate(text);
   const isBeforeMin = !!date && !!min && date < min;
-  const dateInvalid = text !== "" && (!date || isBeforeMin || (!!max && date > max));
+  const isAfterMax = !!date && !!max && date > max;
+  const dateInvalid = text !== "" && (!date || isBeforeMin || isAfterMax);
 
   function updateDate(nextText: string) {
     const parsed = parseDate(nextText);
@@ -101,7 +104,8 @@ export function DateInput({ value, onChange, onValidityChange, onBeforeMinChange
         className="pointer-events-none absolute bottom-0 left-0 size-px opacity-0"
         onChange={(event) => updateDate(formatDate(event.target.value))} />
       {dateInvalid && <p id={errorId} role="alert" className="mt-1.5 text-xs text-danger">
-        {isBeforeMin && minError ? minError : msg("shared.ui.DateInput.enterAValidDateIn")}</p>}
+        {isBeforeMin && minError ? minError : isAfterMax && maxError ? maxError
+          : msg("shared.ui.DateInput.enterAValidDateIn")}</p>}
     </div>
   );
 }
