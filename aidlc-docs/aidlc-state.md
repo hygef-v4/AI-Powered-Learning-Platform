@@ -1,5 +1,15 @@
 # AI-DLC State Tracking
 
+## U01/U07/U10/U12: Lý do từ chối tệp nhập hiện đúng ở giao diện tiếng Anh · 2026-12-12
+
+Nguồn: system test 12/12/2026 (ST-IV-045, 046, 048, 050; cùng lỗi hiển thị ở ST-IV-014, TC-SEC-056/057). Người dùng: "Ok bắt đầu làm 2 pr". Nhánh `fix/import-error-codes`.
+
+- [x] Bảng lỗi dùng chung `errorMessages.ts` dịch các mã nhập tệp: `DOCX_*`, `ASSIGNMENT_IMPORT_*`, `IMPORT_*` (en, vi). Trước đó các mã này rơi về câu chung của HTTP 400.
+- [x] Backend: tách `DOCX_TOO_MANY_PARTS`, `DOCX_UNPACKED_TOO_LARGE` khỏi `DOCX_INVALID`; nhập tài khoản dùng mã riêng theo lý do thay cho một mã `IMPORT_FILE_INVALID` (cùng tên mã với nhập câu hỏi); nhập tài liệu nhóm dùng `DOCX_INVALID`.
+- [x] `SpreadsheetSignature` nhận dạng vỏ OLE2: .xlsx có mật khẩu (`IMPORT_XLSX_ENCRYPTED`) và .xls cũ (`IMPORT_XLS_LEGACY`) không còn bị đọc như CSV ("Tệp CSV phải mã hóa UTF-8"); dùng cho nhập tài khoản và nhập câu hỏi.
+- [x] Test: `SpreadsheetSignatureTest`, `AccountImportServiceTest`, `QuestionImporterTest`, `DocxRoundTripTest`, `IdentityWebSecurityTest`, `errorMessages.test.ts`. Cập nhật BR-U01-80, BR-U07-61, BR-U10-07.
+- [ ] Chạy lại ST-IV-014, 045, 046, 048, 050 và TC-SEC-056, 057 trên stack test sau khi merge.
+
 ## U06/U09: Lô chấm AI không chặn yêu cầu AI khác và chờ được tới lượt · 2026-12-11
 
 Người dùng: "sửa cả hai đi rồi test lại".

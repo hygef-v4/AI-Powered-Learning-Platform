@@ -4962,7 +4962,26 @@
         "aiNoResult": "The AI returned no result.",
         "aiNotReady": "AI is not ready. Check your AI connection.",
         "aiUnreadable": "The AI returned content that could not be read. Please try again.",
-        "submissionChanged": "The submission has changed."
+        "submissionChanged": "The submission has changed.",
+        "docxInvalid": "The DOCX file could not be read. Check that it is a valid Word document.",
+        "docxTooManyParts": "The DOCX file has too many internal parts and cannot be imported.",
+        "docxUnpackedTooLarge": "The DOCX file unpacks to more than 100 MB and cannot be imported.",
+        "assignmentImportFileInvalid": "Choose PNG, JPEG or WEBP images, or one PDF file.",
+        "assignmentImportTooManyFiles": "Import at most 5 images or 1 PDF at a time.",
+        "assignmentImportMixed": "Do not choose images and a PDF in the same import.",
+        "assignmentImportPdfPages": "The PDF must have 1 to 10 pages.",
+        "assignmentImportPdfEncrypted": "The PDF is password-protected. Remove the password and try again.",
+        "assignmentImportImageTooLarge": "The image is larger than 40 megapixels. Make it smaller and try again.",
+        "importFileType": "Only .xlsx or .csv files are accepted.",
+        "importFileUnreadable": "The Excel or CSV file could not be read. Check the file and try again.",
+        "importTooManyRows": "The file has too many data rows.",
+        "importTooManyRowsLimit": "The file can have at most {value} data rows.",
+        "importHeaderInvalid": "The first row must contain the required columns once each. Download the template to check.",
+        "importXlsxMacro": "Only .xlsx workbooks without macros are accepted.",
+        "importFormulaCell": "Formula or error cells are not allowed in the import columns.",
+        "importCsvEncoding": "CSV files must be UTF-8 encoded.",
+        "importXlsxEncrypted": "The Excel file is password-protected. Remove the password and save it again as .xlsx.",
+        "importXlsLegacy": "Old .xls files are not accepted. Open the file in Excel and save it as .xlsx."
       }
     },
     "dateTime": {

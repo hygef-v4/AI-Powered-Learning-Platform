@@ -59,6 +59,30 @@ const CODE_KEYS: Record<string, string> = {
   TEMPLATE_TITLE_DUPLICATE: "templateTitleDuplicate",
   SETTING_DEPENDENCY: "settingDependency",
   QUESTION_DUPLICATE: "questionDuplicate",
+  // Nhập tệp (system test 2026-12-12: giao diện tiếng Anh hiện câu chung thay cho lý do).
+  DOCX_INVALID: "docxInvalid",
+  DOCX_TOO_LARGE: "fileTooLarge",
+  DOCX_TOO_MANY_PARTS: "docxTooManyParts",
+  DOCX_UNPACKED_TOO_LARGE: "docxUnpackedTooLarge",
+  ASSIGNMENT_IMPORT_FILE_INVALID: "assignmentImportFileInvalid",
+  ASSIGNMENT_IMPORT_TOO_LARGE: "fileTooLarge",
+  ASSIGNMENT_IMPORT_TOO_MANY_FILES: "assignmentImportTooManyFiles",
+  ASSIGNMENT_IMPORT_MIXED: "assignmentImportMixed",
+  ASSIGNMENT_IMPORT_PDF_PAGES: "assignmentImportPdfPages",
+  ASSIGNMENT_IMPORT_PDF_ENCRYPTED: "assignmentImportPdfEncrypted",
+  ASSIGNMENT_IMPORT_IMAGE_TOO_LARGE: "assignmentImportImageTooLarge",
+  ASSIGNMENT_IMPORT_UNREADABLE: "fileCorrupt",
+  IMPORT_FILE_TYPE: "importFileType",
+  IMPORT_FILE_EMPTY: "fileEmpty",
+  IMPORT_FILE_TOO_LARGE: "fileTooLarge",
+  IMPORT_FILE_UNREADABLE: "importFileUnreadable",
+  IMPORT_TOO_MANY_ROWS: "importTooManyRows",
+  IMPORT_HEADER_INVALID: "importHeaderInvalid",
+  IMPORT_XLSX_MACRO: "importXlsxMacro",
+  IMPORT_FORMULA_CELL: "importFormulaCell",
+  IMPORT_CSV_ENCODING: "importCsvEncoding",
+  IMPORT_XLSX_ENCRYPTED: "importXlsxEncrypted",
+  IMPORT_XLS_LEGACY: "importXlsLegacy",
 };
 
 /** Lý do lỗi AI mà backend lưu vào `safeError` (tiếng Việt, không kèm mã); khớp nguyên văn câu của server. */
@@ -109,6 +133,10 @@ export function describeApiProblem(problem: ProblemText): string {
   if (key === "fileTooLarge") {
     const limitMb = /(\d+)\s*MB/i.exec(problem.detail ?? "")?.[1];
     if (limitMb) return msg("shared.api.errorMessages.fileTooLargeMb", { value: limitMb });
+  }
+  if (key === "importTooManyRows") {
+    const limitRows = /(\d+)\s*dòng/i.exec(problem.detail ?? "")?.[1];
+    if (limitRows) return msg("shared.api.errorMessages.importTooManyRowsLimit", { value: limitRows });
   }
   return msg(`shared.api.errorMessages.${key}`);
 }

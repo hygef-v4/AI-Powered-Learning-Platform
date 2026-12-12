@@ -125,7 +125,7 @@ public class QuestionController {
         try {
             bytes = file.getBytes();
         } catch (IOException unreadable) {
-            throw ApiException.createBadRequest("IMPORT_FILE_INVALID", "Không đọc được tệp");
+            throw ApiException.createBadRequest("IMPORT_FILE_UNREADABLE", "Không đọc được tệp");
         }
         return importer.importFile(actor, subjectId, bytes, dryRun);
     }

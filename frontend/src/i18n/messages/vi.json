@@ -4962,7 +4962,26 @@
         "aiNoResult": "AI không trả kết quả.",
         "aiNotReady": "AI chưa sẵn sàng. Hãy kiểm tra kết nối AI.",
         "aiUnreadable": "AI trả nội dung không đọc được, hãy thử lại.",
-        "submissionChanged": "Bài nộp đã thay đổi."
+        "submissionChanged": "Bài nộp đã thay đổi.",
+        "docxInvalid": "Không đọc được tệp DOCX. Hãy kiểm tra tệp có phải tài liệu Word hợp lệ.",
+        "docxTooManyParts": "Tệp DOCX có quá nhiều thành phần, không nhập được.",
+        "docxUnpackedTooLarge": "Tệp DOCX giải nén vượt 100 MB, không nhập được.",
+        "assignmentImportFileInvalid": "Hãy chọn ảnh PNG, JPEG, WEBP hoặc một tệp PDF.",
+        "assignmentImportTooManyFiles": "Mỗi lần nhập tối đa 5 ảnh hoặc 1 PDF.",
+        "assignmentImportMixed": "Không chọn chung ảnh với PDF trong một lần nhập.",
+        "assignmentImportPdfPages": "PDF phải có từ 1 đến 10 trang.",
+        "assignmentImportPdfEncrypted": "PDF có mật khẩu, hãy bỏ mật khẩu rồi thử lại.",
+        "assignmentImportImageTooLarge": "Ảnh quá lớn (trên 40 megapixel); hãy thu nhỏ ảnh rồi thử lại.",
+        "importFileType": "Chỉ nhận tệp .xlsx hoặc .csv.",
+        "importFileUnreadable": "Không đọc được tệp Excel hoặc CSV. Hãy kiểm tra lại tệp.",
+        "importTooManyRows": "Tệp có quá nhiều dòng dữ liệu.",
+        "importTooManyRowsLimit": "Tệp có tối đa {value} dòng dữ liệu.",
+        "importHeaderInvalid": "Dòng đầu phải có đủ các cột bắt buộc, mỗi cột một lần. Hãy tải tệp mẫu để đối chiếu.",
+        "importXlsxMacro": "Chỉ nhận workbook .xlsx không có macro.",
+        "importFormulaCell": "Các cột nhập không được chứa ô công thức hoặc ô lỗi.",
+        "importCsvEncoding": "Tệp CSV phải mã hóa UTF-8.",
+        "importXlsxEncrypted": "Tệp Excel có mật khẩu; hãy bỏ mật khẩu rồi lưu lại dạng .xlsx.",
+        "importXlsLegacy": "Chỉ nhận .xlsx; hãy mở tệp .xls bằng Excel rồi lưu lại dạng .xlsx."
       }
     },
     "dateTime": {
