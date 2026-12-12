@@ -12,6 +12,16 @@ class FileNameSanitizerTest {
         assertThat(FileNameSanitizer.sanitize("/etc/passwd")).isEqualTo("passwd");
     }
 
+    /** TC-SEC-058: ký tự đổi hướng không được giả mạo đuôi tệp; emoji ghép bằng ZWJ vẫn giữ nguyên. */
+    @Test
+    void stripsBidirectionalControlsButKeepsJoiners() {
+        assertThat(FileNameSanitizer.sanitize("baitap‮xcod.exe")).isEqualTo("baitapxcod.exe");
+        assertThat(FileNameSanitizer.sanitize("⁧a‫b‬‏c⁩؜.pdf")).isEqualTo("abc.pdf");
+        String family = "gia dinh 👨‍👩‍👧.png";
+        assertThat(FileNameSanitizer.sanitize(family)).isEqualTo(family);
+        assertThat(FileNameSanitizer.sanitize("‮‭")).isEqualTo("tep");
+    }
+
     @Test
     void fallsBackWhenNothingLeft() {
         assertThat(FileNameSanitizer.sanitize(null)).isEqualTo("tep");

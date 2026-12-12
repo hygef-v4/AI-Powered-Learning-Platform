@@ -58,7 +58,8 @@ export function ClassFormDialog({ subject, teachers, onSubmit, onClose, loadTeac
         </Field>
         <div className="flex flex-col gap-1.5">
           <Field label={msg("academics.components.ClassFormDialog.startDate")} htmlFor={`${id}-starts-on`} required error={errors.startsOn}>
-            <DateInput id={`${id}-starts-on`} min="2000-01-01" max="2099-12-31" value={values.startsOn} invalid={!!errors.startsOn}
+            <DateInput id={`${id}-starts-on`} min="2000-01-01" max="2099-12-31" minError={CLASS_START_DATE_RANGE}
+              maxError={CLASS_START_DATE_RANGE} value={values.startsOn} invalid={!!errors.startsOn}
               onChange={(value) => setValue("startsOn", value)} data-testid="class-form-starts-on" />
           </Field>
           {term && <p aria-live="polite" className="text-xs text-muted" data-testid="class-form-term">{msg("academics.components.ClassFormDialog.term")}<span className="font-mono text-ink">{term}</span></p>}

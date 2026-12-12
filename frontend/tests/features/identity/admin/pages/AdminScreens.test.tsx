@@ -77,6 +77,25 @@ describe("NewAccountDialog", () => {
     expect(createAccount).toHaveBeenCalledWith("sv01@fpt.edu.vn", "SV", "STUDENT", "SE000001");
   });
 
+  // System test 2026-12-12 (ST-IV-012): họ tên quá 150 ký tự báo đúng lý do tại ô nhập.
+  it("họ tên tối đa 150 ký tự; server từ chối tên thì báo ở ô họ tên", async () => {
+    vi.mocked(createAccount).mockRejectedValue(new ApiError({ status: 400, code: "INVALID_DISPLAY_NAME" }));
+    render(<NewAccountDialog onClose={vi.fn()} onCreated={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText(EMAIL), { target: { value: "gv02@fpt.edu.vn" } });
+    expect(screen.getByLabelText(NAME)).toHaveAttribute("maxLength", "150");
+    fireEvent.change(screen.getByLabelText(NAME), { target: { value: "a".repeat(151) } });
+    fireEvent.change(screen.getByLabelText(/^Vai trò/), { target: { value: "TEACHER" } });
+    fireEvent.click(screen.getByRole("button", { name: "Thêm tài khoản" }));
+    expect(await screen.findByText("Họ tên tối đa 150 ký tự.")).toBeInTheDocument();
+    expect(createAccount).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(NAME), { target: { value: "Giảng viên 02" } });
+    fireEvent.click(screen.getByRole("button", { name: "Thêm tài khoản" }));
+    expect(await screen.findByText("Họ tên tối đa 150 ký tự.")).toBeInTheDocument();
+    expect(screen.queryByText("Không tạo được tài khoản, vui lòng thử lại.")).not.toBeInTheDocument();
+  });
+
   it("sinh viên bắt buộc MSSV đúng định dạng; trùng mã thì báo rõ", async () => {
     vi.mocked(createAccount).mockRejectedValue(new ApiError({ status: 409, code: "STUDENT_CODE_EXISTS" }));
     render(<NewAccountDialog onClose={vi.fn()} onCreated={vi.fn()} />);
