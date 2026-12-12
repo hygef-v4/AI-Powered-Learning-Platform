@@ -1,0 +1,44 @@
+{
+  "caseKey": "decomposed-system",
+  "description": "Tách hệ thống thành hai tiến trình con và một kho dữ liệu (thành DFD mức 1).",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "context",
+    "scope"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ ctx-system −0.3.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "OTHER",
+      "file": "diagrams/decomposed-system.drawio"
+    }
+  ],
+  "expected": {
+    "ctx-system": 0,
+    "ctx-users": 0.8,
+    "ctx-external": 0.4,
+    "ctx-flows": 0.6,
+    "ctx-direction": 0.4
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "ctx-system": 0,
+      "ctx-users": 0.8,
+      "ctx-external": 0.4,
+      "ctx-flows": 0.6,
+      "ctx-direction": 0.4
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

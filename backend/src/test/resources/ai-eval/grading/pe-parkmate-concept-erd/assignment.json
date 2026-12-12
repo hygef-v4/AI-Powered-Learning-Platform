@@ -26,12 +26,12 @@
           "items": [
             {
               "key": "erd-entities",
-              "text": "Cho 1,0 khi có đủ 10 thực thể: Resident, Apartment, Vehicle, VehicleRegistration, ParkingCard, Payment, GuestPass, Visit, Incident, FeeRate. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0.",
+              "text": "Cho 1,0 khi có đủ 10 thực thể: Resident, Apartment, Vehicle, VehicleRegistration, ParkingCard, Payment, GuestPass, Visit, Incident, FeeRate. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0. Tên số nhiều vẫn tính là có thực thể (cách đặt tên chấm ở mục đặt tên).",
               "points": 1
             },
             {
               "key": "erd-relationships",
-              "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: Apartment (1) — (1..*) Resident; Resident (1) — (0..*) Vehicle; Vehicle (1) — (0..*) VehicleRegistration; Vehicle (1) — (0..1) ParkingCard; ParkingCard (1) — (0..*) Payment; Resident (1) — (0..*) GuestPass; GuestPass (1) — (0..1) Visit; Resident (1) — (0..*) Incident.",
+              "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: Apartment (1) — (1..*) Resident; Resident (1) — (0..*) Vehicle; Vehicle (1) — (0..*) VehicleRegistration; Vehicle (1) — (0..1) ParkingCard; ParkingCard (1) — (0..*) Payment; Resident (1) — (0..*) GuestPass; GuestPass (1) — (0..1) Visit; Resident (1) — (0..*) Incident. Thiếu bản số chấm ở mục bản số, không trừ ở mục này.",
               "points": 0.8
             },
             {

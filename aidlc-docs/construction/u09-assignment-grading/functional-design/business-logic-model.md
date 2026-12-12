@@ -77,7 +77,7 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [sto
 ### F6 - AI chấm hàng loạt (UC 43)
 1. Trong Submission Detail chọn nhiều bài `PENDING` hoặc `DRAFT`, bấm "Chấm hàng loạt bằng AI", chọn một nguồn.
 2. Frontend gọi `POST /api/v1/evaluations:ai-proposals` kèm danh sách và nguồn.
-3. Với từng bài chạy F5 bước 3–4 (`requestRef` riêng); hết quota ở bài nào thì bài đó và các bài sau trả "hết quota".
+3. Với từng bài chạy F5 bước 3–4 (`requestRef` riêng); hết quota ở bài nào thì bài đó và các bài sau trả "hết quota". Task của lô gửi bằng `submitBatchItem`, nên không chiếm giới hạn 3 yêu cầu AI đơn lẻ của giảng viên; quá 200 bài đang chờ thì bài đó báo `AI_TOO_MANY_BATCH_TASKS` (BR-U06-17). Bài đang có đề xuất chờ AI thì dùng lại đề xuất đó (BR-U09-34).
 4. Trả kết quả từng mục; danh sách theo dõi trạng thái các task.
 5. Giảng viên mở Grading Workspace theo lô, xác nhận từng bài như F5 bước 6.
 

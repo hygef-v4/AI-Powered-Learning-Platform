@@ -71,22 +71,62 @@ class ExamImportMapperTest {
 
         List<DocumentBlock> blocks = mapped.document().blocks();
         assertThat(blocks).extracting(DocumentBlock::type).containsExactly(BlockType.PARAGRAPH, BlockType.PARAGRAPH,
-                BlockType.PARAGRAPH, BlockType.PARAGRAPH, BlockType.LIST, BlockType.TABLE, BlockType.IMAGE,
-                BlockType.PARAGRAPH);
+                BlockType.PARAGRAPH, BlockType.HEADING, BlockType.PARAGRAPH, BlockType.LIST, BlockType.TABLE,
+                BlockType.IMAGE, BlockType.PARAGRAPH);
         JsonNode title = blocks.get(0).content();
         assertThat(title.path("align").asText()).isEqualTo("CENTER");
-        assertThat(title.at("/runs/0/bold").asBoolean()).as("tiêu đề in đậm, không thành mục câu hỏi").isTrue();
+        assertThat(title.at("/runs/0/bold").asBoolean()).as("tiêu đề đề thi in đậm, không thành mục câu hỏi").isTrue();
         JsonNode red = blocks.get(2).content().path("runs");
         assertThat(red.at("/0/color").asText()).isEqualTo("#E00000");
         assertThat(red.at("/0/bold").asBoolean()).isTrue();
         assertThat(red.at("/1/color").isMissingNode()).as("bỏ màu xám đậm").isTrue();
-        assertThat(blocks.get(4).content().path("items")).hasSize(2);
-        assertThat(blocks.get(4).content().at("/items/1/level").asInt()).isEqualTo(4);
-        assertThat(blocks.get(5).content().at("/rows/1")).as("làm đều số cột").hasSize(2);
-        assertThat(blocks.get(6).content().path("fileRef").asText()).isEqualTo("ref-1");
-        assertThat(blocks.get(6).content().path("alt").asText()).isEqualTo("Sơ đồ cổng vào");
-        assertThat(blocks.get(7).content().at("/runs/0/text").asText()).isEqualTo("[Hình: không có mô tả]");
+        assertThat(blocks.get(3).content().path("style").asText()).as("nhãn Question 1 thành mục như DOCX")
+                .isEqualTo("H1");
+        assertThat(blocks.get(3).content().path("text").asText()).isEqualTo("(0.5 point)");
+        assertThat(blocks.get(4).content().at("/runs/0/text").asText()).isEqualTo("Complete all parts.");
+        assertThat(blocks.get(5).content().path("items")).hasSize(2);
+        assertThat(blocks.get(5).content().at("/items/1/level").asInt()).isEqualTo(4);
+        assertThat(blocks.get(6).content().at("/rows/1")).as("làm đều số cột").hasSize(2);
+        assertThat(blocks.get(7).content().path("fileRef").asText()).isEqualTo("ref-1");
+        assertThat(blocks.get(7).content().path("alt").asText()).isEqualTo("Sơ đồ cổng vào");
+        assertThat(blocks.get(8).content().at("/runs/0/text").asText()).isEqualTo("[Hình: không có mô tả]");
         assertThat(cropped).singleElement().isEqualTo(new Box(0.1, 0.6, 0.5, 0.2));
+    }
+
+    /** PDF có cấu trúc của lượt black box 2026-12-09: ba câu in đậm phải thành ba mục, không gộp thành "Toàn bài". */
+    @Test
+    void questionHeadingsFromPdfBecomeSectionsLikeDocx() throws Exception {
+        String output = """
+                {"title":"BB","blocks":[
+                 {"type":"HEADING","level":1,"runs":[{"text":"BB-staging-1209 Thư viện"}],"items":[],"rows":[]},
+                 {"type":"HEADING","level":2,"runs":[{"text":"Question 1. Describe the loan process"}],"items":[],"rows":[]},
+                 {"type":"PARAGRAPH","runs":[{"text":"Explain how a member borrows a book."}],"items":[],"rows":[]},
+                 {"type":"PARAGRAPH","runs":[{"text":"Question 2:","bold":true},{"text":" Vẽ sơ đồ lớp cho hệ thống."}],
+                  "items":[],"rows":[]},
+                 {"type":"PARAGRAPH","runs":[{"text":"2.1 Thuộc tính","bold":true}],"items":[],"rows":[]},
+                 {"type":"HEADING","level":2,"runs":[{"text":"Hướng dẫn chung"}],"items":[],"rows":[]},
+                 {"type":"PARAGRAPH","runs":[{"text":"1. Đọc kỹ đề trước khi làm."}],"items":[],"rows":[]},
+                 {"type":"HEADING","level":2,"runs":[{"text":"Question 3 (3 points): Draw a UML activity diagram"}],
+                  "items":[],"rows":[]}]}
+                """;
+
+        ExamImportMapper.MappedImport mapped = map(output, null);
+
+        List<DocumentBlock> blocks = mapped.document().blocks();
+        assertThat(blocks).extracting(DocumentBlock::type).containsExactly(BlockType.PARAGRAPH, BlockType.HEADING,
+                BlockType.PARAGRAPH, BlockType.HEADING, BlockType.PARAGRAPH, BlockType.HEADING, BlockType.PARAGRAPH,
+                BlockType.PARAGRAPH, BlockType.HEADING);
+        assertThat(blocks.get(1).content().path("text").asText()).isEqualTo("Describe the loan process");
+        assertThat(blocks.get(1).content().path("style").asText()).isEqualTo("H1");
+        assertThat(blocks.get(4).content().at("/runs/0/text").asText()).isEqualTo("Vẽ sơ đồ lớp cho hệ thống.");
+        assertThat(blocks.get(5).content().path("style").asText()).as("2.1 nằm dưới Question 2").isEqualTo("H2");
+        assertThat(blocks.get(5).content().path("text").asText()).isEqualTo("Thuộc tính");
+        assertThat(blocks.get(7).content().at("/runs/0/text").asText()).as("ý liệt kê thường không thành mục")
+                .isEqualTo("1. Đọc kỹ đề trước khi làm.");
+        assertThat(blocks.get(8).content().path("text").asText()).as("giữ điểm của nhãn")
+                .isEqualTo("Draw a UML activity diagram (3 points)");
+        assertThat(blocks.get(8).content().path("style").asText()).isEqualTo("H1");
+        assertThat(mapped.proposal().at("/counts/sections").asInt()).isEqualTo(4);
     }
 
     @Test

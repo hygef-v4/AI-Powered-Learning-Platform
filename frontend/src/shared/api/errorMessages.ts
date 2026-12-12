@@ -32,6 +32,8 @@ const CODE_KEYS: Record<string, string> = {
   ANNOUNCEMENT_EMAIL_INVALID: "announcementEmailInvalid",
   ANNOUNCEMENT_STALE: "conflict",
   AI_TOO_MANY_TASKS: "aiTooManyTasks",
+  AI_TOO_MANY_BATCH_TASKS: "aiTooManyBatchTasks",
+  AI_PROMPT_REJECTED: "aiPromptRejected",
   AI_TASK_NOT_CANCELLABLE: "aiNotCancellable",
   AI_REQUEST_TOO_LONG: "aiRequestTooLong",
   AI_PROMPT_TOO_LARGE: "aiPromptTooLarge",
@@ -62,8 +64,10 @@ const CODE_KEYS: Record<string, string> = {
 /** Lý do lỗi AI mà backend lưu vào `safeError` (tiếng Việt, không kèm mã); khớp nguyên văn câu của server. */
 const AI_FAILURE_KEYS: Record<string, string> = {
   "Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại": "aiTooManyTasks",
+  "Bạn đang có 200 bài chờ AI chấm; chờ AI chấm bớt rồi thử lại": "aiTooManyBatchTasks",
   "Người dùng đã hủy": "aiCancelled",
   "Chờ quá 30 phút, đã hủy": "aiTimedOut",
+  "Chờ quá 12 giờ, đã hủy": "aiBatchTimedOut",
   "Kết nối AI đã bị tắt hoặc thu hồi": "aiConnectionRevoked",
   "Kết quả AI không đúng định dạng yêu cầu": "aiInvalidResult",
   "Kết quả AI không đúng định dạng": "aiInvalidResult",
@@ -109,10 +113,11 @@ export function describeApiProblem(problem: ProblemText): string {
   return msg(`shared.api.errorMessages.${key}`);
 }
 
-function describeAiCode(code: string | undefined, detail?: string): string | undefined {
+export function describeAiCode(code: string | undefined, detail?: string): string | undefined {
   if (!code?.startsWith("AI_") || !CODE_KEYS[code]) return undefined;
   const text = LOCALE === "vi" && detail ? detail : msg(`shared.api.errorMessages.${CODE_KEYS[code]}`);
-  return `[${code}] ${text}`;
+  // ApiError.problem.detail đã qua hàm này một lần ở client.ts.
+  return text.startsWith(`[${code}]`) ? text : `[${code}] ${text}`;
 }
 
 /**

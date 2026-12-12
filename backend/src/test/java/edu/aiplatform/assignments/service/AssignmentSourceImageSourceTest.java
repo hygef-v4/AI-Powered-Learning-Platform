@@ -34,7 +34,7 @@ class AssignmentSourceImageSourceTest {
         when(f.artifacts.attach(any(), eq(f.teacher), eq(ArtifactPurpose.ASSIGNMENT_SOURCE)))
                 .thenReturn(new StoredFileInfo("private-image", f.teacher.accountId(), ArtifactPurpose.ASSIGNMENT_SOURCE,
                         "diagram", mediaType, 3, "hash"));
-        when(f.aiTasks.sourceOrder(any(), any(), anyInt())).thenReturn(List.of(new AiSourceChoice(AiSource.SHARED, null)));
+        when(f.aiTasks.sourceOrder(any(), any(), any(), anyInt())).thenReturn(List.of(new AiSourceChoice(AiSource.SHARED, null)));
         when(f.aiTasks.submit(any())).thenReturn(new AiTaskView(java.util.UUID.randomUUID(), AiTaskState.QUEUED,
                 AiSource.SHARED, null, "vision", null, null, null));
 
@@ -43,7 +43,7 @@ class AssignmentSourceImageSourceTest {
                 null, null, null, revise ? "REVISE" : null));
 
         verify(f.sourceTexts, never()).extract(anyList(), anyInt());
-        verify(f.aiTasks).sourceOrder(eq(f.teacher), argThat(prompt -> prompt.images().size() == 1), anyInt());
+        verify(f.aiTasks).sourceOrder(eq(f.teacher), any(), argThat(prompt -> prompt.images().size() == 1), anyInt());
         verify(f.aiTasks).submit(argThat(request -> request.prompt().images().size() == 1
                 && request.prompt().images().get(0).ref().equals(saved.get().id() + "/0")
                 && request.prompt().images().get(0).source().equals(AssignmentSourceImageSource.SOURCE)));

@@ -1,0 +1,2 @@
+== [OK] HomeFix - Use Case Diagram: 26 hinh, 24 canh | 0 loi, 0 canh bao, 1 ghi chu
+  INFO : Stereotype «precedes» khong nam trong danh muc UML/COMET quen thuoc.

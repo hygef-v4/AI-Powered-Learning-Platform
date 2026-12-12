@@ -1,0 +1,4 @@
+== [OK] BusGo - Sequence Diagram (book seats): 5 hinh, 18 canh | 0 loi, 0 canh bao, 3 ghi chu
+  INFO : Stereotype «React page» khong nam trong danh muc UML/COMET quen thuoc.
+  INFO : Stereotype «controller» khong nam trong danh muc UML/COMET quen thuoc.
+  INFO : Stereotype «repository» khong nam trong danh muc UML/COMET quen thuoc.

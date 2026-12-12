@@ -51,13 +51,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Cài {@link IAiTask} (F11): nguồn do người dùng chọn, không tự đổi nguồn (BR-U06-10); {@code SHARED} chỉ giảng viên
- * (BR-U06-11); tối đa 3 task đang chờ hoặc chạy (BR-U06-17); {@code requestRef} chống gửi trùng (BR-U06-21); giữ chỗ
+ * (BR-U06-11); tối đa 3 task đơn lẻ đang chờ hoặc chạy, mục của lô đếm riêng (BR-U06-17); {@code requestRef} chống gửi trùng (BR-U06-21); giữ chỗ
  * quota rồi gửi job {@code AI_TASK} sau commit.
  */
 @Service
 public class AiTaskService implements IAiTask {
 
     public static final int MAX_ACTIVE = 3;
+    /** Lô chấm tối đa 200 mục (GradingCommands): mục của lô xếp hàng tới mức này thay vì bị chặn ở 3. */
+    public static final int MAX_ACTIVE_BATCH = 200;
     static final int MAX_REQUEST_REF = 200;
     static final int MAX_PROMPT_CHARS = 400_000;
     /**
@@ -119,6 +121,16 @@ public class AiTaskService implements IAiTask {
     @Override
     @Transactional
     public AiTaskView submit(AiTaskRequest requested) {
+        return submit(requested, false);
+    }
+
+    @Override
+    @Transactional
+    public AiTaskView submitBatchItem(AiTaskRequest requested) {
+        return submit(requested, true);
+    }
+
+    private AiTaskView submit(AiTaskRequest requested, boolean batch) {
         validate(requested);
         requireGuardedInput(requested);
         String fingerprint = computeFingerprint(requested);
@@ -131,7 +143,12 @@ public class AiTaskService implements IAiTask {
         AiConnection connection = resolveConnection(actor, request.source(), request.provider(), request.prompt().hasImages());
         int max = Math.min(request.maxOutputTokens(), catalog.readMaxOutputTokens(connection.provider()));
         tasks.lockActor(actor.accountId());
-        if (tasks.countActive(actor.accountId()) >= MAX_ACTIVE) {
+        int activeTasks = tasks.countActive(actor.accountId(), batch);
+        if (batch && activeTasks >= MAX_ACTIVE_BATCH) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "AI_TOO_MANY_BATCH_TASKS",
+                    "Bạn đang có 200 bài chờ AI chấm; chờ AI chấm bớt rồi thử lại");
+        }
+        if (!batch && activeTasks >= MAX_ACTIVE) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "AI_TOO_MANY_TASKS",
                     "Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại");
         }
@@ -148,7 +165,7 @@ public class AiTaskService implements IAiTask {
         AiTask task = new AiTask(UUID.randomUUID(), request.requestRef(), fingerprint, actor.accountId(), request.source(),
                 connection.id(), connection.provider(), connection.model(), request.taskType(), request.targetRef(),
                 request.inputVersion(), AiTaskState.QUEUED, input, request.outputSchema(), null, max, reserved, day, null,
-                null, null, false, null, clock.instant(), null, 0);
+                null, null, false, null, clock.instant(), null, 0, batch);
         try {
             tasks.insert(task);
         } catch (DuplicateKeyException e) {
@@ -260,7 +277,7 @@ public class AiTaskService implements IAiTask {
     }
 
     private List<AiSourceChoice> listCandidates(Actor actor, AiSource only, AiPrompt prompt, int maxOutputTokens) {
-        List<AiSourceChoice> order = sourceOrder(actor, prompt, maxOutputTokens);
+        List<AiSourceChoice> order = listAutomaticOrder(actor, prompt, maxOutputTokens);
         return only == null ? order : order.stream().filter(choice -> choice.source() == only).toList();
     }
 
@@ -271,7 +288,25 @@ public class AiTaskService implements IAiTask {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AiSourceChoice> sourceOrder(Actor actor, AiPrompt prompt, int maxOutputTokens) {
+    public List<AiSourceChoice> sourceOrder(Actor actor, AiSource only, AiPrompt prompt, int maxOutputTokens) {
+        Optional<AiSourcePreference> preferred = findPreference(actor, only);
+        if (preferred.isEmpty()) {
+            return listCandidates(actor, only, prompt, maxOutputTokens);
+        }
+        AiSource source = preferred.get().source();
+        AiProvider provider = preferred.get().provider();
+        if (prompt != null && prompt.hasImages()) {
+            List<AiConnection> owned = source == AiSource.SHARED ? connections.listInstitutional()
+                    : connections.listPersonal(actor.accountId());
+            if (filterUsable(owned, true).stream().noneMatch(c -> provider == null || c.provider() == provider)) {
+                return List.of();
+            }
+        }
+        // Nguồn mặc định hết hạn mức hoặc mất khóa thì submit báo đúng lỗi, không đổi nguồn.
+        return List.of(new AiSourceChoice(source, provider));
+    }
+
+    private List<AiSourceChoice> listAutomaticOrder(Actor actor, AiPrompt prompt, int maxOutputTokens) {
         List<AiSourceChoice> order = new ArrayList<>();
         if (actor == null || prompt == null || prompt.user() == null) {
             return order;

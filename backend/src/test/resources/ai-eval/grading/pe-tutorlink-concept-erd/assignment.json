@@ -1,0 +1,67 @@
+{
+  "assignmentKey": "pe-tutorlink-concept-erd",
+  "title": "PE eval v2 — TutorLink — Conceptual ERD",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-5",
+  "diagramType": "ER",
+  "split": "test2",
+  "instructions": "An education startup wants to build a platform named TutorLink that connects parents with private tutors for school subjects.\n\nParents register an account and post tutoring requests for their children (subject, grade, schedule, budget). Tutors apply to join the platform by submitting their profile, degrees and ID photo; every application must pass an identity check through the eKYC verification service before matching staff approve or reject it. Matching staff review open requests and propose suitable tutors; the tutor receives a class offer and accepts or declines it, and the parent accepts one of the proposed tutors to open a class.\n\nTuition is paid monthly through the MoMo payment gateway; a parent who has a voucher code may apply it when paying. Lessons can be held at home or online; for online lessons the system creates a meeting link through Google Meet. After each lesson the tutor submits a lesson report, and the parent can review the lesson with a rating and comments. The administrator sets the fee policy (platform commission and tuition ranges) and views revenue reports.\n\nQuestion 3 (3.0 points): Draw a conceptual ERD for the TutorLink system based on your answers in Question 1 and Question 2.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 3 (3.0 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-concept-erd",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-concept-erd",
+          "title": "Conceptual ERD",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "erd-entities",
+              "text": "Cho 1,0 khi có đủ 10 thực thể: Parent, Student, TutoringRequest, Subject, Tutor, Proposal, TutoringClass, Lesson, Payment, Review. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0. Tên số nhiều vẫn tính là có thực thể (cách đặt tên chấm ở mục đặt tên).",
+              "points": 1
+            },
+            {
+              "key": "erd-relationships",
+              "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: Parent (1) — (1..*) Student; Parent (1) — (0..*) TutoringRequest; Subject (1) — (0..*) TutoringRequest; TutoringRequest (1) — (0..*) Proposal; Tutor (1) — (0..*) Proposal; Proposal (1) — (0..1) TutoringClass; TutoringClass (1) — (0..*) Lesson; TutoringClass (1) — (0..*) Payment. Thiếu bản số chấm ở mục bản số, không trừ ở mục này.",
+              "points": 0.8
+            },
+            {
+              "key": "erd-cardinality",
+              "text": "Cho 0,1 cho mỗi quan hệ chính ở trên có bản số đúng ở cả hai đầu. Ký pháp Chen ghi 1/N được tính đúng khi khớp bản số tối đa. Quan hệ thiếu, sai cặp, ngược bản số hoặc không ghi bản số thì không được điểm quan hệ đó.",
+              "points": 0.8
+            },
+            {
+              "key": "erd-conceptual",
+              "text": "Cho 0,2 khi sơ đồ ở mức khái niệm: không có khóa PK/FK, kiểu dữ liệu SQL hay bảng trung gian kỹ thuật. Có bất kỳ chi tiết vật lý nào hoặc không có thực thể nào của đề thì 0.",
+              "points": 0.2
+            },
+            {
+              "key": "erd-naming",
+              "text": "Cho 0,2 khi tên thực thể là danh từ số ít. Trừ 0,1 cho mỗi tên số nhiều, tối thiểu 0. Không có thực thể nào của đề thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-entities.json",
+    "cases/plural-no-cardinality.json",
+    "cases/wrong-cardinality.json",
+    "cases/chen-notation.json",
+    "cases/partial.json",
+    "cases/physical-details.json",
+    "cases/non-data-entities.json"
+  ]
+}

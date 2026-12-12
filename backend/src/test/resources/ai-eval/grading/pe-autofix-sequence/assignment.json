@@ -46,7 +46,7 @@
             },
             {
               "key": "sq-business",
-              "text": "Cho 0,1 cho mỗi quy tắc nghiệp vụ được kiểm ở server: order exists, status AwaitingApproval, within 48 hours.",
+              "text": "Cho 0,1 cho mỗi quy tắc nghiệp vụ được kiểm ở server: order exists, status AwaitingApproval, within 48 hours. Quy tắc tính là được kiểm khi sơ đồ có bước server kiểm điều kiện đó; chỉ lấy dữ liệu mà không kiểm thì không được.",
               "points": 0.3
             },
             {

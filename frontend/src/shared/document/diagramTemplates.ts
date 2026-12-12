@@ -16,7 +16,7 @@ type Shape =
   | { kind: "classBox"; id: string; x: number; y: number; w: number; h: number; label: string; attributes: string[]; operations: string[] }
   | { kind: "lifeline"; id: string; x: number; y: number; w: number; h: number; label: string };
 
-/** Cạnh nối hai hình; {@code points} là đoạn vẽ trong SVG xem trước (Draw.io tự định tuyến theo nguồn, đích). */
+/** Cạnh nối hai hình; {@code points} là đầu và cuối của cạnh, dùng cho cả SVG xem trước lẫn điểm nối trong Draw.io. */
 type Edge = { id: string; source: string; target: string; points: [number, number, number, number]; label?: string; dashed?: boolean;
   arrow?: "open" | "block" | "none" };
 
@@ -232,9 +232,22 @@ function shapeXml(shape: Shape, parent = "1"): string {
   }
 }
 
-function edgeXml(edge: Edge): string {
+// Điểm nối cố định trên hình theo tỉ lệ; ngoài hình thì để Draw.io tự nối. Thiếu điểm này, các cạnh giữa cùng hai hình
+// (vd. hai thông điệp của sequence) bị Draw.io vẽ chồng lên nhau ở giữa.
+function anchorStyle(prefix: "exit" | "entry", shape: Shape | undefined, x: number, y: number): string {
+  if (!shape) return "";
+  const rx = (x - shape.x) / shape.w;
+  const ry = (y - shape.y) / shape.h;
+  if (rx < 0 || rx > 1 || ry < 0 || ry > 1) return "";
+  const round = (value: number) => Number(value.toFixed(4));
+  return `${prefix}X=${round(rx)};${prefix}Y=${round(ry)};${prefix}Dx=0;${prefix}Dy=0;${prefix}Perimeter=0;`;
+}
+
+function edgeXml(edge: Edge, byId: Map<string, Shape>): string {
+  const [x1, y1, x2, y2] = edge.points;
   const end = edge.arrow === "none" ? "endArrow=none;" : edge.arrow === "block" ? "endArrow=block;endFill=1;" : "endArrow=open;endFill=0;";
-  const style = `html=1;${end}${edge.dashed ? "dashed=1;" : ""}`;
+  const style = `html=1;${end}${edge.dashed ? "dashed=1;" : ""}`
+    + anchorStyle("exit", byId.get(edge.source), x1, y1) + anchorStyle("entry", byId.get(edge.target), x2, y2);
   return `<mxCell id="${edge.id}" value="${escapeXml(edge.label ?? "")}" style="${style}" edge="1" parent="1" source="${edge.source}" target="${edge.target}">`
     + `<mxGeometry relative="1" as="geometry"/></mxCell>`;
 }
@@ -247,7 +260,7 @@ export function buildTemplateXml(type: DiagramTemplate): string {
   const cells = [...template.shapes.map((shape) => {
     const owner = "parent" in shape && shape.parent ? byId.get(shape.parent) : undefined;
     return owner ? shapeXml({ ...shape, x: shape.x - owner.x, y: shape.y - owner.y }, owner.id) : shapeXml(shape);
-  }), ...template.edges.map(edgeXml)].join("");
+  }), ...template.edges.map((edge) => edgeXml(edge, byId))].join("");
   return `<mxfile><diagram id="page-1" name="Trang 1"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells}</root></mxGraphModel></diagram></mxfile>`;
 }
 

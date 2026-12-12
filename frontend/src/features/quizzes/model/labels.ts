@@ -1,4 +1,5 @@
 import { ApiError } from "@/shared/api/client";
+import { describeAiCode, describeAiFailure } from "@/shared/api/errorMessages";
 import type { Tone } from "@/shared/ui";
 import type { Difficulty, QuestionStatus, QuestionType, QuizStatus, Violation } from "./types";
 import { msg } from "@/i18n/msg";
@@ -72,9 +73,12 @@ export function describeSourceWarning(warning: string): string {
   return SOURCE_WARNING_LABELS[warning] ?? warning;
 }
 
-/** Lý do đề xuất lỗi: nhãn theo mã, không có thì thông điệp an toàn của U06. */
+/** Lý do đề xuất lỗi: nhãn theo mã, lỗi AI theo ngôn ngữ giao diện kèm mã một lần, không có thì thông điệp an toàn của U06. */
 export function describeFailure(code: string | null, message: string | null): string {
-  return (code && ERROR_LABELS[code]) || message || msg("quizzes.model.labels.theAiCouldNotWrite");
+  if (code && ERROR_LABELS[code]) return ERROR_LABELS[code];
+  // Lỗi của task U06 đã ghi sẵn "[AI_...] câu tiếng Việt"; lỗi chặn trước khi gửi (vd. quá 3 yêu cầu) chỉ có mã và câu.
+  const text = message?.startsWith("[AI_") ? describeAiFailure(message) : describeAiCode(code ?? undefined, message ?? undefined);
+  return text || message || msg("quizzes.model.labels.theAiCouldNotWrite");
 }
 
 export const QUIZ_STATUS_LABELS: Record<QuizStatus, string> = { DRAFT: msg("quizzes.model.labels.draft"), OPEN: msg("quizzes.model.labels.open"), RETIRED: msg("quizzes.model.labels.archived") };

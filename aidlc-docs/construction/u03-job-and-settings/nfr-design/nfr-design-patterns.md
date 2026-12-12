@@ -43,6 +43,7 @@ Nguồn: [Inception catalog](../../../inception/requirements/use-cases.md), [req
 
 ## P11 - Cách ly theo loại việc
 - 5 queue, mỗi queue một listener: `jobs.triggered` 2 luồng, `jobs.email` 1 luồng (priority, OTP trước), `jobs.ai` 4 luồng (U06 tự giới hạn thêm theo provider), `jobs.drive` 1 luồng, `jobs.backup` 1 luồng.
+- `prefetch: 1` cho mọi queue: luồng đang bận không giữ trước message, luồng rảnh nhận việc kế tiếp ngay (2026-12-11).
 
 ## P12 - Timeout và kết nối lại RabbitMQ
 - Connection timeout 5 giây, tự kết nối lại; publisher confirm 2 giây; timeout handler theo loại việc.

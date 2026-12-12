@@ -83,6 +83,7 @@ stateDiagram-v2
 | `inputPayload`, `outputSchema`, `resultPayload` | JSON | Xóa khi task kết thúc và đã chuyển cho handler |
 | `maxOutputTokens` | số | Không quá trần model |
 | `reservedTokens`, `quotaDay` | số, ngày | Chỉ với `SHARED` |
+| `batch` | boolean | Mặc định `false`; `true` là mục của lô chấm AI hàng loạt (BR-U06-17) |
 | `dispatchedAt`, `providerRequestId` | | Mốc gửi |
 | `applyResult` | enum | `APPLIED`, `STALE`, `REJECTED` |
 | `safeError` | chuỗi ≤ 500 | Không chứa key hay prompt |
@@ -92,7 +93,7 @@ stateDiagram-v2
 stateDiagram-v2
     [*] --> QUEUED: Unit gọi gửi task
     QUEUED --> RUNNING: Worker ghi mốc gửi
-    QUEUED --> CANCELLED: Người gửi hủy hoặc chờ quá 30 phút
+    QUEUED --> CANCELLED: Người gửi hủy hoặc chờ quá 30 phút (mục của lô là 12 giờ)
     QUEUED --> FAILED: Kết nối không còn ACTIVE
     RUNNING --> READY: Kết quả đúng schema
     RUNNING --> FAILED: Provider từ chối hoặc sai schema

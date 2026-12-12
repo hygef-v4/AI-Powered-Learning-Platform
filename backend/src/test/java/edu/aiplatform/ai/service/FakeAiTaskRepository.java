@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
 
@@ -63,13 +64,25 @@ class FakeAiTaskRepository extends AiTaskRepository {
     }
 
     @Override
-    public int countActive(UUID actorId) {
-        return (int) rows.values().stream().filter(r -> r.actorId().equals(actorId) && r.hasActiveStatus()).count();
+    public int countActive(UUID actorId, boolean batch) {
+        return (int) rows.values().stream().filter(r -> r.actorId().equals(actorId) && r.batch() == batch
+                && r.hasActiveStatus()).count();
     }
 
     @Override
     public List<AiTask> listByStateBefore(AiTaskState state, Instant before) {
         return rows.values().stream().filter(r -> r.state() == state && r.createdAt().isBefore(before)).toList();
+    }
+
+    @Override
+    public List<AiTask> listQueuedBefore(boolean batch, Instant before) {
+        return listByStateBefore(AiTaskState.QUEUED, before).stream().filter(r -> r.batch() == batch).toList();
+    }
+
+    @Override
+    public Optional<UUID> findNextBatchItem(Set<UUID> calledIds) {
+        return rows.values().stream().filter(r -> r.batch() && r.state() == AiTaskState.QUEUED).map(AiTask::id)
+                .filter(id -> !calledIds.contains(id)).findFirst();
     }
 
     @Override
@@ -86,6 +99,6 @@ class FakeAiTaskRepository extends AiTaskRepository {
                 t.model(), t.taskType(), t.targetRef(), t.inputVersion(), t.state(), t.inputPayload(), t.outputSchema(),
                 t.resultPayload(), t.maxOutputTokens(), t.reservedTokens(), t.quotaDay(), t.dispatchedAt(),
                 t.providerRequestId(), t.applyResult(), t.handlerDone(), t.safeError(), t.createdAt(), t.finishedAt(),
-                version);
+                version, t.batch());
     }
 }

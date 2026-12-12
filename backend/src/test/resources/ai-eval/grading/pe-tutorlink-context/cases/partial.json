@@ -1,0 +1,46 @@
+{
+  "caseKey": "partial",
+  "description": "Bài vẽ dở: chỉ có ba người dùng đầu và luồng của họ.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "hard",
+  "tags": [
+    "context",
+    "partial"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ ctx-users −0.2; ctx-external −0.4.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "OTHER",
+      "file": "diagrams/partial.drawio"
+    }
+  ],
+  "expected": {
+    "ctx-system": 0.3,
+    "ctx-users": 0.6,
+    "ctx-external": 0,
+    "ctx-flows": 0.6,
+    "ctx-direction": 0.4
+  },
+  "absentItems": [
+    "ctx-external"
+  ],
+  "labels": {
+    "author": {
+      "ctx-system": 0.3,
+      "ctx-users": 0.6,
+      "ctx-external": 0,
+      "ctx-flows": 0.6,
+      "ctx-direction": 0.4
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

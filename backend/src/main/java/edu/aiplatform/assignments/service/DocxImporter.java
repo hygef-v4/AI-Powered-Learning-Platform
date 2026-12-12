@@ -112,7 +112,7 @@ final class DocxImporter {
     private static final Pattern LIST_PREFIX = Pattern.compile(
             "^\\s*(?:(?:\\d{1,2}|[IVXLC]{1,6}|[ivx]{1,6}|[A-Za-z])[.)]|\\(\\d{1,2}\\)|[•●○◦▪■·*\\-–—➢➤❖✓✔])\\s+");
     static final int MAX_LEVEL = edu.aiplatform.assignments.model.SectionNumbering.MAX_DEPTH;
-    private static final int MAX_MARKED_CHARS = 200;
+    static final int MAX_MARKED_CHARS = 200;
     private static final String W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     /** Màu bút highlight có sẵn của Word. */
     private static final Map<String, String> HIGHLIGHTS = Map.ofEntries(
@@ -192,7 +192,7 @@ final class DocxImporter {
         private ObjectNode list;
         private BigInteger listId;
         /** Các mục đang mở từ ngoài vào trong, để xếp cấp mục mới theo số của nhãn (yêu cầu 2026-12-06). */
-        private final List<OpenSection> open = new ArrayList<>();
+        private final SectionTree sections = new SectionTree();
         private int skippedImages;
         private boolean truncated;
 
@@ -259,7 +259,7 @@ final class DocxImporter {
             Marker marker = detectMarker(p, heading != null, text);
             if (marker != null) {
                 endList();
-                int level = placeSection(marker);
+                int level = sections.placeSection(marker);
                 {
                     // Mục chưa đặt tên ("2." đứng riêng) vẫn là một mục.
                     ObjectNode content = JsonNodeFactory.instance.objectNode();
@@ -344,7 +344,7 @@ final class DocxImporter {
             if (marker == null) {
                 return null;
             }
-            return marker.keyword() || (marker.path().size() > 1 && findParent(marker.path()) != null) ? marker : null;
+            return marker.keyword() || (marker.path().size() > 1 && sections.findParent(marker.path()) != null) ? marker : null;
         }
 
         private boolean hasBold(XWPFParagraph p) {
@@ -392,7 +392,7 @@ final class DocxImporter {
             }
             endList();
             ObjectNode content = JsonNodeFactory.instance.objectNode();
-            content.put("style", "H" + placeSection(label.marker()));
+            content.put("style", "H" + sections.placeSection(label.marker()));
             content.put("text", limitHeading(raw.substring(label.end(), titleEnd).replaceAll("\\s+", " ").strip()));
             addBlock(BlockType.HEADING, content);
             flushParagraph(dropLeadingText(runs, titleEnd));
@@ -412,54 +412,6 @@ final class DocxImporter {
                 any = true;
             }
             return any;
-        }
-
-        /**
-         * Cấp của mục mới theo số của nhãn (yêu cầu 2026-12-06), rồi mở mục đó:
-         * <ol>
-         * <li>Số nhiều cấp tìm mục cha có số trùng phần đầu: "2.1." nằm dưới mục số 2 ("Q2", "Câu 2", "2."), "2.1.a"
-         * nằm dưới "2.1".</li>
-         * <li>Không có mục cha như vậy thì mục đang mở cùng kiểu nhãn và cùng số cấp là mục anh em: "Q2" sau "Q1",
-         * "2.2." sau "2.1.".</li>
-         * <li>Kiểu nhãn mới thì là mục con của mục trong cùng đang mở ("a)" dưới "Q2", "Câu 1" dưới "Phần I").</li>
-         * </ol>
-         */
-        private int placeSection(Marker marker) {
-            int level = Math.max(1, Math.min(MAX_LEVEL, resolveLevel(marker)));
-            while (!open.isEmpty() && open.get(open.size() - 1).level() >= level) {
-                open.remove(open.size() - 1);
-            }
-            open.add(new OpenSection(marker.kind(), marker.path(), level));
-            return level;
-        }
-
-        private int resolveLevel(Marker marker) {
-            List<String> path = marker.path();
-            OpenSection parent = findParent(path);
-            if (parent != null) {
-                return parent.level() + path.size() - parent.path().size();
-            }
-            for (int i = open.size() - 1; i >= 0; i--) {
-                OpenSection section = open.get(i);
-                if (section.kind().equals(marker.kind()) && section.path().size() == path.size()) {
-                    return section.level();
-                }
-            }
-            return open.isEmpty() ? 1 : open.get(open.size() - 1).level() + 1;
-        }
-
-        /** Mục đang mở trong cùng có số là phần đầu của {@code path} ("2" của "2.1"); null nếu không có. */
-        private OpenSection findParent(List<String> path) {
-            if (path.size() < 2) {
-                return null;
-            }
-            for (int i = open.size() - 1; i >= 0; i--) {
-                List<String> own = open.get(i).path();
-                if (!own.isEmpty() && own.size() < path.size() && path.subList(0, own.size()).equals(own)) {
-                    return open.get(i);
-                }
-            }
-            return null;
         }
 
         private void flushParagraph(ArrayNode runs) {
@@ -900,6 +852,63 @@ final class DocxImporter {
         /** Nhãn có từ khóa ("Câu 1", "Q2"): là mục kể cả khi không in đậm. */
         boolean keyword() {
             return kind.indexOf(' ') > 0;
+        }
+    }
+
+    /** Các mục đang mở khi đọc đề theo thứ tự; dùng chung cho nhập DOCX và nhập ảnh/PDF (yêu cầu 2026-12-09). */
+    static final class SectionTree {
+        private final List<OpenSection> open = new ArrayList<>();
+
+        /**
+         * Cấp của mục mới theo số của nhãn (yêu cầu 2026-12-06), rồi mở mục đó:
+         * <ol>
+         * <li>Số nhiều cấp tìm mục cha có số trùng phần đầu: "2.1." nằm dưới mục số 2 ("Q2", "Câu 2", "2."), "2.1.a"
+         * nằm dưới "2.1".</li>
+         * <li>Không có mục cha như vậy thì mục đang mở cùng kiểu nhãn và cùng số cấp là mục anh em: "Q2" sau "Q1",
+         * "2.2." sau "2.1.".</li>
+         * <li>Kiểu nhãn mới thì là mục con của mục trong cùng đang mở ("a)" dưới "Q2", "Câu 1" dưới "Phần I").</li>
+         * </ol>
+         */
+        int placeSection(Marker marker) {
+            int level = Math.max(1, Math.min(MAX_LEVEL, resolveLevel(marker)));
+            while (!open.isEmpty() && open.get(open.size() - 1).level() >= level) {
+                open.remove(open.size() - 1);
+            }
+            open.add(new OpenSection(marker.kind(), marker.path(), level));
+            return level;
+        }
+
+        private int resolveLevel(Marker marker) {
+            List<String> path = marker.path();
+            OpenSection parent = findParent(path);
+            if (parent != null) {
+                return parent.level() + path.size() - parent.path().size();
+            }
+            for (int i = open.size() - 1; i >= 0; i--) {
+                OpenSection section = open.get(i);
+                if (section.kind().equals(marker.kind()) && section.path().size() == path.size()) {
+                    return section.level();
+                }
+            }
+            return open.isEmpty() ? 1 : open.get(open.size() - 1).level() + 1;
+        }
+
+        /** Mục đang mở trong cùng có số là phần đầu của {@code path} ("2" của "2.1"); null nếu không có. */
+        OpenSection findParent(List<String> path) {
+            if (path.size() < 2) {
+                return null;
+            }
+            for (int i = open.size() - 1; i >= 0; i--) {
+                List<String> own = open.get(i).path();
+                if (!own.isEmpty() && own.size() < path.size() && path.subList(0, own.size()).equals(own)) {
+                    return open.get(i);
+                }
+            }
+            return null;
+        }
+
+        boolean hasParent(List<String> path) {
+            return findParent(path) != null;
         }
     }
 

@@ -26,12 +26,12 @@
           "items": [
             {
               "key": "ctx-system",
-              "text": "Cho 0,3 khi sơ đồ có đúng một tiến trình trung tâm là hệ thống ParkMate. Tách hệ thống thành tiến trình con, vẽ kho dữ liệu, hoặc vẽ hệ thống khác thì mục này được 0.",
+              "text": "Cho 0,3 khi sơ đồ có đúng một tiến trình trung tâm là hệ thống ParkMate. Tách hệ thống thành tiến trình con hoặc vẽ kho dữ liệu bên trong hệ thống (thành DFD mức 1), hoặc vẽ hệ thống khác thì mục này được 0. Cơ sở dữ liệu vẽ thành thực thể ngoài đã trừ ở mục người dùng, không trừ ở mục này.",
               "points": 0.3
             },
             {
               "key": "ctx-users",
-              "text": "Cho 0,8 khi có đủ các thực thể ngoài là người dùng: Resident, Building Management Staff, Security Guard, Building Manager. Chấp nhận tên đồng nghĩa. Trừ 0,2 cho mỗi người dùng thiếu và mỗi thực thể ngoài thừa không có trong đề (người không dùng hệ thống, dữ liệu, cơ sở dữ liệu), tối thiểu 0.",
+              "text": "Cho 0,8 khi có đủ các thực thể ngoài là người dùng: Resident, Building Management Staff, Security Guard, Building Manager. Chấp nhận tên đồng nghĩa. Trừ 0,2 cho mỗi người dùng thiếu và mỗi thực thể ngoài thừa không có trong đề (người không dùng hệ thống, dữ liệu, cơ sở dữ liệu vẽ thành thực thể ngoài), tối thiểu 0. Tiến trình con và kho dữ liệu bên trong hệ thống đã trừ ở mục tiến trình trung tâm, không tính là thực thể thừa.",
               "points": 0.8
             },
             {
@@ -46,7 +46,7 @@
             },
             {
               "key": "ctx-direction",
-              "text": "Cho 0,4 khi bốn luồng chính đúng hướng: License Plate Recognition Camera → ParkMate: Plate Reading; Firebase Cloud Messaging ← ParkMate: Push Notification; MoMo Payment Gateway → ParkMate: Payment Result; Resident → ParkMate: Vehicle Registration. Trừ 0,1 cho mỗi luồng chính thiếu hoặc ngược hướng, chỉ xét thực thể có trên sơ đồ. Không có thực thể nào của bốn luồng thì mục này được 0.",
+              "text": "Cho 0,4 khi bốn luồng chính đúng hướng: License Plate Recognition Camera → ParkMate: Plate Reading; Firebase Cloud Messaging ← ParkMate: Push Notification; MoMo Payment Gateway → ParkMate: Payment Result; Resident → ParkMate: Vehicle Registration. Trừ 0,1 cho mỗi luồng chính thiếu hoặc ngược hướng, chỉ xét thực thể có trên sơ đồ. Luồng nhận theo thực thể và hướng; nhãn thiếu hoặc là hành động đã trừ ở mục luồng dữ liệu, không trừ lại ở mục này. Không có thực thể nào của bốn luồng thì mục này được 0.",
               "points": 0.4
             }
           ]

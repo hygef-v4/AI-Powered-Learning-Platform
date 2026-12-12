@@ -1955,15 +1955,16 @@ export function DocumentEditor({
       }}>
       {viewSlot && viewToggle && createPortal(viewToggle, viewSlot)}
       {readOnly && toolbarCenter && (
-        // Cùng lưới với trang giấy và cột ghi chú bên dưới, để nút giữa nằm thẳng giữa trang giấy.
+        // Cùng lưới với trang giấy và cột ghi chú bên dưới, để nút giữa nằm thẳng giữa trang giấy. Không có cột ghi chú
+        // thì chia cột theo bề rộng thật của thanh: menu trái mở làm thanh hẹp hơn màn hình nhiều.
         <div ref={measureToolbar} role="toolbar" aria-label={msg("shared.document.DocumentEditor.toolbar")}
-          className={`sticky top-[var(--doc-toolbar-top,4rem)] z-20 rounded-xl border border-line bg-sunken px-3 py-1 ${TOOLBAR_COVER}`}>
-          <div className={rail ? "grid items-center justify-center gap-5" : "grid grid-cols-1 items-center gap-2 sm:grid-cols-[1fr_auto_1fr] sm:gap-0"}
+          className={`@container sticky top-[var(--doc-toolbar-top,4rem)] z-20 rounded-xl border border-line bg-sunken px-3 py-1 ${TOOLBAR_COVER}`}>
+          <div className={rail ? "grid items-center justify-center gap-5" : "grid grid-cols-1 items-center gap-2 @3xl:grid-cols-[1fr_auto_1fr] @3xl:gap-0"}
             style={rail ? { gridTemplateColumns: `minmax(0,816px) ${railWidth}px` } : undefined}>
-            {!rail && <span className="hidden sm:block" />}
+            {!rail && <span className="hidden @3xl:block" />}
             <div className="flex items-center justify-center gap-0.5">{toolbarCenter}</div>
             {/* Chỉ đọc (lịch sử nộp bài) cũng đổi được Cả trang / Từng phần (yêu cầu 2026-11-05). */}
-            <div className="flex items-center justify-end gap-0.5">{!viewSlot && viewToggle}{toolbarExtra}</div>
+            <div className="flex flex-wrap items-center justify-end gap-0.5 @3xl:flex-nowrap">{!viewSlot && viewToggle}{toolbarExtra}</div>
           </div>
         </div>
       )}

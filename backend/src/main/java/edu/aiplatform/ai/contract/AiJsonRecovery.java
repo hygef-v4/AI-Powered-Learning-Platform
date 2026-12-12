@@ -107,6 +107,119 @@ public final class AiJsonRecovery {
         return current;
     }
 
+    /**
+     * Sửa các lệch schema không đổi ý của kết quả (yêu cầu 2026-12-09), chỉ dùng khi kết quả chưa khớp schema: bỏ
+     * {@code null} ở field tùy chọn không nhận null (strict mode của OpenAI trả null cho field tùy chọn), bỏ field lạ khi
+     * schema đóng, cắt mảng quá {@code maxItems} và chuỗi quá {@code maxLength}, sửa hoa thường của giá trị enum, đổi
+     * chuỗi số thành số và số nguyên viết dạng {@code 2.0}. Không bịa field bắt buộc bị thiếu: trường hợp đó để gọi lại.
+     */
+    public static JsonNode conformToSchema(JsonNode value, JsonNode schema) {
+        if (value == null || schema == null || !schema.isObject()) {
+            return value;
+        }
+        return conformNode(value.deepCopy(), schema);
+    }
+
+    private static JsonNode conformNode(JsonNode value, JsonNode schema) {
+        if (schema == null || !schema.isObject() || value == null) {
+            return value;
+        }
+        Set<String> types = listSchemaTypes(schema);
+        if (value instanceof ObjectNode object) {
+            Set<String> required = new HashSet<>();
+            schema.path("required").forEach(name -> required.add(name.asText()));
+            boolean closed = isClosed(schema);
+            Iterator<Map.Entry<String, JsonNode>> fields = object.fields();
+            while (fields.hasNext()) {
+                Map.Entry<String, JsonNode> field = fields.next();
+                JsonNode fieldSchema = findPropertySchema(schema, field.getKey());
+                if (fieldSchema == null) {
+                    if (closed) {
+                        fields.remove();
+                    }
+                } else if (field.getValue().isNull() && !allowsNull(fieldSchema) && !required.contains(field.getKey())) {
+                    fields.remove();
+                } else {
+                    field.setValue(conformNode(field.getValue(), fieldSchema));
+                }
+            }
+            return object;
+        }
+        if (value instanceof ArrayNode array) {
+            int max = schema.path("maxItems").asInt(-1);
+            while (max >= 0 && array.size() > max) {
+                array.remove(array.size() - 1);
+            }
+            JsonNode itemSchema = findItemSchema(schema);
+            for (int index = 0; itemSchema != null && index < array.size(); index++) {
+                array.set(index, conformNode(array.get(index), itemSchema));
+            }
+            return array;
+        }
+        if (value.isTextual()) {
+            String text = value.asText();
+            JsonNode values = schema.path("enum");
+            for (JsonNode allowed : values) {
+                if (allowed.isTextual() && !allowed.asText().equals(text) && allowed.asText().equalsIgnoreCase(text.strip())) {
+                    return allowed;
+                }
+            }
+            if (!types.contains("string") && (types.contains("number") || types.contains("integer"))) {
+                try {
+                    java.math.BigDecimal number = new java.math.BigDecimal(text.strip());
+                    return types.contains("integer") && !types.contains("number")
+                            ? integerOrSelf(number, value) : com.fasterxml.jackson.databind.node.DecimalNode.valueOf(number);
+                } catch (NumberFormatException e) {
+                    return value;
+                }
+            }
+            int max = schema.path("maxLength").asInt(-1);
+            if (max >= 0 && text.codePointCount(0, text.length()) > max) {
+                return com.fasterxml.jackson.databind.node.TextNode.valueOf(text.substring(0, text.offsetByCodePoints(0, max)));
+            }
+            return value;
+        }
+        if (value.isNumber() && !value.isIntegralNumber() && types.contains("integer") && !types.contains("number")) {
+            return integerOrSelf(value.decimalValue(), value);
+        }
+        return value;
+    }
+
+    private static JsonNode integerOrSelf(java.math.BigDecimal number, JsonNode original) {
+        try {
+            return com.fasterxml.jackson.databind.node.BigIntegerNode.valueOf(number.toBigIntegerExact());
+        } catch (ArithmeticException e) {
+            return original;
+        }
+    }
+
+    private static boolean isClosed(JsonNode schema) {
+        JsonNode additional = schema.get("additionalProperties");
+        return additional != null && additional.isBoolean() && !additional.asBoolean()
+                && !schema.has("anyOf") && !schema.has("oneOf") && !schema.has("allOf");
+    }
+
+    /** Schema nhận {@code null}: kiểu có "null", enum có null, hoặc một nhánh anyOf/oneOf nhận null. */
+    static boolean allowsNull(JsonNode schema) {
+        if (listSchemaTypes(schema).contains("null")) {
+            return true;
+        }
+        for (JsonNode value : schema.path("enum")) {
+            if (value.isNull()) {
+                return true;
+            }
+        }
+        for (String combinator : new String[] {"anyOf", "oneOf"}) {
+            for (JsonNode branch : schema.path(combinator)) {
+                if (allowsNull(branch)) {
+                    return true;
+                }
+            }
+        }
+        return !schema.has("type") && !schema.has("enum") && !schema.has("anyOf") && !schema.has("oneOf")
+                && !schema.has("properties") && !schema.has("items") && !schema.has("const");
+    }
+
     /** Kiểu khai báo ở {@code type} (chuỗi hoặc mảng) và ở các nhánh {@code anyOf}/{@code oneOf}/{@code allOf}. */
     private static Set<String> listSchemaTypes(JsonNode schema) {
         Set<String> types = new HashSet<>();

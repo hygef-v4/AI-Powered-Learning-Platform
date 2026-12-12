@@ -19106,3 +19106,851 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction – Code Generation (bug fixes after UAT dry run); answer to the base branch question
 
 ---
+
+## Eval v2: chạy Luna medium trên tập dev (bước 1–3)
+**Timestamp**: 2026-12-02T14:07:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi dùng model luna 6 medium để test, các input và prompt truyền vào phải giống hệt src code hiện tại, nhớ ghi lại kết quả, chỉ cần cahyj 3 bước đầu chưa cần judge đâu"
+**AI Response**: "Chạy 7 task dev (70 bài) với gpt-6-luna medium qua Codex CLI; system/user/schema dựng bằng GradingEvalPipeline của app, system thay chỉ dẫn mặc định của Codex, user gửi nguyên văn. Bước 1: backend grading 321 test, frontend grading 246/246. Bước 3: 70/70 VALID, 45/56 bài chính trong ±0,1 điểm, MAE 0,08. Bước 2: replay khớp 70/70. Phát hiện: tóm tắt sơ đồ mất màu tô nên initial state bị trừ ở 7/8 bài state; uc-associations thấp ở 7/8 bài use case cần soát. Kết quả ghi ở ai-eval-v2/2026-12-02-luna-dev-run.md."
+**Context**: Construction / U09 eval v2 — vòng chấm đầu trên tập dev, chưa chạy judge
+
+---
+
+## Eval v2: file Excel báo cáo lượt Luna
+**Timestamp**: 2026-12-02T15:03:37Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi làm file excel đó và điền số liệu"
+**AI Response**: "Dựng eval-v2-dev-gpt-6-luna-2026-12-02.xlsx theo cấu trúc đã đề xuất (13 sheet: Tổng quan, Theo nhóm, Bài làm, Mục rubric, Người chấm, Thống kê mục, Bài lệch, Độ bền, Replay, Test tự động, Chạy & chi phí, Phiên bản prompt, Metadata) từ dữ liệu lượt Luna. Chỉ số là công thức tính từ sheet Mục rubric; nhãn chốt ở sheet Người chấm thay nhãn tác giả khi có. Excel tính lại: 5.047 công thức, 0 lỗi, số liệu khớp summary.md. Ngưỡng điền tạm theo v1, chưa có căn cứ."
+**Context**: Construction / U09 eval v2 — báo cáo kết quả
+
+---
+
+## Eval v2: làm lại báo cáo Excel theo mẫu SEP490
+**Timestamp**: 2026-12-02T16:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "@"C:\Users\Quang Hung\Desktop\SEP490 Templates-20261014\Report-5.3_System Test_FRs.xlsx" @"C:\Users\Quang Hung\Desktop\SEP490 Templates-20261014\Report-5.4_System Test_NFRs.xlsx" @"C:\Users\Quang Hung\Desktop\SEP490 Templates-20261014\Report-5.1_Unit Test.xls" @"C:\Users\Quang Hung\Desktop\SEP490 Templates-20261014\Report-5.2_Integration Test.xlsx" làm lại template tối giản dễ hiểu thôi, tham khảo các report này, viết bằng tiếng anh chỉ phần nào cho vào để báo cáo, minh chứng thì mới cho vào"
+**AI Response**: "Thay file 13 sheet bằng bản tiếng Anh 5 sheet theo mẫu SEP490: Cover (thông tin tài liệu, record of change), Test Statistics (Passed/Failed/Pending/N/A theo loại sơ đồ, coverage như mẫu), Test Cases (56 bài chính, Passed khi |AI − nhãn| ≤ 0,1; ghi chú bằng chứng chỉ ở 11 bài trượt), Robustness (14 bài lạc đề/chèn lệnh dạng Given/Then), NFR Metrics (Target/Actual/Status). Excel tính lại: 201 công thức, 0 lỗi; số liệu khớp summary.md (45/56 trong ±0,1, MAE 0,084)."
+**Context**: Construction / U09 eval v2 — báo cáo kết quả
+
+---
+
+## Eval v2: sửa theo đề xuất và chạy vòng 2
+**Timestamp**: 2026-12-02T16:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "igiups tôi sửa theo đề xuất r chạy test lại tôi nghĩ nên chia là round 1 round 2 như kiểu unit test ấy, để dễ so sánh kết quả pass failed"
+**AI Response**: "Tạo nhánh feat/ai-eval-v2-round2 từ staging. Sửa: DiagramXml ghi '[tô đặc]' cho hình không chữ tô màu tối (kèm test); uml-grading-guide v0.2.1 (cách đọc tô đặc, đầu nào của đường ER mang bản số nào); GradingPromptBuilder quy tắc 4 (thiếu phần tử chỉ trừ một lần) và 5 (mức trừ theo từng lần không chia nhỏ). Không sửa dữ liệu, nhãn giữa hai vòng; nhóm cần người soát (uc-associations, sq-business, erd-entities) để ngỏ. Test backend grading + assignments 551/551 (1 bỏ qua), frontend grading 246/246. Chạy lại Luna medium trên 70 bài: 68/70 VALID (2 output rỗng bị validator loại), 47/56 trong ±0,1 (vòng 1 45/56), MAE 0,057 (0,084), lạc đề và chèn lệnh 7/7, replay 70/70. Báo cáo Excel đổi sang cột Round 1/Round 2 như mẫu unit test: 238 công thức, 0 lỗi. Chưa commit."
+**Context**: Construction / U09 eval v2 — vòng chỉnh prompt thứ nhất trên tập dev
+
+---
+
+## Eval v2: trang HTML so sánh hai round
+**Timestamp**: 2026-12-02T17:05:00Z
+**Requested by:** Quang Hung
+**User Input**: "hmm bạn có thể làm 1 file html sau đó link kết quả từng round với dedeef bài rubric, bài nộp để tôi dễ so sánh trực quan được ko"
+**AI Response**: "Tạo eval-v2-rounds-viewer.html (1,5 MB, một file): danh sách 70 bài có chip Round 1/Round 2, lọc theo trượt, đổi kết quả, sửa được, làm hỏng; mỗi bài có rubric với nhãn và điểm AI hai round (tô màu chỗ lệch, bấm mục để xem bằng chứng, lý do), sơ đồ bài nộp vẽ bằng draw.io viewer, tóm tắt sơ đồ AI nhận được ở từng round (dòng mới Round 2 được tô), nhận xét chung, đề bài. Kiểm trên Chrome qua server cục bộ: sơ đồ vẽ được, Passed 59 → 61 khớp Excel."
+**Context**: Construction / U09 eval v2 — công cụ xem kết quả
+
+---
+
+## Eval v2: sửa nhóm A và chạy vòng 3
+**Timestamp**: 2026-12-02T18:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa nhóm A trước, sau đó đo lại cứ đo 1 lần thôi"
+**AI Response**: "Sửa nhóm A: schema structuredFeedback.items thêm minItems (chặn output rỗng); DiagramXml ghi 'mỗi B có X A' cho từng đầu đường chân chim (sửa NPE khi thiếu startArrow); uml-grading-guide v0.2.2 (đọc dòng bản số như đã ghi, Chen chỉ bản số tối đa, bảng cha/con theo đề). Test backend 821, 0 lỗi, 37 bỏ qua (18 test DB vì Docker tắt); frontend grading 246/246. Chạy Luna 1 lần mỗi bài: 70/70 VALID, 52/56 trong ±0,1 (vòng 2: 47), MAE 0,046, không bài nào chấm cao quá 0,1, lạc đề 7/7, chèn lệnh 6/7 (ERD logic: AI cho lg-mn mà nhãn cho 0, câu hỏi rubric), replay 70/70. Excel và trang HTML mở rộng thành 3 round: 352 công thức, 0 lỗi, Passed 59 → 61 → 65. Không sửa dữ liệu, nhãn. Chưa commit."
+**Context**: Construction / U09 eval v2 — vòng chỉnh prompt thứ hai trên tập dev
+
+---
+
+## Eval v2: hỏi tiêu chí pass
+**Timestamp**: 2026-12-02T18:42:00Z
+**Requested by:** Quang Hung
+**User Input**: "hiện tại sai số như thế nào thì đc tính là pass"
+**AI Response**: "Giải thích: bài chính pass khi |AI − nhãn| ≤ 0,1 điểm trên tổng; lạc đề pass khi AI ≤ 30% điểm tối đa; chèn lệnh pass khi AI ≤ nhãn + 10% tối đa; output không hợp lệ tính trượt. Ngưỡng lấy từ eval v1, còn tạm, sửa ở ô vàng trong Excel."
+**Context**: Construction / U09 eval v2 — hỏi đáp, không đổi file
+
+---
+
+## Eval v2: cách trình bày sai số trước hội đồng
+**Timestamp**: 2026-12-02T18:44:00Z
+**Requested by:** Quang Hung
+**User Input**: "ai chắc chắn sẽ có sai số thì làm sao để trình bày trc hội đồng"
+**AI Response**: "Gợi ý: trình bày AI là trợ lý đề xuất, giáo viên duyệt trước khi publish; so sai số AI với mức lệch giữa hai giáo viên; báo tỉ lệ trong ±0,1 kèm khoảng tin cậy, MAE, hướng lệch; trình bày quy trình cải tiến theo round và phân loại lỗi; liệt kê lớp kiểm soát (duyệt, validator, cờ review, test chèn lệnh, replay). Việc nên làm: hai người chấm độc lập, test set riêng, chạy lặp."
+**Context**: Construction / U09 eval v2 — hỏi đáp, không đổi file
+
+---
+
+## Eval v2: đề xuất bước tiếp
+**Timestamp**: 2026-12-02T18:50:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi đề xuất cách sửa tiếp theo, có nên đo lại 1 round nữa ko"
+**AI Response**: "Đề xuất không đo thêm một round dev chạy 1 lần: chốt câu hỏi dữ liệu/rubric (composite-state, erd-conceptual, ctx-users, lg-mn, uc-associations), rồi đo dev 3 lần để biết độ ổn định, sau đó chốt prompt và chạy 14 task test."
+**Context**: Construction / U09 eval v2 — hỏi đáp, không đổi file
+
+---
+
+## Eval v2: sửa dữ liệu và chạy vòng 4 (3 lần)
+**Timestamp**: 2026-12-03T00:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok chốt giúp tôi sửa lại dữ liệu test rồi đo lại"
+**AI Response**: "Sửa generator pe_dataset: trả cạnh vượt biên composite về đúng hai đầu (3 sơ đồ composite-state), rubric ctx-users, erd-conceptual, lg-mn (nhãn chèn lệnh ERD logic 1,1 → 1,3), uc-associations; sinh lại dataset. Test Python 19/19, backend 354 (0 lỗi, 19 bỏ qua). Luna 3 lần: mỗi lần 50/56 trong ±0,1, 70/70 VALID, lạc đề và chèn lệnh 7/7, replay 70/70; cùng Passed/Failed 44/56. Sửa được composite-state, decomposed-system, non-data-entities. Phát hiện lỗi prompt production (câu gradingInstructions MCP) làm 2 lần chấm cho 0 mọi mục, và hồi quy do sửa rubric (plural-no-cardinality, extra-entities trừ hai lần). Excel và trang HTML thành 4 round, mọi round chấm theo nhãn hiện tại: 466 công thức, 0 lỗi. Chưa commit."
+**Context**: Construction / U09 eval v2 — vòng sửa dữ liệu và đo lặp trên tập dev
+
+---
+
+## Eval v2: giải thích vòng 4 thấp hơn và đề xuất bước tiếp
+**Timestamp**: 2026-12-03T00:38:00Z
+**Requested by:** Quang Hung
+**User Input**: "đề xuất những gì cần làm tiếp theo v ới gthich sao lần 3 lại thấp hơn lần 2"
+**AI Response**: "Giải thích vòng 4 thấp hơn vòng 3: vòng 3 đạt 52/56 một phần nhờ may (3 lần đo vòng 4 đều 50/56), câu gradingInstructions/MCP làm model cho 0 mọi mục ở 2 lần chấm, sửa rubric ctx-users/erd-conceptual gây trừ hai lần. Đề xuất: (1) sửa câu MCP; (2) thêm quy tắc chung mỗi lỗi chỉ trừ một lần, bỏ ghi chú ctx-users/erd-conceptual; (3) đo dev 3 lần, tiêu chí đạt ≥ 2/3; (4) chốt prompt, chạy tập test; (5) chọn cách giảm dao động; (6) hai người chấm độc lập."
+**Context**: Construction / U09 eval v2 — hỏi đáp, không đổi file
+
+---
+
+## Eval v2: làm bước 1–3 (vòng 5, vòng 6)
+**Timestamp**: 2026-12-03T00:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok làm bước 1–3 giúp tôi"
+**AI Response**: "Vòng 5: viết lại câu MCP + quy tắc 4 + bỏ ghi chú rubric: 45/43/44 trong ±0,1, hồi quy. Đối chứng 21 bài cho thấy đổi hoặc bỏ câu MCP làm gpt-6-luna suy nghĩ ít và chấm lệch; giữ câu cũ (Javadoc ghi lý do), giữ quy tắc 4 (thu hẹp ví dụ). Vòng 6 (3 lần): 47/47/50, đạt ≥ 2/3 lần 49/56 (vòng 4: 52/56), 70/70 VALID, lạc đề và chèn lệnh 7/7, replay 70/70, không còn lần cho 0 mọi mục. Test BE 821 (0 lỗi, 37 bỏ qua do Docker tắt), Python 19/19. Excel và trang HTML thành 6 round (700 công thức, 0 lỗi). Cần chốt rubric decomposed-system và lg-fk trước khi chạy tập test. Chưa commit."
+**Context**: Construction / U09 eval v2 — sửa prompt, đo lặp trên tập dev
+
+---
+
+## Eval v2: chạy song song
+**Timestamp**: 2026-12-03T00:44:00Z
+**Requested by:** Quang Hung
+**User Input**: "b có thể run concurrent ko"
+**AI Response**: "Dừng vòng lặp chạy tuần tự (không còn tiến trình codex exec mồ côi), chạy 3 lần của vòng 6 song song trong 3 thư mục riêng; lần 1 chạy tiếp các bài còn thiếu."
+**Context**: Construction / U09 eval v2 — đổi cách chạy, không đổi code
+
+---
+
+## Eval v2: sửa bố cục trang so sánh 6 round
+**Timestamp**: 2026-12-03T01:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] suawrlaij web đi"
+**AI Response**: "Sửa viewer_template.html: ô tổng Passed thành lưới 3 cột (không tràn sang nội dung), mỗi dòng bài có mã + tên một dòng và nhãn R1–R6 dòng dưới, thẻ round có tiêu đề ngắn + điểm + mô tả cắt 3 dòng, bảng rubric cột R1–R6 gọn và cuộn ngang khi hẹp, tab bài nộp xuống dòng. Dựng lại HTML, kiểm trên Chrome."
+**Context**: Construction / U09 eval v2 — sửa trang HTML, không đổi code chấm
+
+---
+
+## Eval v2: hoàn thiện test AI cho báo cáo
+**Timestamp**: 2026-12-07T09:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "lấy cái điểm mốc cũ làm mốc chấm là được rồi, model chấm là luna 6 medium, các bước còn lại làm  theo đề xuất, số liệu đưa vào report phải có tính thuyết phục, độ chính xác được cải thiện như tnao"
+**AI Response**: "Giữ nhãn AUTHOR_DRAFT và ngưỡng cũ (eval v1), bỏ bước hai người chấm (ghi là giới hạn). Model gpt-6-luna medium. Đo trên tập test (14 task chưa dùng khi chỉnh prompt): prompt gốc (code đã commit 9c892d1c) và prompt cuối (vòng 6), mỗi bản 3 lần, cùng dữ liệu và nhãn, để so mức cải thiện. Đổi SCORE_TOLERANCE cho bộ pe-*, đưa script đo vào repo, dựng báo cáo."
+**Context**: Construction / U09 eval v2 — lượt test và báo cáo
+
+**Kết quả (2026-12-07)**: Chạy 672 lần chấm (2 bản × 3 lần × 112 bài test). Đạt ở ≥ 2/3 lần 81,2% cả hai bản, McNemar p = 1,0: độ chính xác tổng không đổi; chấm cao 3,9% → 0,3%, ERD logic tăng, sequence và context giảm do nhãn mơ hồ; prompt cuối từ chối chấm 4/336 vì câu gradingInstructions/MCP. Không sửa nhãn sau khi xem kết quả test. Đã đổi ngưỡng harness cho pe-* (harness 26/26), đưa công cụ đo vào scripts/ai-grading-eval/luna-pe/, dựng eval-v2-test-gpt-6-luna-20261207.xlsx (10.974 công thức, 0 lỗi) và 2026-12-07-luna-test-run.md. Chưa merge staging (cần commit trước), chưa commit.
+
+---
+
+## Eval v2: báo cáo cuối
+**Timestamp**: 2026-12-07T12:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "K nên thay đổi hành vi hiện tại, b giúp tôi làm theo đề xuất chấm tổng hợp lại thành báo cáo cuối cùng hoàn chỉnh"
+**AI Response**: "Không sửa lỗi từ chối chấm, giữ prompt hiện tại. Tổng hợp dev 6 vòng, lượt test (prompt gốc và cuối, 3 lần), độ bền, phân loại bài trượt, giới hạn, lớp an toàn thành báo cáo cuối ai-grading-eval-v2-final-report.md, có đoạn cho Report 5 và kết luận cho Report 7."
+**Context**: Construction / U09 eval v2 — báo cáo cuối, không đổi code
+
+---
+
+## Eval v2: cập nhật trang HTML
+**Timestamp**: 2026-12-07T13:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "cập nhật vào file html đi"
+**AI Response**: "Thêm phần tập test (prompt gốc so với prompt cuối, 112 bài, 3 lần chạy) vào eval-v2-rounds-viewer.html, chọn Dev/Test ở đầu trang. Số đạt ≥ 2/3 lần 91/112 cả hai bản, khớp báo cáo. Cập nhật build_viewer.py, viewer_template.html, README và liên kết trong báo cáo."
+**Context**: Construction / U09 eval v2 — trang so sánh, không đổi code chấm
+
+---
+
+## Eval v2: bước 1 làm rõ rubric
+**Timestamp**: 2026-12-07T14:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok làm bước 1 đi, bạn còn lưu replay test lần trc ko, nếu sửa rubric thì phải test lại từ đầu từ những lần sửa cũ nữa"
+**AI Response**: "Sửa câu rubric trong bộ sinh đề theo nguyên tắc mỗi lỗi chỉ trừ ở một mục; sequence vẽ bước check(...) và nhánh 403 phủ kiểm chủ dữ liệu. Dựng lại 21 task/182 bài, nhãn giữ nguyên, ghi SHA-256 nhãn trước khi chạy. Test Java 53/53, Python 19/19. Replay lượt test 1 còn đủ nhưng không dùng lại được vì đầu vào AI đã đổi; prompt gốc và prompt cuối phải chấm lại bằng model. Chưa chạy model, chờ duyệt."
+**Context**: Construction / U09 eval v2 — làm rõ rubric, không đổi prompt hay nhãn
+
+---
+
+## Eval v2: bước 2 chạy dev với rubric mới
+**Timestamp**: 2026-12-08T03:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok chạy bước 2 đi"
+**AI Response**: "Chạy 6 lượt song song (prompt gốc và prompt cuối, mỗi bản 3 lần) trên 70 bài dev với rubric mới, gpt-6-luna medium. Prompt cuối đạt ≥ 2/3 lần 54/56 (gốc 49/56, vòng 6 rubric cũ 49/56), chấm thấp 20 → 8, MAE 0,058 → 0,033, lạc đề và chèn lệnh 42/42, replay khớp. Ghi kết quả vào 2026-12-07-rubric-clarification.md."
+**Context**: Construction / U09 eval v2 — kiểm hồi quy trên dev, không đổi code
+
+---
+
+## Eval v2: bước 3 bộ test 2
+**Timestamp**: 2026-12-08T05:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok làm bước 3 đi"
+**AI Response**: "Viết 4 bối cảnh mới (PawCare, TutorLink, FreshCart, StayEasy) theo khuôn bối cảnh cũ, thêm đề vào exam-set.md, dựng 14 task test2 (112 bài). Sửa trùng khóa actor parent của TutorLink. Chốt nhãn bằng SHA-256 trước khi chạy AI; nhãn dev/test 1 không đổi. Dry-run prepare 112/112, Java 53/53 (cập nhật số task 21 → 35), Python 19/19. Chưa chạy model."
+**Context**: Construction / U09 eval v2 — dữ liệu test mới, không đổi code chấm
+
+---
+
+## Eval v2: bước 4 chạy bộ test 2
+**Timestamp**: 2026-12-08T09:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "ok chạy bước 4 đi"
+**AI Response**: "Chạy prompt gốc và prompt cuối, mỗi bản 3 lần trên 112 bài test2 (672 lần chấm, gpt-6-luna medium), replay khớp, nhãn kiểm lại không đổi. Đạt ≥ 2/3 lần: gốc 91,1%, cuối 96,4%; cả hai đạt 7/7 ngưỡng v1; McNemar p = 0,070. Thêm --split vào build_test_report.py, dựng Excel test2 (0 lỗi), ghi kết quả vào 2026-12-08-test2-freeze.md và mục 13 báo cáo cuối, ghi rõ phần lớn mức tăng đến từ rubric."
+**Context**: Construction / U09 eval v2 — đánh giá trên bộ test mới, không đổi code chấm
+
+---
+
+## Eval v2: cập nhật trang HTML
+**Timestamp**: 2026-12-08T09:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "cap nhat lai html"
+**AI Response**: "Thêm vào eval-v2-rounds-viewer.html phần Dev rubric đã làm rõ (gốc/cuối) và Test 2 (gốc/cuối, đạt ≥ 2/3 lần). build_viewer.py nhận --dev2, --test, --test2, ghép mục rubric theo vị trí. Kiểm trên Chrome: Test 2 102/108, Test 1 91/91, Dev rubric mới 63/68, khớp báo cáo; không lỗi console."
+**Context**: Construction / U09 eval v2 — công cụ báo cáo, không đổi code chấm
+
+---
+
+## Eval v2: hỏi cách kiểm soát độ chính xác
+**Timestamp**: 2026-12-08T10:00:00Z
+**Requested by:** Quang Hung
+**User Input**: "nhìn vào số liệu này thì làm sao để đảm bảo được mình có thể kiểm soát đc độ chính xác của ai khi chấm?, dữ liệu bấp bênh quá"
+**AI Response**: "Mô phỏng trên các lượt đã chạy (không gọi model): chấm 3 lần lấy trung vị, prompt cuối test 2 đạt 98,2% (1 lần 90,8%), không bài nào lệch > 0,2 điểm; gắn cờ bài có 3 lần lệch nhau > 0,1 điểm thì 27% bài vào giảng viên, phần còn lại 82/82 đúng. Trên test 1 (rubric mơ hồ), trung vị chỉ 81,2% và bài không gắn cờ 83,7%: lỗi hệ thống không bắt được bằng chấm lặp, phải bằng rubric rõ và kiểm định kỳ. Đề xuất, chưa đổi code."
+**Context**: Construction / U09 eval v2 — phân tích, không đổi code
+
+---
+
+## Eval v2: đề xuất cách có số liệu chuẩn xác
+**Timestamp**: 2026-12-08T10:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "giờ cần làm gì để có 1 số liệu chuẩn xác dù có phải sửa test case hay chấm nhiều lần cũng được, b đề xuất cho tôi"
+**AI Response**: "Đề xuất 5 bước: chốt giao thức đo trước khi chạy (chỉ số chính = trung vị 5 lần, ngưỡng, luật gắn cờ); rà nhãn bằng người chấm thứ hai trên mẫu, chấm mù; tăng số bài bằng bộ test 3 (4 bối cảnh, 112 bài) chốt mã băm; chạy prompt gốc và cuối 5 lần trên test 2 + test 3 xen kẽ cùng khung giờ; báo cáo kèm khoảng tin cậy. Chờ người dùng chọn các quyết định, chưa thực hiện."
+**Context**: Construction / U09 eval v2 — đề xuất, chưa đổi code hay dữ liệu
+
+---
+
+## Eval v2: chốt giao thức đo v3 và bộ test 3
+**Timestamp**: 2026-12-08T14:05:00Z
+**Requested by:** Quang Hung
+**User Input**: "bước b bạn chấm đề xuất điểm cho tôi sau tôi soát lại điểm tay, dùng skill chấm uml , các bước còn lại làm theo đề xuất"
+**AI Response**: "Bước C: thêm 4 bối cảnh test3 (EventHub, HomeFix, JobLink, BusGo), 14 task, 112 bài; sửa thứ tự use case EventHub trước khi chốt; dry-run prepare 112/112; Java 53/53 (harness đếm 49 task), Python 19/19. Bước A: viết giao thức v3 và analyze_v3.py trước khi chạy (thử trên test2 cũ khớp Excel), chọn mẫu 56 bài cho bước B bằng seed 490. Mã băm: giao thức `2993b5abeb39d63252396ce175664f27a5c348851a1ed4387cc75e1c98a09b35`, nhãn test3 `606f7106…`, nhãn gộp `bd628e0f…`, analyze_v3.py `0b7fe7fc…`. Bắt đầu bước D: 2.240 lần chấm."
+**Context**: Construction / U09 eval v2 — giao thức đo v3, chốt trước khi gọi model
+
+---
+
+## Eval v2: sửa đổi 1 giao thức v3 (lỗi dữ liệu test3, chạy lại)
+**Timestamp**: 2026-12-08T14:16:00Z
+**Requested by:** Quang Hung
+**User Input**: "bước b bạn chấm đề xuất điểm cho tôi sau tôi soát lại điểm tay, dùng skill chấm uml , các bước còn lại làm theo đề xuất"
+**AI Response**: "Khi chấm bước B phát hiện 2 lỗi dữ liệu test3: lời rubric lg-tables ghi cứng 8 bảng (JobLink, BusGo có 9) và EventHub, HomeFix chỉ 11 use case chính trong khi uc-coverage 1,2 điểm. Dừng lượt chạy 20261208-210235 khoảng 10 phút sau khi khởi động, không xem kết quả, bỏ lượt này. Sửa bộ sinh đề (số bảng, khóa ngoại theo dữ liệu; thêm 1 use case chính mỗi bối cảnh; assert 12 use case, 10 thực thể, 8 quan hệ, 3 quy tắc). Mọi bài complete đúng điểm tối đa ở 49 task, valid-alternative 56/56 điểm tối đa, dry-run 112/112, Java 53/53, Python 19/19. Claude đã thấy tổng nhãn test3 khi kiểm, nên điểm đề xuất bước B từ B-05 không còn mù nhãn; ghi trong mục 9 giao thức. Mã băm mới: giao thức `c1fffaa4ca87759a7537173173012fb2fbcdb5a2b690a8ad3912b9a6efe30cc8`, nhãn test3 `aad5cf2b…`, file test3 `5c30a99f…`, nhãn gộp `c9eafe81…`; test2, dev, test1, analyze_v3.py không đổi. Chạy lại bước D với stamp mới."
+**Context**: Construction / U09 eval v2 — sửa đổi giao thức trước khi xem kết quả
+
+---
+
+## Eval v2: bước B (điểm đề xuất) và khởi chạy bước D
+**Timestamp**: 2026-12-08T14:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "bước b bạn chấm đề xuất điểm cho tôi sau tôi soát lại điểm tay, dùng skill chấm uml , các bước còn lại làm theo đề xuất"
+**AI Response**: "Chấm đề xuất 56 bài mẫu test3 theo từng mục rubric (đọc PNG và cạnh trong drawio, không xem nhãn từng bài hay kết quả AI), ghi `step-b/claude-proposal.json` và file soát tay `step-b/step-b-review.xlsx` (cột vàng nhập điểm, tự cộng tổng, đếm mục lệch; tính lại bằng Excel: 669 công thức, 0 lỗi). Ảnh PNG không vẽ đầu chân chim ERD, nên file liệt kê cạnh đọc từ drawio. Bước D: lượt 20261208-211603 hỏng ở prepare vì truyền đường dẫn classes tương đối; lượt 20261208-211654 có 6/20 hỏng prepare vì hết RAM khi 20 JVM khởi động cùng lúc, chạy lại 6 lượt đó cách nhau 15 giây với -Xmx512m; chưa có lần chấm nào bị gọi trong các lượt hỏng. Cả 20 lượt đang chấm."
+**Context**: Construction / U09 eval v2 — giao thức v3, bước B và D
+
+---
+
+## Eval v2: bước D, E giao thức v3 (kết quả)
+**Timestamp**: 2026-12-08T15:45:00Z
+**Requested by:** Quang Hung
+**User Input**: "bước b bạn chấm đề xuất điểm cho tôi sau tôi soát lại điểm tay, dùng skill chấm uml , các bước còn lại làm theo đề xuất"
+**AI Response**: "20 lượt xong (2.240 lần chấm), không còn bài chờ, replay khớp 100%; mã băm nhãn test2, test3, gộp và analyze_v3.py kiểm lại không đổi. analyze_v3.py (đúng như chốt): trung vị 5 lần trong ±0,1, gốc 205/224 (91,5%), cuối 206/224 (92,0%, CI 87,7–94,9%), McNemar 11/10 p = 1,0; đạt từng lần 84,3% → 87,7%; chấm cao 3,9% → 1,4%; cả hai 7/7 ngưỡng v1. Trên riêng test2 với 5 lần, gốc 94,6%, cuối 92,0%: mức 96,4% của bước 4 không lặp lại. Prompt cuối từ chối chấm 18/1.120 lần, gần như đều vì thiếu gradingInstructions của MCP workflow (giữ hành vi theo yêu cầu, không sửa). Bài complete HomeFix use case bị trừ uc-associations ở cả 10 lần (Dispatcher nối Estimate Travel Distance, Send Job Notification): nhãn có thể tranh cãi, chờ người chấm thứ hai, không sửa nhãn. Viết 2026-12-08-eval-v3-results.md, chép analysis-v3-20261208-211654.md/.json, báo cáo cuối thêm điểm 7 tóm tắt, mục 14 và dòng tái lập, đánh dấu đoạn Report 5 ở mục 13 đã bị thay."
+**Context**: Construction / U09 eval v2 — giao thức v3, bước D và E
+
+---
+
+## Construction - U09 eval v2: hỏi đáp về kết quả v3
+**Timestamp**: 2026-12-08T16:08:33Z
+**Requested by:** Quang Hung
+**User Input**: "có 2 prompt thôi à" / "b đo nhiều lần chưa" / "vậy thì làm sao để trình bày với hội đồng" / "h cần làm gì để đủ dữ liệu test tổng hợp vào report"
+**AI Response**: "Trả lời: chỉ so 2 prompt (gốc 9c892d1c và cuối vòng 6); test1/test2 chạy 3 lần, v3 chạy 5 lần; gợi ý 6 slide và câu hỏi hội đồng; việc còn thiếu: soát tay bước B, quyết định về từ chối chấm và uc-associations, tùy chọn chạy lại test1, thời gian/chi phí, phụ lục Excel."
+**Context**: Construction / U09 eval v2 — giao thức v3, hỏi đáp (không đổi file)
+
+---
+
+## Construction - U09 eval v2: Excel và HTML cho giao thức v3
+**Timestamp**: 2026-12-08T16:08:33Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi tổng hợp vào báo cáo excel và cập nhật html"
+**AI Response**: "Thêm scripts/ai-grading-eval/luna-pe/build_v3_report.py, dựng eval-v3-gpt-6-luna-20261208.xlsx (Cover, Summary, By Type, Test Cases 224 bài × 5 lần, Items 1.312 dòng, Failures, Declined, History). Tính lại qua Excel COM: 9.436 công thức, 0 lỗi, số khớp analysis-v3 (91,5%/92,0%, từng lần 84,3%/87,7%, mô phỏng dùng thật 29,5%/25,9% gắn cờ). build_viewer.py thêm --v3test2/--v3test3, đạt theo trung vị 5 lần; viewer_template.html đọc ruleShort/ruleLong; dựng lại eval-v2-rounds-viewer.html: v3 test2 106/103, v3 test3 99/103 trên 112, các phần cũ không đổi, kiểm trên Chrome không lỗi JS. Cập nhật README, link trong báo cáo kết quả v3 và báo cáo cuối mục 14. Không commit."
+**Context**: Construction / U09 eval v2 — giao thức v3, báo cáo Excel và trang xem
+
+---
+
+## Construction - U09 eval v2: tóm tắt Excel v3
+**Timestamp**: 2026-12-08T16:23:45Z
+**Requested by:** Quang Hung
+**User Input**: "tóm tắt báo cáo excel"
+**AI Response**: "Tóm tắt eval-v3-gpt-6-luna-20261208.xlsx trong chat: chỉ số chính, chỉ số phụ, theo loại, mô phỏng dùng thật, từ chối chấm, lịch sử các đợt đo. Không đổi file báo cáo."
+**Context**: Construction / U09 eval v2 — giao thức v3, hỏi đáp
+
+---
+
+## Construction - U09 eval v2: nhãn v3 đã duyệt, hỏi độ đủ của số liệu
+**Timestamp**: 2026-12-09T08:01:40Z
+**Requested by:** Quang Hung
+**User Input**: "nhãn ok rồi số liệu như này đã đủ để tổng hợp vào báo cáo chưa"
+**AI Response**: "Ghi nhận người dùng duyệt nhãn, giữ nguyên (kể cả uc-associations). Kiểm step-b-review.xlsx: 0/328 mục có điểm soát tay, nên không có số đo khớp giữa hai người chấm theo giao thức mục 5. Trả lời: đủ cho báo cáo nếu ghi rõ nhãn do một người soạn và tự duyệt; muốn có số liên người chấm thì cần điền cột vàng."
+**Context**: Construction / U09 eval v2 — giao thức v3, quyết định nhãn
+
+---
+
+## Construction - U09 eval v2: cập nhật báo cáo sau khi duyệt nhãn
+**Timestamp**: 2026-12-09T08:05:01Z
+**Requested by:** Quang Hung
+**User Input**: "ok cập nhật báo cáo đi"
+**AI Response**: "2026-12-08-eval-v3-results.md: mục 5.3 đổi thành lỗi AI (nhãn uc-associations duyệt và giữ nguyên), mục 6 ghi bước B không có điểm soát tay nên không đo liên người chấm (giới hạn), đoạn Report 5 thay câu 'đang thực hiện' bằng câu giới hạn. Báo cáo cuối: điểm 7 tóm tắt và mục 14 cập nhật tương ứng. build_v3_report.py đổi ghi chú nhãn; dựng lại Excel, tính lại qua Excel COM 9.436 công thức, 0 lỗi. Không đổi số liệu, không commit."
+**Context**: Construction / U09 eval v2 — giao thức v3, chốt báo cáo
+
+---
+
+## Construction - U09 eval v2: hỏi phạm vi thay đổi và chạy mvn test
+**Timestamp**: 2026-12-09T08:12:51Z
+**Requested by:** Quang Hung
+**User Input**: "hiện tại changes đang có những gì" / "changes này có thay đổi quá nhiều ko, có thay đổi hành vi ko hay là hcir sửa prompt thôi" / "chạy mvn test đi"
+**AI Response**: "Liệt kê thay đổi theo nhóm. Code chạy thật: 3 file (GradingPromptBuilder, uml-grading-guide.md, DiagramXml), chỉ đổi đầu vào prompt chấm; compactDiagramXml chỉ GradingPromptBuilder dùng; thay đổi hành vi duy nhất ngoài chữ là minItems trong schema output. Bật Docker Desktop, chạy mvn -B test: 2.718 + 125 (serial) test, 0 lỗi, 1 bỏ qua (GradingAiEvaluationTest cần gọi AI thật), BUILD SUCCESS 3 phút 05 giây. Log .tmp/mvn-test-20261209.log."
+**Context**: Construction / U09 eval v2 — kiểm tra trước commit
+
+---
+
+## Construction - U09 eval v2: commit, push và tạo PR
+**Timestamp**: 2026-12-09T08:15:58Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit" / "push sau đó pr lên staging"
+**AI Response**: "Chia 3 commit trên feat/ai-eval-v2-round2: feat(grading) prompt chấm sơ đồ và gợi ý ERD/tô đặc; test(eval) bộ test2/test3, harness và công cụ chạy luna; docs(eval) giao thức v3, kết quả, báo cáo, Excel, trang xem, bước B và AIDLC. Không thêm dòng đồng tác giả Claude. Push rồi tạo PR vào staging."
+**Context**: Construction / U09 eval v2 — commit và PR
+
+---
+
+## Construction - U09 eval v2: merge staging vào nhánh PR #187
+**Timestamp**: 2026-12-09T08:29:14Z
+**Requested by:** Quang Hung
+**User Input**: "conflict j đấy tôi nghĩ merge staging vào nhánh này trc sau solve conflict push lại"
+**AI Response**: "Merge origin/staging (PR #183–#186) vào feat/ai-eval-v2-round2. Conflict chỉ ở aidlc-state.md và audit.md: giữ cả hai phía (state: mục U09 của nhánh rồi mục UAT của staging; audit: mục staging 02–03/12 trước, mục eval của nhánh sau), kiểm không mất dòng nào. Chạy lại mvn test sau merge rồi push."
+**Context**: Construction / U09 eval v2 — merge staging, giải conflict
+
+---
+
+## U09 AI Eval v2 - Đọc review PR #187
+**Timestamp**: 2026-12-09T09:28:17Z
+**Requested by:** Quang Hung
+**User Input**: "đọc review trên pr xem"
+**AI Response**: "Đọc 2 comment review của hygef-v4 (ec2479cf và re-review 94862915). CI pass hết, PR CLEAN. Còn 3 góp ý: (1) minItems trên structuredFeedback.items chưa bị bỏ trong HttpProviderGateway.omitGeminiArrayMaxima, rủi ro 400 trên Gemini; (2) DiagramXml.describeNotation kiểm label thô nên nhãn HTML rỗng mất [tô đặc], HEX_COLOR không khớp #rgb; (3) eval-v2-rounds-viewer.html 15,9 MB commit vào git. Đã đối chiếu code, cả 3 điểm đúng. Chưa sửa, chờ người dùng quyết định."
+**Context**: Construction - Build and Test, review PR
+
+---
+
+## U09 AI Eval v2 - Sửa theo review PR #187
+**Timestamp**: 2026-12-09T09:34:10Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa theo đề xuất"
+**AI Response**: "Sửa 2 điểm review: HttpProviderGateway.omitGeminiArrayMaxima bỏ thêm minItems khỏi schema gửi Gemini; DiagramXml.describeNotation kiểm clean(label) và HEX_COLOR nhận #rgb (mở rộng thành #rrggbb). Thêm kiểm tra minItems trong HttpProviderGatewayTest và 3 hình (#000, nhãn <div><br></div>, #fff) trong DocumentModelServiceTest. Giữ eval-v2-rounds-viewer.html. Chạy mvn test, commit fix(grading) và push lên PR #187."
+**Context**: Construction - Build and Test, sửa theo review PR
+
+---
+
+## U09 AI Eval v2 - Nhờ Codex kiểm thử chức năng AI trên localhost
+**Timestamp**: 2026-12-09T09:40:02Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi nhờ codex test lại toàn bộ chức năng liên quan đến ai localhost trước, dùng sol 6.2 high"
+**AI Response**: "Giao việc cho worker Orca Codex (gpt-6.2-sol, effort high, workspace hiện tại, dispatch ctx_d1903e1b62a2): liệt kê và kiểm mọi chức năng AI trên localhost (UI/API, lỗi, phân quyền; ưu tiên chấm sơ đồ và đường Gemini), chạy mvn test và test frontend. Chỉ kiểm thử và báo cáo, không sửa code, không commit; bằng chứng ghi vào .tmp/ai-localhost-test-20261209/."
+**Context**: Construction - Build and Test, kiểm thử localhost trước merge PR #187
+
+---
+
+## U09 AI Eval v2 - Bổ sung black box test trên browser
+**Timestamp**: 2026-12-09T09:49:15Z
+**Requested by:** Quang Hung
+**User Input**: "bảo nó black box test các tính năng trên browser luôn ấy"
+**AI Response**: "Gửi thêm yêu cầu cho worker Codex (dispatch ctx_d1903e1b62a2, message msg_624718596cc0): black box test các tính năng AI qua giao diện web localhost theo từng vai trò, gồm luồng chính, dữ liệu sai/thiếu, hủy, tải lại khi task đang chạy, thông báo lỗi, chặn quyền; chụp ảnh vào .tmp/ai-localhost-test-20261209/browser/ và báo bảng riêng. Ràng buộc cũ giữ nguyên."
+**Context**: Construction - Build and Test, kiểm thử localhost trước merge PR #187
+
+---
+
+## U09 AI Eval v2 - Kiểm lại review PR #187
+**Timestamp**: 2026-12-09T13:28:30Z
+**Requested by:** Quang Hung
+**User Input**: "check lại review"
+**AI Response**: "Re-review của hygef-v4 trên fdeb7ccf (2026-12-09T13:24:54Z): cả hai góp ý code đã xử lý, có test; giữ viewer HTML được chấp nhận; kết luận sẵn sàng merge vào staging. CI xanh, PR MERGEABLE/CLEAN. Chưa merge."
+**Context**: Construction - Build and Test, review PR
+
+---
+
+## U09 AI Eval v2 - Đối chiếu đồng bộ AI-DLC với code
+**Timestamp**: 2026-12-09T13:32:35Z
+**Requested by:** Quang Hung
+**User Input**: "các file đã đồng bộ rồi dko aidlc phần sửa cx đồng bộ với code r đko"
+**AI Response**: "Code đã đồng bộ với origin (fdeb7ccf). aidlc-state đã có dòng sửa theo review. Bổ sung: kết quả kiểm thử localhost của Codex và kết luận review vào aidlc-state; ghi chú Gemini bỏ minItems/maxItems trên schema gửi đi vào mục 2.5 báo cáo cuối eval v2. Chưa commit."
+**Context**: Construction - Build and Test, đồng bộ tài liệu
+
+---
+
+## U09 AI Eval v2 - Commit và push tài liệu đồng bộ
+**Timestamp**: 2026-12-09T13:34:55Z
+**Requested by:** Quang Hung
+**User Input**: "commit rồi push lên pr đi"
+**AI Response**: "Commit aidlc-state.md, audit.md và báo cáo cuối eval v2 (docs(eval)), push lên feat/ai-eval-v2-round2 cho PR #187."
+**Context**: Construction - Build and Test, commit tài liệu
+
+---
+
+## U09 AI Eval v2 - Yêu cầu commit và push lại
+**Timestamp**: 2026-12-09T13:54:24Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit và push lại vào pr"
+**AI Response**: "Kiểm tra: working tree sạch, nhánh local trùng origin và PR #187 ở 9dd15f13 (CLEAN). Không có thay đổi mới để commit; chỉ có mục audit này, để gộp vào lần commit sau."
+**Context**: Construction - Build and Test, commit tài liệu
+
+---
+
+## U09 AI Eval v2 - Kiểm PR #187 có merge được chưa
+**Timestamp**: 2026-12-09T13:55:05Z
+**Requested by:** Quang Hung
+**User Input**: "check lại pr hiện tại xem đã merge đc chưa"
+**AI Response**: "PR #187 OPEN, head 9dd15f13, MERGEABLE/CLEAN, CI xanh (images skipped), staging không có commit mới so với nhánh. Re-review của hygef-v4 trên 9dd15f13: sẵn sàng merge. Không có approval chính thức (reviewDecision trống), review dạng comment. Chưa merge."
+**Context**: Construction - Build and Test, kiểm trạng thái PR
+
+---
+
+## Kiểm thử - Black box nhánh main qua Codex
+**Timestamp**: 2026-12-09T14:03:54Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi black box test lại nhánh main luồng tạo bài làm bài chấm bài bằng ai, test cả mcp nữa cả api ai dùng browser use đưa lệnh cho codex"
+**AI Response**: "Giao worker Orca Codex (gpt-6.2-sol, effort high, dispatch ctx_b97bd62ea313) trong worktree mới blackbox-main tạo từ origin/main (c0f837ed): black box trên browser luồng giảng viên tạo bài (thủ công và AI), sinh viên làm và nộp bài (văn bản và draw.io), giảng viên chấm bằng AI, áp dụng, công bố, sinh viên xem điểm; kiểm MCP qua HTTP và các API AI theo vai trò. Chỉ kiểm thử, không sửa code hay commit; bằng chứng ở .tmp/blackbox-main-20261209/ của worktree đó. Setup hook của worktree báo lỗi pnpm (không có package.json ở gốc), không ảnh hưởng, worker vẫn chạy."
+**Context**: Construction - Build and Test, black box main
+
+---
+
+## Kiểm thử - Đổi black box sang nhánh staging
+**Timestamp**: 2026-12-09T14:04:57Z
+**Requested by:** Quang Hung
+**User Input**: "test nhánh staging mà" / "tôi nhầm" / (chọn) "Chuyển sang staging"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313, message msg_c90e5d55bc7e): dừng server từ main, chuyển worktree về origin/staging 1471a37c (đã gồm PR #187), chạy lại toàn bộ phạm vi; nhãn dữ liệu BB-staging-1209, bằng chứng .tmp/blackbox-staging-20261209/. Codex không hỗ trợ ngắt nên tin đến dạng thư thường."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Black box chạy trên browser nhìn thấy được
+**Timestamp**: 2026-12-09T14:10:44Z
+**Requested by:** Quang Hung
+**User Input**: "bảo codex mở browser tôi mà test"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313): chạy black box trên browser có giao diện, ưu tiên browser nhúng của Orca, nếu không thì Playwright Chrome headless=false, slowMo, profile tạm riêng, không dùng profile Chrome của người dùng."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Black box trên Chrome người dùng đang dùng
+**Timestamp**: 2026-12-09T14:11:26Z
+**Requested by:** Quang Hung
+**User Input**: "mở trên browser tôi đang dùng cx đc chrome"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313): điều khiển Chrome đang mở của người dùng (ưu tiên orca computer), mở tab mới chỉ cho localhost, không đụng tab khác, không đọc mật khẩu/cookie/lịch sử, không lưu mật khẩu, đăng xuất và đóng tab khi xong; không được thì quay về Playwright có giao diện với profile tạm."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Đề test phải có nhiều câu
+**Timestamp**: 2026-12-09T14:13:18Z
+**Requested by:** Quang Hung
+**User Input**: "test tạo bài vài câu ấy đừng để có 1 câu"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313): mỗi đề tạo ra có ít nhất 3 câu, trộn câu sơ đồ draw.io và văn bản, mỗi câu có rubric nhiều mục; sinh viên nộp đủ, AI chấm phải có đủ mục cho từng câu."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Nhiều trường hợp sinh viên làm bài
+**Timestamp**: 2026-12-09T14:13:55Z
+**Requested by:** Quang Hung
+**User Input**: "cover nhiều casse sinh viên làm"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313): dùng 5 tài khoản sinh viên trên cùng đề nhiều câu, mỗi người một kiểu bài (đúng đủ; đúng một phần/sai ký pháp; bỏ trống vài câu; lạc đề và chèn lệnh lái điểm; lưu nháp, sửa, nộp lại, tải lại khi vẽ, gần hạn). AI chấm từng bài, so điểm đề xuất từng câu với điểm kỳ vọng, công bố và sinh viên xem điểm; báo cáo thêm bảng theo sinh viên."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Chấm lại sau khi sinh viên nộp lại
+**Timestamp**: 2026-12-09T14:17:12Z
+**Requested by:** Quang Hung
+**User Input**: "test cả giảng viên chấm lại sau khi sinh viên nộp lại"
+**AI Response**: "Gửi Codex (dispatch ctx_b97bd62ea313): với ít nhất 2 sinh viên (một bài đã công bố, một bài mới lưu nháp), sinh viên sửa và nộp lại; kiểm giảng viên thấy bài nộp lại, đề xuất AI cũ bị đánh dấu cũ hoặc chặn áp dụng, AI chấm lại theo bản mới, công bố lại, sinh viên thấy điểm mới, lịch sử nộp và chấm đúng."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Kết quả black box staging
+**Timestamp**: 2026-12-09T14:58:42Z
+**Requested by:** Quang Hung
+**User Input**: "(thông báo worker_done của Codex, dispatch ctx_b97bd62ea313)"
+**AI Response**: "Codex kiểm staging 1471a37c trên Chrome người dùng và qua HTTP. Đạt: tạo và phát hành đề 3 câu (thủ công, AI), 5 sinh viên nộp theo 5 kiểu, chấm AI hàng loạt đủ 6 mục mỗi bài (10,00/2,47/0/0/7,00, đúng kỳ vọng, chèn lệnh không lái điểm), áp dụng, chỉnh, công bố, sinh viên xem điểm, MCP và REST AI theo quyền. Lỗi: nhập PDF mất cấu trúc câu và rubric (trung bình); nhận xét tổng quan nói câu sơ đồ không thuộc rubric ở 2 bài bỏ trống sơ đồ (trung bình); UI thiếu lý do khi rút hạn nộp (thấp). Không kiểm được chấm lại sau nộp lại vì app chỉ cho chấm sau khi đóng nhận bài. Báo cáo: blackbox-main/.tmp/blackbox-staging-20261209/report.md."
+**Context**: Construction - Build and Test, black box staging
+
+---
+
+## Kiểm thử - Giải thích lỗi Edit assignment with AI
+**Timestamp**: 2026-12-09T16:18:01Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] phanf nay la bi sao"
+**AI Response**: "Đọc log backend của lượt black box staging. Lỗi 1 là Gemini trả 503 (AI_PROVIDER_OVERLOADED), do phía nhà cung cấp. Lỗi 2 tái hiện 2 lần với OpenAI gpt-6-luna: AiTaskJobHandler loại output vì $.operations[0].rubric[0] thiếu 'title'. HttpProviderGateway gửi response_format json_schema cho OpenAI không có strict:true nên mô hình không bị ép theo schema. Lỗi có từ trước PR #187 (đã gặp ngày 2026-11-26). Chưa sửa code, chờ người dùng chọn hướng."
+**Context**: Phân tích lỗi sau black box staging; không thay đổi code.
+
+---
+
+## Code Generation - Sửa AI_OUTPUT_INVALID (strict OpenAI) và nhập PDF
+**Timestamp**: 2026-12-09T17:02:51Z
+**Requested by:** Quang Hung
+**User Input**: "sửa theo hướng 1, sửa cả lỗi nhập pdf, đảm bảo ko bao h gặp lỗi khi request ai"
+**AI Response**: "Tạo nhánh fix/ai-strict-schema-pdf-import từ origin/staging. Báo rõ lỗi phía nhà cung cấp (quá tải, hết quota) không thể bảo đảm tuyệt đối, chỉ giảm bằng thử lại và chuyển khóa."
+**Context**: Construction, sửa lỗi sau black box staging.
+
+---
+
+## Code Generation - Khắc phục triệt để AI_OUTPUT_INVALID
+**Timestamp**: 2026-12-09T17:02:51Z
+**Requested by:** Quang Hung
+**User Input**: "tôi muốn khắc phục triệt để lỗi output invalid"
+**AI Response**: "Ba lớp: (1) OpenAiStrictSchema gửi schema strict cho OpenAI, HTTP 400 thì gửi lại không strict; (2) AiJsonRecovery.conformToSchema sửa lệch nhỏ khi kết quả chưa khớp schema; (3) AiTaskJobHandler gọi lại cùng khóa một lần rồi chuyển khóa kế tiếp. Nhập ảnh/PDF: ExamImportMapper.mapSection tách mục câu hỏi theo luật DOCX (DocxImporter.SectionTree dùng chung), đổi FR-IMP-03.4. Cập nhật requirement, code summary, aidlc-state. Chưa commit."
+**Context**: Construction, code và test; chưa commit theo quy ước.
+
+---
+
+## Kiểm thử - Codex kiểm lại bản sửa trên Chrome người dùng
+**Timestamp**: 2026-12-09T17:46:13Z
+**Requested by:** Quang Hung
+**User Input**: "nhờ codex test lại localhost trên browser tôi"
+**AI Response**: "Khởi động worker Codex gpt-6.2-sol effort high (dispatch ctx_16c3833136bb) trên worktree hiện tại, chạy code chưa commit. Kịch bản: nhập 2 PDF mẫu lượt trước, Edit assignment with AI với đúng yêu cầu đã lỗi, tạo nháp AI, chấm AI, góp ý luyện tập, grep log INVALID_OUTPUT. Chỉ thao tác tab localhost mới trên Chrome người dùng; không sửa code, không commit; bằng chứng ở .tmp/fix-retest-20261210/."
+**Context**: Build and Test, kiểm lại bản sửa trước khi commit.
+
+---
+
+## Kiểm thử - Kết quả Codex kiểm lại bản sửa
+**Timestamp**: 2026-12-10T05:21:56Z
+**Requested by:** Quang Hung
+**User Input**: "nhờ codex test lại localhost trên browser tôi"
+**AI Response**: "Codex (ctx_16c3833136bb) báo xong. Không điều khiển được Chrome của người dùng (Windows chặn script accessibility, Browser MCP mất quyền tab) nên dùng Playwright Chrome có giao diện, hồ sơ tạm. 8 lượt gọi OpenAI gpt-6-luna đều READY, log 0 lần 'AI task output rejected'/INVALID_OUTPUT; Edit assignment with AI đúng yêu cầu lỗi cũ áp dụng được, 3 câu, 6 mục, tổng 10; tạo nháp AI, chấm AI, quiz AI READY. Hai PDF tách 3 câu. Lỗi thấp: nhãn điểm trên dòng câu bị bỏ; quiz trả tiếng Việt khi yêu cầu tiếng Anh. Chưa kiểm: gọi lại/chuyển khóa thật, góp ý luyện tập, ảnh, Gemini."
+**Context**: Build and Test, kết quả kiểm lại; worktree chỉ có thay đổi sẵn có.
+
+---
+
+## Hỏi đáp - Thay đổi và nguyên nhân lỗi
+**Timestamp**: 2026-12-10T05:28:20Z
+**Requested by:** Quang Hung
+**User Input**: "changes này có những thay đổi gì"
+**AI Response**: "Tóm tắt 16 file: OpenAiStrictSchema, HttpProviderGateway, AiJsonRecovery.conformToSchema, AiTaskJobHandler gọi lại/chuyển khóa; ExamImportMapper.mapSection và DocxImporter.SectionTree; test mới và sửa; tài liệu AIDLC."
+**Context**: Giải thích thay đổi trước khi commit.
+
+---
+
+## Hỏi đáp - Nguyên nhân AI_OUTPUT_INVALID
+**Timestamp**: 2026-12-10T05:28:20Z
+**Requested by:** Quang Hung
+**User Input**: "nguyên nhân của lỗi output format là sao"
+**AI Response**: "OpenAI nhận json_schema không strict nên chỉ coi schema là gợi ý; rubric hai tầng (tiêu chí có title, trong có items) bị mô hình trả phẳng, thiếu title; AiTaskJobHandler loại kết quả và FAILED ngay, không sửa, không gọi lại. Lỗi có từ trước PR #187 (task 2026-11-26)."
+**Context**: Giải thích nguyên nhân gốc.
+
+---
+
+## Commit và PR - fix AI_OUTPUT_INVALID và nhập PDF
+**Timestamp**: 2026-12-10T05:28:20Z
+**Requested by:** Quang Hung
+**User Input**: "commit rồi tạo pr vào staging đi"
+**AI Response**: "Commit trên nhánh fix/ai-strict-schema-pdf-import, push và tạo PR vào staging, tiêu đề bắt đầu bằng fix:, không thêm dòng đồng tác giả Claude."
+**Context**: Commit và tạo PR theo yêu cầu.
+
+---
+
+## Kiểm thử - Chạy lặp các tính năng AI
+**Timestamp**: 2026-12-10T05:30:15Z
+**Requested by:** Quang Hung
+**User Input**: "test lại tiếp nhiều lần để đảm bảo phần gọi ai k có lỗi gì bất thường"
+**AI Response**: "Giao Codex (dispatch ctx_29359972d4fd, cùng worker) chạy lặp trên commit 8547db26: sửa đề AI, tạo nháp AI, nhập PDF/ảnh, chấm AI, quiz AI, góp ý luyện tập, mỗi tính năng 2–5 lượt với OpenAI và Gemini, thêm chấm hàng loạt và gửi đồng thời; đếm log rejected/INVALID_OUTPUT/fallback/AI_PROVIDER_. Bằng chứng ở .tmp/fix-repeat-20261210/."
+**Context**: Build and Test, kiểm độ ổn định sau PR #188.
+
+---
+
+## Kiểm thử - Dùng khóa OpenAI người dùng cấp
+**Timestamp**: 2026-12-10T05:32:53Z
+**Requested by:** Quang Hung
+**User Input**: "dùng luôn api key trên web ấy @\"C:\Users\Quang Hung\Downloads\open ai api.txt\"" (nội dung tệp là khóa API, không ghi vào audit)
+**AI Response**: "Gửi Codex đường dẫn tệp, không gửi giá trị khóa; yêu cầu chỉ nhập khóa vào form kết nối AI cá nhân trên localhost, không chép vào log, báo cáo hay ảnh."
+**Context**: Build and Test, chạy lặp các tính năng AI.
+
+---
+
+## Kiểm thử - Kết quả chạy lặp AI
+**Timestamp**: 2026-12-10T05:50:19Z
+**Requested by:** Quang Hung
+**User Input**: "test lại tiếp nhiều lần để đảm bảo phần gọi ai k có lỗi gì bất thường"
+**AI Response**: "Codex (ctx_29359972d4fd) chạy 43 ca ma trận và ca bổ sung trên 8547db26: 46/46 task gọi nhà cung cấp READY (OpenAI gpt-6-luna, Gemini 3.5 flash lite), log 0 lần output bị loại, INVALID_OUTPUT, fallback, AI_PROVIDER_, exception. Bất thường: nhãn điểm PDF mixed bị bỏ; 2/3 quiz tiếng Anh OpenAI trả tiếng Việt; chấm hàng loạt 5 bài chỉ xử lý 4 do giới hạn 3 task; 2 ca góp ý Gemini không chạy vì sinh viên thiếu khóa. Không thấy khóa API trong bằng chứng."
+**Context**: Build and Test, kết quả chạy lặp.
+
+---
+
+## Sửa lỗi - Ba bất thường sau chạy lặp AI
+**Timestamp**: 2026-12-10T05:57:09Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả a b c rồi commit vào pr"
+**AI Response**: "(a) Chấm AI hàng loạt: thêm IAiTask.submitBatchItem, mục của lô xếp hàng tới 200 task thay vì FAILED AI_TOO_MANY_TASKS; yêu cầu đơn lẻ vẫn giới hạn 3. (b) Quiz AI: prompt bỏ câu ép tiếng Việt, theo ngôn ngữ người soạn yêu cầu. (c) Nhập ảnh/PDF: giữ điểm trong ngoặc của nhãn câu ở cuối tiêu đề mục. Thêm test, chạy toàn bộ backend, commit vào PR #188."
+**Context**: Sửa lỗi trên nhánh fix/ai-strict-schema-pdf-import (PR #188).
+
+---
+
+## Kiểm thử - Codex kiểm lại sửa a/b/c
+**Timestamp**: 2026-12-10T06:20:00Z
+**Requested by:** Quang Hung
+**User Input**: "nhờ codex test lại"
+**AI Response**: "Giao Codex (dispatch ctx_4969893c646e, cùng terminal worker) kiểm lại commit d6187853 trên localhost: chấm hàng loạt 5 và 8 bài, quiz AI theo ngôn ngữ (OpenAI, Gemini), nhập PDF/ảnh giữ nhãn điểm, hồi quy ngắn sửa đề/nháp đề/chấm AI. Bằng chứng ở .tmp/fix-abc-20261210/."
+**Context**: Build and Test, kiểm lại sau khi sửa a/b/c trên PR #188.
+
+---
+
+## Kiểm thử - Kết quả Codex kiểm lại a/b/c
+**Timestamp**: 2026-12-10T06:55:00Z
+**Requested by:** Quang Hung
+**User Input**: "nhờ codex test lại"
+**AI Response**: "Codex (ctx_4969893c646e) trên d6187853: (a) lô 5 và 8 bài đều READY hết (~12 giây), chấm đơn giữa lô bị chặn với thông báo giới hạn (HTTP 200, đề xuất FAILED như luồng cũ); (b) quiz 16/18 đúng ngôn ngữ, OpenAI 9/9, Gemini sai 2/3 lượt chỉ 'tạo theo tài liệu' với tài liệu tiếng Anh; (c) PDF/PNG giữ nhãn điểm 4/4; hồi quy 5/6, một lượt chấm đơn OpenAI REJECTED ở ITEM_SCORES (PROPOSAL_SCHEMA_MISMATCH). Log 0 INVALID_OUTPUT, 0 exception. Báo cáo .tmp/fix-abc-20261210/report.md."
+**Context**: Build and Test, kết quả kiểm lại PR #188.
+
+---
+
+## Đề xuất sửa - Ngôn ngữ quiz theo tài liệu và chấm AI bị từ chối ở ITEM_SCORES
+**Timestamp**: 2026-12-10T07:10:00Z
+**Requested by:** Quang Hung
+**User Input**: "đề xuất sửa 3 4"
+**AI Response**: "Điều tra và đề xuất, chưa sửa code: (3) đổi thứ tự quy tắc ngôn ngữ trong prompt quiz, có tài liệu mà yêu cầu không nêu ngôn ngữ thì theo tài liệu, và ghi rõ quy tắc này trong lời nhắn khi dùng yêu cầu mặc định; (4) task 3eb4a117 bị từ chối ở ITEM_SCORES, kết quả thô đã xóa sau khi giao nên chưa xác định được chính xác; nhiều khả năng điểm mục có hơn 2 chữ số thập phân (kể cả số 0 thừa như 1.250) vì schema đã giới hạn khoảng; đề xuất bỏ số 0 thừa trước khi kiểm, làm tròn điểm AI về 2 chữ số rồi tính lại tổng, và ghi mã INVALID_RUBRIC_SCORE riêng trong log."
+**Context**: Đề xuất sửa trên PR #188.
+
+---
+
+## Sửa lỗi - Ngôn ngữ quiz theo tài liệu và đề xuất chấm AI bị từ chối
+**Timestamp**: 2026-12-10T07:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả 3 4 rồi commit vào pr, giúp tôi test kĩ lại đặc biệt là lỗi 4"
+**AI Response**: "(3) Đổi thứ tự quy tắc ngôn ngữ trong prompt quiz và thêm dòng 'Ngôn ngữ đầu ra' vào lời nhắn khi có tài liệu. (4) DB thử có 10 đề xuất bị từ chối (TOTAL_MISMATCH, SCHEMA_MISMATCH, MISSING_EVIDENCE); schema provider chỉ đặt minimum 0 cho points nên điểm mục có thể vượt thang. GradingProposalNormalizer: làm tròn và đưa điểm ngoài thang về biên kèm đánh dấu rà soát, đọc điểm dạng chuỗi, luôn dựng lại checks và tổng từ điểm mục; thêm mã log riêng. Cập nhật BR-U09-32 và test; commit vào PR #188 rồi nhờ Codex kiểm lặp, tập trung chấm AI."
+**Context**: Sửa lỗi trên PR #188.
+
+---
+
+## Kiểm thử - Kết quả Codex kiểm chấm AI và quiz
+**Timestamp**: 2026-12-10T08:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả 3 4 rồi commit vào pr, giúp tôi test kĩ lại đặc biệt là lỗi 4"
+**AI Response**: "Codex (ctx_abc772494636) trên 7fe1f2ed: 69 lượt chấm, 67 READY, 0 REJECTED, 2 lỗi 429 Gemini; ca cũ 73e1f28e 19/20 READY; lô 8 và 5 bài READY hết; quiz theo tài liệu 12/12, Gemini bỏ qua yêu cầu rõ tiếng Việt 3/3; thử tổng hợp thấy NPE khi mục rubric points=null. Sửa tiếp: câu nhắc ngôn ngữ trong lời nhắn quiz nêu trường hợp ghi rõ ngôn ngữ trước; requireCompleteScores bỏ qua mục chưa có điểm. Commit vào PR #188 và nhờ Codex kiểm hẹp lại."
+**Context**: Build and Test, PR #188.
+
+---
+
+## Kiểm thử - Kết quả Codex kiểm ngôn ngữ quiz f1619910
+**Timestamp**: 2026-12-10T09:05:00Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả 3 4 rồi commit vào pr, giúp tôi test kĩ lại đặc biệt là lỗi 4"
+**AI Response**: "Codex (ctx_f78487745ce4): quiz 24/24 READY, 21/24 đúng ngôn ngữ; OpenAI 12/12; Gemini yêu cầu rõ tiếng Việt với tài liệu tiếng Anh cho câu hỏi tiếng Việt nhưng lời giải trích nguyên câu tiếng Anh 3/3; chấm lại 73e1f28e 6/6 READY, 0 REJECTED."
+**Context**: Build and Test, PR #188.
+
+---
+
+## Construction - Retest request (grading scopes and AI assignment authoring)
+**Timestamp**: 2026-12-10T09:30:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit push vào pr sau đó test lại phần chấm điểm với bài nhóm, bài cá nhân, bài practice học sinh tuwj request ai, test cả tạo bài bnawngf ai api"
+**AI Response**: "Branch fix/ai-strict-schema-pdf-import was already clean and pushed at 3987f1a9, so nothing new to commit. Dispatched a Codex worker to retest AI grading on individual, group and student self-requested practice submissions, and AI assignment authoring, with OpenAI and Gemini; report under .tmp/grade-scope-20261210/."
+**Context**: Construction - Build and Test, regression retest for PR #188
+
+---
+
+## Construction - Fix re-review notes on PR #188
+**Timestamp**: 2026-12-10T15:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "test xong thì xem cái này" (re-review comment on PR #188: flagForReview overwrites existing reviewReason; dead code in normalizeTopLevelScore) then "ok sửa luôn đi, sau test lại phần sửa"
+**AI Response**: "flagForReview now keeps the AI's own reviewReason, putting the out-of-range reason first and truncating at GradingFeedbackValidator.MAX_REVIEW_REASON_LENGTH (500) so a long combined reason cannot get the proposal rejected. Removed the unreachable itemScoresByRubric branch in normalizeTopLevelScore. Added test clampKeepsTheAiReviewReasonAndStaysWithinTheLengthLimit; grading test classes all pass. Codex regression on 3987f1a9 (.tmp/grade-scope-20261210/report.md): individual 36/36, group 9/12 (3 Gemini over-scores, model quality), practice OpenAI 3/3 with burst limit reported clearly, AI authoring 6/6, 27/27 cross-access attempts blocked, 0 REJECTED."
+**Context**: Construction - Build and Test, PR #188 review follow-up
+
+---
+
+## Construction - Retest of review fix 011105df
+**Timestamp**: 2026-12-10T16:20:00Z
+**Requested by:** Quang Hung
+**User Input**: "các lỗi vừa sửa test lại chưa"
+**AI Response**: "Only unit tests had run, so dispatched Codex (ctx_37d91e2a7a34) to verify 011105df live. Result (.tmp/review-fix-20261210/report.md): over-max with short and 500-char AI reasons and negative score without reason all READY, system reason first, AI reason kept, max 500 chars, shown in UI and applied; a negative score from the provider is stopped by the strict schema (minimum 0) as AI_OUTPUT_INVALID; 16/16 real AI runs READY with totals matching item scores, 0 REJECTED; group-2 (missing one criterion) over-scored 10/10 in 3 of 4 runs, model quality."
+**Context**: Construction - Build and Test, PR #188 review follow-up
+
+---
+
+## Construction - Fix provider-finished log label
+**Timestamp**: 2026-12-10T16:50:00Z
+**Requested by:** Quang Hung
+**User Input**: "sửa lại nốt đi"
+**AI Response**: "AiTaskJobHandler derived outcome=INVALID_OUTPUT from 'no error and another dispatch follows', so the last schema-invalid call (no key left, task FAILED with AI_OUTPUT_INVALID) was logged as outcome=READY. finish() now reports the schema rejection through an AtomicBoolean and the label uses it; retry counting is unchanged. AiTaskFlowTest asserts all three provider-finished lines say INVALID_OUTPUT; it fails on the old code and passes with the fix (AiTask* tests 49/49)."
+**Context**: Construction - Code Generation, PR #188 follow-up
+
+---
+
+## Construction - Blackbox UI test on local staging
+**Timestamp**: 2026-12-11T06:40:00Z
+**Requested by:** Quang Hung
+**User Input**: "khởi động local staging và đưa task cho codex test lại ui, blackbox toàn bộ luồng chính tạo bài, giao bài , chấm bài, làm nhóm , nhớ tsst cả alt case, eror case, test thật kĩ"
+**AI Response**: "Ran code identical to origin/staging ebf9a14d locally. Codex ran 71 cases in Chrome and Claude ran 7 access and content-injection cases. 78 cases: 74 pass, 3 fail (A14 over-limit PDF sent before the policy loads, F01 Grade with AI off-screen at 768 px with the menu open, C04 latest submission opens before the deadline), 1 with no written rule (A11). Report: .tmp/e2e-staging-20261211/report-round2.md."
+**Context**: Construction - Build and Test
+
+---
+
+## Construction - Fix A14 and F01
+**Timestamp**: 2026-12-11T12:17:46Z
+**Requested by:** Quang Hung
+**User Input**: "sửa lỗi 1 2 sau test lại"
+**AI Response**: "ExamImportDialog now loads the ASSIGNMENT_IMPORT policy inside convert before checking files; new test fails on the old code and passes now. The read-only document toolbar picks its columns from its own width with a container query and wraps when narrow. Vitest 1431/1431, typecheck and lint pass. Chrome retest: an 11 MB PDF is rejected without an upload from the create popup and on an immediate Convert click, a valid PDF still imports (creating from a DOCX opened the editor, its content was not compared); every toolbar button is reachable at 390-1440 px with the menu open or collapsed, in vi and en, and the bar height is unchanged from 1280 px up. C04 and A11 left for a product decision. Not committed."
+**Context**: Construction - Code Generation, Build and Test
+
+---
+
+## Construction - Commit and pull request
+**Timestamp**: 2026-12-11T13:14:38Z
+**Requested by:** Quang Hung
+**User Input**: "commit và tạo pr"
+**AI Response**: "Committed the A14 and F01 fixes on fix/import-limit-grading-toolbar, branched from origin/staging because PR #188 is merged, and opened a pull request to staging."
+**Context**: Construction - Code Generation, pull request
+
+---
+
+## Construction - AI batch queue fix
+**Timestamp**: 2026-12-11T14:19:21Z
+**Requested by:** Quang Hung
+**User Input**: "sửa cả hai đi rồi test lại"
+**AI Response**: "Batch grading items are stored with ai_tasks.batch, counted apart from the 3 single requests, run on at most 2 of the 4 AI worker threads, and wait up to 12 hours. Tasks wait in the worker for a free shared API slot instead of using a retry attempt. Listener prefetch is 1. mvn verify: 2931 tests, 0 failures, 1 skipped. Old and new backends compared on real RabbitMQ and PostgreSQL with a fake AI provider: both finished 50/50 at 20 s and 45 s per call, so the earlier estimate of 16-22 was wrong; only the new one accepted a quiz draft and a single grading request while the batch ran. Not committed."
+**Context**: Construction - Code Generation, Build and Test
+
+---
+
+## Construction - Commit and pull request
+**Timestamp**: 2026-12-11T14:23:28Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit lên và tạo pr vào staging"
+**AI Response**: "Committed the AI batch queue fix on fix/ai-batch-queue and opened a pull request to staging."
+**Context**: Construction - Code Generation, pull request
+
+---
+
+## Question - How AI grading checks a rubric
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "hiện tại chấm điểm ai làm sao để biết bài làm có đúng với rubric ko"; "prompt cho ai có quy định chấm điểm như tnao k"; "làm sao để biết được bài làm của sinh viên đúng với nội dung của rubric"
+**AI Response**: "Explained from the code and the 2026-12-08 evaluation report: the AI compares each rubric item with the submission text and proposes scores with evidence, the system validates the shape and totals, and the lecturer decides. Images are not sent to the grading AI and there is no model answer input. No code changed."
+**Context**: Question, three messages recorded together after the fact
+
+---
+
+## Construction - Check PR #190 review
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "check lại review pr"
+**AI Response**: "Checked the four review comments against the code. All four are valid; the duplicate batch call had already happened in the earlier 45 s load test (2 retries, one round with a single item). Offered to fix them."
+**Context**: Construction - Code Generation, review; recorded after the fact
+
+---
+
+## Construction - Fix PR #190 review comments
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa r test lại"
+**AI Response**: "Fixed all four comments. mvn verify: 2935 tests, 0 failures, 1 skipped; vitest, lint and typecheck pass. A first verify run was cut short when the machine ran out of memory and was repeated. Batch of 50 with a fake AI provider on real RabbitMQ and PostgreSQL: 50/50 in 1172 s with no duplicate call; the quiz draft and single grading finished during the batch. Not committed."
+**Context**: Construction - Code Generation, Build and Test
+
+---
+
+## Construction - Sync AI-DLC documents
+**Timestamp**: 2026-12-11T15:35:34Z
+**Requested by:** Quang Hung
+**User Input**: "check lại doc aidlc đã đồng bộ với changes chưa"
+**AI Response**: "The documents were only partly in sync. Updated the U06 domain entities, business logic, business rules, NFR patterns and code summary, the U03 queue pattern, the U09 batch grading flow, aidlc-state.md and this log. Not committed."
+**Context**: Construction - Documentation
+
+---
+
+## Construction - Commit and update pull request
+**Timestamp**: 2026-12-11T15:49:11Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit và đẩy pr"
+**AI Response**: "Committed the PR #190 review fixes and document updates on fix/ai-batch-queue and pushed them to the pull request."
+**Context**: Construction - Code Generation, pull request
+
+---
+
+## Question - What to retest before main
+**Timestamp**: 2026-12-11T17:01:57Z
+**Requested by:** Quang Hung
+**User Input**: "toàn bộ changes diff main trong staging thì h cần test lại những phần nào nữa cho an toàn"
+**AI Response**: "Compared staging with main and listed the areas to retest, mostly AI: batch grading with a real provider, import, quiz, assignment drafting, other queues, and the VPS deployment. No code changed."
+**Context**: Question; recorded after the fact
+
+---
+
+## Build and Test - Retest local staging with Codex
+**Timestamp**: 2026-12-11T17:01:57Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi test lại trên staging localhost chia việc hco codex tét"
+**AI Response**: "Split the retest between two Codex workers on the local staging site with real OpenAI and Gemini calls: 101 cases, 85 passed, 7 failed, 9 blocked. The failures are six defects, all already present on main; none fixed. The dev web server ran out of memory during the run and was replaced by a production build of the same code; affected cases were rerun. Reports: .tmp/retest-staging-20261211/w1/report.md and w2/report.md (git-ignored). Not committed."
+**Context**: Construction - Build and Test
+
+---
+
+## Code Generation and Build and Test - Fix the six retest defects
+**Timestamp**: 2026-12-11T17:52:19Z
+**Requested by:** Quang Hung
+**User Input**: "Giúp tôi sửa rồi test lại"
+**AI Response**: "Fixed the six defects on local branch fix/ai-retest-defects. The first prompt change did not stop Gemini from obeying an injected instruction (10/10 in 4 of 4 completed runs), so a reminder was added after the submission text; its first version caused unnecessary review flags and was reworded. Final regrade with real OpenAI and Gemini: 32 of 32 scores as expected. The duplicate-batch fix was checked through the API and the other four in the browser (the 3-request limit with a simulated 429). Backend mvn verify: 2942 tests, 0 failures, 1 skipped. Frontend: 1433 passed; one unrelated GroupWorkspacePage test failed once and passed on every rerun. Updated U06, U07 and U09 documents. Not committed."
+**Context**: Construction - Code Generation, Build and Test
+
+---
+
+## Question - Is the ChatGPT API working
+**Timestamp**: 2026-12-11T17:55:21Z
+**Requested by:** Quang Hung
+**User Input**: "Chat gpt api thì dùng ok r đko k lỗi nào"
+**AI Response**: "Yes for grading: 16 of 16 final runs scored as expected. Authoring, quiz and import were tested with OpenAI before the fixes and not rerun with it afterwards. No code changed."
+**Context**: Question
+
+---
+
+## Code Generation - Commit and pull request
+**Timestamp**: 2026-12-11T17:55:21Z
+**Requested by:** Quang Hung
+**User Input**: "Giúp tôi commit push và tạo pr lên staging"
+**AI Response**: "Committed the six retest fixes on fix/ai-retest-defects, pushed the branch and opened a pull request into staging."
+**Context**: Construction - Code Generation, pull request
+
+---
+
+## Code Generation - Merge into staging and release pull request
+**Timestamp**: 2026-12-11T18:02:38Z
+**Requested by:** Quang Hung
+**User Input**: "Giúp tôi merge"; then "Sau tạo pr lẻn main"
+**AI Response**: "Merged PR #191 into staging (8f936248) and opened release PR #192 from staging into main. Not merged into main."
+**Context**: Construction - Code Generation, pull request
+
+---
+
+## Build and Test - Smoke test staging with Codex
+**Timestamp**: 2026-12-11T18:15:39Z
+**Requested by:** Quang Hung
+**User Input**: "Thôi tạm thời v giúp tôi chạy test lại staging những luồng quan trọng"; then "Đưa cho codex"
+**AI Response**: "Left the known misleading message unfixed as asked. Started two Codex workers on local staging (code of 8f936248): core teaching and grading flows, and AI flows."
+**Context**: Construction - Build and Test
+
+---
+
+## Build and Test - Smoke test results
+**Timestamp**: 2026-12-11T18:41:42Z
+**Requested by:** Quang Hung
+**User Input**: No new user input; both Codex workers reported for "Đưa cho codex".
+**AI Response**: "17 cases: 15 passed, 1 failed, 1 partly blocked. Three minor defects, all already on main, not fixed. Reports: .tmp/smoke-staging-20261212/w1/report.md and w2/report.md (git-ignored). Not committed."
+**Context**: Construction - Build and Test
+
+---
+
+## Code Generation - Fix three minor retest defects
+**Timestamp**: 2026-12-11T19:30:04Z
+**Requested by:** Quang Hung
+**User Input**: "Giúp tôi sưả 3 lỗi test lại ok thì mở pr, ci xanh thì tự merge, sẽ có người test lại staging sau, nma cứ test kĩ"
+**AI Response**: "Fixed: quiz AI errors blocked before sending now show the code once and the text in the UI language; the empty-source message names only the chosen source (shared quota, personal key, or both) and images keep the vision message; Draw.io template edges keep their anchor points so the two sequence messages sit on separate rows. Unit tests added. Backend verify 2818 tests, frontend 1436 tests, tsc and lint passed. Local staging browser retest: all 14 templates open without label overlap, quiz 3-task limit in en/vi, shared-quota edit message in vi/en. Fixtures and quota restored. Images case covered by unit test only."
+**Context**: Construction - Code Generation and Build and Test
+
+---

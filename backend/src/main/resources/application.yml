@@ -48,6 +48,10 @@ spring:
     virtual-host: ${RABBITMQ_VHOST:/platform}
     connection-timeout: 5s
     publisher-confirm-type: simple
+    listener:
+      simple:
+        # Việc AI chạy hàng chục giây: giao từng message để luồng rảnh nhận ngay, không kẹt sau luồng đang bận.
+        prefetch: 1
   mail:
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORT:1025}

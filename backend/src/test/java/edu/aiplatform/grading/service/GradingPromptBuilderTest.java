@@ -77,8 +77,25 @@ class GradingPromptBuilderTest {
     }
 
     @org.junit.jupiter.params.ParameterizedTest
-    // "0.001" không còn ở đây: từ G4 (2026-11-20) điểm dư chữ số thập phân trong khoảng hợp lệ được làm tròn.
-    @org.junit.jupiter.params.provider.ValueSource(strings = {"-0.01", "1.01", "1.006", "missing", "unknown"})
+    @org.junit.jupiter.params.provider.CsvSource({"-0.01,0", "1.01,1", "1.006,1", "0.999,1"})
+    void outOfRangeItemScoresAreClampedToTheItemRange(String raw, String expected) {
+        UUID rubricId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        var rubrics = List.of(new RubricView(rubricId, UUID.randomUUID(), "part-1",
+                List.of(new RubricCriterion(UUID.randomUUID(), "Design", "", CriterionKind.TEXT,
+                        List.of(new RubricItem(itemId, "Item", BigDecimal.ONE)))), BigDecimal.ONE));
+        var payload = GradingPromptBuilder.createZeroProposal(rubrics, json);
+        ((com.fasterxml.jackson.databind.node.ObjectNode) payload.path("itemScoresByRubric").path(rubricId.toString()))
+                .put(itemId.toString(), new BigDecimal(raw));
+        var normalized = GradingPromptBuilder.sanitizeAndNormalizeProposal(payload, rubrics, Set.of("part-1"), json);
+        var validated = new GradingProposalValidator(json).validateProposal(normalized, rubrics, Set.of("part-1"));
+        assertThat(validated.score()).isEqualByComparingTo(expected);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    // "0.001" không còn ở đây: từ G4 (2026-11-20) điểm dư chữ số thập phân trong khoảng hợp lệ được làm tròn; từ
+    // 2026-12-10 điểm ngoài thang ("-0.01", "1.01", "1.006") được đưa về biên (xem outOfRangeItemScore...).
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"missing", "unknown"})
     void derivedTotalsNeverMakeInvalidItemScoresAcceptable(String invalidScore) {
         UUID rubricId = UUID.randomUUID();
         UUID itemId = UUID.randomUUID();
@@ -146,7 +163,7 @@ class GradingPromptBuilderTest {
     }
 
     @Test
-    void sanitizeAndNormalizeProposalPreservesInvalidFieldsForValidatorRejection() throws Exception {
+    void outOfRangeItemScoreIsClampedAndFlaggedAndTotalIsRecomputedFromItems() throws Exception {
         UUID rubricId = UUID.randomUUID();
         UUID itemId = UUID.randomUUID();
         var rubrics = List.of(new RubricView(rubricId, UUID.randomUUID(), "part-1",
@@ -158,17 +175,57 @@ class GradingPromptBuilderTest {
         JsonNode outOfRange = GradingPromptBuilder.sanitizeAndNormalizeProposal(json.readTree("""
                 {"checks":{"%s":[]},"itemScoresByRubric":{"%s":{"%s":-1.0}},"score":"-1.00","feedback":"ok","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[{"rubricId":"%s","itemId":"%s","evidence":"Obs","reason":"Why","suggestion":"Fix","evidenceBlockId":"part-1","requiresReview":false,"reviewReason":null}]}}
                 """.formatted(rubricId, rubricId, itemId, rubricId, itemId)), rubrics, Set.of("part-1"), json);
-        assertThatThrownBy(() -> validator.validateProposal(outOfRange, rubrics, Set.of("part-1")))
-                .isInstanceOf(ApiException.class);
+        // 2026-12-10: điểm ngoài thang đưa về biên và đánh dấu cần rà soát thay vì loại cả đề xuất.
+        assertThat(outOfRange.at("/itemScoresByRubric/" + rubricId + "/" + itemId).decimalValue()).isEqualByComparingTo("0");
+        assertThat(outOfRange.at("/structuredFeedback/items/0/requiresReview").asBoolean()).isTrue();
+        assertThat(outOfRange.at("/structuredFeedback/items/0/reviewReason").asText())
+                .isEqualTo(GradingProposalNormalizer.OUT_OF_RANGE_REVIEW_REASON);
+        assertThat(validator.validateProposal(outOfRange, rubrics, Set.of("part-1")).score()).isEqualByComparingTo("0");
 
         JsonNode mismatchedTotal = GradingPromptBuilder.sanitizeAndNormalizeProposal(json.readTree("""
                 {"checks":{"%s":[]},"itemScoresByRubric":{"%s":{"%s":1.00}},"score":"2.00","feedback":"ok","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[{"rubricId":"%s","itemId":"%s","evidence":"Obs","reason":"Why","suggestion":"Fix","evidenceBlockId":"part-1","requiresReview":false,"reviewReason":null}]}}
                 """.formatted(rubricId, rubricId, itemId, rubricId, itemId)), rubrics, Set.of("part-1"), json);
-        assertThat(mismatchedTotal.path("score").asText()).isEqualTo("2.00");
-        assertThatThrownBy(() -> validator.validateProposal(mismatchedTotal, rubrics, Set.of("part-1")))
-                .isInstanceOfSatisfying(ApiException.class, ex ->
-                        assertThat(ex.getMessage()).isNotBlank());
+        // Tổng AI tự cộng (2.00) lệch điểm mục (1.00): dùng tổng tính lại, không còn PROPOSAL_TOTAL_MISMATCH.
+        assertThat(mismatchedTotal.path("score").asText()).isEqualTo("1.00");
+        assertThat(validator.validateProposal(mismatchedTotal, rubrics, Set.of("part-1")).score())
+                .isEqualByComparingTo("1.00");
+
+        JsonNode wrongChecks = GradingPromptBuilder.sanitizeAndNormalizeProposal(json.readTree("""
+                {"checks":{"%s":["%s"]},"itemScoresByRubric":{"%s":{"%s":"1.5"}},"score":"2.00","feedback":"ok","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[{"rubricId":"%s","itemId":"%s","evidence":"Obs","reason":"Why","suggestion":"Fix","evidenceBlockId":"part-1","requiresReview":false,"reviewReason":null}]}}
+                """.formatted(rubricId, itemId, rubricId, itemId, rubricId, itemId)), rubrics, Set.of("part-1"), json);
+        assertThat(wrongChecks.path("checks").path(rubricId.toString())).as("checks dựng lại từ điểm").isEmpty();
+        assertThat(validator.validateProposal(wrongChecks, rubrics, Set.of("part-1")).score())
+                .as("điểm dạng chuỗi vẫn đọc được").isEqualByComparingTo("1.50");
     }
+
+    @Test
+    void clampKeepsTheAiReviewReasonAndStaysWithinTheLengthLimit() throws Exception {
+        UUID rubricId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        var rubrics = List.of(new RubricView(rubricId, UUID.randomUUID(), "part-1",
+                List.of(new RubricCriterion(UUID.randomUUID(), "Design", "", CriterionKind.TEXT,
+                        List.of(new RubricItem(itemId, "Item", new BigDecimal("2.00"))))),
+                new BigDecimal("2.00")));
+        String template = """
+                {"checks":{"%s":[]},"itemScoresByRubric":{"%s":{"%s":5}},"score":"5","feedback":"ok","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[{"rubricId":"%s","itemId":"%s","evidence":"Obs","reason":"Why","suggestion":"Fix","evidenceBlockId":"part-1","requiresReview":true,"reviewReason":"%s"}]}}
+                """;
+        var validator = new GradingProposalValidator(json);
+
+        JsonNode kept = GradingPromptBuilder.sanitizeAndNormalizeProposal(json.readTree(template.formatted(
+                rubricId, rubricId, itemId, rubricId, itemId, "Sơ đồ mờ")), rubrics, Set.of("part-1"), json);
+        assertThat(kept.at("/structuredFeedback/items/0/reviewReason").asText())
+                .isEqualTo(GradingProposalNormalizer.OUT_OF_RANGE_REVIEW_REASON + " Sơ đồ mờ");
+        assertThat(validator.validateProposal(kept, rubrics, Set.of("part-1")).score()).isEqualByComparingTo("2.00");
+
+        JsonNode longReason = GradingPromptBuilder.sanitizeAndNormalizeProposal(json.readTree(template.formatted(
+                rubricId, rubricId, itemId, rubricId, itemId, "x".repeat(GradingFeedbackValidator.MAX_REVIEW_REASON_LENGTH))),
+                rubrics, Set.of("part-1"), json);
+        assertThat(longReason.at("/structuredFeedback/items/0/reviewReason").asText())
+                .startsWith(GradingProposalNormalizer.OUT_OF_RANGE_REVIEW_REASON)
+                .hasSize(GradingFeedbackValidator.MAX_REVIEW_REASON_LENGTH);
+        assertThat(validator.validateProposal(longReason, rubrics, Set.of("part-1")).score()).isEqualByComparingTo("2.00");
+    }
+
     @Test
     void blankEvidenceIsFlaggedForTeacherReviewInsteadOfRejectingTheProposal() throws Exception {
         UUID rubricId = UUID.randomUUID();
@@ -197,6 +254,7 @@ class GradingPromptBuilderTest {
                         "without deducting points or setting requiresReview for it",
                         "a different system or topic earns zero",
                         "Do not carry a defect into another item unless it violates that item's own requirement",
+                        "deduct it only under the item whose text names that kind of defect",
                         "award each part independently and write the sum",
                         "A missing point split alone does not require review",
                         "Full credit requires evidence for every mandatory condition",
@@ -209,6 +267,7 @@ class GradingPromptBuilderTest {
                         "Set requiresReview=true only when the available evidence is insufficient",
                         "another part of the submission when the item does not compare parts",
                         "Blocks listed in templateBlockIds", "award no points from them",
+                        "never quote them as evidence",
                         "set evidenceBlockId to a block of the item's own part",
                         "Keep summary.nextSteps empty ([])",
                         "'Gợi ý thêm (không trừ điểm): '",
@@ -340,9 +399,9 @@ class GradingPromptBuilderTest {
                         items.formatted(rubricId, noisy), items.formatted(rubricId, tooHigh))), rubrics, Set.of("part-1"),
                 json);
         assertThat(outOfRange.at("/itemScoresByRubric/" + rubricId + "/" + half).decimalValue())
-                .as("làm tròn ra 0.26 > 0.25 thì giữ nguyên để bị từ chối").isEqualByComparingTo("0.256");
-        assertThatThrownBy(() -> new GradingProposalValidator(json).validateProposal(outOfRange, rubrics,
-                Set.of("part-1"))).isInstanceOf(ApiException.class);
+                .as("làm tròn ra 0.26 > 0.25 thì đưa về tối đa").isEqualByComparingTo("0.25");
+        assertThat(outOfRange.at("/structuredFeedback/items/0/requiresReview").asBoolean()).isTrue();
+        new GradingProposalValidator(json).validateProposal(outOfRange, rubrics, Set.of("part-1"));
     }
 
     @Test

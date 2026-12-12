@@ -1,0 +1,67 @@
+{
+  "assignmentKey": "pe-pawcare-context",
+  "title": "PE eval v2 — PawCare — Context diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-4",
+  "diagramType": "OTHER",
+  "split": "test2",
+  "instructions": "A veterinary clinic chain wants a web and mobile system named PawCare to manage pet appointments, medical records and grooming services.\n\nPet owners register an account, add profiles for their pets (name, species, breed, birth date) and book appointments. Every appointment requires the owner to select a service (general check-up, vaccination, surgery consultation). When booking, the owner may optionally add a grooming service to the same visit. An appointment can be cancelled up to 4 hours before its start. Owners pay the service fee online through the VNPay gateway after the visit.\n\nAt the clinic, the receptionist checks pets in when they arrive and views the daily appointment list. Veterinarians view the pet's medical history, record the diagnosis and issue prescriptions; every vaccination is recorded in the pet's record. Groomers view their grooming schedule and update the grooming status (waiting, in progress, done) so that owners can follow it. The system sends vaccination reminders and appointment confirmations to owners through the Zalo OA notification service. The clinic manager sets service prices and working schedules and views revenue reports.\n\nQuestion 1 (2.5 points): Draw a context diagram to describe the scope of the PawCare system described in this exam paper.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 1 (2.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-context",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-context",
+          "title": "Context diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "ctx-system",
+              "text": "Cho 0,3 khi sơ đồ có đúng một tiến trình trung tâm là hệ thống PawCare. Tách hệ thống thành tiến trình con hoặc vẽ kho dữ liệu bên trong hệ thống (thành DFD mức 1), hoặc vẽ hệ thống khác thì mục này được 0. Cơ sở dữ liệu vẽ thành thực thể ngoài đã trừ ở mục người dùng, không trừ ở mục này.",
+              "points": 0.3
+            },
+            {
+              "key": "ctx-users",
+              "text": "Cho 0,8 khi có đủ các thực thể ngoài là người dùng: Pet Owner, Receptionist, Veterinarian, Groomer, Clinic Manager. Chấp nhận tên đồng nghĩa. Trừ 0,2 cho mỗi người dùng thiếu và mỗi thực thể ngoài thừa không có trong đề (người không dùng hệ thống, dữ liệu, cơ sở dữ liệu vẽ thành thực thể ngoài), tối thiểu 0. Tiến trình con và kho dữ liệu bên trong hệ thống đã trừ ở mục tiến trình trung tâm, không tính là thực thể thừa.",
+              "points": 0.8
+            },
+            {
+              "key": "ctx-external",
+              "text": "Cho 0,4 khi có đủ các hệ thống hoặc thiết bị bên ngoài: Zalo OA Service, VNPay Gateway. Trừ 0,2 cho mỗi hệ thống thiếu, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "ctx-flows",
+              "text": "Cho 0,6 khi mỗi thực thể ngoài của đề có trên sơ đồ được nối với hệ thống bằng ít nhất một luồng dữ liệu có nhãn là danh từ chỉ dữ liệu. Trừ 0,1 cho mỗi thực thể chỉ có đường không nhãn hoặc nhãn là hành động (vd. manage, update). Chỉ xét thực thể có trên sơ đồ; không có thực thể nào của đề thì mục này được 0.",
+              "points": 0.6
+            },
+            {
+              "key": "ctx-direction",
+              "text": "Cho 0,4 khi bốn luồng chính đúng hướng: Pet Owner → PawCare: Appointment Request; Zalo OA Service ← PawCare: Reminder Message; VNPay Gateway → PawCare: Payment Result; Veterinarian → PawCare: Diagnosis & Prescription. Trừ 0,1 cho mỗi luồng chính thiếu hoặc ngược hướng, chỉ xét thực thể có trên sơ đồ. Luồng nhận theo thực thể và hướng; nhãn thiếu hoặc là hành động đã trừ ở mục luồng dữ liệu, không trừ lại ở mục này. Không có thực thể nào của bốn luồng thì mục này được 0.",
+              "points": 0.4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-entities.json",
+    "cases/flow-labels.json",
+    "cases/reversed-flows.json",
+    "cases/synonym-layout.json",
+    "cases/partial.json",
+    "cases/decomposed-system.json",
+    "cases/extra-entities.json"
+  ]
+}

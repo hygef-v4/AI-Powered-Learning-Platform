@@ -46,12 +46,12 @@
             },
             {
               "key": "lg-cardinality",
-              "text": "Cho 0,2 khi các đường quan hệ ứng với 8 khóa ngoại có bản số đúng (phía bảng cha 1, phía bảng con nhiều; quan hệ 1–1 ghi 1 và 0..1). Bản số đọc từ chữ ghi trên đường hoặc đầu chân chim. Trừ 0,1 cho mỗi đường thiếu hoặc ngược bản số khi cả hai bảng có trên sơ đồ, tối thiểu 0.",
+              "text": "Cho 0,2 khi các đường quan hệ ứng với 8 khóa ngoại có bản số đúng (phía bảng cha 1, phía bảng con nhiều; quan hệ 1–1 ghi 1 và 0..1). Bản số đọc từ chữ ghi trên đường hoặc đầu chân chim. Trừ 0,1 cho mỗi đường thiếu hoặc ngược bản số khi cả hai bảng có trên sơ đồ, tối thiểu 0. Đường tới bảng không có trên sơ đồ và quan hệ nhiều–nhiều nối thẳng (chấm ở mục nhiều–nhiều) không trừ ở mục này.",
               "points": 0.2
             },
             {
               "key": "lg-mn",
-              "text": "Cho 0,2 khi quan hệ nhiều–nhiều giữa REPAIR_ORDER và PART được tách bằng bảng REPAIR_ORDER_PART có FK đến cả hai bảng. Nối thẳng hai bảng bằng quan hệ M:N thì 0.",
+              "text": "Cho 0,2 khi quan hệ nhiều–nhiều giữa REPAIR_ORDER và PART được tách bằng bảng REPAIR_ORDER_PART nối đến cả hai bảng (cột tham chiếu hoặc đường quan hệ). Việc đánh dấu FK đã chấm ở mục khóa ngoại, không trừ lại ở mục này. Nối thẳng hai bảng bằng quan hệ M:N thì 0.",
               "points": 0.2
             }
           ]

@@ -1,0 +1,47 @@
+{
+  "caseKey": "swapped-status-codes",
+  "description": "Token không hợp lệ trả 403, thiếu quyền trả 401 (đảo mã).",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "sequence",
+    "semantic",
+    "status-code"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ sq-authn −0.1; sq-authz −0.1.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "SEQUENCE",
+      "file": "diagrams/swapped-status-codes.drawio"
+    }
+  ],
+  "expected": {
+    "sq-participants": 0.2,
+    "sq-request": 0.2,
+    "sq-authn": 0.2,
+    "sq-authz": 0.2,
+    "sq-business": 0.3,
+    "sq-response": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "sq-participants": 0.2,
+      "sq-request": 0.2,
+      "sq-authn": 0.2,
+      "sq-authz": 0.2,
+      "sq-business": 0.3,
+      "sq-response": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

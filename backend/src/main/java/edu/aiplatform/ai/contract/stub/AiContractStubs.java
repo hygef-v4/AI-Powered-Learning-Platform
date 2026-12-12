@@ -45,7 +45,7 @@ public class AiContractStubs {
             }
 
             @Override
-            public java.util.List<AiSourceChoice> sourceOrder(Actor actor, AiPrompt prompt, int maxOutputTokens) {
+            public java.util.List<AiSourceChoice> sourceOrder(Actor actor, AiSource only, AiPrompt prompt, int maxOutputTokens) {
                 return java.util.List.of(new AiSourceChoice(AiSource.SHARED, null));
             }
 

@@ -1,0 +1,51 @@
+{
+  "caseKey": "functional-decomposition",
+  "description": "Thêm use case là bước giao diện (Click Request Button, Open Quote Screen) nối bằng mũi tên <<precedes>>.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "medium",
+  "tags": [
+    "usecase",
+    "semantic",
+    "decomposition"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ uc-decomposition −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "USE_CASE",
+      "file": "diagrams/functional-decomposition.drawio"
+    }
+  ],
+  "expected": {
+    "uc-boundary": 0.3,
+    "uc-actors": 0.6,
+    "uc-coverage": 1.2,
+    "uc-naming": 0.3,
+    "uc-associations": 0.6,
+    "uc-include": 0.4,
+    "uc-extend": 0.4,
+    "uc-decomposition": 0
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "uc-boundary": 0.3,
+      "uc-actors": 0.6,
+      "uc-coverage": 1.2,
+      "uc-naming": 0.3,
+      "uc-associations": 0.6,
+      "uc-include": 0.4,
+      "uc-extend": 0.4,
+      "uc-decomposition": 0
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

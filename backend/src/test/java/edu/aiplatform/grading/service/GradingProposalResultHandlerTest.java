@@ -299,7 +299,7 @@ class GradingProposalResultHandlerTest {
     }
 
     @Test
-    void realPromptBuilderDoesNotFabricateInvalidProposalsAndRejectsViolations() throws Exception {
+    void realPromptBuilderRejectsMissingScoresButRepairsOutOfRangeScoresAndWrongTotals() throws Exception {
         var json = new ObjectMapper().findAndRegisterModules();
         UUID rubricId = UUID.randomUUID();
         UUID itemId = UUID.randomUUID();
@@ -308,22 +308,31 @@ class GradingProposalResultHandlerTest {
                         List.of(new RubricItem(itemId, "Đúng quan hệ", new BigDecimal("2.50"))))),
                 new BigDecimal("2.50")));
         String snapshot = json.writeValueAsString(rubrics);
-        List<String> invalidOutputs = List.of(
-                """
+        String overMax = """
                 {"checks":{"%s":["%s"]},"itemScoresByRubric":{"%s":{"%s":9.00}},"score":"9.00","feedback":"Tốt","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[{"rubricId":"%s","itemId":"%s","evidence":"Obs","reason":"Reason","suggestion":"Sug","evidenceBlockId":"part-1","requiresReview":false,"reviewReason":null}]}}
-                """.formatted(rubricId, itemId, rubricId, itemId, rubricId, itemId),
-                """
+                """.formatted(rubricId, itemId, rubricId, itemId, rubricId, itemId);
+        String noItems = """
                 {"checks":{"%s":[]},"itemScoresByRubric":{"%s":{}},"score":"0.00","feedback":"Tốt","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[]}}
-                """.formatted(rubricId, rubricId),
-                """
+                """.formatted(rubricId, rubricId);
+        String wrongTotal = """
                 {"checks":{"%s":[]},"itemScoresByRubric":{"%s":{"%s":1.00}},"score":"2.50","feedback":"Tốt","sections":[],"structuredFeedback":{"schemaVersion":1,"summary":{"strengths":[],"improvements":[],"nextSteps":[]},"items":[{"rubricId":"%s","itemId":"%s","evidence":"Obs","reason":"Reason","suggestion":"Sug","evidenceBlockId":"part-1","requiresReview":false,"reviewReason":null}]}}
-                """.formatted(rubricId, rubricId, itemId, rubricId, itemId));
+                """.formatted(rubricId, rubricId, itemId, rubricId, itemId);
 
-        for (String output : invalidOutputs) {
-            var delivery = deliverOutput(json, snapshot, output);
-            assertThat(delivery.outcome()).isEqualTo(ApplyOutcome.REJECTED);
-            assertThat(delivery.proposal().status).isEqualTo("REJECTED");
-        }
+        // Thiếu điểm mục thì vẫn từ chối: không bịa điểm cho mục AI chưa chấm.
+        var missing = deliverOutput(json, snapshot, noItems);
+        assertThat(missing.outcome()).isEqualTo(ApplyOutcome.REJECTED);
+        assertThat(missing.proposal().status).isEqualTo("REJECTED");
+
+        // 2026-12-10: điểm vượt thang đưa về tối đa và bắt giảng viên rà soát mục đó, thay vì mất cả lượt chấm.
+        var clamped = deliverOutput(json, snapshot, overMax);
+        assertThat(clamped.outcome()).isEqualTo(ApplyOutcome.APPLIED);
+        assertThat(clamped.proposal().proposal.path("score").asText()).isEqualTo("2.50");
+        assertThat(clamped.proposal().proposal.at("/structuredFeedback/items/0/requiresReview").asBoolean()).isTrue();
+
+        // Tổng AI tự cộng lệch: dùng tổng tính lại từ điểm mục.
+        var recomputed = deliverOutput(json, snapshot, wrongTotal);
+        assertThat(recomputed.outcome()).isEqualTo(ApplyOutcome.APPLIED);
+        assertThat(recomputed.proposal().proposal.path("score").asText()).isEqualTo("1.00");
     }
 
     @Test

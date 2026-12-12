@@ -52,14 +52,19 @@ public class GradingProposalService {
     /** Prepares and dispatches an AI grading proposal for an evaluation. */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public GradingProposal requestProposal(Actor actor, UUID evaluationId, AiRequest input) {
-        return requestProposal(actor, evaluationId, input, null);
+        return requestProposal(actor, evaluationId, input, null, false);
     }
 
     // Chuẩn bị đề xuất trong giao dịch rồi chỉ gửi tác vụ khi cần kết quả từ AI.
     private GradingProposal requestProposal(Actor actor, UUID evaluationId, AiRequest input,
-            Long expectedVersion) {
+            Long expectedVersion, boolean batch) {
         var prepared = gradingProposalTransactions.prepareProposal(actor, evaluationId, input,
                 expectedVersion);
+        if (!prepared.dispatch() && reconcileProposalTask(prepared.proposal())) {
+            // Task của đề xuất đang chờ đã kết thúc mà chưa báo về: chuẩn bị lại theo trạng thái mới.
+            prepared = gradingProposalTransactions.prepareProposal(actor, evaluationId, input,
+                    expectedVersion);
+        }
         var proposal = prepared.proposal();
 
         if (!prepared.dispatch()) {
@@ -74,16 +79,16 @@ public class GradingProposalService {
                 input.requestRef(), prepared.prompt(), prepared.outputSchema(), prepared.maxOutputTokens());
         try {
             return gradingProposalTransactions.dispatchPreparedProposal(proposal.id,
-                    () -> submitProposalTask(taskRequest));
+                    () -> submitProposalTask(taskRequest, batch));
         } catch (ProposalDispatchFailure ex) {
             return gradingProposalTransactions.recordDispatch(proposal.id, null, ex.code);
         }
     }
 
     // Chuyển lỗi gửi tác vụ thành lỗi có mã để luồng đề xuất có thể lưu trạng thái.
-    private AiTaskView submitProposalTask(AiTaskRequest taskRequest) {
+    private AiTaskView submitProposalTask(AiTaskRequest taskRequest, boolean batch) {
         try {
-            return aiTask.submit(taskRequest);
+            return batch ? aiTask.submitBatchItem(taskRequest) : aiTask.submit(taskRequest);
         } catch (ApiException ex) {
             throw new ProposalDispatchFailure(ex.readCode(), ex);
         } catch (RuntimeException ex) {
@@ -121,29 +126,7 @@ public class GradingProposalService {
         var current = gradingProposalRepository.findForEvaluation(evaluationId);
         boolean reconciled = false;
         for (var proposal : current)
-            if (("PENDING".equals(proposal.status)
-                    || GradingProposalTransactions.isLegacyFailure(proposal))
-                    && proposal.taskId != null) {
-                // Poll background AI task state to handle completed, failed, or cancelled tasks
-                Optional<AiTaskView> maybeTask = Optional.ofNullable(aiTask.loadTask(proposal.taskId))
-                        .flatMap(o -> o);
-                if (maybeTask.isPresent()) {
-                    var task = maybeTask.get();
-                    if (Set.of(AiTaskState.FAILED, AiTaskState.CANCELLED, AiTaskState.UNKNOWN)
-                            .contains(task.state())
-                            || ("PENDING".equals(proposal.status)
-                                    && task.state() == AiTaskState.READY
-                                    && task.applyResult() != null
-                                    && task.applyResult() != ApplyOutcome.APPLIED)) {
-                        // Reconcile terminal state in database if callback was delayed or dropped
-                        gradingProposalTransactions.recordDispatch(proposal.id, task, null);
-                        reconciled = true;
-                    } else if ("PENDING".equals(proposal.status)) {
-                        // Expose live in-flight task state (e.g. QUEUED, RUNNING) to the client
-                        proposal.taskState = task.state().name();
-                    }
-                }
-            }
+            reconciled |= reconcileProposalTask(proposal);
 
         // 4. Reload if reconciled, and expose live task state for pending proposals
         var listed = reconciled ? gradingProposalRepository.findForEvaluation(evaluationId)
@@ -162,6 +145,36 @@ public class GradingProposalService {
                 proposal.safeError = GradingProposalCallbackSupport.formatTaskError(proposal.safeError);
         }
         return listed;
+    }
+
+    // Ghi trạng thái cuối của task vào đề xuất nếu callback chậm hoặc mất; trả về true khi có ghi.
+    private boolean reconcileProposalTask(GradingProposal proposal) {
+        if (proposal.taskId == null || !("PENDING".equals(proposal.status)
+                || GradingProposalTransactions.isLegacyFailure(proposal))) {
+            return false;
+        }
+        // Poll background AI task state to handle completed, failed, or cancelled tasks
+        Optional<AiTaskView> maybeTask = Optional.ofNullable(aiTask.loadTask(proposal.taskId))
+                .flatMap(o -> o);
+        if (maybeTask.isEmpty()) {
+            return false;
+        }
+        var task = maybeTask.get();
+        if (Set.of(AiTaskState.FAILED, AiTaskState.CANCELLED, AiTaskState.UNKNOWN)
+                .contains(task.state())
+                || ("PENDING".equals(proposal.status)
+                        && task.state() == AiTaskState.READY
+                        && task.applyResult() != null
+                        && task.applyResult() != ApplyOutcome.APPLIED)) {
+            // Reconcile terminal state in database if callback was delayed or dropped
+            gradingProposalTransactions.recordDispatch(proposal.id, task, null);
+            return true;
+        }
+        if ("PENDING".equals(proposal.status)) {
+            // Expose live in-flight task state (e.g. QUEUED, RUNNING) to the client
+            proposal.taskState = task.state().name();
+        }
+        return false;
     }
 
     private void resolveLegacyProposalSource(GradingProposal proposal) {
@@ -204,7 +217,7 @@ public class GradingProposalService {
                 String requestRef = "u09-batch:" + UUID.nameUUIDFromBytes(
                         (request.requestRef() + ":" + evaluation.id).getBytes(StandardCharsets.UTF_8));
                 var proposal = requestProposal(actor, evaluation.id,
-                        new AiRequest(request.source(), request.provider(), requestRef), item.version());
+                        new AiRequest(request.source(), request.provider(), requestRef), item.version(), true);
                 outcomes.add(
                         new ItemResult(evaluation.id, proposal.status, proposal.safeError, null));
                 if ("FAILED".equals(proposal.status))

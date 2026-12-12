@@ -1,0 +1,67 @@
+{
+  "assignmentKey": "pe-homefix-context",
+  "title": "PE eval v2 — HomeFix — Context diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-7",
+  "diagramType": "OTHER",
+  "split": "test3",
+  "instructions": "A home services company wants a mobile system named HomeFix that connects households with repair technicians (electrical, plumbing, air conditioning).\n\nCustomers register, save their service addresses and submit repair requests by choosing a service category and describing the problem; a customer who has photos of the damage may attach them to the request. Dispatchers review open requests and assign a technician; when assigning, the system always estimates the travel distance between the technician and the job address using the Google Maps API. The system notifies customers about job updates by SMS through an SMS gateway.\n\nThe assigned technician inspects the problem and sends a price quote; the customer approves the quote before the work starts. When the work is done the technician completes the job with photos, the customer pays the bill through the VietQR payment service and rates the technician. A customer who is unhappy can file a complaint, which a support agent resolves. Technicians buy spare parts from suppliers by phone, outside the system. The administrator manages the service catalog and views revenue reports.\n\nQuestion 1 (2.5 points): Draw a context diagram to describe the scope of the HomeFix system described in this exam paper.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 1 (2.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-context",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-context",
+          "title": "Context diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "ctx-system",
+              "text": "Cho 0,3 khi sơ đồ có đúng một tiến trình trung tâm là hệ thống HomeFix. Tách hệ thống thành tiến trình con hoặc vẽ kho dữ liệu bên trong hệ thống (thành DFD mức 1), hoặc vẽ hệ thống khác thì mục này được 0. Cơ sở dữ liệu vẽ thành thực thể ngoài đã trừ ở mục người dùng, không trừ ở mục này.",
+              "points": 0.3
+            },
+            {
+              "key": "ctx-users",
+              "text": "Cho 0,8 khi có đủ các thực thể ngoài là người dùng: Customer, Technician, Dispatcher, Support Agent, Administrator. Chấp nhận tên đồng nghĩa. Trừ 0,2 cho mỗi người dùng thiếu và mỗi thực thể ngoài thừa không có trong đề (người không dùng hệ thống, dữ liệu, cơ sở dữ liệu vẽ thành thực thể ngoài), tối thiểu 0. Tiến trình con và kho dữ liệu bên trong hệ thống đã trừ ở mục tiến trình trung tâm, không tính là thực thể thừa.",
+              "points": 0.8
+            },
+            {
+              "key": "ctx-external",
+              "text": "Cho 0,4 khi có đủ các hệ thống hoặc thiết bị bên ngoài: VietQR Payment Service, Google Maps API, SMS Gateway. Trừ 0,2 cho mỗi hệ thống thiếu, tối thiểu 0.",
+              "points": 0.4
+            },
+            {
+              "key": "ctx-flows",
+              "text": "Cho 0,6 khi mỗi thực thể ngoài của đề có trên sơ đồ được nối với hệ thống bằng ít nhất một luồng dữ liệu có nhãn là danh từ chỉ dữ liệu. Trừ 0,1 cho mỗi thực thể chỉ có đường không nhãn hoặc nhãn là hành động (vd. manage, update). Chỉ xét thực thể có trên sơ đồ; không có thực thể nào của đề thì mục này được 0.",
+              "points": 0.6
+            },
+            {
+              "key": "ctx-direction",
+              "text": "Cho 0,4 khi bốn luồng chính đúng hướng: Customer → HomeFix: Repair Request; Google Maps API → HomeFix: Travel Distance; VietQR Payment Service ← HomeFix: Payment Request; Dispatcher → HomeFix: Job Assignment. Trừ 0,1 cho mỗi luồng chính thiếu hoặc ngược hướng, chỉ xét thực thể có trên sơ đồ. Luồng nhận theo thực thể và hướng; nhãn thiếu hoặc là hành động đã trừ ở mục luồng dữ liệu, không trừ lại ở mục này. Không có thực thể nào của bốn luồng thì mục này được 0.",
+              "points": 0.4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-entities.json",
+    "cases/flow-labels.json",
+    "cases/reversed-flows.json",
+    "cases/synonym-layout.json",
+    "cases/partial.json",
+    "cases/decomposed-system.json",
+    "cases/extra-entities.json"
+  ]
+}

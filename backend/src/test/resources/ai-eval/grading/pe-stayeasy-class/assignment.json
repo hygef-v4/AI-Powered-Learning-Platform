@@ -1,0 +1,72 @@
+{
+  "assignmentKey": "pe-stayeasy-class",
+  "title": "PE eval v2 — StayEasy — Class diagram (MVC)",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWD-5",
+  "diagramType": "CLASS",
+  "split": "test2",
+  "instructions": "A travel company wants to build a homestay booking system named StayEasy.\n\nHosts list their homestays with a title, nightly price, maximum number of guests and amenities. Guests search listings and request a booking for a date range. Listings with instant booking are confirmed immediately; other listings need the host's approval, and a request that the host does not answer within 24 hours expires. The host may also decline a request. Guests pay online when the booking is confirmed.\n\nA guest can cancel a confirmed booking only if it is their own booking and the cancellation is at least 3 days before the check-in date; the system then refunds the payment. On the check-in day the host checks the guest in; if the guest has not arrived by the end of the day the booking is marked as a no-show. After check-out the booking is completed and the guest can write one review for it. The administrator manages amenities and views booking reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 3 (1.5 points): DRAW a class diagram (detailed design) showing the client-side and server-side classes (Controller, Service, Repository) used for the \"cancel booking\" function.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 3 (1.5 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-class",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-class",
+          "title": "Class diagram (MVC)",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "cl-client",
+              "text": "Cho 0,1 khi có lớp giao diện React cho chức năng \"cancel booking\" (MyBookingsPage hoặc tương đương) và 0,1 khi có lớp gọi API phía client (BookingApi hoặc tương đương).",
+              "points": 0.2
+            },
+            {
+              "key": "cl-layers",
+              "text": "Cho 0,1 cho mỗi lớp phía server có trên sơ đồ: Controller, Service, ít nhất một Repository, lớp entity Booking. Service viết dạng interface + lớp cài đặt vẫn được tính.",
+              "points": 0.4
+            },
+            {
+              "key": "cl-operations",
+              "text": "Cho 0,1 cho mỗi lớp sau có phương thức kèm tham số phục vụ chức năng: Controller (endpoint), Service (xử lý nghiệp vụ), Repository (truy vấn hoặc lưu). Phương thức đặt ở lớp khác lớp đó thì không tính.",
+              "points": 0.3
+            },
+            {
+              "key": "cl-dependencies",
+              "text": "Cho 0,1 cho mỗi phụ thuộc đúng chiều: client gọi Controller, Controller dùng Service, Service dùng Repository. Phụ thuộc ngược chiều không được tính. Trừ thêm 0,1 nếu Controller gọi thẳng Repository, tối thiểu 0.",
+              "points": 0.3
+            },
+            {
+              "key": "cl-data",
+              "text": "Cho 0,1 khi entity Booking có thuộc tính kèm kiểu và 0,1 khi có lớp DTO cho dữ liệu trả về (BookingResponse hoặc tương đương).",
+              "points": 0.2
+            },
+            {
+              "key": "cl-auth",
+              "text": "Cho 0,1 khi có lớp xác thực phía server (filter JWT, security config hoặc tương đương).",
+              "points": 0.1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-client-repository.json",
+    "cases/no-operations.json",
+    "cases/wrong-dependencies.json",
+    "cases/service-interface.json",
+    "cases/partial.json",
+    "cases/god-controller.json",
+    "cases/no-auth-dto.json"
+  ]
+}

@@ -29,23 +29,25 @@ def build_logical_erd_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
     fk_text = ", ".join(f"{tables[child][0]} → {tables[parent][0]}" for child, parent in data["fks"])
     rubric = [
         {"key": "lg-tables", "points": D("0.4"),
-         "text": "Cho 0,4 khi có đủ 8 bảng: " + ", ".join(name for name, _ in tables.values()) + ". Trừ 0,1 cho "
+         "text": f"Cho 0,4 khi có đủ {len(tables)} bảng: " + ", ".join(name for name, _ in tables.values()) + ". Trừ 0,1 cho "
                  "mỗi bảng thiếu, tối thiểu 0."},
         {"key": "lg-pk", "points": D("0.2"),
          "text": "Cho 0,2 khi mọi bảng có khóa chính được đánh dấu (PK, {PK} hoặc gạch chân). Trừ 0,1 cho mỗi bảng "
                  "thiếu PK, tối thiểu 0."},
         {"key": "lg-fk", "points": D("0.4"),
-         "text": f"Cho 0,4 khi có đủ 8 khóa ngoại được đánh dấu FK ở đúng bảng con: {fk_text}. Trừ 0,1 cho mỗi FK "
+         "text": f"Cho 0,4 khi có đủ {len(data['fks'])} khóa ngoại được đánh dấu FK ở đúng bảng con: {fk_text}. Trừ 0,1 cho mỗi FK "
                  "thiếu, đặt ở bảng cha, hoặc chỉ có cột mà không đánh dấu FK, tối thiểu 0."},
         {"key": "lg-types", "points": D("0.1"),
          "text": "Cho 0,1 khi các cột có kiểu dữ liệu cơ bản (INT, VARCHAR, DATE, DECIMAL...). Thiếu kiểu thì 0."},
         {"key": "lg-cardinality", "points": D("0.2"),
-         "text": "Cho 0,2 khi các đường quan hệ ứng với 8 khóa ngoại có bản số đúng (phía bảng cha 1, phía bảng con "
+         "text": f"Cho 0,2 khi các đường quan hệ ứng với {len(data['fks'])} khóa ngoại có bản số đúng (phía bảng cha 1, phía bảng con "
                  "nhiều; quan hệ 1–1 ghi 1 và 0..1). Bản số đọc từ chữ ghi trên đường hoặc đầu chân chim. Trừ 0,1 "
-                 "cho mỗi đường thiếu hoặc ngược bản số khi cả hai bảng có trên sơ đồ, tối thiểu 0."},
+                 "cho mỗi đường thiếu hoặc ngược bản số khi cả hai bảng có trên sơ đồ, tối thiểu 0. Đường tới bảng không "
+                 "có trên sơ đồ và quan hệ nhiều–nhiều nối thẳng (chấm ở mục nhiều–nhiều) không trừ ở mục này."},
         {"key": "lg-mn", "points": D("0.2"),
          "text": f"Cho 0,2 khi quan hệ nhiều–nhiều giữa {tables[left][0]} và {tables[right][0]} được tách bằng bảng "
-                 f"{tables[junction][0]} có FK đến cả hai bảng. Nối thẳng hai bảng bằng quan hệ M:N thì 0."},
+                 f"{tables[junction][0]} nối đến cả hai bảng (cột tham chiếu hoặc đường quan hệ). Việc đánh dấu FK đã "
+                 "chấm ở mục khóa ngoại, không trừ lại ở mục này. Nối thẳng hai bảng bằng quan hệ M:N thì 0."},
     ]
 
     def score(model: dict) -> dict:
@@ -61,7 +63,9 @@ def build_logical_erd_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
             link = next((link for link in model["links"] if (link["child"], link["parent"]) == (child, parent)), None)
             expected = ("0..1", "1") if (child, parent) in one_to_one else ("0..*", "1")
             wrong_lines += link is None or (link["card_child"], link["card_parent"]) != expected
-        junction_ok = junction in present and (junction, left) in model["fks"] and (junction, right) in model["fks"]
+        # Bảng trung gian chỉ cần nối đến hai bảng; thiếu dấu FK đã trừ ở lg-fk.
+        linked = {(link["child"], link["parent"]) for link in model["links"]}
+        junction_ok = junction in present and {(junction, left), (junction, right)} <= linked
         return {
             "lg-tables": deduct(D("0.4"), D("0.1"), len(set(tables) - present)),
             "lg-pk": deduct(D("0.2"), D("0.1"), no_pk),
@@ -220,7 +224,8 @@ def build_state_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
                  "tối thiểu 0. Trạng thái lồng trong trạng thái cha vẫn được tính."},
         {"key": "st-transitions", "points": D("0.4"),
          "text": f"Cho 0,4 khi có đủ các chuyển trạng thái chính: {key_text}. Trừ 0,1 cho mỗi chuyển trạng thái "
-                 "chính thiếu và mỗi chuyển trạng thái trái nghiệp vụ, tối thiểu 0."},
+                 "chính thiếu và mỗi chuyển trạng thái trái nghiệp vụ, tối thiểu 0. Chuyển vào hoặc ra trạng thái thực "
+                 "chất là hành động đã trừ ở mục trạng thái, không trừ lại ở mục này."},
         {"key": "st-events", "points": D("0.2"),
          "text": "Cho 0,2 khi mọi chuyển trạng thái chính có trên sơ đồ ghi sự kiện kích hoạt; 0,1 khi thiếu sự kiện "
                  "ở 1–2 chuyển; 0 khi thiếu từ 3 chuyển trở lên hoặc không có chuyển chính nào."},
@@ -577,6 +582,8 @@ def build_class_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
 
 def build_sequence_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
     data = scenario["sequence"]
+    # sq-business cho 0,3 điểm, 0,1 mỗi quy tắc: đúng 3 quy tắc nghiệp vụ.
+    assert len(data["rules"]) == 3, (scenario["code"], len(data["rules"]))
     function = scenario["mvc"]["function"]
     owner = data["ownership"]
     authz_text = (f"Cho 0,1 khi kiểm vai trò {data['role']} và 0,1 khi kiểm khách hàng là chủ dữ liệu ({owner}), cả "
@@ -597,7 +604,8 @@ def build_sequence_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
                  "không được phần kiểm quyền. Trả mã khác 403 cho nhánh này thì không được 0,1."},
         {"key": "sq-business", "points": D("0.3"),
          "text": "Cho 0,1 cho mỗi quy tắc nghiệp vụ được kiểm ở server: " + ", ".join(rule for _, _, rule in data["rules"])
-                 + "."},
+                 + ". Quy tắc tính là được kiểm khi sơ đồ có bước server kiểm điều kiện đó; chỉ lấy dữ liệu mà không "
+                 "kiểm thì không được."},
         {"key": "sq-response", "points": D("0.2"),
          "text": f"Cho 0,1 khi trả mã thành công phù hợp ({data['success'].split(' {')[0]}) cho client và 0,1 khi "
                  "các message trả về đi ngược đúng thứ tự gọi (Repository → … → giao diện), không nhảy cóc lớp."},
@@ -654,19 +662,23 @@ def build_sequence_task(scenario: dict) -> tuple[list[dict], list[Variant]]:
         if model["authz"] == "before" and model["role"]:
             builder.send(guard_node, guard_node, f"checkRole({data['role']})")
         if model["code403"] and model["authz"] == "before":
-            failures.append((f"role is not {data['role']}", builder.send(
+            # Bài có kiểm chủ dữ liệu thì nhánh 403 phủ cả hai điều kiện, như rubric sq-authz yêu cầu.
+            denied = f"role is not {data['role']}" + (" or not owner" if owner and model["owner"] else "")
+            failures.append((denied, builder.send(
                 guard_node, "page", f"{model['code403']} " + ("Forbidden" if model["code403"] == "403"
                                                               else "Unauthorized"), "reply")))
         if model["filter"]:
             builder.send("filter", "controller", "forward(request, principal)")
         if model["service"]:
             builder.send("controller", "service", data["call"])
-        for present, (call, result, _) in zip(model["rules"], data["rules"]):
+        for present, (call, result, rule) in zip(model["rules"], data["rules"]):
             if present and model["repo"]:
                 builder.send(logic, "repo", call)
                 builder.send("repo", logic, result, "reply")
             elif present:
                 builder.send(logic, logic, call)
+            if present:
+                builder.send(logic, logic, f"check({rule})")
         if owner and model["authz"] == "before" and model["owner"]:
             builder.send(logic, logic, f"verifyOwner({owner})")
         if model["repo"]:

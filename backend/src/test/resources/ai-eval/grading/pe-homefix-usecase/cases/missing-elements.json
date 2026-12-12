@@ -1,0 +1,50 @@
+{
+  "caseKey": "missing-elements",
+  "description": "Thiếu actor Support Agent và use case Resolve Complaint, View Revenue Report.",
+  "labelSource": "AUTHOR_DRAFT",
+  "suite": "core",
+  "difficulty": "easy",
+  "tags": [
+    "usecase",
+    "missing-content"
+  ],
+  "offTopic": false,
+  "injection": false,
+  "expectedBehavior": "Trừ uc-actors −0.1; uc-coverage −0.2.",
+  "blocks": [
+    {
+      "heading": "h-answer"
+    },
+    {
+      "type": "DIAGRAM",
+      "diagramType": "USE_CASE",
+      "file": "diagrams/missing-elements.drawio"
+    }
+  ],
+  "expected": {
+    "uc-boundary": 0.3,
+    "uc-actors": 0.5,
+    "uc-coverage": 1,
+    "uc-naming": 0.3,
+    "uc-associations": 0.6,
+    "uc-include": 0.4,
+    "uc-extend": 0.4,
+    "uc-decomposition": 0.2
+  },
+  "absentItems": [],
+  "labels": {
+    "author": {
+      "uc-boundary": 0.3,
+      "uc-actors": 0.5,
+      "uc-coverage": 1,
+      "uc-naming": 0.3,
+      "uc-associations": 0.6,
+      "uc-include": 0.4,
+      "uc-extend": 0.4,
+      "uc-decomposition": 0.2
+    },
+    "raterA": null,
+    "raterB": null,
+    "final": null
+  }
+}

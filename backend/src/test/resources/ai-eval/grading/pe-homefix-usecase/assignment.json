@@ -1,0 +1,82 @@
+{
+  "assignmentKey": "pe-homefix-usecase",
+  "title": "PE eval v2 — HomeFix — Use case diagram",
+  "labelSource": "AUTHOR_DRAFT",
+  "labelNote": "Tình huống, rubric, bài mock và điểm do nhóm soạn theo khuôn đề PE; điểm là bản nháp của người soạn, chờ hai người chấm độc lập.",
+  "examCode": "SWR-7",
+  "diagramType": "USE_CASE",
+  "split": "test3",
+  "instructions": "A home services company wants a mobile system named HomeFix that connects households with repair technicians (electrical, plumbing, air conditioning).\n\nCustomers register, save their service addresses and submit repair requests by choosing a service category and describing the problem; a customer who has photos of the damage may attach them to the request. Dispatchers review open requests and assign a technician; when assigning, the system always estimates the travel distance between the technician and the job address using the Google Maps API. The system notifies customers about job updates by SMS through an SMS gateway.\n\nThe assigned technician inspects the problem and sends a price quote; the customer approves the quote before the work starts. When the work is done the technician completes the job with photos, the customer pays the bill through the VietQR payment service and rates the technician. A customer who is unhappy can file a complaint, which a support agent resolves. Technicians buy spare parts from suppliers by phone, outside the system. The administrator manages the service catalog and views revenue reports.\n\nQuestion 2 (4.0 points): Draw a use case diagram for the HomeFix system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.",
+  "skeleton": [
+    {
+      "key": "h-answer",
+      "style": "H1",
+      "text": "Question 2 (4.0 points)"
+    }
+  ],
+  "rubrics": [
+    {
+      "key": "r-usecase",
+      "partHeading": "h-answer",
+      "criteria": [
+        {
+          "key": "c-usecase",
+          "title": "Use case diagram",
+          "kind": "DIAGRAM",
+          "items": [
+            {
+              "key": "uc-boundary",
+              "text": "Cho 0,3 khi có khung hệ thống ghi tên HomeFix, use case nằm trong khung, actor nằm ngoài. Thiếu khung hoặc khung là hệ thống khác thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-actors",
+              "text": "Cho 0,6 khi có đủ actor: Customer, Technician, Dispatcher, Support Agent, Administrator, VietQR Payment Service, Google Maps API, SMS Gateway. Chấp nhận tên đồng nghĩa và actor cha tổng quát hóa. Trừ 0,1 cho mỗi actor thiếu hoặc actor thừa không tương tác với hệ thống, tối thiểu 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-coverage",
+              "text": "Cho 0,1 cho mỗi use case chính có trên sơ đồ (chấp nhận tên đồng nghĩa): Register Account, Submit Repair Request, Approve Price Quote, Pay Repair Bill, Rate Technician, File Complaint, Send Price Quote, Complete Repair Job, Assign Technician, Resolve Complaint, Manage Service Catalog, View Revenue Report.",
+              "points": 1.2
+            },
+            {
+              "key": "uc-naming",
+              "text": "Cho 0,3 khi mọi use case đặt tên động từ + tân ngữ. Trừ 0,1 cho mỗi tên là danh từ hoặc cụm danh từ, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.3
+            },
+            {
+              "key": "uc-associations",
+              "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề. Actor hệ thống ngoài nối đúng các use case: VietQR Payment Service — Pay Repair Bill; Google Maps API — Estimate Travel Distance; SMS Gateway — Send Job Notification. Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi đường nối actor với use case không thuộc actor đó, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+              "points": 0.6
+            },
+            {
+              "key": "uc-include",
+              "text": "Cho 0,4 khi Assign Technician include Estimate Travel Distance: nét đứt, nhãn <<include>>, mũi tên từ Assign Technician đến Estimate Travel Distance. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-extend",
+              "text": "Cho 0,4 khi Attach Problem Photo extend Submit Repair Request: nét đứt, nhãn <<extend>>, mũi tên từ Attach Problem Photo đến Submit Repair Request. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+              "points": 0.4
+            },
+            {
+              "key": "uc-decomposition",
+              "text": "Cho 0,2 khi sơ đồ không phân rã chức năng: không có use case là bước giao diện (bấm nút, mở form, chọn trên màn hình) và không có mũi tên trình tự giữa các use case. Vi phạm hoặc không có use case nào của đề thì 0.",
+              "points": 0.2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    "cases/complete.json",
+    "cases/missing-elements.json",
+    "cases/include-extend-notation.json",
+    "cases/wrong-associations.json",
+    "cases/synonym-generalization.json",
+    "cases/partial.json",
+    "cases/functional-decomposition.json",
+    "cases/noun-names-no-boundary.json"
+  ]
+}

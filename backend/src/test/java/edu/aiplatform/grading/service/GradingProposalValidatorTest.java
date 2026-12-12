@@ -67,6 +67,26 @@ class GradingProposalValidatorTest {
         assertThat(reviewed.at("/structuredFeedback/items/0/requiresReview").asBoolean()).isEqualTo(requiresReview);
     }
 
+    @ParameterizedTest
+    @CsvSource({"TEACHER, PARAGRAPH, 1, true", "TEACHER, PARAGRAPH, 0, false", "TEACHER, HEADING, 1, false",
+            "STUDENT, PARAGRAPH, 1, false"})
+    void pointsEarnedFromTheAssignmentsOwnTextGoToReview(BlockOrigin origin, BlockType type, String score,
+            boolean requiresReview) throws Exception {
+        // Gemini trích lời đề làm minh chứng và cho điểm tối đa bài lạc đề (retest 2026-12-11).
+        var block = new DocumentBlock(UUID.randomUUID(), origin, type, objectMapper.readTree("{\"text\":\"Đáp án\"}"));
+        var rubric = new RubricView(rid, UUID.randomUUID(), "DOCUMENT",
+                List.of(new RubricCriterion(UUID.randomUUID(), "Answer", "", CriterionKind.TEXT,
+                        List.of(new RubricItem(iid, "Trả lời đúng", BigDecimal.ONE)))), BigDecimal.ONE);
+        ObjectNode payload = complete(objectMapper.valueToTree(Map.of("score", score)));
+        ((ObjectNode) payload.at("/structuredFeedback/items/0")).put("evidenceBlockId", block.id().toString());
+
+        var reviewed = new GradingProposalValidator(objectMapper).flagProposalEvidenceForReview(payload,
+                List.of(rubric), new DocumentModel(List.of(block)), new DocumentModel(List.of(block)),
+                List.of(new DocumentPart("DOCUMENT", null, List.of(), "")));
+
+        assertThat(reviewed.at("/structuredFeedback/items/0/requiresReview").asBoolean()).isEqualTo(requiresReview);
+    }
+
     @Test
     void aDuplicatedValidItemIdIsNotRewrittenIntoTheMissingItem() throws Exception {
         // Review PR #176: AI lặp mục A và bỏ mục B; bản trùng không được âm thầm đổi thành B mà phải bị từ chối.
@@ -130,6 +150,23 @@ class GradingProposalValidatorTest {
         assertThat(GradingProposalValidator.buildRejectionDiagnostic(
                 ApiException.createBadRequest("INVALID_AI_PROPOSAL", "private-provider-content")))
                 .isEqualTo("PROPOSAL_SCHEMA_MISMATCH");
+    }
+
+    @Test
+    void rubricItemWithoutPointsIsReportedInsteadOfFailingWithANullPointer() throws Exception {
+        // Codex 2026-12-10: mục rubric points=null làm validator ném NullPointerException ở ITEM_SCORES.
+        UUID missing = UUID.randomUUID();
+        var rubrics = List.of(new RubricView(rid, UUID.randomUUID(), "p", List.of(new RubricCriterion(
+                UUID.randomUUID(), "c", "", CriterionKind.values()[0],
+                List.of(new RubricItem(iid, "i", BigDecimal.ONE), new RubricItem(missing, "Chưa có điểm", null)))),
+                BigDecimal.ONE));
+        var payload = objectMapper.readTree("""
+                {"checks":{"%s":["%s"]},"itemScoresByRubric":{"%s":{"%s":1,"%s":0}},"score":"1.00"}
+                """.formatted(rid, iid, rid, iid, missing));
+
+        assertThatThrownBy(() -> new GradingProposalValidator(objectMapper).validateProposal(payload, rubrics))
+                .isInstanceOfSatisfying(ApiException.class, ex -> assertThat(
+                        GradingProposalValidator.buildRejectionDiagnostic(ex)).isEqualTo("RUBRIC_ITEM_MISSING_POINTS"));
     }
 
     List<RubricView> rubric() {

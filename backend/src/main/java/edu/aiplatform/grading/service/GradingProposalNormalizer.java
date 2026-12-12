@@ -23,6 +23,8 @@ final class GradingProposalNormalizer {
             "suggestion", "evidenceBlockId", "reviewReason");
     static final String MISSING_EVIDENCE_REVIEW_REASON =
             "AI không nêu bằng chứng cho mục này; giảng viên cần kiểm tra lại.";
+    static final String OUT_OF_RANGE_REVIEW_REASON =
+            "AI đề xuất điểm ngoài thang của mục; hệ thống đã đưa về giới hạn, giảng viên cần kiểm tra lại.";
     private static final String MISSING_REVIEW_REASON =
             "AI đánh dấu mục này cần kiểm tra nhưng chưa nêu lý do.";
 
@@ -286,39 +288,73 @@ final class GradingProposalNormalizer {
         if (rubrics == null || rubrics.isEmpty()) {
             return;
         }
-        ObjectNode checks = merged.get("checks") instanceof ObjectNode c ? c : null;
+        ObjectNode checks = merged.get("checks") instanceof ObjectNode c ? c : merged.putObject("checks");
         for (RubricView rubric : rubrics) {
             String rId = rubric.rubricId().toString();
             if (!(scores.get(rId) instanceof ObjectNode rubricScores)) {
                 continue;
             }
-            roundItemScores(rubric, rubricScores);
-            boolean checksOmitted = checks == null || !checks.has(rId) || checks.get(rId).isNull();
-            if (checksOmitted) {
-                if (checks == null) {
-                    checks = merged.putObject("checks");
-                }
-                syncOmittedRubricChecks(rubric, rubricScores, checks.putArray(rId));
+            for (String clamped : roundItemScores(rubric, rubricScores)) {
+                flagForReview(merged, rId, clamped, OUT_OF_RANGE_REVIEW_REASON);
             }
+            // checks chỉ hợp lệ khi đúng bằng các mục đạt điểm tối đa: dựng lại từ điểm thay vì từ chối cả đề xuất khi
+            // AI đánh dấu lệch (PROPOSAL_CHECKS_MISMATCH, 2026-12-10).
+            syncOmittedRubricChecks(rubric, rubricScores, checks.putArray(rId));
         }
     }
 
     /**
-     * Điểm mục có hơn 2 chữ số thập phân (ví dụ 0.125 là nửa của 0.25, hay 0.05000000000000001 do số thực) được làm
-     * tròn HALF_UP khi kết quả vẫn trong [0, tối đa]; ngoài khoảng thì giữ nguyên để validator từ chối (G4, 2026-11-20).
+     * Điểm mục được làm tròn HALF_UP về 2 chữ số thập phân (0.125 là nửa của 0.25, 0.05000000000000001 do số thực, kể
+     * cả điểm AI ghi dạng chuỗi "1.5"). Ngoài [0, tối đa] thì đưa về biên và trả mã mục để đánh dấu cần rà soát, thay vì
+     * để cả đề xuất bị từ chối (đổi G4 ngày 2026-12-10: đề xuất bị loại ở ITEM_SCORES dù các mục khác chấm đúng).
      */
-    private static void roundItemScores(RubricView rubric, ObjectNode rubricScores) {
+    private static List<String> roundItemScores(RubricView rubric, ObjectNode rubricScores) {
+        List<String> clamped = new java.util.ArrayList<>();
         for (var criterion : rubric.criteria()) {
             for (var item : criterion.items()) {
                 String iId = item.itemId().toString();
                 JsonNode scoreNode = rubricScores.get(iId);
-                if (scoreNode == null || !scoreNode.isNumber() || item.points() == null) {
+                if (scoreNode == null || item.points() == null) {
                     continue;
                 }
-                BigDecimal rounded = scoreNode.decimalValue().setScale(2, RoundingMode.HALF_UP);
-                if (rounded.signum() >= 0 && rounded.compareTo(item.points()) <= 0) {
-                    rubricScores.put(iId, rounded);
+                BigDecimal value;
+                try {
+                    value = scoreNode.isNumber() ? scoreNode.decimalValue()
+                            : scoreNode.isTextual() ? new BigDecimal(scoreNode.asText().trim()) : null;
+                } catch (NumberFormatException notNumber) {
+                    value = null;
                 }
+                if (value == null) {
+                    continue;
+                }
+                BigDecimal rounded = value.setScale(2, RoundingMode.HALF_UP);
+                if (rounded.signum() < 0 || rounded.compareTo(item.points()) > 0) {
+                    rounded = (rounded.signum() < 0 ? BigDecimal.ZERO : item.points()).setScale(2, RoundingMode.HALF_UP);
+                    clamped.add(iId);
+                }
+                rubricScores.put(iId, rounded);
+            }
+        }
+        return clamped;
+    }
+
+    // Đánh dấu nhận xét của một mục là cần giảng viên rà soát, giữ lý do có sẵn nếu AI đã nêu.
+    private static void flagForReview(ObjectNode merged, String rubricId, String itemId, String reason) {
+        if (!(merged.at("/structuredFeedback/items") instanceof ArrayNode items)) {
+            return;
+        }
+        for (JsonNode node : items) {
+            if (node instanceof ObjectNode feedback
+                    && rubricId.equalsIgnoreCase(feedback.path("rubricId").asText().strip())
+                    && itemId.equalsIgnoreCase(feedback.path("itemId").asText().strip())) {
+                feedback.put("requiresReview", true);
+                String prior = feedback.path("reviewReason").isTextual()
+                        ? feedback.path("reviewReason").asText().strip() : "";
+                String combined = prior.isEmpty() || prior.contains(reason) ? (prior.isEmpty() ? reason : prior)
+                        : reason + " " + prior;
+                // Lý do hệ thống đứng trước để không bị cắt khi chạm giới hạn độ dài của validator.
+                int max = GradingFeedbackValidator.MAX_REVIEW_REASON_LENGTH;
+                feedback.put("reviewReason", combined.length() > max ? combined.substring(0, max) : combined);
             }
         }
     }
@@ -355,8 +391,13 @@ final class GradingProposalNormalizer {
         });
     }
 
-    // Chuẩn hóa biểu diễn tổng điểm và suy ra từ điểm từng mục khi thiếu.
+    // Tổng điểm luôn tính lại từ điểm từng mục; tổng AI tự cộng lệch không còn làm hỏng đề xuất (TOTAL_MISMATCH,
+    // 2026-12-10). Không có bảng điểm mục thì chỉ chuẩn hóa cách viết để validator xử lý.
     private static void normalizeTopLevelScore(ObjectNode merged, List<RubricView> rubrics) {
+        if (merged.get("itemScoresByRubric") instanceof ObjectNode itemScores && rubrics != null && !rubrics.isEmpty()) {
+            merged.put("score", sumRubricScores(rubrics, itemScores).toPlainString());
+            return;
+        }
         JsonNode scoreNode = merged.get("score");
         if (scoreNode != null && !scoreNode.isNull()) {
             if (scoreNode.isTextual()) {
@@ -365,11 +406,6 @@ final class GradingProposalNormalizer {
                 merged.put("score",
                         scoreNode.decimalValue().toPlainString());
             }
-            return;
-        }
-        if (merged.get("itemScoresByRubric") instanceof ObjectNode scores
-                && rubrics != null && !rubrics.isEmpty()) {
-            merged.put("score", sumRubricScores(rubrics, scores).toPlainString());
         }
     }
 

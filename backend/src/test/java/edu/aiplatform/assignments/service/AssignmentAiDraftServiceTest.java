@@ -5,6 +5,7 @@ import edu.aiplatform.assignments.dto.AssignmentViews;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -90,6 +91,24 @@ class AssignmentAiDraftServiceTest {
 
         verify(f.aiTasks).submit(argThat(task -> task.maxOutputTokens() == outputTokens
                 && task.prompt().user().contains(request)));
+    }
+
+    @Test
+    void namesOnlyTheChosenSourceWhenNoAiSourceIsUsable() {
+        // Smoke staging 2026-12-12: chọn API chung hết hạn mức mà vẫn báo "chưa lưu khóa API cá nhân".
+        Assignment assignment = f.put(AssignmentScope.CLASS, AssignmentStatus.DRAFT, new DocumentModel(List.of()), false);
+        when(f.aiTasks.sourceOrder(any(), any(), any(), anyInt())).thenReturn(List.of());
+
+        assertThatThrownBy(() -> f.aiDrafts.request(f.teacher, assignment.id(),
+                new AssignmentCommands.AiDraftRequest("Thêm một câu", List.of(), AiSource.SHARED, null, "shared-empty")))
+                .isInstanceOf(ApiException.class)
+                .hasMessage("API chung không đủ hạn mức cho lượt này")
+                .extracting("code").isEqualTo("AI_SOURCE_UNAVAILABLE");
+        verify(f.aiTasks, never()).submit(any());
+        assertThat(AssignmentAiDraftService.describeUnavailableSource(AiSource.PERSONAL))
+                .isEqualTo("Chưa có khóa API cá nhân đang bật");
+        assertThat(AssignmentAiDraftService.describeUnavailableSource(null))
+                .isEqualTo("API chung không đủ hạn mức cho lượt này và chưa có khóa API cá nhân đang bật");
     }
 
     @org.junit.jupiter.params.ParameterizedTest

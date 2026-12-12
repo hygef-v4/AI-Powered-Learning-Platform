@@ -409,9 +409,10 @@ public class AssignmentAiDraftService {
         }
         List<AiSourceChoice> order = orderSources(actor, command, aiPrompt, maxOutputTokens);
         if (order.isEmpty()) {
-            String message = "API chung không đủ hạn mức cho lượt này và bạn chưa lưu khóa API cá nhân";
+            boolean vision = aiPrompt.hasImages();
+            String message = vision ? AssignmentImportService.VISION_UNAVAILABLE : describeUnavailableSource(command.source());
             transaction.executeWithoutResult(s -> drafts.markFailed(draft.id(), message, clock.instant()));
-            throw ApiException.createBadRequest("AI_SOURCE_UNAVAILABLE", message);
+            throw ApiException.createBadRequest(vision ? "AI_VISION_UNAVAILABLE" : "AI_SOURCE_UNAVAILABLE", message);
         }
         AiTaskView task = null;
         AiSourceChoice picked = null;
@@ -741,15 +742,20 @@ public class AssignmentAiDraftService {
         }
     }
 
-    /** Nguồn chọn đích danh, hoặc thứ tự tự chọn của module AI (chỉ còn API cá nhân khi yêu cầu PERSONAL). */
+    /** Nguồn chọn đích danh, hoặc nguồn mặc định/thứ tự tự chọn của module AI (chỉ còn API cá nhân khi yêu cầu PERSONAL). */
     private List<AiSourceChoice> orderSources(Actor actor, AssignmentCommands.AiDraftRequest command, AiPrompt prompt,
                                              int maxOutputTokens) {
         if (command.source() != null && command.provider() != null) {
             return List.of(new AiSourceChoice(command.source(), command.provider()));
         }
-        List<AiSourceChoice> order = aiTasks.sourceOrder(actor, prompt, maxOutputTokens);
-        if (command.source() == null) return order;
-        return order.stream().filter(choice -> choice.source() == command.source()).toList();
+        return aiTasks.sourceOrder(actor, command.source(), prompt, maxOutputTokens);
+    }
+
+    // Nói đúng nguồn không dùng được; trước đây luôn báo "chưa lưu khóa API cá nhân" kể cả khi đã có khóa.
+    static String describeUnavailableSource(AiSource source) {
+        if (source == AiSource.SHARED) return "API chung không đủ hạn mức cho lượt này";
+        if (source == AiSource.PERSONAL) return "Chưa có khóa API cá nhân đang bật";
+        return "API chung không đủ hạn mức cho lượt này và chưa có khóa API cá nhân đang bật";
     }
 
     // Phân loại nguồn ảnh theo loại media để chọn cách trích xuất riêng.

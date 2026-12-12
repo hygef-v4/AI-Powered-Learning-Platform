@@ -63,6 +63,65 @@ class GradingProposalServiceTest {
     }
 
     @Test
+    void aNewRequestReusesTheProposalStillWaitingForAi() {
+        // Gửi lại lô từ tab khác khi bài còn chờ từng gọi AI hai lần (retest 2026-12-11).
+        var actor = new Actor(UUID.randomUUID(), Role.TEACHER);
+        var evaluations = mock(IEvaluationRepository.class);
+        var proposals = mock(IGradingProposalRepository.class);
+        var evaluation = new Evaluation();
+        evaluation.id = UUID.randomUUID();
+        evaluation.submissionHash = "submitted";
+        evaluation.rubricSnapshot = "rubric";
+        when(evaluations.lockById(evaluation.id)).thenReturn(Optional.of(evaluation));
+        var waiting = new GradingProposal();
+        waiting.id = UUID.randomUUID();
+        waiting.taskId = UUID.randomUUID();
+        waiting.submissionHash = "submitted";
+        waiting.rubricFingerprint = "rubric";
+        when(proposals.findForEvaluation(evaluation.id)).thenReturn(List.of(waiting));
+        var assignments = mock(IAssignmentQuery.class);
+        when(assignments.getContent(any())).thenReturn(Optional.empty());
+        var transactions = new GradingProposalTransactions(evaluations, proposals, mock(GradingService.class),
+                null, null, assignments, null, null, new ObjectMapper(), Clock.systemUTC());
+        var request = new AiRequest(AiSource.SHARED, null, "another-tab");
+
+        var prepared = transactions.prepareProposal(actor, evaluation.id, request);
+
+        assertThat(prepared.proposal()).isSameAs(waiting);
+        assertThat(prepared.dispatch()).isFalse();
+        // Bài nộp đã đổi: không dùng lại đề xuất của bản cũ.
+        waiting.submissionHash = "older";
+        assertThatThrownBy(() -> transactions.prepareProposal(actor, evaluation.id, request))
+                .isInstanceOfSatisfying(ApiException.class,
+                        e -> assertThat(e.readCode()).isEqualTo("ASSIGNMENT_UNAVAILABLE"));
+    }
+
+    @Test
+    void aFinishedTaskWithALostCallbackDoesNotBlockANewRequest() {
+        var tx = mock(GradingProposalTransactions.class);
+        var ai = mock(IAiTask.class);
+        var waiting = new GradingProposal();
+        waiting.id = UUID.randomUUID();
+        waiting.taskId = UUID.randomUUID();
+        var task = mock(AiTaskView.class);
+        when(task.state()).thenReturn(AiTaskState.FAILED);
+        when(ai.loadTask(waiting.taskId)).thenReturn(Optional.of(task));
+        var fresh = new GradingProposal();
+        when(tx.prepareProposal(any(), any(), any(), any())).thenReturn(
+                new GradingProposalTransactions.Prepared(waiting, null, false, null),
+                new GradingProposalTransactions.Prepared(fresh, new AiPrompt(null, "u"), true, "{}"));
+        when(tx.dispatchPreparedProposal(any(), any())).thenReturn(fresh);
+        var service = new GradingProposalService(tx, ai, mock(IEvaluationRepository.class),
+                mock(IGradingProposalRepository.class), mock(GradingAccess.class));
+
+        var result = service.requestProposal(new Actor(UUID.randomUUID(), Role.TEACHER), UUID.randomUUID(),
+                new AiRequest(AiSource.SHARED, null, "again"));
+
+        verify(tx).recordDispatch(waiting.id, task, null);
+        assertThat(result).isSameAs(fresh);
+    }
+
+    @Test
     void delayedDispatchFailureMarksAChangedSnapshotStale() {
         var evaluations = mock(IEvaluationRepository.class);
         var proposals = mock(IGradingProposalRepository.class);
@@ -173,6 +232,36 @@ class GradingProposalServiceTest {
         verify(transactions, times(size)).prepareProposal(eq(actor), any(), any(), eq(0L));
         verify(transactions, times(size)).estimateTokens(eq(actor), any(), eq(0L));
         verifyNoInteractions(aiTask);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void batchItemsAreQueuedThroughTheBatchSubmitWhileSingleRequestsUseTheNormalLimit() {
+        var tx = mock(GradingProposalTransactions.class);
+        var ai = mock(IAiTask.class);
+        var evaluations = mock(IEvaluationRepository.class);
+        var e = new Evaluation();
+        e.id = UUID.randomUUID();
+        e.classId = UUID.randomUUID();
+        when(evaluations.findById(e.id)).thenReturn(Optional.of(e));
+        var p = new GradingProposal();
+        p.status = "QUEUED";
+        when(tx.prepareProposal(any(), any(), any(), any())).thenReturn(
+                new GradingProposalTransactions.Prepared(p, new AiPrompt(null, "u"), true, "{}"));
+        when(tx.dispatchPreparedProposal(any(), any())).thenAnswer(inv -> {
+            ((java.util.function.Supplier<AiTaskView>) inv.getArgument(1)).get();
+            return p;
+        });
+        var service = new GradingProposalService(tx, ai, evaluations, mock(IGradingProposalRepository.class),
+                mock(GradingAccess.class));
+        var actor = new Actor(UUID.randomUUID(), Role.TEACHER);
+
+        service.requestProposals(actor, new AiBatch(List.of(new ItemVersion(e.id, 0)),
+                new AiRequest(AiSource.SHARED, null, "batch")));
+        service.requestProposal(actor, e.id, new AiRequest(AiSource.SHARED, null, "single"));
+
+        verify(ai).submitBatchItem(any());
+        verify(ai).submit(any());
     }
 
     @Test

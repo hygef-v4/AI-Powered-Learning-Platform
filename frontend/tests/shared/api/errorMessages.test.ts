@@ -84,12 +84,28 @@ describe("describeAiFailure (KAN-232)", () => {
     const { describeAiFailure, describeApiProblem } = await loadFor("en");
     expect(describeAiFailure("Bạn đang có 3 yêu cầu AI chưa xong; chờ hoặc hủy bớt rồi thử lại", "No feedback"))
       .toBe("You already have 3 AI requests in progress. Wait for one to finish or cancel one, then try again.");
+    expect(describeAiFailure("Bạn đang có 200 bài chờ AI chấm; chờ AI chấm bớt rồi thử lại", "No feedback"))
+      .toBe("You already have 200 submissions waiting for AI grading. Wait for some to finish, then try again.");
+    expect(describeAiFailure("Chờ quá 12 giờ, đã hủy", "No feedback")).toBe("Cancelled after waiting more than 12 hours.");
     expect(describeAiFailure("Người dùng đã hủy", "No feedback")).toBe("You cancelled this request.");
     // Lỗi API có mã AI_ hiện kèm mã, theo quy ước của describeAiCode.
     expect(describeApiProblem({ status: 429, code: "AI_TOO_MANY_TASKS", detail: "Bạn đang có 3 yêu cầu AI chưa xong" }))
       .toBe("[AI_TOO_MANY_TASKS] You already have 3 AI requests in progress. Wait for one to finish or cancel one, then try again.");
     expect(describeAiFailure("[AI_OUTPUT_INVALID] Kết quả AI không đúng định dạng", "No feedback"))
       .toMatch(/^\[AI_OUTPUT_INVALID\] [\x00-\x7F]+$/);
+  });
+
+  it("shows the AI error code once when the message was already described by the API client", async () => {
+    const { describeApiProblem } = await loadFor("vi");
+    const detail = describeApiProblem({ status: 429, code: "AI_TOO_MANY_TASKS", detail: "Bạn đang có 3 yêu cầu AI chưa xong" });
+    expect(detail).toBe("[AI_TOO_MANY_TASKS] Bạn đang có 3 yêu cầu AI chưa xong");
+    expect(describeApiProblem({ status: 429, code: "AI_TOO_MANY_TASKS", detail })).toBe(detail);
+  });
+
+  it("explains a blocked AI prompt in the English UI", async () => {
+    const { describeApiProblem } = await loadFor("en");
+    expect(describeApiProblem({ status: 400, code: "AI_PROMPT_REJECTED", detail: "Yêu cầu có nội dung giống câu lệnh" }))
+      .toMatch(/^\[AI_PROMPT_REJECTED\] The request was not sent to the AI/);
   });
 
   it("never shows unknown Vietnamese text in the English UI, but keeps English server text", async () => {

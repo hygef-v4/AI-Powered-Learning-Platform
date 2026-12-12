@@ -147,15 +147,22 @@ public class HttpProviderGateway implements IProviderGateway {
         if (r.reasoningEffort() != null) {
             body.put("reasoning_effort", r.reasoningEffort());
         }
+        ObjectNode strict = r.outputSchema() == null ? null : OpenAiStrictSchema.convert(readSchema(r.outputSchema()));
         if (r.outputSchema() != null) {
-            ObjectNode format = body.putObject("response_format");
-            format.put("type", "json_schema");
-            ObjectNode schema = format.putObject("json_schema");
-            schema.put("name", "result");
-            schema.set("schema", readSchema(r.outputSchema()));
+            setOpenAiSchema(body, strict == null ? readSchema(r.outputSchema()) : strict, strict != null);
         }
-        JsonNode reply = sendRequest(HttpRequest.newBuilder(URI.create(baseUrls.get(AiProvider.OPENAI) + "/v1/chat/completions"))
-                .header("Authorization", "Bearer " + r.apiKey()), body, r);
+        JsonNode reply;
+        try {
+            reply = sendOpenAi(body, r);
+        } catch (ProviderException e) {
+            // Strict mode từ chối schema (HTTP 400) thì gửi lại không strict thay vì làm hỏng cả yêu cầu.
+            if (strict == null || e.readStatus() != 400 || IMAGES_NOT_SUPPORTED.equals(e.getMessage())) {
+                throw e;
+            }
+            log.warn("OpenAI rejected strict schema, retrying without strict model={}", r.model());
+            setOpenAiSchema(body, readSchema(r.outputSchema()), false);
+            reply = sendOpenAi(body, r);
+        }
         JsonNode u = reply.path("usage");
         Usage usage = new Usage(readNumber(u, "prompt_tokens"), readNumber(u, "completion_tokens"),
                 readNumber(u.path("prompt_tokens_details"), "cached_tokens"),
@@ -166,6 +173,20 @@ public class HttpProviderGateway implements IProviderGateway {
         String reason = message.path("refusal").asText("").isBlank() ? finishReason : "refusal";
         return buildResponse(AiProvider.OPENAI, r.model(), message.path("content").asText(""),
                 reply.path("id").asText(null), usage, reason, false);
+    }
+
+    private static void setOpenAiSchema(ObjectNode body, JsonNode schema, boolean strict) {
+        ObjectNode format = body.putObject("response_format");
+        format.put("type", "json_schema");
+        ObjectNode spec = format.putObject("json_schema");
+        spec.put("name", "result");
+        spec.put("strict", strict);
+        spec.set("schema", schema);
+    }
+
+    private JsonNode sendOpenAi(ObjectNode body, Request r) {
+        return sendRequest(HttpRequest.newBuilder(URI.create(baseUrls.get(AiProvider.OPENAI) + "/v1/chat/completions"))
+                .header("Authorization", "Bearer " + r.apiKey()), body, r);
     }
 
     private Response callClaude(Request r) {
@@ -368,12 +389,13 @@ public class HttpProviderGateway implements IProviderGateway {
         return head + " (" + reason + (why == null ? "" : ": " + why) + ")";
     }
 
-    /** Large nested array maxima exceed Gemini's decoding complexity limit.
+    /** Large nested array bounds (maxItems and minItems) exceed Gemini's decoding complexity limit.
      * Only the wire copy is relaxed; AiTaskJobHandler validates the original schema after generation.
      */
     private static void omitGeminiArrayMaxima(JsonNode schema) {
         if (schema instanceof ObjectNode object && "array".equals(object.path("type").asText())) {
             object.remove("maxItems");
+            object.remove("minItems");
         }
         schema.forEach(HttpProviderGateway::omitGeminiArrayMaxima);
     }

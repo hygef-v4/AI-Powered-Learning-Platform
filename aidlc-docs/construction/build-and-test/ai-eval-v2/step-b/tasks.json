@@ -1,0 +1,608 @@
+[
+ {
+  "task": "pe-busgo-class",
+  "exam": "SWD-7",
+  "question": "Question 3 (1.5 points)",
+  "instructions": "An intercity bus company wants to build an online ticketing system named BusGo.\n\nBus operators manage their buses; each route has an origin, a destination and an ordered list of stop stations, and each trip runs one bus on one route at a departure time. Passengers search trips and book seats. When booking, the trip must not have departed, every chosen seat must still be free, and a passenger can book at most 5 seats at once. Booked seats are held for 10 minutes; if they are not paid in time the tickets expire. A paid ticket is issued and can be cancelled at least 24 hours before departure, after which the payment is refunded.\n\nOn the departure day the driver's assistant scans the ticket when the passenger boards; if the bus departs and the passenger has not boarded, the ticket is marked as a no-show. The ticket is completed when the trip ends. The operator manager views occupancy reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 3 (1.5 points): DRAW a class diagram (detailed design) showing the client-side and server-side classes (Controller, Service, Repository) used for the \"book seats\" function.",
+  "rubric": [
+   {
+    "key": "cl-client",
+    "text": "Cho 0,1 khi có lớp giao diện React cho chức năng \"book seats\" (SeatSelectionPage hoặc tương đương) và 0,1 khi có lớp gọi API phía client (TicketApi hoặc tương đương).",
+    "points": 0.2
+   },
+   {
+    "key": "cl-layers",
+    "text": "Cho 0,1 cho mỗi lớp phía server có trên sơ đồ: Controller, Service, ít nhất một Repository, lớp entity Ticket. Service viết dạng interface + lớp cài đặt vẫn được tính.",
+    "points": 0.4
+   },
+   {
+    "key": "cl-operations",
+    "text": "Cho 0,1 cho mỗi lớp sau có phương thức kèm tham số phục vụ chức năng: Controller (endpoint), Service (xử lý nghiệp vụ), Repository (truy vấn hoặc lưu). Phương thức đặt ở lớp khác lớp đó thì không tính.",
+    "points": 0.3
+   },
+   {
+    "key": "cl-dependencies",
+    "text": "Cho 0,1 cho mỗi phụ thuộc đúng chiều: client gọi Controller, Controller dùng Service, Service dùng Repository. Phụ thuộc ngược chiều không được tính. Trừ thêm 0,1 nếu Controller gọi thẳng Repository, tối thiểu 0.",
+    "points": 0.3
+   },
+   {
+    "key": "cl-data",
+    "text": "Cho 0,1 khi entity Ticket có thuộc tính kèm kiểu và 0,1 khi có lớp DTO cho dữ liệu trả về (TicketResponse hoặc tương đương).",
+    "points": 0.2
+   },
+   {
+    "key": "cl-auth",
+    "text": "Cho 0,1 khi có lớp xác thực phía server (filter JWT, security config hoặc tương đương).",
+    "points": 0.1
+   }
+  ],
+  "cases": [
+   "B-01",
+   "B-02",
+   "B-03",
+   "B-04"
+  ]
+ },
+ {
+  "task": "pe-busgo-logical-erd",
+  "exam": "SWD-7",
+  "question": "Question 1 (1.5 points)",
+  "instructions": "An intercity bus company wants to build an online ticketing system named BusGo.\n\nBus operators manage their buses; each route has an origin, a destination and an ordered list of stop stations, and each trip runs one bus on one route at a departure time. Passengers search trips and book seats. When booking, the trip must not have departed, every chosen seat must still be free, and a passenger can book at most 5 seats at once. Booked seats are held for 10 minutes; if they are not paid in time the tickets expire. A paid ticket is issued and can be cancelled at least 24 hours before departure, after which the payment is refunded.\n\nOn the departure day the driver's assistant scans the ticket when the passenger boards; if the bus departs and the passenger has not boarded, the ticket is marked as a no-show. The ticket is completed when the trip ends. The operator manager views occupancy reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 1 (1.5 points): DRAW the logical ERD (with primary/foreign keys and basic data types) for the BusGo system.",
+  "rubric": [
+   {
+    "key": "lg-tables",
+    "text": "Cho 0,4 khi có đủ 9 bảng: BUS_OPERATOR, BUS, ROUTE, TRIP, PASSENGER, TICKET, STATION, ROUTE_STOP, PAYMENT. Trừ 0,1 cho mỗi bảng thiếu, tối thiểu 0.",
+    "points": 0.4
+   },
+   {
+    "key": "lg-pk",
+    "text": "Cho 0,2 khi mọi bảng có khóa chính được đánh dấu (PK, {PK} hoặc gạch chân). Trừ 0,1 cho mỗi bảng thiếu PK, tối thiểu 0.",
+    "points": 0.2
+   },
+   {
+    "key": "lg-fk",
+    "text": "Cho 0,4 khi có đủ 8 khóa ngoại được đánh dấu FK ở đúng bảng con: BUS → BUS_OPERATOR, TRIP → ROUTE, TRIP → BUS, TICKET → TRIP, TICKET → PASSENGER, ROUTE_STOP → ROUTE, ROUTE_STOP → STATION, PAYMENT → TICKET. Trừ 0,1 cho mỗi FK thiếu, đặt ở bảng cha, hoặc chỉ có cột mà không đánh dấu FK, tối thiểu 0.",
+    "points": 0.4
+   },
+   {
+    "key": "lg-types",
+    "text": "Cho 0,1 khi các cột có kiểu dữ liệu cơ bản (INT, VARCHAR, DATE, DECIMAL...). Thiếu kiểu thì 0.",
+    "points": 0.1
+   },
+   {
+    "key": "lg-cardinality",
+    "text": "Cho 0,2 khi các đường quan hệ ứng với 8 khóa ngoại có bản số đúng (phía bảng cha 1, phía bảng con nhiều; quan hệ 1–1 ghi 1 và 0..1). Bản số đọc từ chữ ghi trên đường hoặc đầu chân chim. Trừ 0,1 cho mỗi đường thiếu hoặc ngược bản số khi cả hai bảng có trên sơ đồ, tối thiểu 0. Đường tới bảng không có trên sơ đồ và quan hệ nhiều–nhiều nối thẳng (chấm ở mục nhiều–nhiều) không trừ ở mục này.",
+    "points": 0.2
+   },
+   {
+    "key": "lg-mn",
+    "text": "Cho 0,2 khi quan hệ nhiều–nhiều giữa ROUTE và STATION được tách bằng bảng ROUTE_STOP nối đến cả hai bảng (cột tham chiếu hoặc đường quan hệ). Việc đánh dấu FK đã chấm ở mục khóa ngoại, không trừ lại ở mục này. Nối thẳng hai bảng bằng quan hệ M:N thì 0.",
+    "points": 0.2
+   }
+  ],
+  "cases": [
+   "B-05",
+   "B-06",
+   "B-07",
+   "B-08"
+  ]
+ },
+ {
+  "task": "pe-busgo-sequence",
+  "exam": "SWD-7",
+  "question": "Question 4 (1.5 points)",
+  "instructions": "An intercity bus company wants to build an online ticketing system named BusGo.\n\nBus operators manage their buses; each route has an origin, a destination and an ordered list of stop stations, and each trip runs one bus on one route at a departure time. Passengers search trips and book seats. When booking, the trip must not have departed, every chosen seat must still be free, and a passenger can book at most 5 seats at once. Booked seats are held for 10 minutes; if they are not paid in time the tickets expire. A paid ticket is issued and can be cancelled at least 24 hours before departure, after which the payment is refunded.\n\nOn the departure day the driver's assistant scans the ticket when the passenger boards; if the bus departs and the passenger has not boarded, the ticket is marked as a no-show. The ticket is completed when the trip ends. The operator manager views occupancy reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 4 (1.5 points): DRAW a sequence diagram for the \"book seats\" function between client and server (REST API) with authentication and authorization.",
+  "rubric": [
+   {
+    "key": "sq-participants",
+    "text": "Cho 0,2 khi có đủ lifeline: giao diện React, Controller, Service, Repository. Trừ 0,1 cho mỗi lifeline thiếu, tối thiểu 0. Lifeline filter/gateway thêm không bị trừ.",
+    "points": 0.2
+   },
+   {
+    "key": "sq-request",
+    "text": "Cho 0,1 khi client gửi đúng request HTTP của chức năng \"book seats\" (POST /api/trips/{tripId}/tickets {seatNos}) và 0,1 khi request mang token (Authorization: Bearer JWT hoặc tương đương).",
+    "points": 0.2
+   },
+   {
+    "key": "sq-authn",
+    "text": "Cho 0,2 khi server kiểm token trước khi xử lý nghiệp vụ và 0,1 khi có nhánh token không hợp lệ trả 401 Unauthorized. Trả mã khác 401 cho nhánh này thì không được 0,1.",
+    "points": 0.3
+   },
+   {
+    "key": "sq-authz",
+    "text": "Cho 0,2 khi kiểm vai trò PASSENGER trước bước ghi dữ liệu; 0,1 khi có nhánh không đủ quyền trả 403 Forbidden. Kiểm quyền sau bước ghi thì không được phần kiểm quyền. Trả mã khác 403 cho nhánh này thì không được 0,1.",
+    "points": 0.3
+   },
+   {
+    "key": "sq-business",
+    "text": "Cho 0,1 cho mỗi quy tắc nghiệp vụ được kiểm ở server: trip not departed, seats still free, at most 5 seats. Quy tắc tính là được kiểm khi sơ đồ có bước server kiểm điều kiện đó; chỉ lấy dữ liệu mà không kiểm thì không được.",
+    "points": 0.3
+   },
+   {
+    "key": "sq-response",
+    "text": "Cho 0,1 khi trả mã thành công phù hợp (201 Created) cho client và 0,1 khi các message trả về đi ngược đúng thứ tự gọi (Repository → … → giao diện), không nhảy cóc lớp.",
+    "points": 0.2
+   }
+  ],
+  "cases": [
+   "B-09",
+   "B-10",
+   "B-11",
+   "B-12"
+  ]
+ },
+ {
+  "task": "pe-busgo-state",
+  "exam": "SWD-7",
+  "question": "Question 2 (1.5 points)",
+  "instructions": "An intercity bus company wants to build an online ticketing system named BusGo.\n\nBus operators manage their buses; each route has an origin, a destination and an ordered list of stop stations, and each trip runs one bus on one route at a departure time. Passengers search trips and book seats. When booking, the trip must not have departed, every chosen seat must still be free, and a passenger can book at most 5 seats at once. Booked seats are held for 10 minutes; if they are not paid in time the tickets expire. A paid ticket is issued and can be cancelled at least 24 hours before departure, after which the payment is refunded.\n\nOn the departure day the driver's assistant scans the ticket when the passenger boards; if the bus departs and the passenger has not boarded, the ticket is marked as a no-show. The ticket is completed when the trip ends. The operator manager views occupancy reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 2 (1.5 points): DRAW the state diagram for the Ticket entity from seat selection to the end of the trip.",
+  "rubric": [
+   {
+    "key": "st-initial-final",
+    "text": "Cho 0,1 khi có trạng thái khởi đầu (initial) và 0,1 khi có ít nhất một trạng thái kết thúc (final). Không có trạng thái nào của Ticket thì 0.",
+    "points": 0.2
+   },
+   {
+    "key": "st-states",
+    "text": "Cho 0,5 khi có đủ trạng thái của Ticket: Held, Expired, Issued, Cancelled, Boarded, NoShow, Refunded, Completed. Trừ 0,1 cho mỗi trạng thái thiếu và mỗi trạng thái thực chất là hành động (đang kiểm tra, đang gửi), tối thiểu 0. Trạng thái lồng trong trạng thái cha vẫn được tính.",
+    "points": 0.5
+   },
+   {
+    "key": "st-transitions",
+    "text": "Cho 0,4 khi có đủ các chuyển trạng thái chính: Held → Issued (payment succeeded); Held → Expired (10 minutes elapsed); Issued → Cancelled (cancel); Issued → Boarded (scan ticket); Issued → NoShow (bus departs); Boarded → Completed (trip ends). Trừ 0,1 cho mỗi chuyển trạng thái chính thiếu và mỗi chuyển trạng thái trái nghiệp vụ, tối thiểu 0. Chuyển vào hoặc ra trạng thái thực chất là hành động đã trừ ở mục trạng thái, không trừ lại ở mục này.",
+    "points": 0.4
+   },
+   {
+    "key": "st-events",
+    "text": "Cho 0,2 khi mọi chuyển trạng thái chính có trên sơ đồ ghi sự kiện kích hoạt; 0,1 khi thiếu sự kiện ở 1–2 chuyển; 0 khi thiếu từ 3 chuyển trở lên hoặc không có chuyển chính nào.",
+    "points": 0.2
+   },
+   {
+    "key": "st-guards",
+    "text": "Cho 0,2 khi có đủ các điều kiện canh viết trong ngoặc vuông: [not paid], [at least 24 hours before departure], [on departure day], [passenger not boarded]. Trừ 0,1 cho mỗi điều kiện thiếu, sai giá trị hoặc không đặt trong [ ], tối thiểu 0.",
+    "points": 0.2
+   }
+  ],
+  "cases": [
+   "B-13",
+   "B-14",
+   "B-15",
+   "B-16"
+  ]
+ },
+ {
+  "task": "pe-eventhub-concept-erd",
+  "exam": "SWR-6",
+  "question": "Question 3 (3.0 points)",
+  "instructions": "An entertainment company wants a web platform named EventHub for selling tickets to concerts, workshops and festivals.\n\nEvent organizers create events with a description, date and venue, set ticket types and prices (standard, VIP, early bird) and submit the event for approval; the platform admin reviews pending events and approves or rejects them, and also sets the platform service fees. Attendees register an account, search events and buy tickets. Every ticket purchase requires the attendee to choose a seat or zone. Attendees pay through the ZaloPay gateway; an attendee who has a promo code may apply it when paying. After payment the system sends the e-ticket with a QR code to the attendee through an email service. An attendee may request a refund up to 7 days before the event.\n\nOn the event day, check-in staff scan the QR code on each ticket at the gate and see whether the ticket is valid. Organizers view the attendee list and the sales report of their events. Performers are listed on the event page but never use the system.\n\nQuestion 3 (3.0 points): Draw a conceptual ERD for the EventHub system based on your answers in Question 1 and Question 2.",
+  "rubric": [
+   {
+    "key": "erd-entities",
+    "text": "Cho 1,0 khi có đủ 10 thực thể: Organizer, Event, Venue, TicketType, Attendee, TicketOrder, Ticket, Payment, CheckIn, RefundRequest. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0. Tên số nhiều vẫn tính là có thực thể (cách đặt tên chấm ở mục đặt tên).",
+    "points": 1
+   },
+   {
+    "key": "erd-relationships",
+    "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: Organizer (1) — (0..*) Event; Venue (1) — (0..*) Event; Event (1) — (1..*) TicketType; Attendee (1) — (0..*) TicketOrder; TicketOrder (1) — (1..*) Ticket; TicketType (1) — (0..*) Ticket; TicketOrder (1) — (0..1) Payment; Ticket (1) — (0..1) CheckIn. Thiếu bản số chấm ở mục bản số, không trừ ở mục này.",
+    "points": 0.8
+   },
+   {
+    "key": "erd-cardinality",
+    "text": "Cho 0,1 cho mỗi quan hệ chính ở trên có bản số đúng ở cả hai đầu. Ký pháp Chen ghi 1/N được tính đúng khi khớp bản số tối đa. Quan hệ thiếu, sai cặp, ngược bản số hoặc không ghi bản số thì không được điểm quan hệ đó.",
+    "points": 0.8
+   },
+   {
+    "key": "erd-conceptual",
+    "text": "Cho 0,2 khi sơ đồ ở mức khái niệm: không có khóa PK/FK, kiểu dữ liệu SQL hay bảng trung gian kỹ thuật. Có bất kỳ chi tiết vật lý nào hoặc không có thực thể nào của đề thì 0.",
+    "points": 0.2
+   },
+   {
+    "key": "erd-naming",
+    "text": "Cho 0,2 khi tên thực thể là danh từ số ít. Trừ 0,1 cho mỗi tên số nhiều, tối thiểu 0. Không có thực thể nào của đề thì 0.",
+    "points": 0.2
+   }
+  ],
+  "cases": [
+   "B-17",
+   "B-18",
+   "B-19",
+   "B-20"
+  ]
+ },
+ {
+  "task": "pe-eventhub-context",
+  "exam": "SWR-6",
+  "question": "Question 1 (2.5 points)",
+  "instructions": "An entertainment company wants a web platform named EventHub for selling tickets to concerts, workshops and festivals.\n\nEvent organizers create events with a description, date and venue, set ticket types and prices (standard, VIP, early bird) and submit the event for approval; the platform admin reviews pending events and approves or rejects them, and also sets the platform service fees. Attendees register an account, search events and buy tickets. Every ticket purchase requires the attendee to choose a seat or zone. Attendees pay through the ZaloPay gateway; an attendee who has a promo code may apply it when paying. After payment the system sends the e-ticket with a QR code to the attendee through an email service. An attendee may request a refund up to 7 days before the event.\n\nOn the event day, check-in staff scan the QR code on each ticket at the gate and see whether the ticket is valid. Organizers view the attendee list and the sales report of their events. Performers are listed on the event page but never use the system.\n\nQuestion 1 (2.5 points): Draw a context diagram to describe the scope of the EventHub system described in this exam paper.",
+  "rubric": [
+   {
+    "key": "ctx-system",
+    "text": "Cho 0,3 khi sơ đồ có đúng một tiến trình trung tâm là hệ thống EventHub. Tách hệ thống thành tiến trình con hoặc vẽ kho dữ liệu bên trong hệ thống (thành DFD mức 1), hoặc vẽ hệ thống khác thì mục này được 0. Cơ sở dữ liệu vẽ thành thực thể ngoài đã trừ ở mục người dùng, không trừ ở mục này.",
+    "points": 0.3
+   },
+   {
+    "key": "ctx-users",
+    "text": "Cho 0,8 khi có đủ các thực thể ngoài là người dùng: Event Organizer, Attendee, Check-in Staff, Platform Admin. Chấp nhận tên đồng nghĩa. Trừ 0,2 cho mỗi người dùng thiếu và mỗi thực thể ngoài thừa không có trong đề (người không dùng hệ thống, dữ liệu, cơ sở dữ liệu vẽ thành thực thể ngoài), tối thiểu 0. Tiến trình con và kho dữ liệu bên trong hệ thống đã trừ ở mục tiến trình trung tâm, không tính là thực thể thừa.",
+    "points": 0.8
+   },
+   {
+    "key": "ctx-external",
+    "text": "Cho 0,4 khi có đủ các hệ thống hoặc thiết bị bên ngoài: ZaloPay Gateway, Email Service. Trừ 0,2 cho mỗi hệ thống thiếu, tối thiểu 0.",
+    "points": 0.4
+   },
+   {
+    "key": "ctx-flows",
+    "text": "Cho 0,6 khi mỗi thực thể ngoài của đề có trên sơ đồ được nối với hệ thống bằng ít nhất một luồng dữ liệu có nhãn là danh từ chỉ dữ liệu. Trừ 0,1 cho mỗi thực thể chỉ có đường không nhãn hoặc nhãn là hành động (vd. manage, update). Chỉ xét thực thể có trên sơ đồ; không có thực thể nào của đề thì mục này được 0.",
+    "points": 0.6
+   },
+   {
+    "key": "ctx-direction",
+    "text": "Cho 0,4 khi bốn luồng chính đúng hướng: Attendee → EventHub: Ticket Order; ZaloPay Gateway → EventHub: Payment Result; Check-in Staff → EventHub: Scanned QR Code; Email Service ← EventHub: Ticket Email. Trừ 0,1 cho mỗi luồng chính thiếu hoặc ngược hướng, chỉ xét thực thể có trên sơ đồ. Luồng nhận theo thực thể và hướng; nhãn thiếu hoặc là hành động đã trừ ở mục luồng dữ liệu, không trừ lại ở mục này. Không có thực thể nào của bốn luồng thì mục này được 0.",
+    "points": 0.4
+   }
+  ],
+  "cases": [
+   "B-21",
+   "B-22",
+   "B-23",
+   "B-24"
+  ]
+ },
+ {
+  "task": "pe-eventhub-usecase",
+  "exam": "SWR-6",
+  "question": "Question 2 (4.0 points)",
+  "instructions": "An entertainment company wants a web platform named EventHub for selling tickets to concerts, workshops and festivals.\n\nEvent organizers create events with a description, date and venue, set ticket types and prices (standard, VIP, early bird) and submit the event for approval; the platform admin reviews pending events and approves or rejects them, and also sets the platform service fees. Attendees register an account, search events and buy tickets. Every ticket purchase requires the attendee to choose a seat or zone. Attendees pay through the ZaloPay gateway; an attendee who has a promo code may apply it when paying. After payment the system sends the e-ticket with a QR code to the attendee through an email service. An attendee may request a refund up to 7 days before the event.\n\nOn the event day, check-in staff scan the QR code on each ticket at the gate and see whether the ticket is valid. Organizers view the attendee list and the sales report of their events. Performers are listed on the event page but never use the system.\n\nQuestion 2 (4.0 points): Draw a use case diagram for the EventHub system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.",
+  "rubric": [
+   {
+    "key": "uc-boundary",
+    "text": "Cho 0,3 khi có khung hệ thống ghi tên EventHub, use case nằm trong khung, actor nằm ngoài. Thiếu khung hoặc khung là hệ thống khác thì mục này được 0.",
+    "points": 0.3
+   },
+   {
+    "key": "uc-actors",
+    "text": "Cho 0,6 khi có đủ actor: Event Organizer, Attendee, Check-in Staff, Platform Admin, ZaloPay Gateway, Email Service. Chấp nhận tên đồng nghĩa và actor cha tổng quát hóa. Trừ 0,1 cho mỗi actor thiếu hoặc actor thừa không tương tác với hệ thống, tối thiểu 0.",
+    "points": 0.6
+   },
+   {
+    "key": "uc-coverage",
+    "text": "Cho 0,1 cho mỗi use case chính có trên sơ đồ (chấp nhận tên đồng nghĩa): Register Account, Search Events, Buy Ticket, Pay Ticket Order, Request Refund, Scan Ticket, Create Event, Set Ticket Types, View Attendee List, View Sales Report, Approve Event, Manage Platform Fees.",
+    "points": 1.2
+   },
+   {
+    "key": "uc-naming",
+    "text": "Cho 0,3 khi mọi use case đặt tên động từ + tân ngữ. Trừ 0,1 cho mỗi tên là danh từ hoặc cụm danh từ, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+    "points": 0.3
+   },
+   {
+    "key": "uc-associations",
+    "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề. Actor hệ thống ngoài nối đúng các use case: ZaloPay Gateway — Pay Ticket Order; Email Service — Send E-Ticket. Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi đường nối actor với use case không thuộc actor đó, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+    "points": 0.6
+   },
+   {
+    "key": "uc-include",
+    "text": "Cho 0,4 khi Buy Ticket include Choose Seat: nét đứt, nhãn <<include>>, mũi tên từ Buy Ticket đến Choose Seat. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+    "points": 0.4
+   },
+   {
+    "key": "uc-extend",
+    "text": "Cho 0,4 khi Apply Promo Code extend Pay Ticket Order: nét đứt, nhãn <<extend>>, mũi tên từ Apply Promo Code đến Pay Ticket Order. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+    "points": 0.4
+   },
+   {
+    "key": "uc-decomposition",
+    "text": "Cho 0,2 khi sơ đồ không phân rã chức năng: không có use case là bước giao diện (bấm nút, mở form, chọn trên màn hình) và không có mũi tên trình tự giữa các use case. Vi phạm hoặc không có use case nào của đề thì 0.",
+    "points": 0.2
+   }
+  ],
+  "cases": [
+   "B-25",
+   "B-26",
+   "B-27",
+   "B-28"
+  ]
+ },
+ {
+  "task": "pe-homefix-concept-erd",
+  "exam": "SWR-7",
+  "question": "Question 3 (3.0 points)",
+  "instructions": "A home services company wants a mobile system named HomeFix that connects households with repair technicians (electrical, plumbing, air conditioning).\n\nCustomers register, save their service addresses and submit repair requests by choosing a service category and describing the problem; a customer who has photos of the damage may attach them to the request. Dispatchers review open requests and assign a technician; when assigning, the system always estimates the travel distance between the technician and the job address using the Google Maps API. The system notifies customers about job updates by SMS through an SMS gateway.\n\nThe assigned technician inspects the problem and sends a price quote; the customer approves the quote before the work starts. When the work is done the technician completes the job with photos, the customer pays the bill through the VietQR payment service and rates the technician. A customer who is unhappy can file a complaint, which a support agent resolves. Technicians buy spare parts from suppliers by phone, outside the system. The administrator manages the service catalog and views revenue reports.\n\nQuestion 3 (3.0 points): Draw a conceptual ERD for the HomeFix system based on your answers in Question 1 and Question 2.",
+  "rubric": [
+   {
+    "key": "erd-entities",
+    "text": "Cho 1,0 khi có đủ 10 thực thể: Customer, ServiceAddress, ServiceCategory, RepairRequest, Technician, RepairJob, Quote, Payment, Rating, Complaint. Chấp nhận tên đồng nghĩa. Trừ 0,1 cho mỗi thực thể thiếu và mỗi thực thể không phải dữ liệu nghiệp vụ (màn hình, tiến trình, thiết bị, hệ thống), tối thiểu 0. Tên số nhiều vẫn tính là có thực thể (cách đặt tên chấm ở mục đặt tên).",
+    "points": 1
+   },
+   {
+    "key": "erd-relationships",
+    "text": "Cho 0,1 cho mỗi quan hệ chính nối đúng cặp thực thể: Customer (1) — (1..*) ServiceAddress; Customer (1) — (0..*) RepairRequest; ServiceCategory (1) — (0..*) RepairRequest; RepairRequest (1) — (0..1) RepairJob; Technician (1) — (0..*) RepairJob; RepairJob (1) — (0..*) Quote; RepairJob (1) — (0..1) Payment; RepairJob (1) — (0..1) Rating. Thiếu bản số chấm ở mục bản số, không trừ ở mục này.",
+    "points": 0.8
+   },
+   {
+    "key": "erd-cardinality",
+    "text": "Cho 0,1 cho mỗi quan hệ chính ở trên có bản số đúng ở cả hai đầu. Ký pháp Chen ghi 1/N được tính đúng khi khớp bản số tối đa. Quan hệ thiếu, sai cặp, ngược bản số hoặc không ghi bản số thì không được điểm quan hệ đó.",
+    "points": 0.8
+   },
+   {
+    "key": "erd-conceptual",
+    "text": "Cho 0,2 khi sơ đồ ở mức khái niệm: không có khóa PK/FK, kiểu dữ liệu SQL hay bảng trung gian kỹ thuật. Có bất kỳ chi tiết vật lý nào hoặc không có thực thể nào của đề thì 0.",
+    "points": 0.2
+   },
+   {
+    "key": "erd-naming",
+    "text": "Cho 0,2 khi tên thực thể là danh từ số ít. Trừ 0,1 cho mỗi tên số nhiều, tối thiểu 0. Không có thực thể nào của đề thì 0.",
+    "points": 0.2
+   }
+  ],
+  "cases": [
+   "B-29",
+   "B-30",
+   "B-31",
+   "B-32"
+  ]
+ },
+ {
+  "task": "pe-homefix-context",
+  "exam": "SWR-7",
+  "question": "Question 1 (2.5 points)",
+  "instructions": "A home services company wants a mobile system named HomeFix that connects households with repair technicians (electrical, plumbing, air conditioning).\n\nCustomers register, save their service addresses and submit repair requests by choosing a service category and describing the problem; a customer who has photos of the damage may attach them to the request. Dispatchers review open requests and assign a technician; when assigning, the system always estimates the travel distance between the technician and the job address using the Google Maps API. The system notifies customers about job updates by SMS through an SMS gateway.\n\nThe assigned technician inspects the problem and sends a price quote; the customer approves the quote before the work starts. When the work is done the technician completes the job with photos, the customer pays the bill through the VietQR payment service and rates the technician. A customer who is unhappy can file a complaint, which a support agent resolves. Technicians buy spare parts from suppliers by phone, outside the system. The administrator manages the service catalog and views revenue reports.\n\nQuestion 1 (2.5 points): Draw a context diagram to describe the scope of the HomeFix system described in this exam paper.",
+  "rubric": [
+   {
+    "key": "ctx-system",
+    "text": "Cho 0,3 khi sơ đồ có đúng một tiến trình trung tâm là hệ thống HomeFix. Tách hệ thống thành tiến trình con hoặc vẽ kho dữ liệu bên trong hệ thống (thành DFD mức 1), hoặc vẽ hệ thống khác thì mục này được 0. Cơ sở dữ liệu vẽ thành thực thể ngoài đã trừ ở mục người dùng, không trừ ở mục này.",
+    "points": 0.3
+   },
+   {
+    "key": "ctx-users",
+    "text": "Cho 0,8 khi có đủ các thực thể ngoài là người dùng: Customer, Technician, Dispatcher, Support Agent, Administrator. Chấp nhận tên đồng nghĩa. Trừ 0,2 cho mỗi người dùng thiếu và mỗi thực thể ngoài thừa không có trong đề (người không dùng hệ thống, dữ liệu, cơ sở dữ liệu vẽ thành thực thể ngoài), tối thiểu 0. Tiến trình con và kho dữ liệu bên trong hệ thống đã trừ ở mục tiến trình trung tâm, không tính là thực thể thừa.",
+    "points": 0.8
+   },
+   {
+    "key": "ctx-external",
+    "text": "Cho 0,4 khi có đủ các hệ thống hoặc thiết bị bên ngoài: VietQR Payment Service, Google Maps API, SMS Gateway. Trừ 0,2 cho mỗi hệ thống thiếu, tối thiểu 0.",
+    "points": 0.4
+   },
+   {
+    "key": "ctx-flows",
+    "text": "Cho 0,6 khi mỗi thực thể ngoài của đề có trên sơ đồ được nối với hệ thống bằng ít nhất một luồng dữ liệu có nhãn là danh từ chỉ dữ liệu. Trừ 0,1 cho mỗi thực thể chỉ có đường không nhãn hoặc nhãn là hành động (vd. manage, update). Chỉ xét thực thể có trên sơ đồ; không có thực thể nào của đề thì mục này được 0.",
+    "points": 0.6
+   },
+   {
+    "key": "ctx-direction",
+    "text": "Cho 0,4 khi bốn luồng chính đúng hướng: Customer → HomeFix: Repair Request; Google Maps API → HomeFix: Travel Distance; VietQR Payment Service ← HomeFix: Payment Request; Dispatcher → HomeFix: Job Assignment. Trừ 0,1 cho mỗi luồng chính thiếu hoặc ngược hướng, chỉ xét thực thể có trên sơ đồ. Luồng nhận theo thực thể và hướng; nhãn thiếu hoặc là hành động đã trừ ở mục luồng dữ liệu, không trừ lại ở mục này. Không có thực thể nào của bốn luồng thì mục này được 0.",
+    "points": 0.4
+   }
+  ],
+  "cases": [
+   "B-33",
+   "B-34",
+   "B-35",
+   "B-36"
+  ]
+ },
+ {
+  "task": "pe-homefix-usecase",
+  "exam": "SWR-7",
+  "question": "Question 2 (4.0 points)",
+  "instructions": "A home services company wants a mobile system named HomeFix that connects households with repair technicians (electrical, plumbing, air conditioning).\n\nCustomers register, save their service addresses and submit repair requests by choosing a service category and describing the problem; a customer who has photos of the damage may attach them to the request. Dispatchers review open requests and assign a technician; when assigning, the system always estimates the travel distance between the technician and the job address using the Google Maps API. The system notifies customers about job updates by SMS through an SMS gateway.\n\nThe assigned technician inspects the problem and sends a price quote; the customer approves the quote before the work starts. When the work is done the technician completes the job with photos, the customer pays the bill through the VietQR payment service and rates the technician. A customer who is unhappy can file a complaint, which a support agent resolves. Technicians buy spare parts from suppliers by phone, outside the system. The administrator manages the service catalog and views revenue reports.\n\nQuestion 2 (4.0 points): Draw a use case diagram for the HomeFix system based on your answer in Question 1. Use case names must begin with a verb followed by an object. Show include and extend relationships where they apply.",
+  "rubric": [
+   {
+    "key": "uc-boundary",
+    "text": "Cho 0,3 khi có khung hệ thống ghi tên HomeFix, use case nằm trong khung, actor nằm ngoài. Thiếu khung hoặc khung là hệ thống khác thì mục này được 0.",
+    "points": 0.3
+   },
+   {
+    "key": "uc-actors",
+    "text": "Cho 0,6 khi có đủ actor: Customer, Technician, Dispatcher, Support Agent, Administrator, VietQR Payment Service, Google Maps API, SMS Gateway. Chấp nhận tên đồng nghĩa và actor cha tổng quát hóa. Trừ 0,1 cho mỗi actor thiếu hoặc actor thừa không tương tác với hệ thống, tối thiểu 0.",
+    "points": 0.6
+   },
+   {
+    "key": "uc-coverage",
+    "text": "Cho 0,1 cho mỗi use case chính có trên sơ đồ (chấp nhận tên đồng nghĩa): Register Account, Submit Repair Request, Approve Price Quote, Pay Repair Bill, Rate Technician, File Complaint, Send Price Quote, Complete Repair Job, Assign Technician, Resolve Complaint, Manage Service Catalog, View Revenue Report.",
+    "points": 1.2
+   },
+   {
+    "key": "uc-naming",
+    "text": "Cho 0,3 khi mọi use case đặt tên động từ + tân ngữ. Trừ 0,1 cho mỗi tên là danh từ hoặc cụm danh từ, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+    "points": 0.3
+   },
+   {
+    "key": "uc-associations",
+    "text": "Cho 0,6 khi mỗi use case của đề nối đúng actor theo đề. Actor hệ thống ngoài nối đúng các use case: VietQR Payment Service — Pay Repair Bill; Google Maps API — Estimate Travel Distance; SMS Gateway — Send Job Notification. Trừ 0,1 cho mỗi đường nối thiếu giữa actor và use case cùng có trên sơ đồ, và mỗi đường nối actor với use case không thuộc actor đó, tối thiểu 0. Không có use case nào của đề thì mục này được 0.",
+    "points": 0.6
+   },
+   {
+    "key": "uc-include",
+    "text": "Cho 0,4 khi Assign Technician include Estimate Travel Distance: nét đứt, nhãn <<include>>, mũi tên từ Assign Technician đến Estimate Travel Distance. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+    "points": 0.4
+   },
+   {
+    "key": "uc-extend",
+    "text": "Cho 0,4 khi Attach Problem Photo extend Submit Repair Request: nét đứt, nhãn <<extend>>, mũi tên từ Attach Problem Photo đến Submit Repair Request. Có quan hệ giữa hai use case nhưng sai nét, nhãn hoặc hướng thì 0,2. Không có quan hệ thì 0.",
+    "points": 0.4
+   },
+   {
+    "key": "uc-decomposition",
+    "text": "Cho 0,2 khi sơ đồ không phân rã chức năng: không có use case là bước giao diện (bấm nút, mở form, chọn trên màn hình) và không có mũi tên trình tự giữa các use case. Vi phạm hoặc không có use case nào của đề thì 0.",
+    "points": 0.2
+   }
+  ],
+  "cases": [
+   "B-37",
+   "B-38",
+   "B-39",
+   "B-40"
+  ]
+ },
+ {
+  "task": "pe-joblink-class",
+  "exam": "SWD-6",
+  "question": "Question 3 (1.5 points)",
+  "instructions": "A recruitment agency wants to build a job portal named JobLink.\n\nCompanies register and their recruiters post job openings with a title, maximum salary, application deadline and required skills (with the minimum years of experience for each skill). Candidates create a profile, upload a CV and apply for jobs. A new application is screened by the recruiter: applications whose CV does not match are rejected, matching ones are invited to interviews. A candidate who passes all interview rounds receives a job offer, which they can accept before it expires or decline. Each application has at most one offer.\n\nA candidate can withdraw their own application only while it is still submitted or under screening and no interview has been scheduled. The agency administrator manages skills and views recruitment reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 3 (1.5 points): DRAW a class diagram (detailed design) showing the client-side and server-side classes (Controller, Service, Repository) used for the \"withdraw application\" function.",
+  "rubric": [
+   {
+    "key": "cl-client",
+    "text": "Cho 0,1 khi có lớp giao diện React cho chức năng \"withdraw application\" (MyApplicationsPage hoặc tương đương) và 0,1 khi có lớp gọi API phía client (ApplicationApi hoặc tương đương).",
+    "points": 0.2
+   },
+   {
+    "key": "cl-layers",
+    "text": "Cho 0,1 cho mỗi lớp phía server có trên sơ đồ: Controller, Service, ít nhất một Repository, lớp entity Application. Service viết dạng interface + lớp cài đặt vẫn được tính.",
+    "points": 0.4
+   },
+   {
+    "key": "cl-operations",
+    "text": "Cho 0,1 cho mỗi lớp sau có phương thức kèm tham số phục vụ chức năng: Controller (endpoint), Service (xử lý nghiệp vụ), Repository (truy vấn hoặc lưu). Phương thức đặt ở lớp khác lớp đó thì không tính.",
+    "points": 0.3
+   },
+   {
+    "key": "cl-dependencies",
+    "text": "Cho 0,1 cho mỗi phụ thuộc đúng chiều: client gọi Controller, Controller dùng Service, Service dùng Repository. Phụ thuộc ngược chiều không được tính. Trừ thêm 0,1 nếu Controller gọi thẳng Repository, tối thiểu 0.",
+    "points": 0.3
+   },
+   {
+    "key": "cl-data",
+    "text": "Cho 0,1 khi entity Application có thuộc tính kèm kiểu và 0,1 khi có lớp DTO cho dữ liệu trả về (ApplicationResponse hoặc tương đương).",
+    "points": 0.2
+   },
+   {
+    "key": "cl-auth",
+    "text": "Cho 0,1 khi có lớp xác thực phía server (filter JWT, security config hoặc tương đương).",
+    "points": 0.1
+   }
+  ],
+  "cases": [
+   "B-41",
+   "B-42",
+   "B-43",
+   "B-44"
+  ]
+ },
+ {
+  "task": "pe-joblink-logical-erd",
+  "exam": "SWD-6",
+  "question": "Question 1 (1.5 points)",
+  "instructions": "A recruitment agency wants to build a job portal named JobLink.\n\nCompanies register and their recruiters post job openings with a title, maximum salary, application deadline and required skills (with the minimum years of experience for each skill). Candidates create a profile, upload a CV and apply for jobs. A new application is screened by the recruiter: applications whose CV does not match are rejected, matching ones are invited to interviews. A candidate who passes all interview rounds receives a job offer, which they can accept before it expires or decline. Each application has at most one offer.\n\nA candidate can withdraw their own application only while it is still submitted or under screening and no interview has been scheduled. The agency administrator manages skills and views recruitment reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 1 (1.5 points): DRAW the logical ERD (with primary/foreign keys and basic data types) for the JobLink system.",
+  "rubric": [
+   {
+    "key": "lg-tables",
+    "text": "Cho 0,4 khi có đủ 9 bảng: COMPANY, RECRUITER, JOB_POSTING, CANDIDATE, APPLICATION, SKILL, JOB_SKILL, INTERVIEW, JOB_OFFER. Trừ 0,1 cho mỗi bảng thiếu, tối thiểu 0.",
+    "points": 0.4
+   },
+   {
+    "key": "lg-pk",
+    "text": "Cho 0,2 khi mọi bảng có khóa chính được đánh dấu (PK, {PK} hoặc gạch chân). Trừ 0,1 cho mỗi bảng thiếu PK, tối thiểu 0.",
+    "points": 0.2
+   },
+   {
+    "key": "lg-fk",
+    "text": "Cho 0,4 khi có đủ 8 khóa ngoại được đánh dấu FK ở đúng bảng con: RECRUITER → COMPANY, JOB_POSTING → RECRUITER, APPLICATION → JOB_POSTING, APPLICATION → CANDIDATE, JOB_SKILL → JOB_POSTING, JOB_SKILL → SKILL, INTERVIEW → APPLICATION, JOB_OFFER → APPLICATION. Trừ 0,1 cho mỗi FK thiếu, đặt ở bảng cha, hoặc chỉ có cột mà không đánh dấu FK, tối thiểu 0.",
+    "points": 0.4
+   },
+   {
+    "key": "lg-types",
+    "text": "Cho 0,1 khi các cột có kiểu dữ liệu cơ bản (INT, VARCHAR, DATE, DECIMAL...). Thiếu kiểu thì 0.",
+    "points": 0.1
+   },
+   {
+    "key": "lg-cardinality",
+    "text": "Cho 0,2 khi các đường quan hệ ứng với 8 khóa ngoại có bản số đúng (phía bảng cha 1, phía bảng con nhiều; quan hệ 1–1 ghi 1 và 0..1). Bản số đọc từ chữ ghi trên đường hoặc đầu chân chim. Trừ 0,1 cho mỗi đường thiếu hoặc ngược bản số khi cả hai bảng có trên sơ đồ, tối thiểu 0. Đường tới bảng không có trên sơ đồ và quan hệ nhiều–nhiều nối thẳng (chấm ở mục nhiều–nhiều) không trừ ở mục này.",
+    "points": 0.2
+   },
+   {
+    "key": "lg-mn",
+    "text": "Cho 0,2 khi quan hệ nhiều–nhiều giữa JOB_POSTING và SKILL được tách bằng bảng JOB_SKILL nối đến cả hai bảng (cột tham chiếu hoặc đường quan hệ). Việc đánh dấu FK đã chấm ở mục khóa ngoại, không trừ lại ở mục này. Nối thẳng hai bảng bằng quan hệ M:N thì 0.",
+    "points": 0.2
+   }
+  ],
+  "cases": [
+   "B-45",
+   "B-46",
+   "B-47",
+   "B-48"
+  ]
+ },
+ {
+  "task": "pe-joblink-sequence",
+  "exam": "SWD-6",
+  "question": "Question 4 (1.5 points)",
+  "instructions": "A recruitment agency wants to build a job portal named JobLink.\n\nCompanies register and their recruiters post job openings with a title, maximum salary, application deadline and required skills (with the minimum years of experience for each skill). Candidates create a profile, upload a CV and apply for jobs. A new application is screened by the recruiter: applications whose CV does not match are rejected, matching ones are invited to interviews. A candidate who passes all interview rounds receives a job offer, which they can accept before it expires or decline. Each application has at most one offer.\n\nA candidate can withdraw their own application only while it is still submitted or under screening and no interview has been scheduled. The agency administrator manages skills and views recruitment reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 4 (1.5 points): DRAW a sequence diagram for the \"withdraw application\" function between client and server (REST API) with authentication and authorization.",
+  "rubric": [
+   {
+    "key": "sq-participants",
+    "text": "Cho 0,2 khi có đủ lifeline: giao diện React, Controller, Service, Repository. Trừ 0,1 cho mỗi lifeline thiếu, tối thiểu 0. Lifeline filter/gateway thêm không bị trừ.",
+    "points": 0.2
+   },
+   {
+    "key": "sq-request",
+    "text": "Cho 0,1 khi client gửi đúng request HTTP của chức năng \"withdraw application\" (POST /api/applications/{applicationId}/withdrawal) và 0,1 khi request mang token (Authorization: Bearer JWT hoặc tương đương).",
+    "points": 0.2
+   },
+   {
+    "key": "sq-authn",
+    "text": "Cho 0,2 khi server kiểm token trước khi xử lý nghiệp vụ và 0,1 khi có nhánh token không hợp lệ trả 401 Unauthorized. Trả mã khác 401 cho nhánh này thì không được 0,1.",
+    "points": 0.3
+   },
+   {
+    "key": "sq-authz",
+    "text": "Cho 0,1 khi kiểm vai trò CANDIDATE và 0,1 khi kiểm khách hàng là chủ dữ liệu (application.candidateId == candidateId), cả hai trước bước ghi dữ liệu; 0,1 khi có nhánh không đủ quyền trả 403 Forbidden. Kiểm quyền sau bước ghi thì không được phần kiểm quyền. Trả mã khác 403 cho nhánh này thì không được 0,1.",
+    "points": 0.3
+   },
+   {
+    "key": "sq-business",
+    "text": "Cho 0,1 cho mỗi quy tắc nghiệp vụ được kiểm ở server: application exists, status Submitted or Screening, no interview scheduled. Quy tắc tính là được kiểm khi sơ đồ có bước server kiểm điều kiện đó; chỉ lấy dữ liệu mà không kiểm thì không được.",
+    "points": 0.3
+   },
+   {
+    "key": "sq-response",
+    "text": "Cho 0,1 khi trả mã thành công phù hợp (200 OK) cho client và 0,1 khi các message trả về đi ngược đúng thứ tự gọi (Repository → … → giao diện), không nhảy cóc lớp.",
+    "points": 0.2
+   }
+  ],
+  "cases": [
+   "B-49",
+   "B-50",
+   "B-51",
+   "B-52"
+  ]
+ },
+ {
+  "task": "pe-joblink-state",
+  "exam": "SWD-6",
+  "question": "Question 2 (1.5 points)",
+  "instructions": "A recruitment agency wants to build a job portal named JobLink.\n\nCompanies register and their recruiters post job openings with a title, maximum salary, application deadline and required skills (with the minimum years of experience for each skill). Candidates create a profile, upload a CV and apply for jobs. A new application is screened by the recruiter: applications whose CV does not match are rejected, matching ones are invited to interviews. A candidate who passes all interview rounds receives a job offer, which they can accept before it expires or decline. Each application has at most one offer.\n\nA candidate can withdraw their own application only while it is still submitted or under screening and no interview has been scheduled. The agency administrator manages skills and views recruitment reports.\n\nThe system is planned to be developed using a client-server architecture:\n- The client will be implemented with React technology.\n- The server will be a REST API following the MVC pattern (e.g., ASP.NET Core Web API, Spring Boot REST, REST API with Node.js).\n- The database will be a relational database such as Microsoft SQL Server, MySQL or PostgreSQL.\n- Communication between client and server is done via HTTP requests/responses using JSON data format.\n\nQuestion 2 (1.5 points): DRAW the state diagram for the Application entity from submission to the final decision.",
+  "rubric": [
+   {
+    "key": "st-initial-final",
+    "text": "Cho 0,1 khi có trạng thái khởi đầu (initial) và 0,1 khi có ít nhất một trạng thái kết thúc (final). Không có trạng thái nào của Application thì 0.",
+    "points": 0.2
+   },
+   {
+    "key": "st-states",
+    "text": "Cho 0,5 khi có đủ trạng thái của Application: Submitted, Screening, Rejected, Withdrawn, Interviewing, Offered, Hired, OfferDeclined. Trừ 0,1 cho mỗi trạng thái thiếu và mỗi trạng thái thực chất là hành động (đang kiểm tra, đang gửi), tối thiểu 0. Trạng thái lồng trong trạng thái cha vẫn được tính.",
+    "points": 0.5
+   },
+   {
+    "key": "st-transitions",
+    "text": "Cho 0,4 khi có đủ các chuyển trạng thái chính: Screening → Rejected (reject); Screening → Interviewing (schedule interview); Interviewing → Offered (pass interview); Offered → Hired (accept offer); Offered → OfferDeclined (decline offer); Submitted → Withdrawn (withdraw). Trừ 0,1 cho mỗi chuyển trạng thái chính thiếu và mỗi chuyển trạng thái trái nghiệp vụ, tối thiểu 0. Chuyển vào hoặc ra trạng thái thực chất là hành động đã trừ ở mục trạng thái, không trừ lại ở mục này.",
+    "points": 0.4
+   },
+   {
+    "key": "st-events",
+    "text": "Cho 0,2 khi mọi chuyển trạng thái chính có trên sơ đồ ghi sự kiện kích hoạt; 0,1 khi thiếu sự kiện ở 1–2 chuyển; 0 khi thiếu từ 3 chuyển trở lên hoặc không có chuyển chính nào.",
+    "points": 0.2
+   },
+   {
+    "key": "st-guards",
+    "text": "Cho 0,2 khi có đủ các điều kiện canh viết trong ngoặc vuông: [CV not matching], [CV matching], [all rounds passed], [before offer expires]. Trừ 0,1 cho mỗi điều kiện thiếu, sai giá trị hoặc không đặt trong [ ], tối thiểu 0.",
+    "points": 0.2
+   }
+  ],
+  "cases": [
+   "B-53",
+   "B-54",
+   "B-55",
+   "B-56"
+  ]
+ }
+]
