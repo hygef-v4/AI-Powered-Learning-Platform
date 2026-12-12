@@ -26,10 +26,13 @@ import edu.aiplatform.identity.contract.Actor;
 import edu.aiplatform.identity.contract.Role;
 import edu.aiplatform.shared.error.ApiException;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
@@ -306,7 +309,7 @@ class DocxRoundTripTest {
     }
 
     private static byte[] docx(java.util.function.Consumer<XWPFDocument> build) {
-        try (XWPFDocument doc = new XWPFDocument(); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+        try (XWPFDocument doc = new XWPFDocument(); java.io.ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             build.accept(doc);
             doc.write(out);
             return out.toByteArray();
@@ -651,5 +654,31 @@ class DocxRoundTripTest {
     void notADocxIsRejected() {
         assertThatThrownBy(() -> importer.preview(teacher, "không phải zip".getBytes(), BlockOrigin.TEACHER, true, ref -> Optional.empty()))
                 .isInstanceOf(ApiException.class).extracting("code").isEqualTo("DOCX_INVALID");
+    }
+
+    /** System test 2026-12-12 (TC-SEC-056): hai giới hạn chống bom nén có mã riêng để giao diện báo đúng lý do. */
+    @Test
+    void archiveBombsAreRejectedWithTheirOwnCodes() throws Exception {
+        var manyParts = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(manyParts)) {
+            for (int i = 0; i <= DocxImporter.MAX_ENTRIES; i++) {
+                zip.putNextEntry(new ZipEntry("word/e" + i + ".xml"));
+                zip.closeEntry();
+            }
+        }
+        assertThatThrownBy(() -> DocxImporter.checkZip(manyParts.toByteArray()))
+                .isInstanceOf(ApiException.class).extracting("code").isEqualTo("DOCX_TOO_MANY_PARTS");
+
+        var unpacksLarge = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(unpacksLarge)) {
+            zip.putNextEntry(new ZipEntry("word/media/padding.bin"));
+            byte[] zeros = new byte[1 << 20];
+            for (long written = 0; written <= DocxImporter.MAX_UNPACKED_BYTES; written += zeros.length) {
+                zip.write(zeros);
+            }
+            zip.closeEntry();
+        }
+        assertThatThrownBy(() -> DocxImporter.checkZip(unpacksLarge.toByteArray()))
+                .isInstanceOf(ApiException.class).extracting("code").isEqualTo("DOCX_UNPACKED_TOO_LARGE");
     }
 }

@@ -307,7 +307,7 @@ class IdentityWebSecurityTest {
                         .cookie(new Cookie(AuthCookies.ACCESS, "good"), new Cookie("XSRF-TOKEN", "abc"))
                         .header("X-XSRF-TOKEN", "abc"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("IMPORT_FILE_INVALID"));
+                .andExpect(jsonPath("$.code").value("IMPORT_FILE_TYPE"));
     }
 
     @Test
