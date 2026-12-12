@@ -23,6 +23,27 @@ describe("describeApiProblem (English UI)", () => {
       .toBe("This setting depends on another one. Set the required setting before turning this on, and turn this off before clearing the setting it needs.");
   });
 
+  // System test 2026-12-12: import dialogs showed the generic 400 sentence instead of the reason.
+  it("names the reason a file import was refused", async () => {
+    const { describeApiProblem } = await loadFor("en");
+    expect(describeApiProblem({ status: 400, code: "DOCX_INVALID", detail: "Không đọc được tệp DOCX" }))
+      .toBe("The DOCX file could not be read. Check that it is a valid Word document.");
+    expect(describeApiProblem({ status: 400, code: "DOCX_UNPACKED_TOO_LARGE", detail: "Tệp DOCX giải nén vượt 100 MB" }))
+      .toBe("The DOCX file unpacks to more than 100 MB and cannot be imported.");
+    expect(describeApiProblem({ status: 400, code: "ASSIGNMENT_IMPORT_PDF_PAGES", detail: "PDF phải có từ 1 đến 10 trang" }))
+      .toBe("The PDF must have 1 to 10 pages.");
+    expect(describeApiProblem({ status: 400, code: "ASSIGNMENT_IMPORT_PDF_ENCRYPTED", detail: "PDF có mật khẩu" }))
+      .toBe("The PDF is password-protected. Remove the password and try again.");
+    expect(describeApiProblem({ status: 400, code: "IMPORT_XLSX_ENCRYPTED", detail: "Tệp Excel có mật khẩu" }))
+      .toBe("The Excel file is password-protected. Remove the password and save it again as .xlsx.");
+    expect(describeApiProblem({ status: 400, code: "IMPORT_XLSX_MACRO", detail: "Chỉ nhận workbook .xlsx không có macro" }))
+      .toBe("Only .xlsx workbooks without macros are accepted.");
+    expect(describeApiProblem({ status: 400, code: "IMPORT_TOO_MANY_ROWS", detail: "Tệp nhập có quá 1000 dòng dữ liệu" }))
+      .toBe("The file can have at most 1000 data rows.");
+    expect(describeApiProblem({ status: 400, code: "IMPORT_FILE_TOO_LARGE", detail: "Tệp nhập vượt 1 MB" }))
+      .toBe("The file exceeds 1 MB.");
+  });
+
   it("keeps the size limit from the server text", async () => {
     const { describeApiProblem } = await loadFor("en");
     expect(describeApiProblem({ status: 413, code: "FILE_TOO_LARGE", detail: "Tệp vượt 50 MB" })).toBe("The file exceeds 50 MB.");

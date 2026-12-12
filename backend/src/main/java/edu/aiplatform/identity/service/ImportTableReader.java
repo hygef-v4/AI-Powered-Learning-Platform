@@ -1,5 +1,6 @@
 package edu.aiplatform.identity.service;
 
+import edu.aiplatform.shared.content.SpreadsheetSignature;
 import edu.aiplatform.shared.error.ApiException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -50,17 +51,23 @@ final class ImportTableReader {
     static List<TableRow> readRows(byte[] file, List<String> required, List<String> optional, int maxBytes,
                                    int maxRows) {
         if (file == null || file.length == 0) {
-            throw createInvalidFileError("Tệp nhập trống");
+            throw createImportError("IMPORT_FILE_EMPTY", "Tệp nhập trống");
         }
         if (file.length > maxBytes) {
-            throw createInvalidFileError("Tệp nhập vượt 1 MB");
+            throw createImportError("IMPORT_FILE_TOO_LARGE", "Tệp nhập vượt 1 MB");
         }
         Set<String> known = new LinkedHashSet<>(required);
         known.addAll(optional);
-        List<TableRow> rows = file.length >= 4 && file[0] == 'P' && file[1] == 'K'
-                ? readWorkbook(file, required, known, maxRows) : readCsv(decode(file), required, known, maxRows);
+        List<TableRow> rows = switch (SpreadsheetSignature.detectSpreadsheetKind(file)) {
+            case ZIP -> readWorkbook(file, required, known, maxRows);
+            case ENCRYPTED_XLSX -> throw createImportError("IMPORT_XLSX_ENCRYPTED",
+                    "Tệp Excel có mật khẩu; hãy bỏ mật khẩu rồi lưu lại dạng .xlsx");
+            case LEGACY_XLS -> throw createImportError("IMPORT_XLS_LEGACY",
+                    "Chỉ nhận .xlsx; hãy mở tệp .xls bằng Excel rồi lưu lại dạng .xlsx");
+            case OTHER -> readCsv(decode(file), required, known, maxRows);
+        };
         if (rows.size() > maxRows) {
-            throw createInvalidFileError("Tệp nhập có quá " + maxRows + " dòng dữ liệu");
+            throw createImportError("IMPORT_TOO_MANY_ROWS", "Tệp nhập có quá " + maxRows + " dòng dữ liệu");
         }
         return rows;
     }
@@ -73,31 +80,32 @@ final class ImportTableReader {
         }
     }
 
-    static ApiException createInvalidFileError(String message) {
-        return ApiException.createBadRequest("IMPORT_FILE_INVALID", message);
+    /** Lỗi cả tệp nhập; mỗi lý do có mã riêng để giao diện tiếng Anh dịch đúng (system test 2026-12-12, ST-IV-048). */
+    static ApiException createImportError(String code, String message) {
+        return ApiException.createBadRequest(code, message);
     }
 
     private static List<TableRow> readWorkbook(byte[] file, List<String> required, Set<String> known, int maxRows) {
         String columnList = String.join(", ", required);
         try (var workbook = new XSSFWorkbook(new ByteArrayInputStream(file))) {
             if (workbook.isMacroEnabled() || workbook.getNumberOfSheets() == 0) {
-                throw createInvalidFileError("Chỉ nhận workbook .xlsx không có macro");
+                throw createImportError("IMPORT_XLSX_MACRO", "Chỉ nhận workbook .xlsx không có macro");
             }
             var sheet = workbook.getSheetAt(0);
             var header = sheet.getRow(0);
             if (header == null) {
-                throw createInvalidFileError("Tệp Excel cần đủ cột " + columnList + " ở dòng đầu");
+                throw createImportError("IMPORT_HEADER_INVALID", "Tệp Excel cần đủ cột " + columnList + " ở dòng đầu");
             }
             var formatter = new DataFormatter(Locale.ROOT);
             Map<String, Integer> columns = new HashMap<>();
             for (Cell cell : header) {
                 String name = readCell(cell, formatter).strip().toLowerCase(Locale.ROOT);
                 if (known.contains(name) && columns.putIfAbsent(name, cell.getColumnIndex()) != null) {
-                    throw createInvalidFileError("Tệp Excel có cột trùng: " + name);
+                    throw createImportError("IMPORT_HEADER_INVALID", "Tệp Excel có cột trùng: " + name);
                 }
             }
             if (!columns.keySet().containsAll(required)) {
-                throw createInvalidFileError("Tệp Excel cần đủ cột " + columnList);
+                throw createImportError("IMPORT_HEADER_INVALID", "Tệp Excel cần đủ cột " + columnList);
             }
             List<TableRow> rows = new ArrayList<>();
             for (var row : sheet) {
@@ -116,20 +124,20 @@ final class ImportTableReader {
                 }
                 rows.add(new TableRow(row.getRowNum() + 1L, values));
                 if (rows.size() > maxRows) {
-                    throw createInvalidFileError("Tệp nhập có quá " + maxRows + " dòng dữ liệu");
+                    throw createImportError("IMPORT_TOO_MANY_ROWS", "Tệp nhập có quá " + maxRows + " dòng dữ liệu");
                 }
             }
             return rows;
         } catch (ApiException rejected) {
             throw rejected;
         } catch (IOException | RuntimeException unreadable) {
-            throw createInvalidFileError("Không đọc được tệp Excel .xlsx");
+            throw createImportError("IMPORT_FILE_UNREADABLE", "Không đọc được tệp Excel .xlsx");
         }
     }
 
     private static String readCell(Cell cell, DataFormatter formatter) {
         if (cell != null && (cell.getCellType() == CellType.FORMULA || cell.getCellType() == CellType.ERROR)) {
-            throw createInvalidFileError("Tệp Excel không được chứa ô công thức hoặc ô lỗi trong các cột nhập");
+            throw createImportError("IMPORT_FORMULA_CELL", "Tệp Excel không được chứa ô công thức hoặc ô lỗi trong các cột nhập");
         }
         return formatter.formatCellValue(cell);
     }
@@ -146,7 +154,7 @@ final class ImportTableReader {
             List<String> header = parser.getHeaderNames().stream()
                     .map(name -> name.strip().toLowerCase(Locale.ROOT)).toList();
             if (!header.containsAll(required)) {
-                throw createInvalidFileError("Tệp CSV cần đủ cột " + String.join(", ", required));
+                throw createImportError("IMPORT_HEADER_INVALID", "Tệp CSV cần đủ cột " + String.join(", ", required));
             }
             List<TableRow> rows = new ArrayList<>();
             for (CSVRecord record : parser) {
@@ -164,7 +172,7 @@ final class ImportTableReader {
             if (e instanceof ApiException apiException) {
                 throw apiException;
             }
-            throw createInvalidFileError("Không đọc được tệp CSV");
+            throw createImportError("IMPORT_FILE_UNREADABLE", "Không đọc được tệp CSV");
         }
     }
 
@@ -182,7 +190,7 @@ final class ImportTableReader {
             // Excel thường lưu UTF-8 kèm BOM.
             return text.startsWith("﻿") ? text.substring(1) : text;
         } catch (CharacterCodingException e) {
-            throw createInvalidFileError("Tệp CSV phải mã hóa UTF-8");
+            throw createImportError("IMPORT_CSV_ENCODING", "Tệp CSV phải mã hóa UTF-8");
         }
     }
 }

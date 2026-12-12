@@ -11,6 +11,7 @@ import edu.aiplatform.quizzes.model.QuestionFingerprint;
 import edu.aiplatform.quizzes.model.QuestionOption;
 import edu.aiplatform.quizzes.model.QuestionRules;
 import edu.aiplatform.quizzes.model.Violation;
+import edu.aiplatform.shared.content.SpreadsheetSignature;
 import edu.aiplatform.shared.error.ApiException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -94,7 +95,14 @@ public class QuestionImporter {
         if (bytes.length > MAX_BYTES) {
             throw ApiException.createPayloadTooLarge("IMPORT_FILE_TOO_LARGE", "Tệp tối đa 5 MB");
         }
-        List<Map<String, String>> rows = isZip(bytes) ? readXlsx(bytes) : readCsv(bytes);
+        List<Map<String, String>> rows = switch (SpreadsheetSignature.detectSpreadsheetKind(bytes)) {
+            case ZIP -> readXlsx(bytes);
+            case ENCRYPTED_XLSX -> throw ApiException.createBadRequest("IMPORT_XLSX_ENCRYPTED",
+                    "Tệp Excel có mật khẩu; hãy bỏ mật khẩu rồi lưu lại dạng .xlsx");
+            case LEGACY_XLS -> throw ApiException.createBadRequest("IMPORT_XLS_LEGACY",
+                    "Chỉ nhận .xlsx; hãy mở tệp .xls bằng Excel rồi lưu lại dạng .xlsx");
+            case OTHER -> readCsv(bytes);
+        };
         if (rows.isEmpty()) {
             throw ApiException.createBadRequest("IMPORT_FILE_EMPTY", "Tệp không có dòng câu hỏi nào");
         }
@@ -238,7 +246,7 @@ public class QuestionImporter {
             }
             return rows;
         } catch (IOException | IllegalArgumentException | IllegalStateException unreadable) {
-            throw ApiException.createBadRequest("IMPORT_FILE_INVALID", "Không đọc được tệp CSV");
+            throw ApiException.createBadRequest("IMPORT_FILE_UNREADABLE", "Không đọc được tệp CSV");
         }
     }
 
@@ -276,7 +284,7 @@ public class QuestionImporter {
         } catch (ApiException rejected) {
             throw rejected;
         } catch (IOException | RuntimeException unreadable) {
-            throw ApiException.createBadRequest("IMPORT_FILE_INVALID", "Không đọc được tệp .xlsx");
+            throw ApiException.createBadRequest("IMPORT_FILE_UNREADABLE", "Không đọc được tệp .xlsx");
         }
     }
 
@@ -294,10 +302,6 @@ public class QuestionImporter {
 
     private static boolean isBlank(Map<String, String> row) {
         return row.values().stream().allMatch(v -> v == null || v.isBlank());
-    }
-
-    private static boolean isZip(byte[] bytes) {
-        return bytes.length >= 4 && bytes[0] == 'P' && bytes[1] == 'K' && bytes[2] == 3 && bytes[3] == 4;
     }
 
 
