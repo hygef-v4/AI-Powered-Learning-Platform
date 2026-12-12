@@ -20,6 +20,7 @@ import edu.aiplatform.quizzes.model.Question;
 import edu.aiplatform.quizzes.model.QuestionStatus;
 import edu.aiplatform.quizzes.model.Violation;
 import edu.aiplatform.shared.error.ApiException;
+import edu.aiplatform.shared.testsupport.SpreadsheetFiles;
 import edu.aiplatform.subjects.contract.ISubjectQuery;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -125,6 +126,17 @@ class QuestionImporterTest {
         byte[] file = ("﻿" + HEADER.replace(',', ';') + "\nCâu?;MCQ_SINGLE;A;B;;;;;1;;;;")
                 .getBytes(StandardCharsets.UTF_8);
         assertThat(importer.importFile(manager, subject, file, true).valid()).isEqualTo(1);
+    }
+
+    /** System test 2026-12-12: xlsx có mật khẩu và .xls cũ được báo đúng lý do, không bị coi là CSV sai mã hóa. */
+    @Test
+    void namesPasswordProtectedAndLegacyWorkbooks() throws Exception {
+        byte[] encrypted = SpreadsheetFiles.createEncryptedWorkbook("noi_dung");
+        byte[] legacy = SpreadsheetFiles.createLegacyWorkbook("noi_dung");
+        assertThat(api(() -> importer.importFile(manager, subject, encrypted, true)).readCode())
+                .isEqualTo("IMPORT_XLSX_ENCRYPTED");
+        assertThat(api(() -> importer.importFile(manager, subject, legacy, true)).readCode())
+                .isEqualTo("IMPORT_XLS_LEGACY");
     }
 
     @Test
