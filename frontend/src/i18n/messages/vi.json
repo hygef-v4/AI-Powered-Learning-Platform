@@ -3294,7 +3294,8 @@
           "schoolEmail": "Email trường",
           "fullName": "Họ và tên",
           "role": "Vai trò",
-          "studentId": "Mã số sinh viên"
+          "studentId": "Mã số sinh viên",
+          "fullNameTooLong": "Họ tên tối đa 150 ký tự."
         }
       },
       "model": {

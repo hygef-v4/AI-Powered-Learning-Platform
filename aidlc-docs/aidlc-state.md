@@ -1,5 +1,15 @@
 # AI-DLC State Tracking
 
+## U01/U03/U05: Giới hạn họ tên, khoảng ngày bắt đầu lớp, ký tự đổi hướng trong tên tệp · 2026-12-12
+
+Nguồn: system test 12/12/2026 (ST-IV-012, ST-IV-019, TC-SEC-058). Người dùng: "Ok bắt đầu làm 2 pr". Nhánh `fix/input-limits-and-file-names`.
+
+- [x] Thêm tài khoản: ô họ tên tối đa 150 ký tự, kiểm trước khi gửi; mã `INVALID_DISPLAY_NAME` hiện ở ô họ tên thay cho "Không tạo được tài khoản".
+- [x] `DateInput` thêm `maxError`; form tạo lớp và thông tin lớp báo "ngày bắt đầu trong khoảng 2000–2099" cho ngày ngoài khoảng (BR-U05-61).
+- [x] `FileNameSanitizer` bỏ ký tự điều khiển hướng chữ, giữ ZWJ (BR-U03-08). Tên đã lưu trước đây không đổi.
+- [x] Test: `FileNameSanitizerTest`, `DateInput.test.tsx`, `AdminScreens.test.tsx`.
+- [ ] Chạy lại ST-IV-012, ST-IV-019, TC-SEC-058 trên stack test sau khi merge.
+
 ## U01/U07/U10/U12: Lý do từ chối tệp nhập hiện đúng ở giao diện tiếng Anh · 2026-12-12
 
 Nguồn: system test 12/12/2026 (ST-IV-045, 046, 048, 050; cùng lỗi hiển thị ở ST-IV-014, TC-SEC-056/057). Người dùng: "Ok bắt đầu làm 2 pr". Nhánh `fix/import-error-codes`.

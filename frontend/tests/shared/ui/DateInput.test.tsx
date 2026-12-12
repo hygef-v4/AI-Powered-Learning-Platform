@@ -56,6 +56,19 @@ describe("DateInput", () => {
     }
   });
 
+  // System test 2026-12-12 (ST-IV-019): a well-formed date outside the range names the range, not the format.
+  it("shows the range message for well-formed dates outside min/max", () => {
+    render(<DateInput aria-label="Ngày" value="" onChange={vi.fn()} min="2000-01-01" max="2099-12-31"
+      minError="Trong khoảng 2000–2099" maxError="Trong khoảng 2000–2099" />);
+    const input = screen.getByRole("textbox", { name: "Ngày" });
+    for (const date of ["31/12/1999", "01/01/2100"]) {
+      fireEvent.change(input, { target: { value: date } });
+      expect(input).toHaveAccessibleDescription("Trong khoảng 2000–2099");
+    }
+    fireEvent.change(input, { target: { value: "31/02/2050" } });
+    expect(input).toHaveAccessibleDescription("Nhập ngày hợp lệ theo dd/MM/yyyy.");
+  });
+
   it("keeps partial edits, clears, and follows external resets", () => {
     render(<Controlled />);
     const input = screen.getByRole("textbox");
