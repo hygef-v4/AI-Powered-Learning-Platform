@@ -3294,7 +3294,8 @@
           "schoolEmail": "School email",
           "fullName": "Full name",
           "role": "Role",
-          "studentId": "Student ID"
+          "studentId": "Student ID",
+          "fullNameTooLong": "The full name can have at most 150 characters."
         }
       },
       "model": {

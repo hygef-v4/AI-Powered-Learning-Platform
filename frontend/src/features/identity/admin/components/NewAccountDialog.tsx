@@ -13,6 +13,9 @@ import { createAccount } from "../api";
 import { ADMIN_ERROR_LABELS } from "../model/labels";
 import { msg } from "@/i18n/msg";
 
+/** Họ tên 1-150 ký tự sau khi cắt khoảng trắng (U01 domain-entities, `displayName`). */
+const DISPLAY_NAME_MAX = 150;
+
 const EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const ROLES: Role[] = ["STUDENT", "TEACHER", "SUBJECT_MANAGER", "ADMIN"];
 
@@ -45,7 +48,9 @@ export function NewAccountDialog({ onClose, onCreated }: { onClose: () => void; 
     const code = normalizeStudentCode(studentCode);
     const errors = {
       email: EMAIL_FORMAT.test(email.trim()) ? undefined : msg("identity.admin.components.NewAccountDialog.invalidEmail"),
-      name: displayName.trim().length === 0 ? msg("identity.admin.components.NewAccountDialog.enterTheFullName") : undefined,
+      name: displayName.trim().length === 0 ? msg("identity.admin.components.NewAccountDialog.enterTheFullName")
+        : displayName.trim().length > DISPLAY_NAME_MAX ? msg("identity.admin.components.NewAccountDialog.fullNameTooLong")
+          : undefined,
       studentCode: !student ? undefined
         : !code ? msg("identity.admin.components.NewAccountDialog.enterTheStudentId")
           : isValidStudentCode(code) ? undefined : STUDENT_CODE_FORMAT_MESSAGE,
@@ -59,7 +64,8 @@ export function NewAccountDialog({ onClose, onCreated }: { onClose: () => void; 
       onCreated();
     } catch (e) {
       const code = e instanceof ApiError ? e.problem.code : undefined;
-      setError((code && ADMIN_ERROR_LABELS[code]) ?? msg("identity.admin.components.NewAccountDialog.couldNotCreateTheAccount"));
+      if (code === "INVALID_DISPLAY_NAME") setFieldError({ name: msg("identity.admin.components.NewAccountDialog.fullNameTooLong") });
+      else setError((code && ADMIN_ERROR_LABELS[code]) ?? msg("identity.admin.components.NewAccountDialog.couldNotCreateTheAccount"));
     } finally {
       setBusy(false);
     }
@@ -95,7 +101,7 @@ export function NewAccountDialog({ onClose, onCreated }: { onClose: () => void; 
           />
         </Field>
         <Field label={msg("identity.admin.components.NewAccountDialog.fullName")} htmlFor={nameId} required error={fieldError.name}>
-          <TextInput id={nameId} value={displayName} invalid={!!fieldError.name} onChange={(e) => setDisplayName(e.target.value)} />
+          <TextInput id={nameId} value={displayName} maxLength={DISPLAY_NAME_MAX} invalid={!!fieldError.name} onChange={(e) => setDisplayName(e.target.value)} />
         </Field>
         <Field label={msg("identity.admin.components.NewAccountDialog.role")} htmlFor={roleId} required>
           <Select id={roleId} value={role} onChange={(e) => chooseRole(e.target.value as Role)}>
