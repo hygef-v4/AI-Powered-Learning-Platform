@@ -246,7 +246,7 @@ function renderCase(c) {
     <div class="meta">${esc(task.title)} · exam ${esc(task.exam)} · <span class="key">${esc(c.dataset)}/${esc(c.case)}</span> ·
       ${esc(c.difficulty)} · ${c.type === 'core' ? 'core' : c.type}<br>${esc(c.descriptionVi)}</div>
     <div class="cards">
-      <div class="card"><span class="head">Reference score</span><div class="score"><b>${fmt(c.expected)}</b> / ${fmt(c.max)}</div><span>Approved by the project team</span></div>
+      <div class="card"><span class="head">Reference score</span><div class="score"><b>${fmt(c.expected)}</b> / ${fmt(c.max)}</div><span>Written by one author, checked by several graders</span></div>
       ${ROUNDS.map(n => `<div class="card"><span class="head">${name(n)}</span><div class="score"><b>${fmt(c.rounds[n].median)}</b>${chip(c.rounds[n])}</div><span class="desc" title="${esc(DATA.roundInfo[n])}">${esc(DATA.roundInfo[n])}</span>${c.rounds[n].repeats.length ? `<span>Median of ${c.rounds[n].repeats.length} runs: ${c.rounds[n].repeats.map(fmt).join(' / ')}</span>` : ''}</div>`).join('')}
     </div>
     <section><h3>Rubric: reference and AI scores by version
