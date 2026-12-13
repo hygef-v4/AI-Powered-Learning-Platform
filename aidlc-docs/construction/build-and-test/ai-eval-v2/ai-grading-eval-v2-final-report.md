@@ -7,12 +7,12 @@
 **Nhãn so sánh:** `AUTHOR_DRAFT`.
 
 **Số liệu chi tiết:**
-- [Excel tập test](eval-v2-test-gpt-6-luna-20261207.xlsx)
-- [Excel các vòng dev](eval-v2-dev-gpt-6-luna-2026-12-02.xlsx)
-- [Trang so sánh từng bài](eval-v2-rounds-viewer.html): 6 vòng dev và tập test (prompt gốc so với prompt cuối)
+- Excel tập test `eval-v2-test-gpt-6-luna-20261207.xlsx` (đã xóa 2026-12-12, còn trong lịch sử git)
+- Excel các vòng dev `eval-v2-dev-gpt-6-luna-2026-12-02.xlsx` (đã xóa 2026-12-12, còn trong lịch sử git)
+- Trang so sánh từng bài `eval-v2-rounds-viewer.html` (đã xóa 2026-12-12, còn trong lịch sử git): 6 vòng dev và tập test (prompt gốc so với prompt cuối)
 - [Ghi chép lượt test](2026-12-07-luna-test-run.md)
 - [Ghi chép các vòng dev](2026-12-02-luna-dev-run.md)
-- [Làm rõ rubric và kiểm dev](2026-12-07-rubric-clarification.md), [bộ test 2 và kết quả](2026-12-08-test2-freeze.md), [Excel test 2](eval-v2-test2-gpt-6-luna-20261208.xlsx)
+- [Làm rõ rubric và kiểm dev](2026-12-07-rubric-clarification.md), [bộ test 2 và kết quả](2026-12-08-test2-freeze.md), Excel test 2 `eval-v2-test2-gpt-6-luna-20261208.xlsx` (đã xóa 2026-12-12, còn trong lịch sử git)
 
 ---
 
@@ -346,7 +346,7 @@ Nếu hai câu hỏi rubric được chốt theo cách AI đọc, prompt cuối 
 
 ## 14. Giao thức đo v3: 224 bài, mỗi bài 5 lần (2026-12-08)
 
-Chi tiết: [giao thức](2026-12-08-eval-protocol-v3.md), [kết quả](2026-12-08-eval-v3-results.md), [số liệu đầy đủ](analysis-v3-20261208-211654.md), [Excel](eval-v3-gpt-6-luna-20261208.xlsx), trang xem từng bài [eval-v2-rounds-viewer.html](eval-v2-rounds-viewer.html) (phần "v3 · Test 2/Test 3").
+Chi tiết: [giao thức](2026-12-08-eval-protocol-v3.md), [kết quả](2026-12-08-eval-v3-results.md), [số liệu đầy đủ](analysis-v3-20261208-211654.md), [Excel](eval-v3-gpt-6-luna-20261208.xlsx), trang xem từng bài `eval-v2-rounds-viewer.html` (đã xóa 2026-12-12, còn trong lịch sử git) (phần "v3 · Test 2/Test 3").
 
 **Cách đo:** chỉ số, ngưỡng và script phân tích chốt trước khi chạy. Bộ test 3 mới (EventHub, HomeFix, JobLink, BusGo, 112 bài) cộng test 2; nhãn khóa bằng mã băm và kiểm lại sau khi chạy. Prompt gốc và cuối, mỗi bản 5 lần, 2.240 lần chấm, replay khớp 100%.
 

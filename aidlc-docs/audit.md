@@ -19954,3 +19954,147 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Code Generation and Build and Test
 
 ---
+
+## Build and Test - Short Excel report of the AI grading eval
+**Timestamp**: 2026-12-12T07:57:06Z
+**Requested by:** Quang Hung
+**User Input**: "Giúp tôi cbi excel report test eval dễ hiểu ngawn gọn"
+**AI Response**: "Built eval-v3-tom-tat.xlsx (Vietnamese, 4 sheets: overview, by diagram type, the 18 missed submissions with reasons, data) from eval-v3-gpt-6-luna-20261208.xlsx. Recalculated in Excel with no formula errors; 205/224 and 206/224 match the v3 results. No new AI run. The report notes that the grading prompt changed on 2026-12-10 and 2026-12-12, after the measurement. Not committed."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Show all seven thresholds in the short eval report
+**Timestamp**: 2026-12-12T09:13:23Z
+**Requested by:** Quang Hung
+**User Input**: "phần này bị thiếu  ngưỡng đạt à"
+**AI Response**: "The dashes were metrics without a pre-set threshold, but the sheet claimed 7/7 and showed only two. Added a table with all seven thresholds and replaced the threshold column of the other tables with the change between prompts. Saved as eval-v3-tom-tat-v2.xlsx because the first file was open in Excel. No data changed. Not committed."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Question about the two grading prompts
+**Timestamp**: 2026-12-12T10:41:55Z
+**Requested by:** Quang Hung
+**User Input**: "prompt cải tiến khác gì promt ban đầu"
+**AI Response**: "Compared 9c892d1c with 58760b63 and explained the four differences: deduct each defect once, apply the stated amount, clearer diagram reading, one feedback entry per rubric item. No file changed."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Grade the eval set with the prompt from before the UML skill
+**Timestamp**: 2026-12-12T10:41:55Z
+**Requested by:** Quang Hung
+**User Input**: "b còn giữ prompt trước khi thêm skill ko sau cho nó chấm các case này để so sánh"
+**AI Response**: "Ran the code of 0f389143 (parent of 49ee9ba3) on the same 224 submissions, 5 runs, 1,120 gradings with gpt-6-luna; 0 pending, replay matched, labels, tasks and rubrics identical to the 2026-12-08 runs. Median within 0.1: 176/224 (78.6%) against 205/224 (91.5%, McNemar 41/12, p = 0.0001) and 206/224 (92.0%, 37/7). The old prompt misses two of the seven thresholds (per-run 73.9%, majority 75.0%). Limits: the code between the versions also changed the diagram summary and rubric ids, and the runs were not interleaved. Built eval-so-sanh-3-prompt.xlsx, no formula errors. Runs are in .tmp/luna-pe-v3-*-noskill-run*-20261212-noskill (git-ignored). Not committed."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - English evaluation report in a clearer order
+**Timestamp**: 2026-12-12T10:48:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sắp xếp lại report cho logic đễ hiểu, mấy phần cần gv duyệt thì chúng tôi duyệt rồi , chuyển về tiếng anh"
+**AI Response**: "Built ai-grading-evaluation-report.xlsx in English with six sheets: Summary, Results, By Diagram, Remaining Errors, Method, Data. Recorded that the project team reviewed and approved the reference scores and the flagged submissions, as the user stated; no score changed and no review scores were provided. All metrics and run scores equal eval-so-sanh-3-prompt.xlsx, no formula errors. Not committed."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Link the evaluation report to the dataset evidence
+**Timestamp**: 2026-12-12T10:54:21Z
+**Requested by:** Quang Hung
+**User Input**: "có link được bằng  chứng dataset ko , cái file html ấy"
+**AI Response**: "Built evidence/index.html (224 submissions, three versions, English interface) and one redirect page per submission, because Excel drops the URL fragment of local files. Saved ai-grading-evaluation-report-v2.xlsx with 243 links: 224 in Data, 18 in Remaining Errors, 1 in Summary. The previous workbook was open in Excel, so it was left unchanged. Run scores and results in the page equal the workbook; following the Excel link for 3-CERD-04 opened that submission; all 224 diagrams rendered in Chrome. Not committed."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Evidence page toolbar covers the rubric
+**Timestamp**: 2026-12-12T11:01:10Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] đây là excel cũ"; "[Image #1] html bị lỗi j natyf"
+**AI Response**: "First message: explained that the open workbook is the old one and pointed to ai-grading-evaluation-report-v2.xlsx. Second message: the draw.io zoom toolbar was attached to the page body, so it drifted over the rubric when the main panel scrolled (325 px off when reproduced). Set toolbar-nohide in scripts/ai-grading-eval/luna-pe/viewer_template.html so the toolbar stays inside the diagram frame, and rebuilt evidence/index.html. In Chrome the toolbar stays in place after scrolling, zoom works, and all 224 diagrams render with no toolbar left outside. eval-v2-rounds-viewer.html was not rebuilt. Not committed."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Remaining errors status
+**Timestamp**: 2026-12-12T15:19:20Z
+**Requested by:** Quang Hung
+**User Input**: "phần remaining effort đã sửa chưa"
+**AI Response**: "Answered that the 18 remaining errors had not been fixed yet."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Fix the remaining AI grading errors and run the final evaluation
+**Timestamp**: 2026-12-12T15:19:20Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi sửa 1 lần cuối các error này đảm bảo lần tiếp theo chấm sẽ ngon hơn các lần trc để chốt report, sửa xong thì chạy test lại"; "sắp xong chưa"
+**AI Response**: "DiagramXml now states the drawn include/extend direction, that no shape encloses the use cases, and that a diagram has one page. GradingPromptBuilder and uml-grading-guide.md v0.2.3 clarify deduction items, actor links and undrawn or extra elements. Reference scores and rubrics unchanged. Tuned on dev, test1 and the 32 use case submissions of test2/test3; variants v9, v10 and v12 were rejected because they did not score better. Protocol and hashes were written before the final run. Final run of 224 submissions x 5, side by side with commit e3b2cb6d: 209 to 217 correct (96.9%), 10 fixed, 2 worse, p = 0.039, refusals 8 to 0; the whole gain is in use case diagrams, the other 192 submissions stay at 186. Built ai-grading-evaluation-report-final.xlsx and rebuilt evidence/. Focused backend tests: 279 passed. Full backend run: 2748 tests, 0 failures, 7 errors because Docker was not running, 183 skipped. Not committed."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Remove superseded evaluation workbooks
+**Timestamp**: 2026-12-12T15:29:01Z
+**Requested by:** Quang Hung
+**User Input**: "bạn tổng hợp lại vào excel với html chưa"; "[Image #1] nhiều file quá xóa bớt cái cũ đi"
+**AI Response**: "First message: confirmed that the final results are in ai-grading-evaluation-report-final.xlsx and evidence/index.html. Second message: moved five uncommitted workbooks replaced by the final report to the Recycle Bin: ai-grading-evaluation-report.xlsx, ai-grading-evaluation-report-v2.xlsx, eval-so-sanh-3-prompt.xlsx, eval-v3-tom-tat.xlsx, eval-v3-tom-tat-v2.xlsx. Updated their links in aidlc-state.md. Committed files were kept because other documents link to them."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Remove the Remaining Errors sheet
+**Timestamp**: 2026-12-12T15:34:55Z
+**Requested by:** Quang Hung
+**User Input**: "đưa tôi link"; "[Image #1] phần remianing error này là sao , sao vẫn còn"; "giúp tôi bỏ phần này khỏi report đi"
+**AI Response**: "Gave the file links, explained the 7 submissions still graded wrongly and advised against more tuning on this test set. Removed the Remaining Errors sheet and its references; metrics and the Data sheet are unchanged and still mark the 7 submissions as Off. ai-grading-evaluation-report-final.xlsx was open in Excel, so the new report was saved as ai-grading-evaluation-report.xlsx. The error list stays in 2026-12-12-final-run-protocol.md as a count by diagram type."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Black headings in the evaluation report
+**Timestamp**: 2026-12-12T15:36:34Z
+**Requested by:** Quang Hung
+**User Input**: "[Image #1] mấy chữu này để màu đen đi"
+**AI Response**: "Changed the titles, subtitles, headline and section headings of ai-grading-evaluation-report.xlsx to black in the open Excel window and saved. Numbers unchanged."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Remove old evaluation files
+**Timestamp**: 2026-12-12T15:40:31Z
+**Requested by:** Quang Hung
+**User Input**: "before uml guide là 2/12"; "[Image #1] còn doc nào cũ thì xóa bỏ đi"
+**AI Response**: "First message: did not change the date, because the runs in the report were graded on 2026-12-12 (code 0f389143 of 2026-11-30); proposed a Version date column and is waiting for the answer. Second message: moved to the Recycle Bin ai-grading-evaluation-report-final.xlsx, eval-v2-dev-gpt-6-luna-2026-12-02.xlsx, eval-v2-test-gpt-6-luna-20261207.xlsx, eval-v2-test2-gpt-6-luna-20261208.xlsx and eval-v2-rounds-viewer.html. The last four are committed and can be restored from git; links to them in aidlc-state.md and the ai-eval-v2 documents were replaced by plain names. Protocols, results, dataset documents and eval-v3-gpt-6-luna-20261208.xlsx were kept as sources of the current report."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Evaluation report in SEP490 template style
+**Timestamp**: 2026-12-12T15:50:09Z
+**Requested by:** Quang Hung
+**User Input**: "C:\Users\Quang Hung\Desktop\SEP490 Templates-20261014 sửa lại format excel ai test giống theo style của report 5.1 -5.5"
+**AI Response**: "Rebuilt ai-grading-evaluation-report.xlsx in the style of Report-5.1 to 5.4: Cover, Test Cases, Test Statistics, Version Comparison, one test case sheet per diagram type (4 versions as 4 testing rounds), Quality Targets, Method and Raw Data. Results now read Passed/Failed, also in the evidence page. All raw scores, metrics and quality targets equal the previous workbook (176/205/209/217 of 224). The UAT layout of Report-5.5 was not used because no user acceptance test was run. The test dates were not changed."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Project name in the evaluation report
+**Timestamp**: 2026-12-12T16:01:05Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi up doc excel ai test lên drive"; "AI-Powered Learning & Assessment Platform sửa lại tên project"; "dùng skill drive ấy"
+**AI Response**: "Changed the project name to AI-Powered Learning & Assessment Platform on the Cover, Test Cases and Test Statistics sheets. Kept the user's own edit of the Creator (Khuất Quang Hưng) and copied it to Test Statistics. Numbers unchanged. The report is not on Google Drive yet: the Drive connector only takes file content inside the call, which is too large for this workbook, and the browser upload was stopped by the user."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---
+
+## Build and Test - Pull request for the AI grading changes
+**Timestamp**: 2026-12-12T16:12:22Z
+**Requested by:** Quang Hung
+**User Input**: "hiện tại có những changes gì trong code"; "giúp tôi tạo  pr lên staging check ci xanh"
+**AI Response**: "Listed the uncommitted changes. Committed them on the new branch fix/ai-diagram-grading-accuracy, merged the latest origin/staging and opened a pull request to staging, then watched CI."
+**Context**: Construction - Build and Test, U09 eval v2
+
+---

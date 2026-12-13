@@ -435,9 +435,35 @@ class DocumentModelServiceTest {
                 + "</root></mxGraphModel>";
         String compact = service.compactDiagramXml(model);
         assertThat(compact).contains(
-                "nối \"Book\" [a] — \"Pay\" [b] (nét đứt; đầu \"Pay\" [b]: mũi tên mở): <<include>>",
-                "nối \"Cancel\" [c] — \"Pay\" [b] (nét liền; đầu \"Pay\" [b]: mũi tên mở): <<extend>>");
+                "nối \"Book\" [a] — \"Pay\" [b] (nét đứt; đầu \"Pay\" [b]: mũi tên mở): <<include>>"
+                        + " (chiều đã vẽ: \"Book\" [a] include \"Pay\" [b])",
+                "nối \"Cancel\" [c] — \"Pay\" [b] (nét liền; đầu \"Pay\" [b]: mũi tên mở): <<extend>>"
+                        + " (chiều đã vẽ: \"Cancel\" [c] extend \"Pay\" [b])");
         assertThat(DiagramXml.clean("<b>Đặt</b> sân<br/>&lt;i&gt;")).isEqualTo("Đặt sân <i>");
+    }
+
+    @Test
+    void compactDiagramXmlStatesDrawnExtendDirectionFromArrowhead() {
+        String edge = "<mxCell id=\"e\" value=\"extend\" style=\"%s\" edge=\"1\" source=\"a\" target=\"b\" parent=\"1\"/>";
+        String model = "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>"
+                + "<mxCell id=\"a\" value=\"Book\" vertex=\"1\" parent=\"1\"/>"
+                + "<mxCell id=\"b\" value=\"Cancel\" vertex=\"1\" parent=\"1\"/>" + edge + "</root></mxGraphModel>";
+        // Kéo từ Book sang Cancel nhưng mũi tên nằm ở Book: Cancel mới là use case mở rộng.
+        assertThat(service.compactDiagramXml(model.formatted("startArrow=open;endArrow=none;dashed=1;")))
+                .contains("(chiều đã vẽ: \"Cancel\" [b] extend \"Book\" [a])");
+        assertThat(service.compactDiagramXml(model.formatted("endArrow=none;dashed=1;"))).doesNotContain("chiều đã vẽ");
+    }
+
+    @Test
+    void compactDiagramXmlSaysWhenNoShapeEnclosesTheUseCases() {
+        String model = "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>%s"
+                + "<mxCell id=\"a\" value=\"Guest\" style=\"shape=umlActor;\" vertex=\"1\" parent=\"1\"/>"
+                + "<mxCell id=\"u\" value=\"Book\" style=\"ellipse;\" vertex=\"1\" parent=\"%s\"/>"
+                + "</root></mxGraphModel>";
+        String frame = "<mxCell id=\"f\" value=\"Shop\" vertex=\"1\" parent=\"1\"/>";
+        assertThat(service.compactDiagramXml(model.formatted("", "1"))).contains(
+                "Trang 1 (sơ đồ chỉ có 1 trang):", "không hình nào bao quanh các ellipse");
+        assertThat(service.compactDiagramXml(model.formatted(frame, "f"))).doesNotContain("không hình nào bao quanh");
     }
 
     @Test

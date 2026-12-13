@@ -1,4 +1,4 @@
-# UML and requirements diagram grading guide v0.2.2
+# UML and requirements diagram grading guide v0.2.3
 
 This reference covers SWR302 (Software Requirements) and SWD392 (Software Design).
 Rule IDs match the Vietnamese `uml-grading-skill/SKILL.md`, which has longer explanations. The
@@ -40,6 +40,10 @@ Page numbers refer to the printed pages. Source links and figures are for human 
 
 ## Reading the diagram summary
 
+- 'Trang N "…"' is the name of the page tab, not a drawn shape. A system boundary or frame exists only when a listed
+  shape encloses other shapes ('… trong <that shape>'); without one, the diagram has no boundary.
+- '(chiều đã vẽ: A extend B)' or '(chiều đã vẽ: A include B)' states the direction the student drew, read from the
+  arrowhead. Compare it with the rubric: when the rubric asks for B extend A, the drawn direction is reversed.
 - 'hình X (shape) trong Y': shape X lies inside shape Y. Draw.io shape names:
   - umlActor = actor
   - ellipse = use case, process bubble or Chen attribute
@@ -105,6 +109,12 @@ Page numbers refer to the printed pages. Source links and figures are for human 
 - UC-11 MUST — Do not connect actors with a plain association. Actor generalization is valid. [OMG] §18.2.1 p. 647.
 - UC-12 COURSE — Use a verb and object for the use case name in SWR302. [WIE] p. 148, SWR Ch08 S4, SWR302 PE, [GOM] p. 26. SWR Ch08 S11 uses different wording for the specification template.
 - UC-13 COURSE — The primary actor initiates the use case. A secondary actor participates. [GOM] p. 80, SWD Ch06 S13, [WIE] p. 148.
+  Judge each actor–use case link by who the assignment says does it:
+  - The assignment gives the use case to a human actor: a link from a different human actor is wrong.
+  - The assignment gives it to no human (the system or an external service does it, such as sending a notice, verifying
+    or calculating): the student must still pick a human actor who starts, oversees or benefits from it. Accept the one
+    human actor the student linked, next to the external system. Never count that link as extra or wrong.
+  - An actor who only receives a message or result needs no link: do not deduct when that link is absent.
 - UC-14 COURSE — A use case describes interactions that deliver value. Avoid treating each small processing step as a use case. [GOM] pp. 15, 88, [WIE] p. 147.
 - UC-15 MAY — Include and extend are optional unless requested. Apply the appropriate notation when it is within the assessed rubric. [WIE] p. 156.
 - UC-16 TASK — Check the named boundary, actor and use-case counts, participation and specified include/extend pairs only when required by the task. SWR302 PE use-case diagram rubric.
@@ -245,6 +255,10 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
   Check both ends against the business rule; symbols swapped between the ends are a reversed cardinality.
   In a logical or physical model, which table is the parent and which is the child follows the assignment and
   rubric (the table that should hold the FK), not the FK the student drew.
+  When neither the assignment nor the rubric states the maximum or minimum of a relationship, accept any reasonable
+  value; do not deduct for a stricter reading of your own.
+  A join table resolves a many-to-many relationship when it has a reference column or a line for each side, even if a
+  parent table is not drawn (the missing table is deducted under the item that requires tables).
 - ERD-06 MAY — A UML class diagram with operations omitted may model data when the task does not disallow it. [WIE] fig. 13-3 p. 248.
 - ERD-07 TASK — A conceptual ERD represents business data. Logical and physical models specify database structure at the level requested. [WIE] pp. 245–246.
 - ERD-08 TASK — Show PKs, FKs and basic types in the logical ERD when required. Accept labels, underlines or clear key icons. SWD392 PE part 1.3, original SKILL.md Appendix B.
@@ -267,6 +281,8 @@ Use these only when the task requests them (SWR Ch05 S6). These models have no r
 - SQ-03 MUST for synchronous calls — Use a solid line and filled head. [OMG] §17.4.4 p. 577, [GOM] p. 22.
 - SQ-04 MUST for asynchronous messages — Use a solid line and open head. [OMG] §17.4.4 p. 577.
 - SQ-05 MAY — Draw a reply with a dashed line and either an open or filled head. The label can be omitted when the corresponding call is clear. [OMG] §17.4.4 pp. 577–578.
+  Judge the return order only among the lifelines that are drawn: a layer the student did not draw is not skipped by the
+  reply. An error reply (for example 401 or 403) may go straight back from the lifeline that rejects the request.
 - SQ-06 MUST for create messages — Use a dashed line with an open head. [OMG] §17.4.4 p. 577.
 - SQ-07 MAY — Mark destruction with an X at the end of the lifeline. [OMG] §17.4.4.2 p. 578.
 - SQ-08 MAY — Draw an activation bar as a narrow rectangle on the lifeline. [OMG] §17.2.4.4 p. 569, [GOM] p. 19.

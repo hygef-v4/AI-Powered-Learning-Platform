@@ -4,9 +4,9 @@
 **Phạm vi:** bước 1–3 của [hướng dẫn eval](../ai-grading-evaluation-instructions.md): test tự động, replay, chấm mới. Chưa chạy judge (DeepEval).
 **Dữ liệu:** 7 task tập `dev` của [bộ v2](dataset-review.md) (VitaDrop: context, use case, ERD khái niệm; FitHub: ERD logic, state, class, sequence), 70 bài, 1 lần mỗi bài.
 
-**Báo cáo Excel:** [eval-v2-dev-gpt-6-luna-2026-12-02.xlsx](eval-v2-dev-gpt-6-luna-2026-12-02.xlsx). Tiếng Anh, theo mẫu SEP490 (Report 5.1–5.4), 5 sheet: Cover, Test Statistics, Test Cases, Robustness, NFR Metrics. Mỗi sheet có cột Round 1–6 để so Passed/Failed (vòng 4–6 lấy lần 1, ba lần đưa vào NFR-13, NFR-14); mọi round chấm theo nhãn hiện tại. Chỉ ghi bằng chứng cho bài trượt.
+**Báo cáo Excel:** `eval-v2-dev-gpt-6-luna-2026-12-02.xlsx` (đã xóa 2026-12-12, còn trong lịch sử git). Tiếng Anh, theo mẫu SEP490 (Report 5.1–5.4), 5 sheet: Cover, Test Statistics, Test Cases, Robustness, NFR Metrics. Mỗi sheet có cột Round 1–6 để so Passed/Failed (vòng 4–6 lấy lần 1, ba lần đưa vào NFR-13, NFR-14); mọi round chấm theo nhãn hiện tại. Chỉ ghi bằng chứng cho bài trượt.
 
-**Trang so sánh:** [eval-v2-rounds-viewer.html](eval-v2-rounds-viewer.html), mở bằng trình duyệt. Mỗi bài có sơ đồ (vẽ bằng draw.io viewer, cần internet), đề, rubric với nhãn và điểm AI từng round, lý do AI từng mục, và tóm tắt sơ đồ AI nhận được ở mỗi round (dòng mới so với round trước được tô). Dựng bằng `build_viewer.py <run vòng 1> … <run vòng 6 lần 1>` (6 tham số) trong thư mục chạy vòng 6 lần 1; thẻ round ghi tổng điểm cả 3 lần chạy.
+**Trang so sánh:** `eval-v2-rounds-viewer.html` (đã xóa 2026-12-12, còn trong lịch sử git), mở bằng trình duyệt. Mỗi bài có sơ đồ (vẽ bằng draw.io viewer, cần internet), đề, rubric với nhãn và điểm AI từng round, lý do AI từng mục, và tóm tắt sơ đồ AI nhận được ở mỗi round (dòng mới so với round trước được tô). Dựng bằng `build_viewer.py <run vòng 1> … <run vòng 6 lần 1>` (6 tham số) trong thư mục chạy vòng 6 lần 1; thẻ round ghi tổng điểm cả 3 lần chạy.
 
 ## Cách chạy
 

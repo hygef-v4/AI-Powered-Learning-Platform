@@ -3,7 +3,7 @@
 Bước E của [giao thức v3](2026-12-08-eval-protocol-v3.md). Số liệu đầy đủ do `analyze_v3.py` tính: [analysis-v3-20261208-211654.md](analysis-v3-20261208-211654.md) (kèm `.json`).
 
 - **Excel:** [eval-v3-gpt-6-luna-20261208.xlsx](eval-v3-gpt-6-luna-20261208.xlsx), dựng bằng `build_v3_report.py 20261208-211654`. Công thức tính lại khớp file phân tích.
-- **Xem từng bài:** [eval-v2-rounds-viewer.html](eval-v2-rounds-viewer.html), chọn "v3 · Test 2, trung vị 5 lần" hoặc "v3 · Test 3, trung vị 5 lần".
+- **Xem từng bài:** `eval-v2-rounds-viewer.html` (đã xóa 2026-12-12, còn trong lịch sử git), chọn "v3 · Test 2, trung vị 5 lần" hoặc "v3 · Test 3, trung vị 5 lần".
 
 ## 1. Cách chạy
 
