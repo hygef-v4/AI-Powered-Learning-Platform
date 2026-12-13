@@ -22,6 +22,7 @@ import edu.aiplatform.identity.repository.AccountRepository;
 import edu.aiplatform.identity.service.AccountImportService.Outcome;
 import edu.aiplatform.identity.service.AccountImportService.RowResult;
 import edu.aiplatform.shared.error.ApiException;
+import edu.aiplatform.shared.testsupport.SpreadsheetFiles;
 import java.nio.charset.StandardCharsets;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -132,7 +133,7 @@ class AccountImportServiceTest {
     @Test
     void fileProblemsAreRejectedAsAWhole() {
         assertThatThrownBy(() -> service.validate(admin, bytes("mail,name\nx,y\n")))
-                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.readCode()).isEqualTo("IMPORT_FILE_INVALID"));
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.readCode()).isEqualTo("IMPORT_HEADER_INVALID"));
         assertThatThrownBy(() -> service.validate(admin, new byte[0])).isInstanceOf(ApiException.class);
         assertThatThrownBy(() -> service.validate(admin, new byte[] {(byte) 0xC3, (byte) 0x28}))
                 .isInstanceOf(ApiException.class);
@@ -219,10 +220,33 @@ class AccountImportServiceTest {
         verify(accounts, never()).findExistingEmails(anyCollection());
     }
 
+    /** System test 2026-12-12 (ST-IV-048): mỗi lý do có mã riêng; xlsx có mật khẩu không bị đọc như CSV. */
+    @Test
+    void namesTheReasonForEachRejectedFile() throws Exception {
+        assertThat(codeOf(SpreadsheetFiles.createEncryptedWorkbook("email", "display_name", "role")))
+                .isEqualTo("IMPORT_XLSX_ENCRYPTED");
+        assertThat(codeOf(SpreadsheetFiles.createLegacyWorkbook("email", "display_name", "role")))
+                .isEqualTo("IMPORT_XLS_LEGACY");
+        assertThat(codeOf(new byte[] {(byte) 0xC3, 0x28})).isEqualTo("IMPORT_CSV_ENCODING");
+        assertThat(codeOf(new byte[0])).isEqualTo("IMPORT_FILE_EMPTY");
+        assertThat(codeOf(new byte[AccountImportService.MAX_BYTES + 1])).isEqualTo("IMPORT_FILE_TOO_LARGE");
+        assertThat(codeOf(SpreadsheetFiles.createWorkbook("email", "role"))).isEqualTo("IMPORT_HEADER_INVALID");
+        verify(accounts, never()).insert(any());
+    }
+
+    private String codeOf(byte[] file) {
+        try {
+            service.validate(admin, file);
+        } catch (ApiException rejected) {
+            return rejected.readCode();
+        }
+        throw new AssertionError("file was accepted");
+    }
+
     @Test
     void rejectsCorruptOversizedAndFormulaWorkbooks() throws IOException {
         assertThatThrownBy(() -> service.validate(admin, new byte[] {'P', 'K', 3, 4, 0}))
-                .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.readCode()).isEqualTo("IMPORT_FILE_INVALID"));
+                .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.readCode()).isEqualTo("IMPORT_FILE_UNREADABLE"));
         assertThatThrownBy(() -> service.validate(admin, new byte[AccountImportService.MAX_BYTES + 1]))
                 .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getMessage()).contains("1 MB"));
         try (var workbook = new XSSFWorkbook(); var output = new ByteArrayOutputStream()) {
@@ -237,7 +261,10 @@ class AccountImportServiceTest {
             row.createCell(2).setCellValue("STUDENT");
             workbook.write(output);
             assertThatThrownBy(() -> service.validate(admin, output.toByteArray()))
-                    .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getMessage()).contains("công thức"));
+                    .isInstanceOfSatisfying(ApiException.class, error -> {
+                        assertThat(error.readCode()).isEqualTo("IMPORT_FORMULA_CELL");
+                        assertThat(error.getMessage()).contains("công thức");
+                    });
         }
         verify(accounts, never()).insert(any());
     }

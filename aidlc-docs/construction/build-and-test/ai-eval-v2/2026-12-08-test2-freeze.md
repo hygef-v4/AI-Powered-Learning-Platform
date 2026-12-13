@@ -60,7 +60,7 @@ Sau khi chạy AI, tính lại các mã băm này để chứng minh nhãn khôn
 - Prompt gốc (`9c892d1c`) và prompt cuối, mỗi bản 3 lần trên `test2`: 672 lần chấm, `gpt-6-luna` medium.
 - Thư mục chạy: `.tmp/luna-pe-test2-{base,final}-run{1,2,3}-20261208-011211`. Không còn bài chờ chấm lại, replay khớp 100%.
 - Sau khi chạy, mã băm nhãn test 2 tính lại vẫn là `e5a762c9…`, nên nhãn không bị sửa theo kết quả.
-- Excel: [eval-v2-test2-gpt-6-luna-20261208.xlsx](eval-v2-test2-gpt-6-luna-20261208.xlsx), 10.974 công thức, 0 lỗi.
+- Excel: `eval-v2-test2-gpt-6-luna-20261208.xlsx` (đã xóa 2026-12-12, còn trong lịch sử git), 10.974 công thức, 0 lỗi.
 
 **Kết quả** (112 bài chính; "đạt" là lệch nhãn không quá 0,1 điểm):
 

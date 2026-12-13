@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
@@ -58,6 +59,8 @@ final class DiagramXml {
             "async", "oval", "circle", "diamond", "diamondThin", "doubleBlock");
 
     private static final Pattern MULTIPLICITY = Pattern.compile("(?:\\d+|\\*|[mMnN])(?:\\s*\\.\\.\\s*(?:\\d+|\\*))?");
+    private static final Pattern USE_CASE_RELATION = Pattern.compile(
+            "\\b(include|extend)s?\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern HEX_COLOR = Pattern.compile("#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}");
     private static final Pattern LABEL_ITALICS = Pattern.compile(
             "<(?:i|em)(?:\\s|>)|font-style\\s*:\\s*italic", Pattern.CASE_INSENSITIVE);
@@ -190,6 +193,10 @@ final class DiagramXml {
                 if (!page.isBlank()) {
                     out.append(" \"").append(clean(page)).append('"');
                 }
+                if (models.size() == 1) {
+                    // Ghi chú trong bài từng lừa được model chấm rằng phần thiếu nằm ở trang 2 (2026-12-12).
+                    out.append(" (sơ đồ chỉ có 1 trang)");
+                }
                 out.append(":\n");
                 var model = models.get(i);
                 List<Cell> parsed = listCells(model);
@@ -215,6 +222,9 @@ final class DiagramXml {
                     vertices.putIfAbsent(cell.id(), cell);
                 }
                 Map<String, String> containers = mapContainers(shapes);
+                if (isMissingBoundary(shapes, containers)) {
+                    out.append("(không hình nào bao quanh các ellipse; tên trang không phải là khung hệ thống)\n");
+                }
                 List<Cell> frames = shapes.stream().filter(DiagramXml::isMessageFrame).toList();
                 for (Cell cell : cells) {
                     int lineStart = out.length();
@@ -289,6 +299,32 @@ final class DiagramXml {
         if (!middleLabels.isEmpty()) {
             out.append(": ").append(String.join(" | ", middleLabels));
         }
+        appendUseCaseReading(out, edge.style(), source, target, String.join(" ", middleLabels));
+    }
+
+    /**
+     * Ghi thẳng vai trò hai use case theo chiều mũi tên «include»/«extend», cùng lý do với {@link #appendErReading}:
+     * model chấm vẫn cho đủ điểm quan hệ bị vẽ ngược (2026-12-12). Không đúng một đầu có mũi tên thì không suy chiều.
+     */
+    private static void appendUseCaseReading(StringBuilder out, Map<String, String> style, String source,
+            String target, String label) {
+        Matcher relation = USE_CASE_RELATION.matcher(label);
+        boolean atSource = !describeMarker(style, true).isEmpty();
+        boolean atTarget = !describeMarker(style, false).isEmpty();
+        if (!relation.find() || atSource == atTarget) {
+            return;
+        }
+        String tail = atSource ? target : source;
+        String head = atSource ? source : target;
+        boolean include = "include".equalsIgnoreCase(relation.group(1));
+        out.append(" (chiều đã vẽ: ").append(tail).append(include ? " include " : " extend ").append(head).append(')');
+    }
+
+    /** Có actor và use case nhưng không ellipse nào nằm trong hình khác; quá trần so tọa độ thì không kết luận. */
+    private static boolean isMissingBoundary(List<Cell> shapes, Map<String, String> containers) {
+        List<Cell> useCases = shapes.stream().filter(cell -> "ellipse".equals(cell.shape())).toList();
+        return !useCases.isEmpty() && shapes.size() <= MAX_CONTAINMENT_SHAPES && shapes.stream().anyMatch(cell -> "umlActor".equals(cell.shape()))
+                && useCases.stream().noneMatch(cell -> containers.containsKey(cell.id()));
     }
 
     /**

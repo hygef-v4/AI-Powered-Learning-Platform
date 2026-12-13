@@ -159,7 +159,7 @@ final class DocxImporter {
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
                 if (++entries > MAX_ENTRIES) {
-                    throw ApiException.createBadRequest("DOCX_INVALID", "Tệp DOCX có quá nhiều thành phần");
+                    throw ApiException.createBadRequest("DOCX_TOO_MANY_PARTS", "Tệp DOCX có quá nhiều thành phần");
                 }
                 if (entry.getName().contains("..")) {
                     throw ApiException.createBadRequest("DOCX_INVALID", "Tệp DOCX không hợp lệ");
@@ -168,7 +168,7 @@ final class DocxImporter {
                 while ((n = zip.read(buffer)) > 0) {
                     total += n;
                     if (total > MAX_UNPACKED_BYTES) {
-                        throw ApiException.createBadRequest("DOCX_INVALID", "Tệp DOCX giải nén vượt 100 MB");
+                        throw ApiException.createBadRequest("DOCX_UNPACKED_TOO_LARGE", "Tệp DOCX giải nén vượt 100 MB");
                     }
                 }
             }

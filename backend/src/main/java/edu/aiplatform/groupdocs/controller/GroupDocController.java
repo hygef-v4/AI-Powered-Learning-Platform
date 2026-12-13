@@ -174,7 +174,7 @@ public class GroupDocController {
 
     private static byte[] readDocx(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw ApiException.createBadRequest("IMPORT_FILE_INVALID", "Chưa chọn tệp DOCX");
+            throw ApiException.createBadRequest("DOCX_INVALID", "Chưa chọn tệp DOCX");
         }
         if (file.getSize() > MAX_DOCX_BYTES) {
             throw ApiException.createPayloadTooLarge("IMPORT_FILE_TOO_LARGE", "Tệp DOCX tối đa 20 MB");
@@ -182,7 +182,7 @@ public class GroupDocController {
         try {
             return file.getBytes();
         } catch (IOException e) {
-            throw ApiException.createBadRequest("IMPORT_FILE_INVALID", "Không đọc được tệp DOCX");
+            throw ApiException.createBadRequest("DOCX_INVALID", "Không đọc được tệp DOCX");
         }
     }
 }

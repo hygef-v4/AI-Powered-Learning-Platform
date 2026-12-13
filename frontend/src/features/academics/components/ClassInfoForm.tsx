@@ -53,7 +53,8 @@ function InfoEditor({ value, onSave }: { value: CourseClassView; onSave: (value:
         <Field label={msg("academics.components.ClassInfoForm.subjectCode")} htmlFor={`${id}-subject`}><LockedInput id={`${id}-subject`} value={value.subject.code} /></Field>
         <Field label={msg("academics.components.ClassInfoForm.classCode")} htmlFor={`${id}-code`}><LockedInput id={`${id}-code`} value={value.code} /></Field>
         <Field label={msg("academics.components.ClassInfoForm.startDate")} htmlFor={`${id}-starts-on`} required={!archived} error={dateError}>
-          <DateInput key={dateReset} id={`${id}-starts-on`} min="2000-01-01" max="2099-12-31" disabled={archived} value={fields.startsOn}
+          <DateInput key={dateReset} id={`${id}-starts-on`} min="2000-01-01" max="2099-12-31"
+            minError={CLASS_START_DATE_RANGE} maxError={CLASS_START_DATE_RANGE} disabled={archived} value={fields.startsOn}
             onValidityChange={setDateValid}
             invalid={!!dateError} onChange={(startsOn) => { setFields({ ...fields, startsOn }); setDateError(""); }}
             data-testid="class-info-starts-on" />
