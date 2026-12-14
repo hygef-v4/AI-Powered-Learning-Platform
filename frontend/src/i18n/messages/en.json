@@ -5331,15 +5331,33 @@
           "faq": "FAQ"
         },
         "hero": {
-          "brandLine": "the AI learning platform",
-          "line1": "Unlock the future",
-          "line2": "of learning.",
-          "intro": "Assignments, diagrams, group work, AI grading and AI-drafted exercises. All in one place.",
+          "brandLine": "the AI learning and assessment platform",
+          "line1": "Assign work and grade UML diagrams",
+          "line2": "with AI that supports lecturers.",
+          "intro": "AI proposes scores against your rubric; lecturers review and finalize them. Assignments, diagrams, group work and exercise drafting on one platform.",
           "cta": "Get started",
-          "seeFeatures": "Explore",
+          "seeFeatures": "See features",
+          "audience": "For students, lecturers and subject managers.",
           "chipAi": "AI grading done",
-          "chipScore": "9.0 / 10",
-          "chipGroup": "Group 4 submitted"
+          "workspace": {
+            "window": "Grading · Assignment 2: Class diagram · SE1801",
+            "submissions": "Submissions",
+            "groupInitials": "G4",
+            "student": {
+              "lan": "Nguyen Lan Anh",
+              "minh": "Tran Minh Khoa",
+              "group4": "Group 4",
+              "tu": "Le Tu Uyen"
+            },
+            "status": {
+              "proposed": "AI proposed",
+              "finalized": "Finalized",
+              "submitted": "Just submitted",
+              "grading": "Grading"
+            },
+            "viewEvidence": "View evidence",
+            "finalize": "Finalize score"
+          }
         },
         "about": {
           "title": "About ALAPEdu",

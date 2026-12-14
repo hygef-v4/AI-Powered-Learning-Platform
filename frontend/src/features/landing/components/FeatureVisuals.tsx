@@ -9,7 +9,7 @@ type Translate = (key: string) => string;
  * tính năng nằm ở phần chữ bên cạnh.
  */
 
-const FRAME = "w-full overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_30px_70px_rgb(24_33_45/0.12),0_4px_12px_rgb(24_33_45/0.05)]";
+const FRAME = "w-full overflow-hidden rounded-xl border border-line bg-surface shadow-[0_30px_70px_rgb(24_33_45/0.12),0_4px_12px_rgb(24_33_45/0.05)]";
 
 function WindowBar({ title }: { title: string }) {
   return (
@@ -92,7 +92,7 @@ export function DiagramVisual({ tr }: { tr: Translate }) {
 /** AI chấm điểm: phiếu rubric quen thuộc của landing, trên nền bảng vẽ tối. */
 export function GradeVisual({ tr }: { tr: Translate }) {
   return (
-    <div data-theme="dark" className="drafting-board w-full rounded-[28px] p-5 text-body shadow-[0_30px_70px_rgb(24_33_45/0.22)] sm:p-8" aria-hidden="true">
+    <div data-theme="dark" className="drafting-board w-full rounded-xl p-5 text-body shadow-[0_30px_70px_rgb(24_33_45/0.22)] sm:p-8" aria-hidden="true">
       <ReviewSheet tr={tr} />
     </div>
   );

@@ -42,54 +42,36 @@ export function FeatureRows({ children, className }: { children: ReactNode; clas
 
 export type Pill = { label: string; tone: "orange" | "teal" | "blue" | "lilac" | "paper" };
 
+// Màu chấm đầu nhãn; nền nhãn giữ trung tính để dải lợi ích không rực như đồ chơi.
 const PILL_TONES: Record<Pill["tone"], string> = {
-  orange: "bg-[#e8833a] text-[#1d1005]",
-  teal: "bg-[#3fb5c9] text-[#04232a]",
-  blue: "bg-[#9ab9df] text-[#12233a]",
-  lilac: "bg-[#c6a6ec] text-[#22123a]",
-  paper: "bg-[#eef2f7] text-[#18212d]",
+  orange: "#e8833a",
+  teal: "#3fb5c9",
+  blue: "#9ab9df",
+  lilac: "#c6a6ec",
+  paper: "#eef2f7",
 };
 
-// Chỗ đáp của từng nhãn: trái (%), cao từ đáy (px), góc nghiêng. Xếp thành đống thấp dần ra hai bên như đồ đổ ra bàn.
-const SLOTS: [number, number, number][] = [
-  [2, 0, -4], [21, 2, 6], [40, 0, -2], [58, 3, 9], [76, 0, -7],
-  [8, 48, 14], [30, 52, -10], [49, 46, 4], [67, 50, -15],
-  [16, 98, -6], [38, 104, 18], [58, 96, -8], [74, 112, 24],
-  [26, 150, 8], [47, 156, -20], [64, 162, 10],
-  [36, 204, -4], [52, 214, 30],
-];
-
 /**
- * Nhãn lợi ích rơi xuống và chất thành đống khi người đọc cuộn tới (như video tham chiếu). Mỗi nhãn là một mục của danh
- * sách thật, nên trình đọc màn hình và máy tìm kiếm đọc được đủ chữ; rê chuột lên nhãn thì nó nhấc nhẹ lên.
+ * Nhãn lợi ích xếp thành các hàng ngay ngắn, hiện dần một lần khi người đọc cuộn tới. Mỗi nhãn là một mục của danh sách
+ * thật, nên trình đọc màn hình và máy tìm kiếm đọc được đủ chữ.
  */
 export function PillPile({ pills, label }: { pills: Pill[]; label: string }) {
   const [ref, seen] = useSeenOnce<HTMLUListElement>(0.3);
   return (
-    <ul ref={ref} aria-label={label} data-fall={seen ? "" : undefined} className={cx(styles.pile, "relative h-[300px] w-full sm:h-[320px]")}>
-      {pills.slice(0, SLOTS.length).map((pill, index) => {
-        const [x, y, r] = SLOTS[index]!;
-        const style = {
-          "--x": `${x}%`,
-          "--y": `${y}px`,
-          "--r": `${r}deg`,
-          "--spin": `${(index % 2 ? 1 : -1) * (30 + (index * 17) % 50)}deg`,
-          "--delay": `${(index % 6) * 0.09 + Math.floor(index / 6) * 0.18}s`,
-        } as CSSProperties;
-        return (
-          <li
-            key={pill.label}
-            style={style}
-            className={cx(
-              styles.pill,
-              "rounded-full px-4 py-2.5 text-[13px] font-bold whitespace-nowrap shadow-[0_10px_24px_rgb(0_0_0/0.35)] sm:px-5 sm:py-3 sm:text-[15px]",
-              PILL_TONES[pill.tone],
-            )}
-          >
-            {pill.label}
-          </li>
-        );
-      })}
+    <ul ref={ref} aria-label={label} data-shown={seen ? "" : undefined} className={cx(styles.pile, "flex flex-wrap justify-center gap-2.5 sm:gap-3")}>
+      {pills.map((pill, index) => (
+        <li
+          key={pill.label}
+          style={{ "--delay": `${Math.min(index, 12) * 0.04}s` } as CSSProperties}
+          className={cx(
+            styles.pill,
+            "inline-flex items-center gap-2.5 rounded-md border border-white/12 bg-white/[0.04] px-3.5 py-2 text-[14px] font-medium whitespace-nowrap text-[#dbe3ee] sm:px-4 sm:py-2.5 sm:text-[15px]",
+          )}
+        >
+          <i aria-hidden="true" className="size-1.5 rounded-full" style={{ background: PILL_TONES[pill.tone] }} />
+          {pill.label}
+        </li>
+      ))}
     </ul>
   );
 }
