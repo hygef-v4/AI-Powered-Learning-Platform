@@ -16,7 +16,7 @@ const LECTURER_TEXT = "#6ccad9";
 const SUBMISSIONS = [
   { key: "lan", initials: "LA", color: INK_ORANGE, status: "proposed", score: 9 },
   { key: "minh", initials: "MK", color: INK_TEAL, status: "finalized", score: 8.5 },
-  { key: "group4", initials: "N4", color: "#6f93c2", status: "submitted" },
+  { key: "group4", initials: null, color: "#6f93c2", status: "submitted" },
   { key: "tu", initials: "TU", color: "#9aa7b8", status: "grading" },
 ] as const;
 
@@ -67,7 +67,7 @@ export function HeroWorkspace({ tr, className }: { tr: Translate; className?: st
                   )}
                 >
                   <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-[#0f1722]" style={{ background: color }}>
-                    {initials}
+                    {initials ?? tr("hero.workspace.groupInitials")}
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-[12px] font-semibold text-ink">{tr(`hero.workspace.student.${key}`)}</span>

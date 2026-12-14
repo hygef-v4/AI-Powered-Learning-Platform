@@ -20125,3 +20125,12 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Code Generation, landing page (frontend/src/features/landing)
 
 ---
+
+## Code Generation - Review fixes for the landing visuals PR
+**Timestamp**: 2026-12-14T16:05:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Bật Auto-fix" (review comment on PR #198 relayed by Auto-fix: benefit labels hidden without IntersectionObserver/JS; group avatar initials not translated)
+**AI Response**: "Benefit labels are visible by default and only play a one-time keyframe (backwards fill) after they scroll into view, so they stay readable before hydration, without JS, in print or without IntersectionObserver. The group avatar initials come from hero.workspace.groupInitials (vi N4, en G4). Vitest 1439/1439, typecheck and lint pass; checked in the browser that all 18 labels show before and after the effect."
+**Context**: Construction - Code Generation, landing page, PR #198
+
+---

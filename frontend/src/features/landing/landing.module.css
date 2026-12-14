@@ -41,15 +41,15 @@
 
 /* ---------- Nhãn lợi ích hiện dần một lần ---------- */
 
-.pill {
-  opacity: 0;
-  translate: 0 8px;
+/* Nhãn hiện sẵn; chỉ chạy hiệu ứng khi đã lọt vào khung nhìn, nên chưa hydrate, tắt JS, khi in hoặc không có
+   IntersectionObserver thì nhãn vẫn đọc được. */
+.pile[data-shown] .pill {
+  animation: pill-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) backwards;
 }
 
-.pile[data-shown] .pill {
-  opacity: 1;
-  translate: 0 0;
-  transition: opacity 0.5s ease var(--delay, 0s), translate 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s);
+@keyframes pill-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 @media (max-width: 1023px) {
@@ -62,9 +62,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pill {
-    opacity: 1;
-    translate: 0 0;
+  .pile[data-shown] .pill {
+    animation: none;
   }
 
   .panel {
