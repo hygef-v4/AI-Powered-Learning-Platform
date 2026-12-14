@@ -5331,12 +5331,12 @@
           "faq": "Hỏi đáp"
         },
         "hero": {
-          "brandLine": "nền tảng học tập và đánh giá cùng AI",
-          "line1": "Giao bài, chấm sơ đồ UML",
-          "line2": "với AI hỗ trợ giảng viên.",
-          "intro": "AI đề xuất điểm theo rubric, giảng viên xem lại và chốt điểm. Giao bài, vẽ sơ đồ, làm bài nhóm và tạo đề trên cùng một nền tảng.",
+          "brandLine": "nền tảng học tập cùng AI",
+          "line1": "Mở khoá tương lai",
+          "line2": "của việc học.",
+          "intro": "Giao bài, vẽ sơ đồ, làm bài nhóm, chấm điểm và tạo đề bằng AI. Tất cả trong một nơi.",
           "cta": "Bắt đầu",
-          "seeFeatures": "Xem tính năng",
+          "seeFeatures": "Khám phá",
           "audience": "Dành cho sinh viên, giảng viên và quản lý môn học.",
           "chipAi": "AI đã chấm xong",
           "workspace": {

@@ -29,7 +29,7 @@ describe("LandingPage", () => {
     renderLanding();
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(h1).toHaveTextContent("ALAPEdu");
-    expect(h1).toHaveTextContent("Giao bài, chấm sơ đồ UML với AI hỗ trợ giảng viên.");
+    expect(h1).toHaveTextContent("Mở khoá tương lai của việc học.");
     const signIns = screen.getAllByRole("link", { name: /Đăng nhập|Bắt đầu|Dùng thử/ });
     expect(signIns.length).toBeGreaterThanOrEqual(3);
     for (const link of signIns) expect(link).toHaveAttribute("href", "/login");
@@ -45,7 +45,7 @@ describe("LandingPage", () => {
 
   it("dịch theo ngôn ngữ của lượt tải trang", () => {
     renderLanding("en");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Assign work and grade UML diagrams with AI that supports lecturers.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Unlock the future of learning.");
     expect(screen.getAllByRole("link", { name: "Sign in" })[0]).toHaveAttribute("href", "/login");
     expect(screen.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
   });

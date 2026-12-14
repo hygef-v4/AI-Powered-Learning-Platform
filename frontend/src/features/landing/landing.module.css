@@ -3,6 +3,123 @@
  * sáng rõ, các nhãn lợi ích hiện dần. Mọi thứ hiện sẵn ở trạng thái cuối khi người dùng tắt chuyển động.
  */
 
+.darkBand {
+  background-color: #0e1926;
+}
+
+.heroHeader {
+  width: min(94%, 100rem);
+  margin-inline: auto;
+  border-bottom: 1px solid rgb(212 229 243 / 28%);
+}
+
+.heroStage {
+  position: relative;
+  width: min(100%, 104rem);
+  min-height: clamp(36rem, calc(94svh - 5rem), 68rem);
+  margin-inline: auto;
+  display: grid;
+  place-items: center;
+  padding: 4rem 1rem 6rem;
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  width: min(54%, 58rem);
+  gap: clamp(1.5rem, 2.7vw, 2.75rem);
+  text-align: center;
+}
+
+.heroTitle {
+  font-size: clamp(3rem, 5.5vw, 6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.heroAction {
+  display: inline-flex;
+  min-height: 3.15rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  border-radius: 999px;
+  padding: 0.65rem clamp(1.4rem, 3vw, 3rem);
+  font-weight: 650;
+}
+
+.heroPrimary { background: #e8833a; color: #1d1005; }
+.heroPrimary:hover { background: #f0944f; }
+.heroSecondary { border: 1px solid #c2ced9; color: #f5f7fa; }
+.heroSecondary:hover { background: #233243; }
+
+.heroDiagram,
+.heroRubric,
+.closingRubric {
+  position: absolute;
+  pointer-events: none;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 93%, transparent),
+              linear-gradient(to bottom, transparent, black 8%, black 93%, transparent);
+  mask-composite: intersect;
+}
+
+.heroDiagram {
+  top: 49%;
+  left: 1.5%;
+  width: 23.5%;
+  aspect-ratio: 374 / 348;
+  translate: 0 -50%;
+  background-image: url("/landing/uml.webp");
+}
+
+.heroRubric,
+.closingRubric {
+  right: 4.5%;
+  width: 16%;
+  aspect-ratio: 254 / 155;
+  background-image: url("/landing/rubric.webp");
+}
+
+.heroRubric { top: 52%; }
+.closingRubric { top: 25%; }
+
+.featureMark {
+  width: 5rem;
+  height: 4.5rem;
+  background: left center / contain no-repeat;
+}
+
+@media (max-width: 63.99rem) {
+  .heroCopy { width: min(75%, 38rem); }
+  .heroDiagram { top: 19%; left: 1%; width: 16%; }
+  .heroRubric { top: auto; bottom: 9%; right: 3%; width: 14%; }
+  .closingRubric { display: none; }
+}
+
+@media (max-width: 39.99rem) {
+  .heroStage {
+    min-height: min(45rem, calc(95svh - 4rem));
+    align-content: center;
+    gap: 1.1rem;
+    padding: 1.75rem 1.25rem 3.5rem;
+  }
+  .heroDiagram {
+    position: static;
+    width: clamp(4.75rem, 22vw, 6.5rem);
+    translate: none;
+  }
+  .heroRubric { display: none; }
+  .heroCopy { width: 100%; }
+  .heroTitle { font-size: clamp(2.15rem, 9vw, 3.25rem); }
+}
+
 /* ---------- Chữ lộ dần khi cuộn ---------- */
 
 .inkWord {

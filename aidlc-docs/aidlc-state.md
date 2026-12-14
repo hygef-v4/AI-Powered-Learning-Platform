@@ -1897,3 +1897,12 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 - [x] Sửa tiếp sau lượt kiểm a/b/c (2026-12-10): quiz AI có tài liệu mà yêu cầu không ghi ngôn ngữ thì viết theo ngôn ngữ tài liệu, nhắc lại trong lời nhắn gửi AI; đề xuất chấm AI không còn bị loại vì điểm mục ngoài thang (đưa về biên, đánh dấu rà soát), `checks` lệch hay tổng AI tự cộng lệch (dựng lại từ điểm mục) (BR-U09-32); log có mã riêng `PROPOSAL_ITEM_SCORE_INVALID`, `RUBRIC_ITEM_MISSING_POINTS`. Nguyên nhân task 3eb4a117: schema gửi AI chỉ chặn điểm mục >= 0, không chặn trên.
 - [x] Codex kiểm lại a/b/c (`.tmp/fix-abc-20261210/report.md`): lô 5 và 8 bài READY hết; nhãn điểm PDF/PNG giữ 4/4; quiz đúng ngôn ngữ 16/18 (Gemini lệch 2/3 lượt chỉ "tạo theo tài liệu" tiếng Anh); 1 lượt chấm đơn OpenAI REJECTED ở ITEM_SCORES, chưa xử lý.
 - [x] Codex kiểm lại localhost 2026-12-10 (`.tmp/fix-retest-20261210/report.md`): 8 lượt gọi OpenAI gpt-6-luna đều READY, 0 lần INVALID_OUTPUT; sửa đề bằng AI áp dụng được, tổng 10; hai PDF đều tách 3 câu. Còn: nhãn điểm "(4 pts)" trên dòng câu bị bỏ theo luật nhãn của DOCX; quiz trả tiếng Việt khi yêu cầu tiếng Anh (1 lượt). Chưa kiểm nhánh gọi lại/chuyển khóa thật, ảnh, Gemini.
+
+## Trang chủ công khai — vật thể kim loại, 2026-12-15
+
+- [x] Duyệt mẫu kim loại dày và giữ logo dự án. Triển khai tại trang chủ trên nền staging.
+- [x] Qua 8 test trang chủ, ESLint phần thay đổi, typecheck và production build. Kiểm tra Chrome ở 320, 390, 768 và 1440 px, tiếng Việt/Anh, theme sáng/tối, giảm chuyển động. Cả 18 nhãn lợi ích hiện khi tắt JavaScript.
+- [x] Đã áp dụng chất liệu nhám mờ cho hai vật thể đầu trang và năm biểu tượng tính năng, kiểm tra lại trên Chrome.
+- [x] Nền trắng và lưới 32/8 px dùng chung với login. Build production, lint, 8 test trang chủ và kiểm tra Chrome ở 4 kích thước, 2 ngôn ngữ, 2 theme đều đạt. Nút đổi theme giữ lựa chọn khi sang login rồi về lại trang chủ.
+- [x] Theo chỉnh sửa mới nhất, khôi phục nền xanh đen cho header và footer, bỏ lưới trên trang chủ. Chrome xác nhận màu và nền trơn ở 4 kích thước, cả hai theme và VI/EN. Build production, lint và 8 test trang chủ đạt.
+- [x] Khôi phục phối màu light mode của bản nhám: đầu trang, dải lợi ích, khung chấm bài và chân trang tối; nội dung xen giữa sáng. Kiểm tra Chrome ở bốn kích thước, VI/EN và cả hai theme; build, lint và 8 test trang chủ đạt.
