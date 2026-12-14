@@ -78,7 +78,7 @@ export function DiagramVisual({ tr }: { tr: Translate }) {
           </svg>
           <span className="h-0.5 w-7 rounded bg-line-strong" />
         </div>
-        <div className="relative bg-[linear-gradient(var(--c-line-soft)_1px,transparent_1px),linear-gradient(90deg,var(--c-line-soft)_1px,transparent_1px)] bg-[size:20px_20px] p-5">
+        <div className="relative bg-surface p-5">
           <ClassDiagram className="h-auto w-full" />
           <span className="absolute right-5 bottom-4 rounded-full bg-surface px-3 py-1 text-[12px] font-semibold text-muted shadow-[var(--shadow-lift)]">
             {tr("visual.diagram.saved")}
@@ -89,10 +89,10 @@ export function DiagramVisual({ tr }: { tr: Translate }) {
   );
 }
 
-/** AI chấm điểm: phiếu rubric quen thuộc của landing, trên nền bảng vẽ tối. */
+/** AI chấm điểm: phiếu rubric trên nền trơn. */
 export function GradeVisual({ tr }: { tr: Translate }) {
   return (
-    <div data-theme="dark" className="drafting-board w-full rounded-xl p-5 text-body shadow-[0_30px_70px_rgb(24_33_45/0.22)] sm:p-8" aria-hidden="true">
+    <div data-theme="dark" className="w-full rounded-xl bg-[#132031] p-5 text-body shadow-[0_30px_70px_rgb(24_33_45/0.22)] sm:p-8" aria-hidden="true">
       <ReviewSheet tr={tr} />
     </div>
   );

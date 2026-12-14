@@ -6,8 +6,6 @@ import { SITE_BRAND_FULL, SITE_HOST } from "@/shared/siteMetadata";
 import { cx } from "@/shared/ui/cx";
 import styles from "../landing.module.css";
 import { AssignVisual, DiagramVisual, DraftVisual, GradeVisual, GroupVisual } from "../components/FeatureVisuals";
-import { BlueprintBackdrop } from "../components/BlueprintBackdrop";
-import { HeroWorkspace } from "../components/HeroWorkspace";
 import { FeatureRows, FloatingNav, LanguageSwitch, PillPile, ThemeSwitch, type Pill } from "../components/interactive";
 import { InkReveal } from "../components/motion";
 import { SignedInRedirect } from "../components/SignedInRedirect";
@@ -59,10 +57,7 @@ export function landingFaqs(t: Translate) {
  * Trang chủ công khai (SEO-FR1), dựng sẵn phía máy chủ để máy tìm kiếm đọc được đủ chữ. Người đã đăng nhập được
  * {@link SignedInRedirect} đưa thẳng vào dashboard. `t` là hàm dịch theo ngôn ngữ của lượt tải trang; mọi chữ của các
  * thành phần chạy trên trình duyệt đều đi qua props để không lệch ngôn ngữ giữa máy chủ và trình duyệt.
- *
- * Nhịp trang xen kẽ tối và sáng: bảng vẽ tối có mockup màn hình chấm bài (hero), câu tuyên bố sáng (giới thiệu), các
- * tính năng sáng, dải lợi ích tối, hỏi đáp sáng, rồi khép lại bằng bảng vẽ tối. Phần tối luôn dùng bảng màu tối qua
- * `data-theme="dark"` cục bộ, phần sáng theo theme của người xem.
+ * Phần đầu trang, lợi ích và chân trang dùng nền tối; các phần còn lại theo theme của người xem.
  */
 export function LandingPage({
   t,
@@ -110,9 +105,9 @@ function Wordmark({ className }: { className?: string }) {
 
 function Hero({ tr, locale }: { tr: Translate; locale: Locale }) {
   return (
-    <div data-theme="dark" className="drafting-board relative overflow-hidden text-body">
-      <header className="absolute inset-x-0 top-0 z-30">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-5 sm:px-8">
+    <div data-theme="dark" className={cx(styles.darkBand, "overflow-hidden text-[#f5f7fa]")}>
+      <header>
+        <div className={cx(styles.heroHeader, "flex items-center justify-between gap-2 py-4 sm:py-5")}>
           <Link href="/" aria-label={tr("home")} className={cx("rounded-lg text-ink", FOCUS_RING)}>
             <Wordmark />
           </Link>
@@ -128,7 +123,7 @@ function Hero({ tr, locale }: { tr: Translate; locale: Locale }) {
             />
             <Link
               href="/login"
-              className={cx("inline-flex h-9 items-center rounded-lg bg-[#eef2f7] px-2.5 text-[13px] font-semibold whitespace-nowrap text-[#132031] transition-colors hover:bg-white sm:h-10 sm:px-5 sm:text-[14px]", FOCUS_RING)}
+              className={cx("inline-flex h-9 items-center rounded-full bg-[#eef2f7] px-2.5 text-[13px] font-semibold whitespace-nowrap text-[#132031] transition-colors hover:bg-white sm:h-10 sm:px-5 sm:text-[14px]", FOCUS_RING)}
             >
               {tr("signIn")}
             </Link>
@@ -136,42 +131,32 @@ function Hero({ tr, locale }: { tr: Translate; locale: Locale }) {
         </div>
       </header>
 
-      <div className="relative">
-        <BlueprintBackdrop />
-        <div className="relative mx-auto grid min-h-[100svh] w-full max-w-7xl items-center gap-14 px-5 pt-28 pb-20 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-12">
-          <div className="flex flex-col items-start gap-7">
-            <h1 className="flex flex-col items-start gap-5">
-              <span className="animate-rise rounded-md border border-white/15 bg-[#132031]/70 px-3 py-1 text-[13px] font-semibold text-[#c5cfdd]">
-                {SITE_BRAND_FULL}: {tr("hero.brandLine")}
-              </span>
-              <span className="text-[clamp(38px,4.8vw,64px)] leading-[1.06] font-bold tracking-[-0.03em] text-balance text-ink">
-                <span className="animate-rise block" style={{ animationDelay: "0.08s" }}>{tr("hero.line1")}</span>{" "}
-                <span className="animate-rise block" style={{ animationDelay: "0.16s", color: "#6ccad9" }}>{tr("hero.line2")}</span>
-              </span>
-            </h1>
-            <p className="animate-rise max-w-[36rem] text-[17px] leading-8 text-[#c5cfdd]" style={{ animationDelay: "0.24s" }}>
-              {tr("hero.intro")}
-            </p>
-            <div className="animate-rise flex flex-wrap items-center gap-3" style={{ animationDelay: "0.32s" }}>
-              <Link
-                href="/login"
-                className={cx("group inline-flex h-12 items-center gap-2 rounded-lg bg-[#e8833a] px-6 text-[15px] font-semibold text-[#1d1005] transition-colors hover:bg-[#f0944f]", FOCUS_RING)}
-              >
-                {tr("hero.cta")}
-                <ArrowIcon className="transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <a href="#features" className={cx("inline-flex h-12 items-center rounded-lg border border-white/20 px-5 text-[15px] font-semibold text-ink transition-colors hover:bg-white/10", FOCUS_RING)}>
-                {tr("hero.seeFeatures")}
-              </a>
-            </div>
-            <p className="animate-rise flex items-center gap-2.5 text-[14px] text-[#a2afc0]" style={{ animationDelay: "0.4s" }}>
-              <UmlActor className="h-6 w-4 shrink-0 text-[#6ccad9]" />
-              {tr("hero.audience")}
-            </p>
+      <div className={styles.heroStage}>
+        <div aria-hidden="true" className={styles.heroDiagram} />
+        <div className={styles.heroCopy}>
+          <h1 className="flex flex-col items-center gap-5 sm:gap-7">
+            <span className="text-sm font-medium text-body sm:text-lg">
+              {SITE_BRAND_FULL} · {tr("hero.brandLine")}
+            </span>
+            <span className={styles.heroTitle}>
+              <span className="block">{tr("hero.line1")}</span>{" "}
+              <span className="block">{tr("hero.line2")}</span>
+            </span>
+          </h1>
+          <p className="max-w-[62ch] text-balance text-base leading-relaxed text-body sm:text-xl">
+            {tr("hero.intro")}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+            <Link href="/login" className={cx(styles.heroAction, styles.heroPrimary, FOCUS_RING)}>
+              {tr("hero.cta")}
+              <ArrowIcon className="size-4" />
+            </Link>
+            <a href="#features" className={cx(styles.heroAction, styles.heroSecondary, FOCUS_RING)}>
+              {tr("hero.seeFeatures")}
+            </a>
           </div>
-
-          <HeroWorkspace tr={tr} className="animate-rise w-full lg:translate-x-4" />
         </div>
+        <div aria-hidden="true" className={styles.heroRubric} />
       </div>
     </div>
   );
@@ -227,10 +212,11 @@ function Features({ tr }: { tr: Translate }) {
                 <Visual tr={tr} />
               </div>
               <div className="relative flex max-w-md flex-col gap-5 lg:pt-16">
-                <span aria-hidden="true" className={cx(styles.reveal, "font-mono text-[13px] font-semibold text-muted")} style={{ "--d": "0.05s" } as CSSProperties}>
-                  {String(index + 1).padStart(2, "0")}
-                  <i className="ml-3 inline-block h-px w-10 align-middle" style={{ background: ink }} />
-                </span>
+                <span
+                  aria-hidden="true"
+                  className={styles.featureMark}
+                  style={{ backgroundImage: `url(/landing/${key}.webp)` }}
+                />
                 <h3 className={cx(styles.reveal, "relative text-[clamp(26px,2.6vw,36px)] leading-[1.12] font-bold tracking-[-0.025em] text-ink")} style={{ "--d": "0.1s" } as CSSProperties}>
                   {tr(`feature.${key}.title`)}
                 </h3>
@@ -258,13 +244,13 @@ function Features({ tr }: { tr: Translate }) {
 
 function Benefits({ tr }: { tr: Translate }) {
   return (
-    <section id="benefits" aria-labelledby="benefits-title" data-theme="dark" className="drafting-board scroll-mt-4 overflow-hidden text-body">
+    <section id="benefits" aria-labelledby="benefits-title" data-theme="dark" className="scroll-mt-4 overflow-hidden bg-[#132031] text-body">
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-5 pt-24 pb-16 text-center sm:px-8 md:pt-32">
         <h2 id="benefits-title" className="max-w-4xl text-[clamp(30px,4.2vw,52px)] leading-[1.1] font-bold tracking-[-0.03em] text-balance text-ink">
           {tr("benefits.titleStart")}{" "}
-          <span style={{ color: "#6ccad9" }}>{tr("benefits.titleMark")}</span>
+          <span className="text-[#6ccad9]">{tr("benefits.titleMark")}</span>
         </h2>
-        <p className="mt-6 max-w-2xl text-[17px] leading-8 text-[#c5cfdd]">{tr("benefits.body")}</p>
+        <p className="mt-6 max-w-2xl text-[17px] leading-8 text-body">{tr("benefits.body")}</p>
         <div className="mt-12 w-full max-w-5xl md:mt-16">
           <PillPile label={tr("benefits.listLabel")} pills={PILLS.map(({ key, tone }) => ({ label: tr(`benefits.pill.${key}`), tone }))} />
         </div>
@@ -303,9 +289,9 @@ function Faq({ tr }: { tr: Translate }) {
 
 function Closing({ tr, navItems }: { tr: Translate; navItems: { id: string; label: string }[] }) {
   return (
-    <footer data-theme="dark" className="drafting-board relative overflow-hidden text-body">
-      <BlueprintBackdrop />
+    <footer data-theme="dark" className={cx(styles.darkBand, "relative overflow-hidden text-body")}>
       <div className="relative mx-auto w-full max-w-7xl px-5 pt-28 pb-12 sm:px-8 md:pt-36">
+        <div aria-hidden="true" className={styles.closingRubric} />
         <div className="relative z-10 flex max-w-3xl flex-col items-start gap-8">
           <h2 className="text-[clamp(32px,4.6vw,60px)] leading-[1.08] font-bold tracking-[-0.03em] text-balance text-ink">
             {tr("closing.start")} <span style={{ color: "#6ccad9" }}>{tr("closing.mark")}</span> {tr("closing.circle")}
