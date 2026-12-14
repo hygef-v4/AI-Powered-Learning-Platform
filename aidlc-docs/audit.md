@@ -20098,3 +20098,39 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Build and Test, U09 eval v2
 
 ---
+
+## Code Generation - Landing visuals for a university audience
+**Timestamp**: 2026-12-14T15:33:25Z
+**Requested by:** Đào Chí Cường
+**User Input**: "[Image #1] [Image #2] các hình ở landing page đang bị trẻ con, thiếu chuyên nghiệp và không phù hợp với môi trường đại học. Bạn có gợi ý hay ý tưởng gì để sửa cho chuyên nghiệp hơn không. Trong ảnh là nhận xét của giảng viên hướng dẫn"; "Làm hướng A + B"
+**AI Response**: "Proposed three directions (A: product mockup as the hero image, B: thin technical diagram backdrop, C: photography) plus shared fixes (no looping motion, no hand-drawn doodles, lighter type, concrete copy). The user chose A + B. Plan: aidlc-docs/construction/plans/code-generation-plan/2026-12-14-landing-professional-visuals.md."
+**Context**: Construction - Code Generation, landing page (frontend/src/features/landing)
+
+---
+
+## Code Generation - Landing visuals implemented
+**Timestamp**: 2026-12-14T15:55:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Làm hướng A + B"
+**AI Response**: "Hero now has a two-column layout with a grading workspace mockup (HeroWorkspace) and a static thin-line UML/ERD/sequence backdrop (BlueprintBackdrop), also used in the footer. Removed GlossyShapes, PointerScene, Doodle and looping motion; benefit labels fade in once in tidy rows instead of falling; lighter headings, rounded-lg buttons, header no longer overflows at 375 px. New hero copy in vi and en. Vitest 1439/1439, typecheck and lint pass; checked in the browser at 375, 768, 1024 and 1440 px in light and dark theme. Not committed."
+**Context**: Construction - Code Generation, landing page (frontend/src/features/landing)
+
+---
+
+## Code Generation - Pull request for the landing visuals
+**Timestamp**: 2026-12-14T15:43:15Z
+**Requested by:** Đào Chí Cường
+**User Input**: "có, đưa lên staging để tôi duyệt trước"
+**AI Response**: "Created branch feat/landing-professional-visuals from origin/staging, committed the landing changes and opened a pull request to staging for review."
+**Context**: Construction - Code Generation, landing page (frontend/src/features/landing)
+
+---
+
+## Code Generation - Review fixes for the landing visuals PR
+**Timestamp**: 2026-12-14T16:05:00Z
+**Requested by:** Đào Chí Cường
+**User Input**: "Bật Auto-fix" (review comment on PR #198 relayed by Auto-fix: benefit labels hidden without IntersectionObserver/JS; group avatar initials not translated)
+**AI Response**: "Benefit labels are visible by default and only play a one-time keyframe (backwards fill) after they scroll into view, so they stay readable before hydration, without JS, in print or without IntersectionObserver. The group avatar initials come from hero.workspace.groupInitials (vi N4, en G4). Vitest 1439/1439, typecheck and lint pass; checked in the browser that all 18 labels show before and after the effect."
+**Context**: Construction - Code Generation, landing page, PR #198
+
+---

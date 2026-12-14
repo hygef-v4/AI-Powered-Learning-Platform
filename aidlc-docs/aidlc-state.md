@@ -1,5 +1,15 @@
 # AI-DLC State Tracking
 
+## Landing: hình ảnh chuyên nghiệp hơn cho môi trường đại học · 2026-12-14
+
+Nguồn: nhận xét của giảng viên hướng dẫn (hình 3D trẻ con, chuyển động lặp lại). Người dùng: "Làm hướng A + B". [Kế hoạch](construction/plans/code-generation-plan/2026-12-14-landing-professional-visuals.md).
+
+- [x] Hero chia hai cột: chữ bên trái, mockup màn hình chấm bài bên phải (`HeroWorkspace`). Nền sơ đồ lớp, ERD, sơ đồ tuần tự nét mảnh, tĩnh (`BlueprintBackdrop`) ở hero và cuối trang.
+- [x] Bỏ `GlossyShapes`, `PointerScene`, `Doodle` và các chuyển động lặp. Nhãn lợi ích xếp hàng, hiện dần một lần thay cho rơi nảy. Chữ tiêu đề bớt đậm, nút bo góc vừa, header không tràn mép ở 375 px.
+- [x] Nội dung hero mới (vi, en) và dòng đối tượng sử dụng.
+- [x] Vitest 1439/1439, typecheck, lint đạt. Xem trên trình duyệt ở 375, 768, 1024 và 1440 px, giao diện sáng và tối (chạy frontend không có backend).
+- [ ] Chưa commit, chưa có giảng viên duyệt lại.
+
 ## U01/U03/U05: Giới hạn họ tên, khoảng ngày bắt đầu lớp, ký tự đổi hướng trong tên tệp · 2026-12-12
 
 Nguồn: system test 12/12/2026 (ST-IV-012, ST-IV-019, TC-SEC-058). Người dùng: "Ok bắt đầu làm 2 pr". Nhánh `fix/input-limits-and-file-names`.
