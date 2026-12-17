@@ -139,8 +139,10 @@ services:
       - backup-tmp:/tmp/backup
       - wal-archive:/wal-archive
     networks: [internal]
+    # 2 CPU: tách chữ PDF 50 MB toàn chữ chạy ở JVM con, 1 CPU mất ~100 s, sát hạn 120 s và hay quá hạn khi worker
+    # bận; 2 CPU còn ~52 s (TC-PERF-012, 2026-12-17).
     deploy:
-      resources: { limits: { cpus: "1", memory: 1536M } }
+      resources: { limits: { cpus: "2", memory: 1536M } }
     logging: *logging
     restart: unless-stopped
 

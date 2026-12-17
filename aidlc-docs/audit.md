@@ -20170,3 +20170,21 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - System Test NFR, Report 5.4 re-run
 
 ---
+
+## Construction - Worker CPU limit for material text extraction
+**Timestamp**: 2026-12-17T17:05:00Z
+**Requested by:** Vu Hai Nam
+**User Input**: "tạo pr vào staging trước khi vào main. và từ từ đã, việc ghép chỉ 9mb chữ với 122 trang scan ảnh có vẻ không hợp lý lắm. Giúp tôi ghép nhiều bản sao của các file pdf là chữ vào thành để đủ dung lượng giúp tôi. có thể tìm pdf trong folder E:\FPTUni"; "kết quả chạy thế nào rồi?"; "config tăng cpu lên trong vps có được không"; "Có, nâng lên 2 CPU"
+**AI Response**: "PR #200 retargeted to staging. Built a 51.9 MB PDF of 3,191 text pages from five textbooks in E:\FPTUni (no copies needed). With the worker at 1 CPU: upload 50.2 s, downloads during extraction 3/3 HTTP 200, extraction 448 s after repeated 120 s timeouts (Fail). Parser alone in a separate container: 102 s at 1 CPU, 52 s at 2 CPU. VPS has 6 CPU. Raised the worker limit in infra/docker-compose.yml from 1 to 2 CPU (memory unchanged; staging override unchanged at 0.75), recreated the systest worker with it and re-ran TC-PERF-012. Production deploy is left to the team."
+**Context**: Construction - System Test NFR, TC-PERF-012; infra
+
+---
+
+## Construction - TC-PERF-012 re-test on the 2-CPU worker
+**Timestamp**: 2026-12-17T17:15:00Z
+**Requested by:** Vu Hai Nam
+**User Input**: "Có, nâng lên 2 CPU"
+**AI Response**: "Two runs with the 3,191-page text PDF on the systest worker at 2 CPU: upload 43.1 s / 43.0 s, extraction 58 s / 61 s with no retry, 3/3 student downloads HTTP 200 during extraction in each run: Pass. Report 5.4 records the 1-CPU Fail and the re-test; Report 5.0 drops the text-only PDF known limitation. Committed infra/docker-compose.yml on the PR #200 branch. Production deploy left to the team."
+**Context**: Construction - System Test NFR, TC-PERF-012; infra
+
+---
