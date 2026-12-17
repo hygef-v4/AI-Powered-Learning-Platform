@@ -5337,9 +5337,27 @@
           "intro": "Giao bài, vẽ sơ đồ, làm bài nhóm, chấm điểm và tạo đề bằng AI. Tất cả trong một nơi.",
           "cta": "Bắt đầu",
           "seeFeatures": "Khám phá",
+          "audience": "Dành cho sinh viên, giảng viên và quản lý môn học.",
           "chipAi": "AI đã chấm xong",
-          "chipScore": "9,0 / 10",
-          "chipGroup": "Nhóm 4 đã nộp bài"
+          "workspace": {
+            "window": "Chấm bài · Bài 2: Sơ đồ lớp · SE1801",
+            "submissions": "Bài nộp",
+            "groupInitials": "N4",
+            "student": {
+              "lan": "Nguyễn Lan Anh",
+              "minh": "Trần Minh Khoa",
+              "group4": "Nhóm 4",
+              "tu": "Lê Tú Uyên"
+            },
+            "status": {
+              "proposed": "AI đề xuất",
+              "finalized": "Đã chốt",
+              "submitted": "Vừa nộp bài",
+              "grading": "Đang chấm"
+            },
+            "viewEvidence": "Xem minh chứng",
+            "finalize": "Chốt điểm"
+          }
         },
         "about": {
           "title": "Giới thiệu ALAPEdu",

@@ -10,6 +10,16 @@ Người dùng: bài nhóm chấm bằng AI phải bấm Xem đề xuất AI m�
 - [x] Codex kiểm trên giao diện với AI thật (2026-12-18): bài nhóm ở nguyên trang, rời trang, tải lại, có sẵn đề xuất, hoàn tác, chỉnh sửa chưa lưu, điểm đã lưu, lưu và điểm thành viên đều đạt; bài cá nhân ở nguyên trang đạt.
 - [ ] Bài cá nhân rời trang: form có điền, nhưng kết quả về ngay nên chưa kiểm được lúc AI còn chạy. Thông báo tiếng Anh chưa xem trên giao diện.
 
+## Landing: hình ảnh chuyên nghiệp hơn cho môi trường đại học · 2026-12-14
+
+Nguồn: nhận xét của giảng viên hướng dẫn (hình 3D trẻ con, chuyển động lặp lại). Người dùng: "Làm hướng A + B". [Kế hoạch](construction/plans/code-generation-plan/2026-12-14-landing-professional-visuals.md).
+
+- [x] Hero chia hai cột: chữ bên trái, mockup màn hình chấm bài bên phải (`HeroWorkspace`). Nền sơ đồ lớp, ERD, sơ đồ tuần tự nét mảnh, tĩnh (`BlueprintBackdrop`) ở hero và cuối trang.
+- [x] Bỏ `GlossyShapes`, `PointerScene`, `Doodle` và các chuyển động lặp. Nhãn lợi ích xếp hàng, hiện dần một lần thay cho rơi nảy. Chữ tiêu đề bớt đậm, nút bo góc vừa, header không tràn mép ở 375 px.
+- [x] Nội dung hero mới (vi, en) và dòng đối tượng sử dụng.
+- [x] Vitest 1439/1439, typecheck, lint đạt. Xem trên trình duyệt ở 375, 768, 1024 và 1440 px, giao diện sáng và tối (chạy frontend không có backend).
+- [ ] Chưa commit, chưa có giảng viên duyệt lại.
+
 ## U01/U03/U05: Giới hạn họ tên, khoảng ngày bắt đầu lớp, ký tự đổi hướng trong tên tệp · 2026-12-12
 
 Nguồn: system test 12/12/2026 (ST-IV-012, ST-IV-019, TC-SEC-058). Người dùng: "Ok bắt đầu làm 2 pr". Nhánh `fix/input-limits-and-file-names`.
@@ -1897,3 +1907,12 @@ Chỉ sửa tài liệu, không chạy test, không commit/push/deploy. Security
 - [x] Sửa tiếp sau lượt kiểm a/b/c (2026-12-10): quiz AI có tài liệu mà yêu cầu không ghi ngôn ngữ thì viết theo ngôn ngữ tài liệu, nhắc lại trong lời nhắn gửi AI; đề xuất chấm AI không còn bị loại vì điểm mục ngoài thang (đưa về biên, đánh dấu rà soát), `checks` lệch hay tổng AI tự cộng lệch (dựng lại từ điểm mục) (BR-U09-32); log có mã riêng `PROPOSAL_ITEM_SCORE_INVALID`, `RUBRIC_ITEM_MISSING_POINTS`. Nguyên nhân task 3eb4a117: schema gửi AI chỉ chặn điểm mục >= 0, không chặn trên.
 - [x] Codex kiểm lại a/b/c (`.tmp/fix-abc-20261210/report.md`): lô 5 và 8 bài READY hết; nhãn điểm PDF/PNG giữ 4/4; quiz đúng ngôn ngữ 16/18 (Gemini lệch 2/3 lượt chỉ "tạo theo tài liệu" tiếng Anh); 1 lượt chấm đơn OpenAI REJECTED ở ITEM_SCORES, chưa xử lý.
 - [x] Codex kiểm lại localhost 2026-12-10 (`.tmp/fix-retest-20261210/report.md`): 8 lượt gọi OpenAI gpt-6-luna đều READY, 0 lần INVALID_OUTPUT; sửa đề bằng AI áp dụng được, tổng 10; hai PDF đều tách 3 câu. Còn: nhãn điểm "(4 pts)" trên dòng câu bị bỏ theo luật nhãn của DOCX; quiz trả tiếng Việt khi yêu cầu tiếng Anh (1 lượt). Chưa kiểm nhánh gọi lại/chuyển khóa thật, ảnh, Gemini.
+
+## Trang chủ công khai — vật thể kim loại, 2026-12-15
+
+- [x] Duyệt mẫu kim loại dày và giữ logo dự án. Triển khai tại trang chủ trên nền staging.
+- [x] Qua 8 test trang chủ, ESLint phần thay đổi, typecheck và production build. Kiểm tra Chrome ở 320, 390, 768 và 1440 px, tiếng Việt/Anh, theme sáng/tối, giảm chuyển động. Cả 18 nhãn lợi ích hiện khi tắt JavaScript.
+- [x] Đã áp dụng chất liệu nhám mờ cho hai vật thể đầu trang và năm biểu tượng tính năng, kiểm tra lại trên Chrome.
+- [x] Nền trắng và lưới 32/8 px dùng chung với login. Build production, lint, 8 test trang chủ và kiểm tra Chrome ở 4 kích thước, 2 ngôn ngữ, 2 theme đều đạt. Nút đổi theme giữ lựa chọn khi sang login rồi về lại trang chủ.
+- [x] Theo chỉnh sửa mới nhất, khôi phục nền xanh đen cho header và footer, bỏ lưới trên trang chủ. Chrome xác nhận màu và nền trơn ở 4 kích thước, cả hai theme và VI/EN. Build production, lint và 8 test trang chủ đạt.
+- [x] Khôi phục phối màu light mode của bản nhám: đầu trang, dải lợi ích, khung chấm bài và chân trang tối; nội dung xen giữa sáng. Kiểm tra Chrome ở bốn kích thước, VI/EN và cả hai theme; build, lint và 8 test trang chủ đạt.

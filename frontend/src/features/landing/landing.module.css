@@ -1,58 +1,123 @@
 /*
- * Chuyển động của landing. Một "ngữ pháp" duy nhất: vật thể bóng trôi chậm và nghiêng theo con trỏ, chữ chuyển từ mờ
- * sang đậm khi cuộn tới, nét vẽ tay tự vẽ khi hiện ra, các nhãn lợi ích rơi xuống thành đống. Mọi thứ hiện sẵn ở trạng
- * thái cuối khi người dùng tắt chuyển động (globals.css rút thời gian animation về 0).
+ * Chuyển động của landing: chỉ chạy một lần, không lặp. Chữ chuyển từ mờ sang đậm khi cuộn tới, hàng tính năng đang xem
+ * sáng rõ, các nhãn lợi ích hiện dần. Mọi thứ hiện sẵn ở trạng thái cuối khi người dùng tắt chuyển động.
  */
 
-/* ---------- Vật thể bóng ở hero và dải kêu gọi cuối trang ---------- */
-
-.scene {
-  --mx: 0;
-  --my: 0;
+.darkBand {
+  background-color: #0e1926;
 }
 
-.object {
+.heroHeader {
+  width: min(94%, 100rem);
+  margin-inline: auto;
+  border-bottom: 1px solid rgb(212 229 243 / 28%);
+}
+
+.heroStage {
+  position: relative;
+  width: min(100%, 104rem);
+  min-height: clamp(36rem, calc(94svh - 5rem), 68rem);
+  margin-inline: auto;
+  display: grid;
+  place-items: center;
+  padding: 4rem 1rem 6rem;
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  width: min(54%, 58rem);
+  gap: clamp(1.5rem, 2.7vw, 2.75rem);
+  text-align: center;
+}
+
+.heroTitle {
+  font-size: clamp(3rem, 5.5vw, 6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.heroAction {
+  display: inline-flex;
+  min-height: 3.15rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  border-radius: 999px;
+  padding: 0.65rem clamp(1.4rem, 3vw, 3rem);
+  font-weight: 650;
+}
+
+.heroPrimary { background: #e8833a; color: #1d1005; }
+.heroPrimary:hover { background: #f0944f; }
+.heroSecondary { border: 1px solid #c2ced9; color: #f5f7fa; }
+.heroSecondary:hover { background: #233243; }
+
+.heroDiagram,
+.heroRubric,
+.closingRubric {
   position: absolute;
   pointer-events: none;
-  transform: translate3d(calc(var(--mx) * var(--depth, 1) * 26px), calc(var(--my) * var(--depth, 1) * 22px), 0);
-  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  filter: drop-shadow(0 28px 36px rgb(4 10 20 / 0.55)) drop-shadow(0 6px 10px rgb(4 10 20 / 0.35));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 93%, transparent),
+              linear-gradient(to bottom, transparent, black 8%, black 93%, transparent);
+  mask-composite: intersect;
 }
 
-.float {
-  display: block;
-  width: 100%;
-  height: auto;
-  animation: float var(--dur, 9s) ease-in-out var(--delay, 0s) infinite alternate;
+.heroDiagram {
+  top: 49%;
+  left: 1.5%;
+  width: 23.5%;
+  aspect-ratio: 374 / 348;
+  translate: 0 -50%;
+  background-image: url("/landing/uml.webp");
 }
 
-.enter {
-  animation: enter 1.4s cubic-bezier(0.16, 1, 0.3, 1) var(--enter, 0s) backwards;
+.heroRubric,
+.closingRubric {
+  right: 4.5%;
+  width: 16%;
+  aspect-ratio: 254 / 155;
+  background-image: url("/landing/rubric.webp");
 }
 
-@keyframes float {
-  from { transform: translateY(-10px) rotate(calc(var(--tilt, 6deg) * -1)); }
-  to { transform: translateY(12px) rotate(var(--tilt, 6deg)); }
+.heroRubric { top: 52%; }
+.closingRubric { top: 25%; }
+
+.featureMark {
+  width: 5rem;
+  height: 4.5rem;
+  background: left center / contain no-repeat;
 }
 
-@keyframes enter {
-  from { opacity: 0; transform: translateY(60px) scale(0.86); filter: blur(10px); }
-  to { opacity: 1; transform: none; filter: none; }
+@media (max-width: 63.99rem) {
+  .heroCopy { width: min(75%, 38rem); }
+  .heroDiagram { top: 19%; left: 1%; width: 16%; }
+  .heroRubric { top: auto; bottom: 9%; right: 3%; width: 14%; }
+  .closingRubric { display: none; }
 }
 
-/* Thẻ nhỏ nổi quanh tiêu đề, như ghi chú dán lên bảng vẽ. */
-.chip {
-  animation: chip-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--enter, 0.8s) backwards, bob 7s ease-in-out var(--delay, 0s) infinite alternate;
-}
-
-@keyframes chip-in {
-  from { opacity: 0; transform: translateY(18px) scale(0.94); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes bob {
-  from { translate: 0 -4px; }
-  to { translate: 0 5px; }
+@media (max-width: 39.99rem) {
+  .heroStage {
+    min-height: min(45rem, calc(95svh - 4rem));
+    align-content: center;
+    gap: 1.1rem;
+    padding: 1.75rem 1.25rem 3.5rem;
+  }
+  .heroDiagram {
+    position: static;
+    width: clamp(4.75rem, 22vw, 6.5rem);
+    translate: none;
+  }
+  .heroRubric { display: none; }
+  .heroCopy { width: 100%; }
+  .heroTitle { font-size: clamp(2.15rem, 9vw, 3.25rem); }
 }
 
 /* ---------- Chữ lộ dần khi cuộn ---------- */
@@ -64,25 +129,6 @@
 
 .inkWord[data-on] {
   color: var(--ink-on);
-}
-
-/* ---------- Nét vẽ tay ---------- */
-
-.doodle path,
-.doodle circle,
-.doodle ellipse {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.doodle[data-drawn] path,
-.doodle[data-drawn] circle,
-.doodle[data-drawn] ellipse {
-  animation: draw-stroke 1.1s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) forwards;
-}
-
-@keyframes draw-stroke {
-  to { stroke-dashoffset: 0; }
 }
 
 /* ---------- Tính năng: bảng trình diễn đổi khi cuộn ---------- */
@@ -98,7 +144,7 @@
   transform: none;
 }
 
-/* Phần chữ của tính năng: tiêu đề, mô tả, nhãn và vật thể bóng lần lượt trồi lên khi hàng vào giữa màn hình. */
+/* Phần chữ của tính năng: số thứ tự, tiêu đề, mô tả và nhãn lần lượt trồi lên khi hàng vào giữa màn hình. */
 .reveal {
   opacity: 0.25;
   translate: 0 18px;
@@ -110,53 +156,17 @@
   translate: 0 0;
 }
 
-.featureObject {
-  filter: drop-shadow(0 18px 22px rgb(4 10 20 / 0.35));
+/* ---------- Nhãn lợi ích hiện dần một lần ---------- */
+
+/* Nhãn hiện sẵn; chỉ chạy hiệu ứng khi đã lọt vào khung nhìn, nên chưa hydrate, tắt JS, khi in hoặc không có
+   IntersectionObserver thì nhãn vẫn đọc được. */
+.pile[data-shown] .pill {
+  animation: pill-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) backwards;
 }
 
-/* ---------- Nhãn lợi ích rơi thành đống ---------- */
-
-.pill {
-  position: absolute;
-  left: var(--x);
-  bottom: var(--y);
-  rotate: var(--r);
-  transform-origin: center;
-  transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1), scale 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.pile[data-fall] .pill {
-  animation: fall 1.25s cubic-bezier(0.3, 0, 0.2, 1) var(--delay, 0s) backwards;
-}
-
-.pill:hover {
-  translate: 0 -6px;
-  scale: 1.04;
-}
-
-@keyframes fall {
-  0% { transform: translateY(-560px) rotate(calc(var(--spin, 40deg) * -1)); opacity: 0; }
-  12% { opacity: 1; }
-  70% { transform: translateY(10px) rotate(4deg); }
-  84% { transform: translateY(-14px) rotate(-2deg); }
-  100% { transform: none; }
-}
-
-/* Màn hẹp: nhãn lợi ích xếp thành cụm xuống dòng thay vì đống tuyệt đối (đống bị tràn mép), vẫn rơi xuống khi hiện ra;
-   các hàng tính năng luôn rõ vì người đọc thấy từng hàng một. */
-@media (max-width: 639px) {
-  .pile {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px 8px;
-    height: auto !important;
-  }
-
-  .pill {
-    position: static;
-    rotate: calc(var(--r) * 0.3);
-  }
+@keyframes pill-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
 }
 
 @media (max-width: 1023px) {
@@ -169,15 +179,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .object {
-    transition: none;
-    transform: none;
-  }
-
-  .doodle path,
-  .doodle circle,
-  .doodle ellipse {
-    stroke-dashoffset: 0;
+  .pile[data-shown] .pill {
+    animation: none;
   }
 
   .panel {
