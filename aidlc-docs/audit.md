@@ -20134,3 +20134,57 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Code Generation, landing page, PR #198
 
 ---
+
+## Construction - System Test NFR re-run (TC-PERF-012, 016, 018)
+**Timestamp**: 2026-12-17T15:20:00Z
+**Requested by:** Vu Hai Nam
+**User Input**: "sửa và chạy giúp tôi"
+**AI Response**: "Re-run the parts of TC-PERF-012 (student download during extraction, throttled upload), TC-PERF-016 (MCP result over 256 KB through read_own_work) and TC-PERF-018 (running call with a real school key) on the systest stack, fixing scripts/nfr as needed, then record the results in Report 5.4 v1.5 with the re-run date."
+**Context**: Construction - System Test NFR, Report 5.4 re-run
+
+---
+
+## Construction - System Test NFR re-run results (TC-PERF-012, 016, 018)
+**Timestamp**: 2026-12-17T16:15:00Z
+**Requested by:** Vu Hai Nam
+**User Input**: "sửa và chạy giúp tôi"
+**AI Response**: "Changed scripts/nfr/perf012.mjs (student session cookie on the download, upload throttled to 10 Mbit/s, 2,100-page PDF) and added perf016c.mjs (read_own_work on a 285,000-character Practice submission) and perf018b.mjs (school key turned off while a call with the real school Gemini key runs). TC-PERF-016 Pass (MCP_RESULT_TOO_LARGE) and TC-PERF-018 Pass (task READY and applied, next request AI_SOURCE_UNAVAILABLE, key turned back on). TC-PERF-012 not Pass: run 1 extraction 91 s; run 2 (systest Mailpit stopped, e-mail retries) 223 s; run 3 (Mailpit started) did not finish; the parser alone takes 113 s on the 1-CPU worker against the 120 s extractor limit, and retries of a timed-out attempt overlap. Report 5.4 records only the 016 and 018 re-runs; TC-PERF-012 left as in v1.4 pending the user's decision. Not committed."
+**Context**: Construction - System Test NFR, Report 5.4 re-run
+
+---
+
+## Construction - System Test NFR re-run, TC-PERF-012 with a real PDF
+**Timestamp**: 2026-12-17T16:30:00Z
+**Requested by:** Vu Hai Nam
+**User Input**: "lý do fail là do chủ quan hay khách quan? Có cách nào để không cần log lỗi jira mà vẫn pass không?"; "pdf hiểu hết về tarot tôi để ở desktop thì sao"
+**AI Response**: "Explained the cause (slower host and a dense generated PDF, plus the product's 120 s extraction limit on a 1-CPU worker). The Desktop PDF is 97.5 MB and scanned (no text layer), so a 51.8 MB PDF was built from TAROT_nhap_mon.pdf (466 text pages) and the first 122 scanned pages. perf012.mjs takes PERF012_PDF. Result: upload 43.2 s at 10 Mbit/s, extraction 38 s (598,663 characters), 3/3 student downloads HTTP 200 during extraction: Pass. Report 5.4 records the re-run with the earlier generated-PDF attempts in Notes; Report 5.0 adds the maximum-size text-only PDF as a known limitation. Not committed."
+**Context**: Construction - System Test NFR, Report 5.4 re-run
+
+---
+
+## Construction - Commit the NFR re-run scripts
+**Timestamp**: 2026-12-17T16:40:00Z
+**Requested by:** Vu Hai Nam
+**User Input**: "Có, tạo nhánh mới"
+**AI Response**: "Created branch test/nfr-rerun-perf012-016-018 from main and committed scripts/nfr/perf012.mjs, perf016c.mjs, perf018b.mjs and this log. Not pushed."
+**Context**: Construction - System Test NFR, Report 5.4 re-run
+
+---
+
+## Construction - Worker CPU limit for material text extraction
+**Timestamp**: 2026-12-17T17:05:00Z
+**Requested by:** Vu Hai Nam
+**User Input**: "tạo pr vào staging trước khi vào main. và từ từ đã, việc ghép chỉ 9mb chữ với 122 trang scan ảnh có vẻ không hợp lý lắm. Giúp tôi ghép nhiều bản sao của các file pdf là chữ vào thành để đủ dung lượng giúp tôi. có thể tìm pdf trong folder E:\FPTUni"; "kết quả chạy thế nào rồi?"; "config tăng cpu lên trong vps có được không"; "Có, nâng lên 2 CPU"
+**AI Response**: "PR #200 retargeted to staging. Built a 51.9 MB PDF of 3,191 text pages from five textbooks in E:\FPTUni (no copies needed). With the worker at 1 CPU: upload 50.2 s, downloads during extraction 3/3 HTTP 200, extraction 448 s after repeated 120 s timeouts (Fail). Parser alone in a separate container: 102 s at 1 CPU, 52 s at 2 CPU. VPS has 6 CPU. Raised the worker limit in infra/docker-compose.yml from 1 to 2 CPU (memory unchanged; staging override unchanged at 0.75), recreated the systest worker with it and re-ran TC-PERF-012. Production deploy is left to the team."
+**Context**: Construction - System Test NFR, TC-PERF-012; infra
+
+---
+
+## Construction - TC-PERF-012 re-test on the 2-CPU worker
+**Timestamp**: 2026-12-17T17:15:00Z
+**Requested by:** Vu Hai Nam
+**User Input**: "Có, nâng lên 2 CPU"
+**AI Response**: "Two runs with the 3,191-page text PDF on the systest worker at 2 CPU: upload 43.1 s / 43.0 s, extraction 58 s / 61 s with no retry, 3/3 student downloads HTTP 200 during extraction in each run: Pass. Report 5.4 records the 1-CPU Fail and the re-test; Report 5.0 drops the text-only PDF known limitation. Committed infra/docker-compose.yml on the PR #200 branch. Production deploy left to the team."
+**Context**: Construction - System Test NFR, TC-PERF-012; infra
+
+---
