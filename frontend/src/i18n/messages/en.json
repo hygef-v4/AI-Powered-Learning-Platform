@@ -2626,7 +2626,7 @@
       },
       "gradingAiTasks": {
         "grading": "grading",
-        "theAiProposalForIs": "The AI proposal for {label} is ready. Open View AI proposal to check it.",
+        "theAiProposalForIs": "The AI proposal for {label} is ready. Open the submission to check it.",
         "couldNotCreateAnAi": "Could not create an AI proposal for {label}."
       },
       "types": {
@@ -2646,7 +2646,7 @@
     "pages": {
       "GradingWorkspacePage": {
         "loadingWork": "Loading work…",
-        "aNewAiProposalIs": "A new AI proposal is available. Open View AI proposal to check it.",
+        "aNewAiProposalIs": "A new AI proposal is available. Check the scores and feedback in the grading form.",
         "cancelAiGrading": "Cancel AI grading",
         "aiGradingRequestCancelled": "AI grading request cancelled.",
         "aiGradingSentYouCan": "AI grading sent. You can keep working.",

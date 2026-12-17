@@ -14,6 +14,8 @@ type Snapshot = { proposals: Proposal[]; loaded: boolean; pollExhausted: boolean
 type Entry = {
   snapshot: Snapshot; listeners: Set<() => void>; timer?: ReturnType<typeof setTimeout>;
   inFlight: boolean; generation: number; revision: number; attempts: number; errors: number;
+  /** Đề xuất đang chờ điền vào form; giữ ở store để rời trang rồi quay lại vẫn điền được. */
+  awaitedId: string | null;
   notifyFor: Set<string>; diagnostics: Map<string, string>; label: string;
 };
 const entries = new Map<string, Entry>();
@@ -27,7 +29,7 @@ function findEntry(evaluationId: string): Entry {
   if (!entry) {
     entry = { snapshot: { proposals: [], loaded: false, pollExhausted: false, error: "" },
       listeners: new Set(), inFlight: false, generation: 0, revision: 0, attempts: 0, errors: 0,
-      notifyFor: new Set(), diagnostics: new Map(), label: msg("grading.model.gradingAiTasks.grading") };
+      awaitedId: null, notifyFor: new Set(), diagnostics: new Map(), label: msg("grading.model.gradingAiTasks.grading") };
     entries.set(evaluationId, entry);
   }
   return entry;
@@ -79,6 +81,7 @@ async function pollProposals(evaluationId: string, entry: Entry) {
     // A list started before dispatch finished must not erase the newly accepted proposal.
     if (revision !== entry.revision) next.push(...entry.snapshot.proposals.filter((item) => !next.some((p) => p.id === item.id)));
     entry.errors = 0;
+    entry.awaitedId = next.find((p) => p.status === "PENDING")?.id ?? entry.awaitedId;
     for (const proposal of next) {
       if (proposal.status === "PENDING") entry.notifyFor.add(proposal.id);
       else if (entry.notifyFor.delete(proposal.id)) {
@@ -109,6 +112,14 @@ async function pollProposals(evaluationId: string, entry: Entry) {
 export function readGradingProposals(evaluationId: string) {
   return findEntry(evaluationId).snapshot;
 }
+// Trả ID đề xuất chờ điền vào form của bản chấm, kể cả khi trang được mở lại.
+export function readAwaitedProposalId(evaluationId: string) {
+  return findEntry(evaluationId).awaitedId;
+}
+// Đánh dấu đề xuất chờ đã được xử lý để không điền lại.
+export function clearAwaitedProposal(evaluationId: string) {
+  findEntry(evaluationId).awaitedId = null;
+}
 // Bắt đầu theo dõi khi cần và trả hàm gỡ đăng ký cho bản chấm.
 export function subscribeGradingProposals(evaluationId: string, listener: () => void) {
   const entry = findEntry(evaluationId);
@@ -126,6 +137,7 @@ export function subscribeGradingProposals(evaluationId: string, listener: () => 
 export function addGradingProposal(evaluationId: string, proposal: Proposal) {
   const entry = findEntry(evaluationId);
   entry.revision += 1;
+  entry.awaitedId = proposal.id;
   const normalized = proposal.status === "PENDING" && !proposal.taskState ? { ...proposal, taskState: "QUEUED" } : proposal;
   updateSnapshot(entry, { proposals: [normalized, ...entry.snapshot.proposals.filter((p) => p.id !== proposal.id)],
     loaded: true, error: "", pollExhausted: false });
