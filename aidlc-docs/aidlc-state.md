@@ -1,5 +1,15 @@
 # AI-DLC State Tracking
 
+## U09: Form chấm tự điền đề xuất AI khi quay lại trang hoặc mở bài đã có đề xuất · 2026-12-17
+
+Người dùng: bài nhóm chấm bằng AI phải bấm Xem đề xuất AI mới thấy kết quả.
+
+- [x] Nguyên nhân: ID đề xuất đang chờ nằm trong `useRef` của trang, mất khi rời hoặc tải lại trang. Bài cá nhân dùng chung luồng nên cũng bị.
+- [x] Giữ ID đang chờ trong `gradingAiTasks`; bài PENDING có sẵn đề xuất READY mới nhất thì điền khi mở. Form có chỉnh sửa chưa lưu vẫn hỏi trước; không tự lưu (BR-U09-33).
+- [x] Sửa hai câu thông báo vi/en không còn bảo mở Xem đề xuất AI. Thêm 5 test bài nhóm và sửa 2 test cũ trong `workspace.test.tsx`.
+- [x] Codex kiểm trên giao diện với AI thật (2026-12-18): bài nhóm ở nguyên trang, rời trang, tải lại, có sẵn đề xuất, hoàn tác, chỉnh sửa chưa lưu, điểm đã lưu, lưu và điểm thành viên đều đạt; bài cá nhân ở nguyên trang đạt.
+- [ ] Bài cá nhân rời trang: form có điền, nhưng kết quả về ngay nên chưa kiểm được lúc AI còn chạy. Thông báo tiếng Anh chưa xem trên giao diện.
+
 ## U01/U03/U05: Giới hạn họ tên, khoảng ngày bắt đầu lớp, ký tự đổi hướng trong tên tệp · 2026-12-12
 
 Nguồn: system test 12/12/2026 (ST-IV-012, ST-IV-019, TC-SEC-058). Người dùng: "Ok bắt đầu làm 2 pr". Nhánh `fix/input-limits-and-file-names`.

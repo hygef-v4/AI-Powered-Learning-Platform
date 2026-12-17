@@ -1161,7 +1161,7 @@ describe("AI proposal polling resilience and progress states", () => {
       await vi.advanceTimersByTimeAsync(3000);
     });
     expect(screen.getByText("Sẵn sàng để xem")).toBeInTheDocument();
-    expect(screen.getByText("Đã hồi phục")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Nhận xét chung" })).toHaveValue("Đã hồi phục");
   });
 
   it("stops polling on 403 error and surfaces the error once", async () => {
@@ -1227,7 +1227,7 @@ describe("AI proposal polling resilience and progress states", () => {
       fireEvent.click(recheckBtn);
     });
     expect(screen.getByText("Sẵn sàng để xem")).toBeInTheDocument();
-    expect(screen.getByText("Hoàn tất sau khi kiểm tra lại")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Nhận xét chung" })).toHaveValue("Hoàn tất sau khi kiểm tra lại");
     expect(mocks.requestProposal).not.toHaveBeenCalled();
   });
 
@@ -1307,6 +1307,85 @@ describe("AI grading request lifecycle", () => {
     expect(screen.getByRole("checkbox", { name: /Thực thể chính/ })).not.toBeChecked();
     expect(screen.queryByRole("button", { name: "Hoàn tác" })).not.toBeInTheDocument();
     expect(mocks.saveEvaluation).not.toHaveBeenCalled();
+  });
+
+  describe("fills a group submission without opening the proposal history", () => {
+    const checkbox = { name: /Thực thể chính/ };
+    beforeEach(() => vi.stubGlobal("matchMedia", () => (
+      { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    const groupDetail = (state: "PENDING" | "DRAFT"): Detail => ({
+      ...detail,
+      evaluation: { ...detail.evaluation, kind: "GROUP_DOCUMENT", groupDocumentId: "doc", accountId: null,
+        state, score: state === "PENDING" ? null : 0, maxScore: 1, rubricItemScores: {} },
+      rubrics,
+    });
+
+    it("when the teacher stays on the page", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      mocks.loadEvaluation.mockResolvedValue(groupDetail("DRAFT"));
+      mocks.requestProposal.mockResolvedValue(pending);
+      mocks.listProposals.mockResolvedValueOnce([]).mockResolvedValueOnce([pending]).mockResolvedValue([readyProposal]);
+      render(<GradingWorkspacePage evaluationId="e" />);
+      await act(async () => {});
+      await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Chấm bằng AI" })); });
+      await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+      expect(screen.getByRole("checkbox", checkbox)).toBeChecked();
+      expect(screen.getByRole("textbox", { name: "Nhận xét chung" })).toHaveValue("AI xong");
+    });
+
+    it("when the teacher leaves while the AI is grading and comes back after it finished", async () => {
+      const releaseSession = activateGradingAiTracking("teacher-group");
+      try {
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+        mocks.loadEvaluation.mockResolvedValue(groupDetail("DRAFT"));
+        mocks.requestProposal.mockResolvedValue(pending);
+        mocks.listProposals.mockResolvedValueOnce([]).mockResolvedValueOnce([pending]).mockResolvedValue([readyProposal]);
+        const { unmount } = render(<GradingWorkspacePage evaluationId="e" />);
+        await act(async () => {});
+        await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Chấm bằng AI" })); });
+        unmount();
+        await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+
+        render(<GradingWorkspacePage evaluationId="e" />);
+        await act(async () => {});
+        expect(screen.getByRole("checkbox", checkbox)).toBeChecked();
+        expect(screen.getByRole("textbox", { name: "Nhận xét chung" })).toHaveValue("AI xong");
+      } finally {
+        cleanup();
+        releaseSession();
+      }
+    });
+
+    it("when the page is reopened while the AI is still grading", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      mocks.loadEvaluation.mockResolvedValue(groupDetail("DRAFT"));
+      mocks.listProposals.mockResolvedValueOnce([pending]).mockResolvedValue([readyProposal]);
+      render(<GradingWorkspacePage evaluationId="e" />);
+      await act(async () => {});
+      await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+      expect(screen.getByRole("checkbox", checkbox)).toBeChecked();
+    });
+
+    it("when an ungraded submission already has a ready proposal, and does not refill after undo", async () => {
+      mocks.loadEvaluation.mockResolvedValue(groupDetail("PENDING"));
+      mocks.listProposals.mockResolvedValue([readyProposal]);
+      render(<GradingWorkspacePage evaluationId="e" />);
+      await waitFor(() => expect(screen.getByRole("checkbox", checkbox)).toBeChecked());
+      expect(mocks.saveEvaluation).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: "Hoàn tác" }));
+      expect(screen.getByRole("checkbox", checkbox)).not.toBeChecked();
+      expect(screen.queryByRole("button", { name: "Áp dụng đề xuất" })).not.toBeInTheDocument();
+    });
+
+    it("but keeps a saved grade when the ready proposal is from an earlier visit", async () => {
+      mocks.loadEvaluation.mockResolvedValue(groupDetail("DRAFT"));
+      mocks.listProposals.mockResolvedValue([readyProposal]);
+      render(<GradingWorkspacePage evaluationId="e" />);
+      await screen.findByRole("checkbox", checkbox);
+      await act(async () => {});
+      expect(screen.getByRole("checkbox", checkbox)).not.toBeChecked();
+      expect(screen.getByRole("textbox", { name: "Nhận xét chung" })).toHaveValue("original");
+    });
   });
 
   it("lets the teacher cancel a queued AI request that is stuck after reopening the page", async () => {

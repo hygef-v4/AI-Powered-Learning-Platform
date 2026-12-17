@@ -20098,3 +20098,39 @@ tôi muốn hoàn thiện các test case cho uat để đưa giảng viên hư�
 **Context**: Construction - Build and Test, U09 eval v2
 
 ---
+
+## U09: AI proposal fills the group grading form
+**Timestamp**: 2026-12-17T16:52:17Z
+**Requested by:** Quang Hung
+**User Input**: "C:\Users\QUANGH~1\AppData\Local\Temp\orca-paste-1797525132586-bdf8cd0a-e686-405a-8926-54bb00259892.png giúp tôi sửa lại phần chấm điểm nhóm bằng ai nó điền luôn nhận xét và điểm đề xuất vào ô như chấm individual asignment ai ấy, hiện tại nó bắt bấm nút xem lịch sử đề xuất mới hiện, b thử check lại rồi nói lại cho tôi"
+**AI Response**: "Reproduced with group tests: the form was filled only while the teacher stayed on the page. Moved the awaited proposal ID into the shared proposal store, fill the latest ready proposal when an ungraded submission is opened, and updated two messages. Unsaved edits are still not overwritten and nothing is saved automatically. Not committed."
+**Context**: gradingAiTasks.ts, GradingWorkspacePage.tsx, vi/en messages, workspace.test.tsx, BR-U09-33.
+
+---
+
+## U09: UI test of the group AI fill by Codex
+**Timestamp**: 2026-12-17T16:59:17Z
+**Requested by:** Quang Hung
+**User Input**: "b có thể giao cho codex test lại trên ui"
+**AI Response**: "Started a Codex worker on the local test stack with 10 UI cases for group and individual grading. Also updated two older tests that expected the AI feedback to appear only in the proposal panel."
+**Context**: Test only; the worker may not change code. No commit.
+
+---
+
+## U09: Screenshot evidence for the UI test
+**Timestamp**: 2026-12-17T17:02:57Z
+**Requested by:** Quang Hung
+**User Input**: "nhớ bảo codex chụp lại bằng chứng"
+**AI Response**: "Sent the Codex worker an instruction to capture before and after screenshots for every case and embed them in the report."
+**Context**: Evidence folder .tmp/group-ai-fill-20261217/evidence/.
+
+---
+
+## U09: Commit and PR to staging for the AI fill fix
+**Timestamp**: 2026-12-17T17:15:00Z
+**Requested by:** Quang Hung
+**User Input**: "giúp tôi commit và tạo pr lên staging, merge staging vaof trc"
+**AI Response**: "Created branch fix/group-ai-proposal-fill, committed only this fix and its documents, merged origin/staging, and opened a PR to staging."
+**Context**: Other uncommitted report and evaluation documents stay in the working tree.
+
+---
