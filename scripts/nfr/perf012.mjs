@@ -29,8 +29,8 @@ const sql = (q) =>
     { encoding: "utf8" },
   ).trim();
 
-// Build a valid text PDF of about 49.5 MB (2,000 pages, uncompressed text streams)
-const PAGES = 2000,
+// Build a valid text PDF of about 50 MB (2,100 pages, uncompressed text streams; limit 50 MiB)
+const PAGES = 2100,
   LINES = 60;
 const parts = [],
   offsets = [];
@@ -68,18 +68,55 @@ const xref = size;
 let x = `xref\n0 ${count}\n0000000000 65535 f \n`;
 for (let i = 1; i < count; i++) x += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
 push(x + `trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
-const pdf = Buffer.concat(parts);
+// PERF012_PDF: path of a real PDF to upload instead of the generated text-only one.
+const PDF_FILE = process.env.PERF012_PDF || null;
+const pdf = PDF_FILE ? fs.readFileSync(PDF_FILE) : Buffer.concat(parts);
+const PDF_NAME = PDF_FILE ? path.basename(PDF_FILE) : "perf012-large-material.pdf";
 console.log("pdf bytes", pdf.length);
 
+// The stack runs on the same host, so the upload is throttled to a normal network speed
+// (PERF012_UPLOAD_MBIT, default 10 Mbit/s) instead of going at loopback speed.
+const UPLOAD_MBIT = Number(process.env.PERF012_UPLOAD_MBIT || 10);
+const BOUNDARY = `----perf012${Date.now()}`;
+const multipartBody = Buffer.concat([
+  Buffer.from(
+    `--${BOUNDARY}\r\nContent-Disposition: form-data; name="purpose"\r\n\r\nMATERIAL\r\n` +
+      `--${BOUNDARY}\r\nContent-Disposition: form-data; name="file"; filename="${PDF_NAME}"\r\n` +
+      "Content-Type: application/pdf\r\n\r\n",
+  ),
+  pdf,
+  Buffer.from(`\r\n--${BOUNDARY}--\r\n`),
+]);
+
+function createThrottledStream(body, mbitPerSecond) {
+  const CHUNK_BYTES = 64 * 1024;
+  const bytesPerMs = (mbitPerSecond * 1_000_000) / 8 / 1000;
+  let offset = 0;
+  const startedAt = performance.now();
+  return new ReadableStream({
+    async pull(controller) {
+      if (offset >= body.length) {
+        controller.close();
+        return;
+      }
+      const dueAt = startedAt + offset / bytesPerMs;
+      const waitMs = dueAt - performance.now();
+      if (waitMs > 0) await sleep(waitMs);
+      controller.enqueue(body.subarray(offset, offset + CHUNK_BYTES));
+      offset += CHUNK_BYTES;
+    },
+  });
+}
+
 const t1 = await api("t1");
-const form = new FormData();
-form.append("purpose", "MATERIAL");
-form.append("file", new Blob([pdf], { type: "application/pdf" }), "perf012-large-material.pdf");
 const tUp = performance.now();
 const up = await fetch(APP + "/api/v1/files", {
   method: "POST",
-  body: form,
+  body: createThrottledStream(multipartBody, UPLOAD_MBIT),
+  duplex: "half",
   headers: {
+    "Content-Type": `multipart/form-data; boundary=${BOUNDARY}`,
+    "Content-Length": String(multipartBody.length),
     Cookie: t1.cookieHeader("/api/v1/"),
     "X-XSRF-TOKEN": decodeURIComponent(t1.jar.get("XSRF-TOKEN") || ""),
   },
@@ -121,7 +158,10 @@ for (let i = 0; i < 200; i++) {
     let dl = null;
     if (tok.status === 200) {
       const t3 = performance.now();
-      const r = await fetch(APP + tok.data.url);
+      // The download link needs the student's session, like in the browser.
+      const r = await fetch(APP + tok.data.url, {
+        headers: { Cookie: sv.cookieHeader("/api/v1/") },
+      });
       const b = Buffer.from(await r.arrayBuffer());
       dl = { status: r.status, bytes: b.length, ms: Math.round(performance.now() - t3) };
     }
@@ -141,11 +181,21 @@ for (let i = 0; i < 200; i++) {
   }
   await sleep(2000);
 }
+const backendImageCreated = execFileSync(
+  "docker",
+  ["inspect", "systest-backend-1", "--format", "{{.Created}}"],
+  { encoding: "utf8" },
+).trim();
 const result = {
   case: "TC-PERF-012",
   executedAt: new Date().toISOString(),
-  sut: "systest, commit be90c802, Teacher One, class LOAD200; upload from the same host over loopback (no network throttling)",
-  pdf: { bytes: pdf.length, pages: PAGES },
+  sut:
+    `systest, backend image built ${backendImageCreated}, Teacher One, class LOAD200; ` +
+    `upload throttled to ${UPLOAD_MBIT} Mbit/s; student downloads with the student session`,
+  uploadMbit: UPLOAD_MBIT,
+  pdf: PDF_FILE
+    ? { bytes: pdf.length, file: PDF_NAME, source: "PERF012_PDF" }
+    : { bytes: pdf.length, pages: PAGES, source: "generated text-only PDF" },
   upload: { status: up.status, ms: uploadMs },
   createMaterial: { ms: createMs, id: mat.id },
   finalTextStatus: status,

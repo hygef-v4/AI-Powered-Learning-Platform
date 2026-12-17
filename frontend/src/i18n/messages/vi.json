@@ -2626,7 +2626,7 @@
       },
       "gradingAiTasks": {
         "grading": "bài chấm",
-        "theAiProposalForIs": "Đề xuất AI cho {label} đã sẵn sàng. Mở Xem đề xuất AI để kiểm tra.",
+        "theAiProposalForIs": "Đề xuất AI cho {label} đã sẵn sàng. Mở bài chấm để kiểm tra.",
         "couldNotCreateAnAi": "Không tạo được đề xuất AI cho {label}."
       },
       "types": {
@@ -2646,7 +2646,7 @@
     "pages": {
       "GradingWorkspacePage": {
         "loadingWork": "Đang tải bài làm…",
-        "aNewAiProposalIs": "Đã có đề xuất AI mới. Mở Xem đề xuất AI để kiểm tra.",
+        "aNewAiProposalIs": "Đã có đề xuất AI mới. Kiểm tra điểm và nhận xét trong form chấm.",
         "cancelAiGrading": "Hủy chấm AI",
         "aiGradingRequestCancelled": "Đã hủy yêu cầu chấm AI.",
         "aiGradingSentYouCan": "Đã gửi chấm AI. Bạn có thể tiếp tục làm việc.",

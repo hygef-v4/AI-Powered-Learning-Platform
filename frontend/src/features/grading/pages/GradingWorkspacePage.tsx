@@ -56,7 +56,11 @@ import {
 import { convertToEditorDocument } from "../model/submissionDocument";
 import { PageLoadError, PageLoading } from "@/shared/ui/PageStatus";
 import type { NavigationFilters } from "../model/navigation";
-import { setGradingAiLabel } from "../model/gradingAiTasks";
+import {
+  clearAwaitedProposal,
+  readAwaitedProposalId,
+  setGradingAiLabel,
+} from "../model/gradingAiTasks";
 import { describeGradingReadOnlyReason, formatErrorMessage } from "../model/format";
 import { msg } from "@/i18n/msg";
 
@@ -153,12 +157,11 @@ function Workspace({
     keepProposal,
   } = workspace;
   const [action, setAction] = useState<"publish" | null>(null);
-  // Đề xuất do giáo viên vừa yêu cầu ở trang này: READY thì tự điền vào form (hoặc chờ đồng ý nếu form đang có chỉnh sửa chưa lưu).
-  const awaitedProposalId = useRef<string | null>(null);
   const [offeredProposalId, setOfferedProposalId] = useState<string | null>(
     null,
   );
-  const filledLinkedProposalId = useRef<string | null>(null);
+  // Đề xuất đã tự điền hoặc đã hỏi ở lần mở trang này, để Hoàn tác không bị điền lại.
+  const settledProposalIds = useRef(new Set<string>());
   const [aiOpen, setAiOpen] = useState(Boolean(proposalId));
   const [aiRequesting, setAiRequesting] = useState(false);
   const aiGenerating =
@@ -181,7 +184,6 @@ function Workspace({
     setAiOpen(false);
     setAiRequesting(true);
     const created = await requestProposal(input ?? buildAiRequest());
-    if (created) awaitedProposalId.current = created.id;
     setAiRequesting(false);
     if (created)
       setGradingAiLabel(evaluation.id, `${assignmentTitle} — ${studentName}`);
@@ -211,21 +213,26 @@ function Workspace({
     );
   }
 
-  // Dùng chung cách điền form cho kết quả vừa yêu cầu và đề xuất MCP được chỉ định trong link.
+  // Tự điền đề xuất đang chờ, đề xuất MCP trong link, hoặc đề xuất mới nhất có sẵn của bài chưa chấm.
+  // Form đang có chỉnh sửa chưa lưu thì chờ giáo viên đồng ý.
   function settleAwaitedProposal() {
-    const awaited = proposals.find(
-      (proposal) => proposal.id === awaitedProposalId.current,
-    );
-    const linked = proposalId && filledLinkedProposalId.current !== proposalId
+    const awaitedId = readAwaitedProposalId(evaluation.id);
+    const awaited = proposals.find((proposal) => proposal.id === awaitedId);
+    const linked = proposalId && !settledProposalIds.current.has(proposalId)
       ? proposals.find(
         (proposal) => proposal.id === proposalId && proposal.origin === "MCP"
           && proposal.status === "READY" && proposal.proposal,
       )
       : undefined;
-    const ready = awaited ?? linked;
+    const latest = proposals[0];
+    const unused = !proposalId && evaluation.state === "PENDING"
+      && latest?.status === "READY" && !settledProposalIds.current.has(latest.id)
+      ? latest
+      : undefined;
+    const ready = awaited ?? linked ?? unused;
     if (!ready || ready.status === "PENDING" || disabled || busy || saving) return;
-    if (awaited) awaitedProposalId.current = null;
-    if (linked?.id === ready.id) filledLinkedProposalId.current = linked.id;
+    if (awaited) clearAwaitedProposal(evaluation.id);
+    settledProposalIds.current.add(ready.id);
     if (ready.status !== "READY" || !ready.proposal || form.usedProposalId === ready.id) return;
     if (dirty) {
       setOfferedProposalId(ready.id);
